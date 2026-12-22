@@ -42,7 +42,7 @@ Cameron: "every time I update my résumé and automatically that is the new one 
 
 ## Needs Cameron, once
 
-1. Say which Doc the site follows. D32 allows nothing about his work beyond the employer's name and RAG, so the Doc must be a version that keeps to that. The PDF on the site today does.
+1. Say which Doc the site follows. D32 allows nothing about his work beyond the employer's name, RAG and the tools he uses, so the Doc must be a version that keeps to that. The PDF on the site today does.
 2. In that Doc: **Share**, **General access**, **Anyone with the link**, **Viewer**.
 3. On GitHub, in this repo: **Settings**, **Secrets and variables**, **Actions**, **New repository secret**. The name is `RESUME_DOC_ID`. The value is the long part of the Doc's address between `/d/` and `/edit`.
 
