@@ -36,6 +36,7 @@ src/content/*              facts (unchanged source of truth)
 src/lib/world.ts           content -> places with landmark, position, card content (pure, unit tested)
 src/lib/walk.ts            movement, collisions, proximity, input, feel curves (pure, unit tested)
 src/lib/mode.ts            Play/Lame preference and default rules (pure, unit tested)
+src/lib/minimap.ts         map projection, coastline, picking, ground colours (pure, unit tested)
 src/app/play/              the world route
 src/components/play/       DOM: places rail, place card, proximity prompt, mode toggle
 src/components/world/      R3F scene: island, sky, water, landmarks, character, camera (lazy, client only)
@@ -72,13 +73,36 @@ tests/e2e/                 Playwright (iPhone 13 WebKit, Pixel 7 Chromium, deskt
 | 08 | [Place interactions: printer prints, note flutters, doors open](08-place-interactions.md) | done (sound for each beat waits for 09) |
 | 09 | [Sound design, muted by default](09-sound.md) | todo |
 | 10 | [Loading experience and adaptive quality](10-loading-and-quality.md) | todo |
-| 11 | Play by default and the pre-paint redirect | todo, spec not written |
+| 11 | Land in the world: instant arrival screen, funny honest lines, quick links (see Vision) | todo, **next**, spec not written |
 | 12 | Sand sandbox page (falling sand) | todo, spec not written |
 | 13 | Drop sand onto the home page text (toggle, off by default) | todo, spec not written |
 | 14 | Easter-egg games playable in the world (e.g. the real Tic-Tac-Toe minimax at a table) | todo, spec not written |
 | 15 | Easter-egg discovery: command menu entries and a secret sequence | todo, spec not written |
 | 16 | [Website mode: a paragraph, the résumé, then project after project](16-website-mode.md) | done |
 | 17 | [Touch joystick for phones](17-touch-joystick.md) | done (needs a real iPhone check) |
+| 18 | [Minimap](18-minimap.md) | done |
+| 19 | [Engineering review](19-engineering-review.md) | in progress (every session adds to it) |
+| 20 | Load speed: measure first load on a phone profile, set a budget, warm the world chunk from the website, compile shaders behind the arrival screen | todo, spec not written |
+| 21 | The arcade: a building on the island with cabinets for original mini games (a flappy flyer, a kart racer, an invaders shooter) | todo, spec not written |
+| 22 | The boat: a dock, free sailing around the island, a fishing mini game | todo, spec not written |
+
+## Vision, from Cameron (session 5 live review, Dec 22, 2026)
+
+Session 5 walked through the world with Cameron while he played `/play` on his iPhone. Each line is his decision, with his words where he gave them. Later sessions follow this section over older notes.
+
+- **The look is right. Keep it.** "the current look and feel of it is actually beautiful." Polish builds on it; nobody restyles it.
+- **No rewrite in Rust/WASM.** He asked; the answer from the numbers is no. The world chunk is about 240 KB gzipped (three.js) and loads only after Play is tapped; the rest is shader compile and building the island on the first frame. None of that is compute WASM would speed up. He agreed: "Yeah, I don't think so either. It's actually pretty quick now that I'm replaying it." Speed work is spec 20.
+- **The game must be impossible to miss.** "right now it's like you barely can tell it's there. It's like a link in the top of my nav bar ... if someone skipped that it would be a pretty big shame." So `/` drops visitors straight into the world (spec 11), with:
+  - an instant arrival screen, plain HTML, shown before any 3D code arrives: sky colours, a small animation, a progress bar tied to real loading steps;
+  - funny, honest lines that rotate, in his spirit: "no you're not getting hacked, yes this is my portfolio, don't worry, it's loading in the background";
+  - from the first second: Take me to the website, Résumé (PDF), GitHub and contact; if loading runs long (about 6 s), the website button grows and says the website loads instantly;
+  - crawlers and link previews still get the full website; reduced motion, no WebGL and a stored website choice skip the world.
+- **Minimap.** "I do not like the fact that there's no like mini map." Built in session 5 (spec 18).
+- **Touch joystick.** DS-style floating thumbstick, bottom right, flat knob, edge runs. Built in session 4 (spec 17).
+- **Mini games and an arcade.** "we need to add some goofy mini games into it, like one of them is Flappy Bird, one of them is Mario Kart. one of them is like space invaders. We need to have an arcade." Built as our own original games in those genres, with our own names, art and sound, never copies (spec 21).
+- **A boat.** "go off the island and get inside of a boat and then you get into a fishing mini game, but you can also just free search around the island inside of the boat." (spec 22)
+- **Engineering standard.** "treating this like we're not fucking around." Spec 19 holds the standard and the running list of findings.
+- **Still open (asked, no answer yet):** arcade or boat first (session 5's pick: arcade, since each game loads on its own and costs nothing until opened); one richer island or several islands (session 5's pick: one island done properly first).
 
 ## Arrival and website mode (Cameron, Dec 22, 2026)
 
@@ -90,19 +114,18 @@ tests/e2e/                 Playwright (iPhone 13 WebKit, Pixel 7 Chromium, deskt
 
 ## Next session starts here
 
-Session 4 (Dec 22, 2026) shipped two things, live on main:
+Session 5 (Dec 22, 2026) was a live review with Cameron on his phone. Read "Vision, from Cameron" above first. Shipped, live on main:
 
-- **Spec 08, place interactions.** Every place notices the explorer (`attention`) and plays a short arrival beat before its card opens (`src/lib/beats.ts`, store `arrive`/`skipBeat`/`openIfDue`). The printer prints a sheet up out of its slot and tips it toward you, the house door swings open on a warm room, the note lifts, the mailbox drops its lid and a letter hops out, the tree drops leaves, the cactus bud opens, the windmill winds up, the lighthouse flashes. A tap during the beat opens the card at once.
-- **Spec 17, touch joystick.** Phones get a floating thumbstick: it rests bottom-right, jumps under your thumb when you drag anywhere on the world, slides flat, and the edge runs (`src/lib/joystick.ts`, `src/components/play/touch-stick.tsx`). Taps on places and pinch-zoom still work.
-- **Spec 16, website mode.** `/` is now: name, role, one paragraph (from `site.ts`), Résumé (PDF), Play the world; then the résumé; then every project in content order with Live, Code, Write-up; then contact. The old hero, snapshot, showcase, gallery, stack and about sections were deleted.
+- **Spec 18, minimap.** A round map top right (real coastline, blended biome colours, every place, the explorer's arrow), and a big map behind it where you tap a pin, tap the ground, or pick from a list (`src/lib/minimap.ts`, `src/components/play/minimap.tsx`).
+- **Spec 19, engineering review, first fixes.** One waterline finder (`shoreRadius`), one `placeName`, no more shadow-type warning. The findings table lists what's left.
 
 Do these, in order:
 
-1. Read this file, `WORLD.md` and the newest entry in `docs/polish-log.md`. `npm ci && npm test && npm run build`. Session 5 is a live review with Cameron on his phone and owns the "Vision, from Cameron" section; follow whatever it records there over the list below. The new briefs at the end of PROMPT.md (MINIMAP, ENGINEERING STANDARD) apply.
-2. **Spec 11, land in the world.** Now that `/` is the simple website, write spec 11 and build it: a first-time visitor who can play goes straight to the world, with website mode one tap away; crawlers, reduced motion, no WebGL and a stored "lame" choice stay on `/`. Decide before paint (an inline script in the layout, or a cookie read in middleware), never a flash of the website first. Keep `/` server-rendered for link previews.
-3. **Spec 09, sound** (muted by default, one tap to unmute): synthesize the beat sounds named in `WORLD.md` §8 and §9 (`(beat :sound)`), plus footsteps by surface and a soft ambience. WebAudio only, no files.
-4. Finish spec 07: footprints on sand that fade; fade tall props (trees, the lighthouse) that come between the camera and the explorer.
-5. Finish spec 06: the plaza reads empty; the place rings could become proper raised pads. Try `(trail :next-unvisited)` from `WORLD.md` §9.
-6. Spec 10: a loading moment for the world and quality tiers for weaker phones.
+1. Read this file (Vision first), `WORLD.md` and the newest entry in `docs/polish-log.md`. `npm ci && npm test && npm run build`.
+2. **Spec 11, land in the world** exactly as the Vision section describes: instant HTML arrival screen, funny honest lines, quick links from the first second, the website button growing after about 6 s, no flash, `/` still server-rendered for crawlers and previews.
+3. **Spec 20, load speed.** Measure first load on a phone profile (Playwright with CPU and network throttling: time to arrival screen, to world chunk, to first world frame). Write the budget into the spec. Then: preload the world chunk, compile shaders behind the arrival screen (`gl.compile`), and see whether building the island (terrain, coast, scatter) is worth precomputing at build time.
+4. Spec 19 findings 4 to 7.
+5. Spec 21, the arcade, unless Cameron picks the boat first.
+6. Spec 09 sound, spec 07 finish, spec 06 finish, as before.
 7. Keep the `WORLD.md` ritual: add one form, polish one, cut one.
-8. Testing: WebKit still can't download here. Chromium: `npm i @sparticuz/chromium` in a folder outside the repo, run `node -e "require('@sparticuz/chromium').default.executablePath().then(console.log)"` there once to unpack `/tmp/chromium`, then `PW_CHROMIUM_PATH=/tmp/chromium npm run test:e2e -- --project=android --project=desktop`. After a rebuild, stop the old server on port 3100 (`fuser -k 3100/tcp`) or the tests load stale chunks. Pushing needs the repo attached to the session with push access.
+8. Testing: WebKit still can't download here. Chromium: `npm i @sparticuz/chromium` in a folder outside the repo, run `node -e "require('@sparticuz/chromium').default.executablePath().then(console.log)"` there once to unpack `/tmp/chromium`, then `PW_CHROMIUM_PATH=/tmp/chromium npm run test:e2e -- --project=android --project=desktop`. After a rebuild, stop the old server on port 3100 (`fuser -k 3100/tcp`) or the tests load stale chunks. On this software GPU the explorer takes about 13 s to land at phone size, so world tests wait up to 40 s.

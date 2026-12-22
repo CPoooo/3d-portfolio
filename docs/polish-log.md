@@ -174,3 +174,30 @@ Why: it is personal without any "about me" copy, it shows engineering (the physi
 ### Needs Cameron
 - Open `/play` on your iPhone and say what feels off first, especially the joystick's size and position. Safari still can't run here.
 - Website mode shows every project in content order. If you want a different order or fewer projects, say which.
+
+## 2026-12-22 · Session 5 · Live review with Cameron, the minimap, and the first engineering review
+
+**Theme:** go over the world with Cameron while he plays it on his iPhone, record his decisions in MASTER.md ("Vision, from Cameron"), build the minimap he asked for, and start holding the code to the engineering standard (spec 19).
+
+### Decisions from Cameron (full list in MASTER.md)
+- The current look is "actually beautiful": keep it.
+- No Rust/WASM rewrite: the world chunk is about 240 KB gzipped (three.js, loaded after tapping Play) plus shader compile and island building on the first frame; WASM speeds up none of that. He agreed.
+- The world is too easy to miss as a nav link: land visitors in it, with an instant arrival screen, funny honest lines and quick links (spec 11, next).
+- An arcade of original mini games (spec 21) and a boat with free sailing and fishing (spec 22).
+
+### Shipped
+- **Spec 18, minimap.** Corner map (north-up, real coastline, blended biome colours, accent pins, live arrow) and a big map (tap a pin, tap ground, or pick from a list of 44px buttons). 23 new unit tests, 3 e2e tests.
+- **Spec 19, first fixes.** Shared `SEA_LEVEL`/`shoreRadius`; one `placeName`; PCF shadows asked for directly (the old setting warned on every load).
+
+### Verification
+- `npm run lint`, `npm run build`, `npm test` (93): pass.
+- `npm run test:e2e` on `android` and `desktop`: pass, with the big-map click tests skipped on the software-GPU desktop like the walking tests.
+- Screenshots at Pixel 7 size reviewed: corner map clears the website button and the hint; big map pins and list read cleanly.
+
+### Reverted or adjusted
+- The first big map put every place's name pill on the map; near the plaza they piled on top of each other. Now pins only, with the names in a list under the map.
+- Biomes were first drawn as hard pie wedges with sand gaps between them, which wasn't true to the island. Now the ground is painted from the island's own blend.
+
+### Needs Cameron
+- Arcade first or boat first?
+- `src/content/skills.ts` isn't shown anywhere any more. Keep it for later or delete it?

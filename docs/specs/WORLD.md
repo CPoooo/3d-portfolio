@@ -59,6 +59,7 @@ Rule: a place's own colour comes from its `accent` in `src/content`. The world n
 (prop canopy :breathe)                                                                     ; live
 (biome coast    :ground sand   :props (palm tuft) :edge surf)                              ; live
 (surf :follows waterline :lip lapping :bands roll-in)                                      ; live. built along the real coastline, not a circle
+(shore :radius-at angle)                                                                   ; live. terrain.ts shoreRadius: the one waterline the surf and the map share
 (biome landing  :ground plaza  :props (signpost) :flat t)                                  ; live. where you drop in
 (biome crater   :ground regolith :props (rock-glow vent) :gravity low)                     ; idea. a real Mars crater with floaty jumps
 (biome reef     :ground water  :props (coral buoy) :walk shallow)                          ; idea. wade out to a project on a sandbar
@@ -127,6 +128,9 @@ Landmarks are handed to projects in order: house, cactus, tree, windmill, lighth
 (ease one-tap (walk) (open-place) (leave-to-website))         ; live
 (ease hint :until first-move "Drag to move, or tap a place to open it.")  ; live. desktop says click / WASD
 (ease fallback :reduced-motion :no-webgl :slow-device -> still-world)  ; live
+(map :corner top-right :north-up t :coast real :ground biome-blend    ; live. spec 18
+     :pins accent :you arrow-heading :tap -> big-map)
+(map big :tap-pin walk-and-open :tap-ground walk :list buttons)       ; live
 ```
 
 ## 8 · Sound (all synthesized, muted by default)
@@ -140,7 +144,8 @@ Landmarks are handed to projects in order: house, cactus, tree, windmill, lighth
 
 ## 9 · Ideas waiting their turn
 
-- `(place telescope :card ...)` at the top of a mesa, looking at the far islands. Needs a real reason to exist first.
+- `(place arcade :cabinets (flyer kart invaders))`: a bright building whose cabinets each start one original mini game (spec 21).
+- `(dock :boat :sail free :fish)`: a jetty on the coast; step into the boat to sail round the island or fish (spec 22).
 - Day cycle tied to the visitor's local time (morning light at 8 a.m., golden hour at 6 p.m.).
 - Weather: a soft rain shower that drifts across the island now and then.
 - A hidden arcade cabinet that runs the real Tic-Tac-Toe minimax (spec 14).
@@ -160,11 +165,14 @@ Cut things, one line each, so nobody brings them back by accident.
 - **Eleven small cloud clusters.** Read as noise; replaced by eight big flat-bottomed ones.
 - **Flat-shaded mesa cylinders.** Looked like stock primitives; replaced by smooth strata columns.
 - **The printer's looping paper.** The sheet slid in and out forever on a sine, which read as a jam. Now it rests with a peek and prints only for you.
+- **The telescope on the mesa.** Waited three sessions for a reason to exist; the minimap now does the "see everything" job.
 - **The always-spinning cactus flower.** Spun at full size all the time; now it's a closed bud that opens when you come near.
 
 ---
 
 ## Changelog
+
+- **Dec 22, 2026 · session 5.** Added: `map` (corner and big), `shore :radius-at`; ideas `(place arcade)` and `(dock :boat)` from Cameron's live review. Polished: `surf` now finds the shore with the shared `shoreRadius` instead of its own copy. Cut: the telescope idea (see Graveyard).
 
 - **Dec 22, 2026 · session 4.** Added: `notice`, `beat`, `hump`, and a notice + beat for every place (spec 08); `(ease thumbstick)` and the explorer's `:run` (spec 17). Ideas: `(trail :next-unvisited)`, `(beat :sound)`. Polished: the printer (prints like toast, holds the sheet while you're there), the explorer's wave (starts with the beat), the camera lean-in (during the beat too). Cut: the printer's looping paper, the always-spinning cactus flower (see Graveyard).
 - **Dec 22, 2026 · session 3.** Added: `wind`, `shade :blob`, `finish`, `grade`, `surf`, the explorer's speed, start, stop, idle and arrival forms, camera `frame-place` and `zoom`. Polished: palette, light (rim, sun front-right), sky, mesas, camera. Cut: the map camera, small clouds, flat mesas (see Graveyard).
