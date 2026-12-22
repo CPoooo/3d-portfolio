@@ -183,6 +183,22 @@ export function steerStep(pos: Vec2, target: Vec2, obstacles: Obstacle[], speed:
   return { pos: [pos[0] + ux * step, pos[1] + uz * step] as Vec2, arrived: false }
 }
 
+/** Slower than this a walk would never get going, so it's the least it moves at. */
+const CREEP = 0.5
+/** A frame that covers less than this share of what it should have is blocked. */
+const BLOCKED_SHARE = 0.2
+/** Seconds of being blocked before a walk gives up. */
+const GIVE_UP_AFTER = 0.35
+
+/** One frame of a walk to `target`: steer, stay out of everything, and notice when it's getting nowhere. */
+export function walkFrame(from: Vec2, target: Vec2, stuck: number, speed: number, obstacles: Obstacle[], radius: number, dt: number) {
+  const step = steerStep(from, target, obstacles, Math.max(speed, CREEP), dt)
+  const pos = clampToIsland(resolveCollisions(step.pos, obstacles), radius)
+  const blocked = dist(pos, from) < Math.max(speed, 1) * dt * BLOCKED_SHARE
+  const waited = blocked ? stuck + dt : 0
+  return { pos, heading: step.pos, stuck: waited, arrived: step.arrived, gaveUp: !step.arrived && waited > GIVE_UP_AFTER }
+}
+
 /* ------------------------------------------------------------ feel (spec 07) */
 
 /** How fast the explorer picks up speed and sheds it, in units per second squared. */
