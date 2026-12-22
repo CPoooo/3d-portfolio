@@ -104,6 +104,7 @@ Landmarks are handed to projects in order: house, cactus, tree, windmill, lighth
   :start  (stretch)  :stop (squash)                                    ; live
   :idle   (breathe look-around hop)                                    ; live. after 3 s still
   :arrive-at-place (face wave :with beat)                             ; live. the wave starts with the beat, not the card
+  :run    (stick-edge quick-steps lean)                                ; live. past walk speed with the joystick
   :next   (footprints))                                                ; spec 07
 ```
 
@@ -122,8 +123,9 @@ Landmarks are handed to projects in order: house, cactus, tree, windmill, lighth
 
 ```lisp
 (ease always-visible (places-rail website-mode-button))      ; live
+(ease thumbstick :rest bottom-right :float anywhere :knob flat-slide :edge run :dead 14%)  ; live. phones only, spec 17
 (ease one-tap (walk) (open-place) (leave-to-website))         ; live
-(ease hint :until first-move "Tap to walk. Tap a place to open it.")  ; live
+(ease hint :until first-move "Drag to move, or tap a place to open it.")  ; live. desktop says click / WASD
 (ease fallback :reduced-motion :no-webgl :slow-device -> still-world)  ; live
 ```
 
@@ -164,6 +166,6 @@ Cut things, one line each, so nobody brings them back by accident.
 
 ## Changelog
 
-- **Dec 22, 2026 · session 4.** Added: `notice`, `beat`, `hump`, and a notice + beat for every place (spec 08). Ideas: `(trail :next-unvisited)`, `(beat :sound)`. Polished: the printer (prints like toast, holds the sheet while you're there), the explorer's wave (starts with the beat), the camera lean-in (during the beat too). Cut: the printer's looping paper, the always-spinning cactus flower (see Graveyard).
+- **Dec 22, 2026 · session 4.** Added: `notice`, `beat`, `hump`, and a notice + beat for every place (spec 08); `(ease thumbstick)` and the explorer's `:run` (spec 17). Ideas: `(trail :next-unvisited)`, `(beat :sound)`. Polished: the printer (prints like toast, holds the sheet while you're there), the explorer's wave (starts with the beat), the camera lean-in (during the beat too). Cut: the printer's looping paper, the always-spinning cactus flower (see Graveyard).
 - **Dec 22, 2026 · session 3.** Added: `wind`, `shade :blob`, `finish`, `grade`, `surf`, the explorer's speed, start, stop, idle and arrival forms, camera `frame-place` and `zoom`. Polished: palette, light (rim, sun front-right), sky, mesas, camera. Cut: the map camera, small clouds, flat mesas (see Graveyard).
 - **Dec 22, 2026 · session 2.** Language founded. Added the primitives, palette, three biomes plus the landing, eight places, the explorer and camera forms. Polished: path stones shrunk and a round landing plaza added so trails start from one place. Cut: signpost text (see Graveyard).

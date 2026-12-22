@@ -147,12 +147,14 @@ Why: it is personal without any "about me" copy, it shows engineering (the physi
   - The Open button says "Open About me" at the pole instead of the note's title.
 - **Website mode (`/`).** Intro (name, role, one paragraph built from `site.headline` and `site.subline`, Résumé (PDF), Play the world, GitHub, LinkedIn), then the résumé (`ExperienceSection` with the PDF button), then every project in content order (year, status, tagline, summary, stack, Live / Code / Write-up as 44px buttons), then contact. Nav and ⌘K list Résumé, Projects, Contact. Deleted the unused hero, aside, snapshot, work stack, gallery, stack, about and contact sections. Case-study "back" links point at `/#projects`. The background orb is dimmer on phones so it doesn't fight the paragraph.
 
+- **Touch joystick (spec 17, Cameron's request mid-session).** A dark base with a flat grey knob rests bottom-right for the right thumb. Drag anywhere on the open world and it jumps under your thumb (floating); the knob slides flat and clamps to the base; a nudge walks slowly, the edge runs at 1.35× with quicker steps and more lean. 14% dead zone. Taps on places and the ground still work (a drag is never a tap), pinch still zooms, keys win on hybrid devices. Phones only; hidden while a card is open. 6 unit tests plus a phone browser test.
+
 ### Before / after
 - Before: arriving at the printer opened the card instantly while a sheet wobbled in and out on a loop; doors never opened. After (Pixel 7 size): walking to the printer, the sheet stands up out of the slot and the card follows; walking to Rabbit Holes, the door is open as you arrive; the About note tilts up toward you.
 - Before: `/` was a long showcase (hero, snapshot, featured stack, filterable gallery, experience, stack, about, contact). After: one screen of intro with the résumé button first, then the résumé, then project after project. Checked at 390 and 1440.
 
 ### Verification
-- `npm run lint`, `npm run build`, `npm test` (68): pass.
+- `npm run lint`, `npm run build`, `npm test` (74): pass.
 - `npm run test:e2e` on `android` and `desktop`: 32 passed, 4 skipped (walking tests on software-GPU desktop, phone-only checks on desktop). New `tests/e2e/website.spec.ts`: section order, intro from `site.ts`, every job, every project in order with a write-up link, tap sizes, server-rendered HTML.
 - WebKit (`iphone`) still can't install here. Real-phone frame rate still unmeasured; the beats add a few small meshes per place and no new materials per frame.
 
@@ -162,6 +164,7 @@ Why: it is personal without any "about me" copy, it shows engineering (the physi
 - The intro's Play link first used a plain link and didn't remember the choice; switched to `ModeLink`.
 
 ### Next, ranked by impact
+0. Session 5 is a live review with Cameron on his phone (minimap, engineering standard; see PROMPT.md). Follow its decisions over this list.
 1. Spec 11: first-time visitors land in the world, website mode one tap away, no flash.
 2. Spec 09: synthesized sound per beat, footsteps, ambience; muted by default.
 3. Spec 07 finish: footprints, fade props that block the camera.
@@ -169,5 +172,5 @@ Why: it is personal without any "about me" copy, it shows engineering (the physi
 5. Spec 10: loading moment and quality tiers.
 
 ### Needs Cameron
-- Open `/play` on your iPhone and say what feels off first. Safari still can't run here.
+- Open `/play` on your iPhone and say what feels off first, especially the joystick's size and position. Safari still can't run here.
 - Website mode shows every project in content order. If you want a different order or fewer projects, say which.
