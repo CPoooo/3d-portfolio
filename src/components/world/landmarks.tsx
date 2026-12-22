@@ -5,6 +5,24 @@ import { useFrame, type ThreeEvent } from "@react-three/fiber"
 import { RoundedBox } from "@react-three/drei"
 import * as THREE from "three"
 
+import {
+  attend,
+  beamPower,
+  BEAT_MS,
+  bloomScale,
+  doorAngle,
+  easeOutBack,
+  houseSquash,
+  hump,
+  leafFall,
+  letterHop,
+  lidAngle,
+  noteLift,
+  printerSheet,
+  rotorSpeed,
+  shake,
+  windowGlow,
+} from "@/lib/beats"
 import { approachPoint, FOOTPRINT } from "@/lib/walk"
 import type { Landmark, Place } from "@/lib/world"
 import { walkTo, world, worldStore } from "./store"
@@ -81,24 +99,67 @@ function PlaceMarker({ place, y }: { place: Place; y: number }) {
 }
 
 function LandmarkModel({ place }: { place: Place }) {
+  const { id, accent } = place
   switch (place.landmark) {
     case "house":
-      return <House accent={place.accent} />
+      return <House id={id} accent={accent} />
     case "tree":
-      return <BigTree accent={place.accent} />
+      return <BigTree id={id} accent={accent} />
     case "cactus":
-      return <Cactus accent={place.accent} />
+      return <Cactus id={id} accent={accent} />
     case "windmill":
-      return <Windmill accent={place.accent} />
+      return <Windmill id={id} accent={accent} />
     case "lighthouse":
-      return <Lighthouse accent={place.accent} />
+      return <Lighthouse id={id} accent={accent} />
     case "printer":
-      return <Printer />
+      return <Printer id={id} accent={accent} />
     case "pole":
-      return <Pole />
+      return <Pole id={id} />
     case "mailbox":
-      return <MailboxModel accent={place.accent} />
+      return <MailboxModel id={id} accent={accent} />
   }
+}
+
+/* ------------------------------------------------------------ place fx (spec 08) */
+
+type Fx = {
+  /** Attention 0..1: eases up while the explorer is near or the card is open. */
+  a: number
+  /** Beat progress 0..1 while the arrival beat plays, else 0. */
+  t: number
+  beating: boolean
+  /** True for the one frame a beat starts / ends. */
+  started: boolean
+  ended: boolean
+  near: boolean
+  open: boolean
+  time: number
+  dt: number
+}
+
+/**
+ * How a landmark reads the explorer: attention and its arrival beat, updated once
+ * a frame before the landmark's own frame callback (it registers first).
+ */
+function usePlaceFx(id: string, landmark: Landmark) {
+  const ref = useRef<Fx>({ a: 0, t: 0, beating: false, started: false, ended: false, near: false, open: false, time: 0, dt: 0 })
+  useFrame((state, delta) => {
+    const fx = ref.current
+    const snap = worldStore.get()
+    fx.dt = Math.min(delta, 0.1)
+    fx.near = snap.near === id
+    fx.open = snap.open === id
+    fx.a = attend(fx.a, fx.near || fx.open, fx.dt)
+    const b = world.beat
+    const raw = b && b.id === id ? (performance.now() - b.at) / BEAT_MS[landmark] : -1
+    const beating = raw >= 0 && raw < 1
+    fx.started = beating && !fx.beating
+    fx.ended = fx.beating && !beating
+    fx.beating = beating
+    fx.t = beating ? raw : 0
+    fx.time = state.clock.elapsedTime
+  })
+  return ref
 }
 
 /* ------------------------------------------------------------ materials */
@@ -117,14 +178,20 @@ function useMats<T>(make: () => T, key = ""): T {
 
 /* ------------------------------------------------------------ house */
 
-function House({ accent }: { accent: string }) {
+function House({ id, accent }: { id: string; accent: string }) {
+  const fxr = usePlaceFx(id, "house")
+  const door = useRef<THREE.Group>(null)
+  const body = useRef<THREE.Group>(null)
+  const glass = useRef<THREE.Mesh>(null)
+  const room = useRef<THREE.Mesh>(null)
   const m = useMats(
     () => ({
       wall: plastic("#fff3df", { clearcoat: 0.2 }),
       roof: plastic(accent),
       trim: plastic("#ffffff"),
       door: plastic("#8a5a3b"),
-      glass: new THREE.MeshPhysicalMaterial({ color: "#bfe8ff", roughness: 0.1, clearcoat: 1, emissive: "#9fd8ff", emissiveIntensity: 0.25 }),
+      glass: new THREE.MeshPhysicalMaterial({ color: "#bfe8ff", roughness: 0.1, clearcoat: 1, emissive: "#ffd89a", emissiveIntensity: 0.25 }),
+      room: new THREE.MeshStandardMaterial({ color: "#6b4426", emissive: "#ffc46b", emissiveIntensity: 0.4, roughness: 0.9 }),
       stone: matte("#cfc7ba"),
     }),
     accent
@@ -139,16 +206,35 @@ function House({ accent }: { accent: string }) {
     g.translate(0, 0, -1.7)
     return g
   }, [])
+  useFrame(() => {
+    const fx = fxr.current
+    // The door swings outward on its left hinge; the room behind it lights up.
+    if (door.current) door.current.rotation.y = -doorAngle(fx.a, fx.t)
+    const glow = windowGlow(fx.a, fx.t)
+    if (glass.current) (glass.current.material as THREE.MeshPhysicalMaterial).emissiveIntensity = glow * 0.6
+    if (room.current) (room.current.material as THREE.MeshStandardMaterial).emissiveIntensity = 0.3 + glow
+    if (body.current) {
+      const sq = houseSquash(fx.t)
+      body.current.scale.set(1 - sq * 0.5, 1 + sq, 1 - sq * 0.5)
+    }
+  })
   return (
-    <group>
+    <group ref={body}>
       <RoundedBox args={[3.3, 0.25, 3.0]} radius={0.1} position-y={0.12} material={m.stone} receiveShadow castShadow />
       <RoundedBox args={[3.0, 2.2, 2.7]} radius={0.18} smoothness={4} position-y={1.35} material={m.wall} castShadow receiveShadow />
       <mesh geometry={roof} position-y={2.4} material={m.roof} castShadow />
       <RoundedBox args={[0.42, 1.1, 0.42]} radius={0.08} position={[0.85, 3.4, -0.4]} material={m.trim} castShadow />
-      <RoundedBox args={[0.9, 1.45, 0.16]} radius={0.12} position={[0, 0.98, 1.36]} material={m.door} castShadow />
-      <mesh position={[0.28, 0.95, 1.46]} material={m.trim}>
-        <sphereGeometry args={[0.06, 10, 8]} />
+      {/* Door frame, the warm room behind the door, and the door on its hinge. */}
+      <RoundedBox args={[1.08, 1.62, 0.08]} radius={0.05} position={[0, 1.02, 1.33]} material={m.trim} />
+      <mesh ref={room} position={[0, 0.98, 1.375]} material={m.room}>
+        <planeGeometry args={[0.86, 1.42]} />
       </mesh>
+      <group ref={door} position={[-0.45, 0.98, 1.41]}>
+        <RoundedBox args={[0.9, 1.45, 0.12]} radius={0.1} position-x={0.45} material={m.door} castShadow />
+        <mesh position={[0.73, -0.03, 0.08]} material={m.trim}>
+          <sphereGeometry args={[0.06, 10, 8]} />
+        </mesh>
+      </group>
       {[-1, 1].map((sx) => (
         <group key={sx} position={[sx * 1.0, 1.55, 1.36]}>
           <RoundedBox args={[0.78, 0.78, 0.12]} radius={0.1} material={m.trim} />
@@ -156,7 +242,14 @@ function House({ accent }: { accent: string }) {
         </group>
       ))}
       {[-1, 1].map((sx) => (
-        <RoundedBox key={`s${sx}`} args={[0.12, 0.6, 0.6]} radius={0.05} position={[sx * 1.5, 1.55, 0]} material={m.glass} />
+        <RoundedBox
+          key={`s${sx}`}
+          ref={sx === 1 ? glass : undefined}
+          args={[0.12, 0.6, 0.6]}
+          radius={0.05}
+          position={[sx * 1.5, 1.55, 0]}
+          material={m.glass}
+        />
       ))}
     </group>
   )
@@ -164,8 +257,12 @@ function House({ accent }: { accent: string }) {
 
 /* ------------------------------------------------------------ big tree */
 
-function BigTree({ accent }: { accent: string }) {
+const LEAVES = 7
+
+function BigTree({ id, accent }: { id: string; accent: string }) {
+  const fxr = usePlaceFx(id, "tree")
   const crown = useRef<THREE.Group>(null)
+  const leaves = useRef<(THREE.Mesh | null)[]>([])
   const m = useMats(
     () => ({ bark: matte(PALETTE.bark, 0.8), leaf: plastic(PALETTE.leaf, { clearcoat: 0.2, roughness: 0.6 }), light: plastic(PALETTE.leafLight, { clearcoat: 0.2, roughness: 0.6 }), fruit: plastic(accent, { clearcoat: 1, roughness: 0.25 }) }),
     accent
@@ -178,11 +275,34 @@ function BigTree({ accent }: { accent: string }) {
       }),
     []
   )
-  useFrame((s) => {
+  const leafStart = useMemo(
+    () =>
+      Array.from({ length: LEAVES }, (_, i) => {
+        const a = (i / LEAVES) * Math.PI * 2 + 0.4
+        return [Math.sin(a) * 1.4, 2.6 + (i % 3) * 0.35, Math.cos(a) * 1.4] as [number, number, number]
+      }),
+    []
+  )
+  useFrame(() => {
+    const fx = fxr.current
+    const t = fx.time
     if (crown.current) {
-      const t = s.clock.elapsedTime
-      crown.current.rotation.z = Math.sin(t * 0.8) * 0.02
+      // Breathes at rest, sways a little more with you nearby, shakes in the beat.
+      const sway = 0.02 + fx.a * 0.02
+      crown.current.rotation.z = Math.sin(t * 0.8) * sway + shake(fx.t, t)
+      crown.current.rotation.x = shake(fx.t, t + 0.37) * 0.6
       crown.current.scale.setScalar(1 + Math.sin(t * 1.3) * 0.012)
+    }
+    for (let i = 0; i < LEAVES; i++) {
+      const leaf = leaves.current[i]
+      if (!leaf) continue
+      const f = leafFall(fx.beating ? Math.min(1, fx.t * 1.15 - i * 0.03) : 0, i)
+      leaf.visible = f.fade > 0.01
+      if (!leaf.visible) continue
+      const [x, y, z] = leafStart[i]
+      leaf.position.set(x + f.x, y + f.y, z + f.x * 0.5)
+      leaf.rotation.set(f.spin, f.spin * 0.7, 0)
+      leaf.scale.setScalar(f.fade)
     }
   })
   return (
@@ -206,20 +326,31 @@ function BigTree({ accent }: { accent: string }) {
           </mesh>
         ))}
       </group>
+      {leafStart.map((_, i) => (
+        <mesh key={`l${i}`} ref={(el) => void (leaves.current[i] = el)} visible={false} material={i % 2 ? m.light : m.leaf}>
+          <sphereGeometry args={[0.16, 8, 6]} />
+        </mesh>
+      ))}
     </group>
   )
 }
 
 /* ------------------------------------------------------------ cactus */
 
-function Cactus({ accent }: { accent: string }) {
+function Cactus({ id, accent }: { id: string; accent: string }) {
+  const fxr = usePlaceFx(id, "cactus")
   const flower = useRef<THREE.Group>(null)
   const m = useMats(
     () => ({ body: plastic("#4fae55", { clearcoat: 0.35, roughness: 0.5 }), sand: matte("#f2b47c", 0.95), bloom: plastic(accent, { clearcoat: 1 }), core: plastic("#ffe27a") }),
     accent
   )
-  useFrame((s) => {
-    if (flower.current) flower.current.rotation.y = s.clock.elapsedTime * 0.6
+  useFrame(() => {
+    const fx = fxr.current
+    if (flower.current) {
+      // Opens when you come near, pops and twirls in the beat.
+      flower.current.rotation.y += fx.dt * (0.6 + hump(fx.t) * 9)
+      flower.current.scale.setScalar(bloomScale(fx.a, fx.t))
+    }
   })
   return (
     <group>
@@ -262,14 +393,19 @@ function Cactus({ accent }: { accent: string }) {
 
 /* ------------------------------------------------------------ windmill */
 
-function Windmill({ accent }: { accent: string }) {
+function Windmill({ id, accent }: { id: string; accent: string }) {
+  const fxr = usePlaceFx(id, "windmill")
   const rotor = useRef<THREE.Group>(null)
   const m = useMats(
     () => ({ frame: plastic("#f4f0e6"), blade: plastic(accent), hub: plastic("#3d4b63"), base: matte("#c9b89c") }),
     accent
   )
-  useFrame((_, dt) => {
-    if (rotor.current) rotor.current.rotation.z += dt * 1.1
+  const spin = useRef(1.1)
+  useFrame(() => {
+    const fx = fxr.current
+    // Eased, so the rotor winds up and runs down instead of jumping speeds.
+    spin.current += (rotorSpeed(fx.a, fx.t) - spin.current) * Math.min(1, fx.dt * 4)
+    if (rotor.current) rotor.current.rotation.z += fx.dt * spin.current
   })
   return (
     <group>
@@ -316,8 +452,11 @@ function Windmill({ accent }: { accent: string }) {
 
 /* ------------------------------------------------------------ lighthouse */
 
-function Lighthouse({ accent }: { accent: string }) {
+function Lighthouse({ id, accent }: { id: string; accent: string }) {
+  const fxr = usePlaceFx(id, "lighthouse")
   const beam = useRef<THREE.Group>(null)
+  const beamMesh = useRef<THREE.Mesh>(null)
+  const lamp = useRef<THREE.Mesh>(null)
   const m = useMats(
     () => ({
       white: plastic("#fbfaf6"),
@@ -329,8 +468,12 @@ function Lighthouse({ accent }: { accent: string }) {
     }),
     accent
   )
-  useFrame((_, dt) => {
-    if (beam.current) beam.current.rotation.y += dt * 0.8
+  useFrame(() => {
+    const fx = fxr.current
+    const p = beamPower(fx.a, fx.t)
+    if (beam.current) beam.current.rotation.y += fx.dt * p.speed
+    if (beamMesh.current) (beamMesh.current.material as THREE.MeshBasicMaterial).opacity = p.opacity
+    if (lamp.current) (lamp.current.material as THREE.MeshPhysicalMaterial).emissiveIntensity = p.lamp
   })
   const bands = [0, 1, 2, 3]
   return (
@@ -350,7 +493,7 @@ function Lighthouse({ accent }: { accent: string }) {
       <mesh position-y={5.85} material={m.cap}>
         <cylinderGeometry args={[0.95, 0.85, 0.18, 28]} />
       </mesh>
-      <mesh position-y={6.4} material={m.glass}>
+      <mesh ref={lamp} position-y={6.4} material={m.glass}>
         <cylinderGeometry args={[0.55, 0.55, 0.9, 20]} />
       </mesh>
       <mesh position-y={7.15} material={m.cap} castShadow>
@@ -360,7 +503,7 @@ function Lighthouse({ accent }: { accent: string }) {
         <sphereGeometry args={[0.13, 12, 10]} />
       </mesh>
       <group ref={beam} position-y={6.4}>
-        <mesh rotation-z={-Math.PI / 2} position-x={4} material={m.beam}>
+        <mesh ref={beamMesh} rotation-z={-Math.PI / 2} position-x={4} material={m.beam}>
           <coneGeometry args={[1.2, 8, 24, 1, true]} />
         </mesh>
       </group>
@@ -370,22 +513,44 @@ function Lighthouse({ accent }: { accent: string }) {
 
 /* ------------------------------------------------------------ printer */
 
-function Printer() {
-  const paper = useRef<THREE.Mesh>(null)
+const SHEET_H = 0.62
+
+function Printer({ id, accent }: { id: string; accent: string }) {
+  const fxr = usePlaceFx(id, "printer")
+  const sheet = useRef<THREE.Group>(null)
+  const slide = useRef<THREE.Group>(null)
+  const head = useRef<THREE.Group>(null)
   const led = useRef<THREE.MeshStandardMaterial>(null)
-  const m = useMats(() => ({
-    desk: plastic("#c98b5a", { clearcoat: 0.3 }),
-    leg: plastic("#9a6a45"),
-    body: plastic("#eef1f5"),
-    top: plastic("#3d4b63"),
-    paper: new THREE.MeshStandardMaterial({ color: "#ffffff", roughness: 0.9, side: THREE.DoubleSide }),
-    ink: new THREE.MeshBasicMaterial({ color: "#9aa3b2" }),
-  }))
-  useFrame((s) => {
-    const t = s.clock.elapsedTime
-    // The sheet edges out and back like it's mid-print.
-    if (paper.current) paper.current.position.z = 0.55 + (Math.sin(t * 0.9) * 0.5 + 0.5) * 0.18
-    if (led.current) led.current.emissiveIntensity = 1 + Math.sin(t * 5) * 0.8
+  const held = useRef(0)
+  const m = useMats(
+    () => ({
+      desk: plastic("#c98b5a", { clearcoat: 0.3 }),
+      leg: plastic("#9a6a45"),
+      body: plastic("#eef1f5"),
+      top: plastic("#3d4b63"),
+      head: plastic(accent),
+      // A touch of self-light so the sheet reads as bright paper from either side.
+      paper: new THREE.MeshStandardMaterial({ color: "#ffffff", roughness: 0.9, emissive: "#ffffff", emissiveIntensity: 0.35, side: THREE.DoubleSide }),
+      ink: new THREE.MeshBasicMaterial({ color: "#7c8698", side: THREE.DoubleSide }),
+      title: new THREE.MeshBasicMaterial({ color: accent, side: THREE.DoubleSide }),
+    }),
+    accent
+  )
+  useFrame(() => {
+    const fx = fxr.current
+    // A printed sheet stays out while you're here or reading the card, then slides back in.
+    if (fx.started) held.current = 0
+    if (fx.ended) held.current = 1
+    if (!fx.beating && !fx.near && !fx.open) held.current = Math.max(0, held.current - fx.dt * 0.9)
+    const p = printerSheet(fx.a, fx.t, held.current)
+    if (slide.current) slide.current.position.y = (p.out - 1) * SHEET_H
+    if (sheet.current) {
+      sheet.current.rotation.x = -0.22 + p.tip * 2
+      // A small shimmy while it feeds.
+      sheet.current.rotation.z = fx.beating && fx.t < 0.7 ? Math.sin(fx.time * 40) * 0.015 : 0
+    }
+    if (led.current) led.current.emissiveIntensity = 1 + Math.sin(fx.time * p.blink) * 0.8
+    if (head.current) head.current.position.x = Math.sin(fx.time * 7) * 0.32 * Math.max(fx.a, fx.beating ? 1 : 0)
   })
   return (
     <group>
@@ -401,15 +566,31 @@ function Printer() {
         </mesh>
       ))}
       <RoundedBox args={[1.2, 0.5, 0.85]} radius={0.12} smoothness={4} position-y={1.27} material={m.body} castShadow />
-      <RoundedBox args={[1.0, 0.08, 0.55]} radius={0.04} position={[0, 1.53, -0.08]} material={m.top} />
+      <RoundedBox args={[1.0, 0.08, 0.3]} radius={0.04} position={[0, 1.53, -0.2]} material={m.top} />
+      <group ref={head} position={[0, 1.56, 0.12]}>
+        <RoundedBox args={[0.18, 0.08, 0.16]} radius={0.03} material={m.head} />
+      </group>
       <mesh position={[0.45, 1.36, 0.43]}>
         <sphereGeometry args={[0.05, 10, 8]} />
         <meshStandardMaterial ref={led} color="#5be37a" emissive="#5be37a" emissiveIntensity={1.4} />
       </mesh>
-      <group position-y={1.12}>
-        <mesh ref={paper} rotation-x={-Math.PI / 2 + 0.25} position={[0, 0, 0.55]} material={m.paper} castShadow>
-          <planeGeometry args={[0.72, 0.5]} />
-        </mesh>
+      {/* The sheet rises out of the top slot like toast, then tips toward you. */}
+      <group ref={sheet} position={[0, 1.53, -0.02]}>
+        <group ref={slide}>
+          <group position-y={SHEET_H / 2}>
+            <mesh material={m.paper} castShadow>
+              <planeGeometry args={[0.58, SHEET_H]} />
+            </mesh>
+            <mesh position={[-0.06, 0.21, 0.003]} material={m.title}>
+              <planeGeometry args={[0.28, 0.05]} />
+            </mesh>
+            {[0, 1, 2, 3, 4].map((i) => (
+              <mesh key={i} position={[i === 4 ? -0.07 : 0, 0.1 - i * 0.08, 0.003]} material={m.ink}>
+                <planeGeometry args={[i === 4 ? 0.22 : 0.36, 0.022]} />
+              </mesh>
+            ))}
+          </group>
+        </group>
       </group>
     </group>
   )
@@ -417,7 +598,8 @@ function Printer() {
 
 /* ------------------------------------------------------------ pole with a note */
 
-function Pole() {
+function Pole({ id }: { id: string }) {
+  const fxr = usePlaceFx(id, "pole")
   const note = useRef<THREE.Group>(null)
   const m = useMats(() => ({
     wood: matte("#a8774f", 0.85),
@@ -426,11 +608,15 @@ function Pole() {
     nail: plastic("#9aa3b2", { metalness: 0.8, roughness: 0.3 }),
     line: new THREE.MeshBasicMaterial({ color: "#a9b3c4" }),
   }))
-  useFrame((s) => {
+  useFrame(() => {
+    const fx = fxr.current
     if (note.current) {
-      const t = s.clock.elapsedTime
-      note.current.rotation.z = Math.sin(t * 2.1) * 0.05 + Math.sin(t * 3.7) * 0.02
-      note.current.rotation.x = Math.sin(t * 1.6) * 0.06
+      // Flutters at rest; lifts toward you when you're near; peels right up in the beat.
+      const t = fx.time
+      const { tilt, flutter } = noteLift(fx.a, fx.t)
+      note.current.rotation.z = Math.sin(t * 2.1) * flutter + Math.sin(t * 3.7) * flutter * 0.4
+      note.current.rotation.x = tilt + Math.sin(t * 1.6) * flutter * 1.2
+      note.current.scale.setScalar(1 + hump(fx.t) * 0.12)
     }
   })
   return (
@@ -461,15 +647,32 @@ function Pole() {
 
 /* ------------------------------------------------------------ mailbox */
 
-function MailboxModel({ accent }: { accent: string }) {
+function MailboxModel({ id, accent }: { id: string; accent: string }) {
+  const fxr = usePlaceFx(id, "mailbox")
   const flag = useRef<THREE.Group>(null)
-  const m = useMats(() => ({ post: matte("#a8774f", 0.85), box: plastic(accent), flag: plastic("#e8433a"), dark: plastic("#2f3d55") }), accent)
-  useFrame((s) => {
-    if (flag.current) {
-      const near = worldStore.get().near === "contact"
-      const target = near ? 0 : -Math.PI / 2
-      flag.current.rotation.z += (target - flag.current.rotation.z) * 0.12
-      void s
+  const lid = useRef<THREE.Group>(null)
+  const letter = useRef<THREE.Group>(null)
+  const m = useMats(
+    () => ({
+      post: matte("#a8774f", 0.85),
+      box: plastic(accent),
+      flag: plastic("#e8433a"),
+      dark: plastic("#2f3d55"),
+      hole: matte("#16202f", 1),
+      paper: matte("#fffdf3", 0.9),
+      stamp: plastic(accent),
+    }),
+    accent
+  )
+  useFrame(() => {
+    const fx = fxr.current
+    if (flag.current) flag.current.rotation.z = -Math.PI / 2 + easeOutBack(fx.a, 2.2) * (Math.PI / 2)
+    if (lid.current) lid.current.rotation.x = lidAngle(fx.t)
+    if (letter.current) {
+      const h = letterHop(fx.t)
+      letter.current.visible = fx.beating && h.show
+      letter.current.position.y = h.y
+      letter.current.rotation.y = h.spin
     }
   })
   return (
@@ -479,9 +682,23 @@ function MailboxModel({ accent }: { accent: string }) {
       </mesh>
       <group position-y={1.42}>
         <RoundedBox args={[0.6, 0.5, 0.95]} radius={0.22} smoothness={5} material={m.box} castShadow />
-        <mesh position={[0, 0, 0.48]} material={m.dark}>
-          <circleGeometry args={[0.2, 24]} />
+        <mesh position={[0, 0, 0.476]} material={m.hole}>
+          <circleGeometry args={[0.19, 24]} />
         </mesh>
+        {/* The round lid is hinged at its bottom edge and drops open toward you. */}
+        <group ref={lid} position={[0, -0.2, 0.48]}>
+          <mesh position-y={0.2} material={m.dark}>
+            <circleGeometry args={[0.2, 24]} />
+          </mesh>
+        </group>
+        <group ref={letter} visible={false}>
+          <mesh material={m.paper} castShadow>
+            <boxGeometry args={[0.34, 0.03, 0.24]} />
+          </mesh>
+          <mesh position={[0.11, 0.018, -0.06]} material={m.stamp}>
+            <boxGeometry args={[0.07, 0.01, 0.07]} />
+          </mesh>
+        </group>
         <group ref={flag} position={[0.32, 0.05, -0.25]} rotation-z={-Math.PI / 2}>
           <mesh position-y={0.22} material={m.flag}>
             <boxGeometry args={[0.04, 0.45, 0.06]} />

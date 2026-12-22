@@ -151,7 +151,7 @@ function CameraRig({ places }: { places: Place[] }) {
     const ease = 1 - Math.pow(1 - intro, 3)
     const { open, near } = worldStore.get()
     zoom.current += (clampZoom(world.zoom) - zoom.current) * damp(8, dt)
-    const lean = (open ? 0.8 : 1) * zoom.current
+    const lean = (open || world.pendingOpen ? 0.8 : 1) * zoom.current
     const back = (portrait ? 15 : 13.5) * lean * (1 + (1 - ease) * 1.1)
     const up = (portrait ? 11.5 : 8) * lean * (1 + (1 - ease) * 1.6)
     const [x, z] = world.pos
