@@ -64,9 +64,8 @@ This table is the only place that holds status: `running`, `next`, `waiting`, `d
 | 1b | next | [build](../roles/build.md) | [31](31-paper-website.md) **The website, cut from paper** | nothing. It can start now | F18. What employers read looks like the island, and the old 3D background is gone |
 | 2 | waiting | [build](../roles/build.md) | [20](20-load-speed.md) The world starts faster | 1a: size and looks are measured by a script. 1b: the old website 3D is gone | F7. Later features have a budget to stay inside |
 | 3 | waiting | [build](../roles/build.md) | [26](26-rewind-lever.md) part A: the island in named parts, the map pinned | 1a: pictures prove the split changed nothing | A new building is one new file, and adding it moves nothing else |
-| 4a | waiting | [build](../roles/build.md) | [21](21-arcade.md) parts A and B: the arcade, with tic-tac-toe if its commit is agreed | 3 | F8 and F11, and the frame that 6b and 8a reuse |
+| 4a | waiting | [build](../roles/build.md) | [21](21-arcade.md) parts A and B: the arcade, with tic-tac-toe in it | 3 | F8 and F11, and the frame that 6b and 8a reuse |
 | 4b | waiting | [build](../roles/build.md) | [26](26-rewind-lever.md) part B: the history from git, and photos | 3 | Facts and photos for every stop, checked against git |
-| 4c | waiting | [build](../roles/build.md) | Tic-tac-toe into the arcade, only if 4a had to open without it | 4a, and the game is merged | F8 |
 | 5 | waiting | [director](../roles/director.md) | First look, rows 0 to 4 | 4a and 4b are merged | Fresh eyes on the foundations. First bets |
 | 6a | waiting | [build](../roles/build.md) | [26](26-rewind-lever.md) part C: the lever | 4b | F9 |
 | 6b | waiting | [build](../roles/build.md) | [27](27-playable-projects.md) The Todo API you can play with | 4a | F10 |
@@ -82,7 +81,7 @@ This table is the only place that holds status: `running`, `next`, `waiting`, `d
 
 Row 10 can run in any earlier gap once the answers are in. It runs alone, because it shares files with 1b and 6b.
 
-**Two at once.** Rows with the same number and a different letter may run side by side (4c is the exception: it follows 4a). They were cut so that they share no source files:
+**Two at once.** Rows with the same number and a different letter may run side by side. They were cut so that they share no source files:
 
 | Pair | The first one owns | The second one owns |
 | --- | --- | --- |
