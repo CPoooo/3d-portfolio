@@ -11,6 +11,7 @@ import { approachPoint } from "@/lib/walk"
 import { buildPlaces, type Place } from "@/lib/world"
 import { WorldLabels } from "@/components/world/labels"
 import { arrive, walkTo, world, worldStore } from "@/components/world/store"
+import { Minimap } from "./minimap"
 import { ModeLink } from "./mode-link"
 import { PlaceCard } from "./place-card"
 import { PlacesRail } from "./places-rail"
@@ -118,6 +119,7 @@ export function PlayPage() {
         <>
           <Hint visible={snap.landed && !snap.moved} coarse={coarse} />
           <TouchStick enabled={coarse && snap.landed && !open} />
+          {snap.landed && <Minimap places={places} onPick={pick} hidden={!!open} />}
           <main
             id="main"
             className="pointer-events-none absolute inset-x-0 bottom-0 z-30 flex flex-col items-center gap-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
@@ -156,7 +158,7 @@ function Hint({ visible, coarse }: { visible: boolean; coarse: boolean }) {
   return (
     <div
       aria-live="polite"
-      className={`pointer-events-none absolute inset-x-0 top-[calc(max(0.75rem,env(safe-area-inset-top))+4.25rem)] z-30 flex justify-center px-4 transition-all duration-500 ${visible ? "translate-y-0 opacity-100" : "-translate-y-2 opacity-0"}`}
+      className={`pointer-events-none absolute inset-x-0 top-[calc(max(0.75rem,env(safe-area-inset-top))+10rem)] z-30 flex justify-center sm:top-[calc(max(0.75rem,env(safe-area-inset-top))+4.25rem)] px-4 transition-all duration-500 ${visible ? "translate-y-0 opacity-100" : "-translate-y-2 opacity-0"}`}
     >
       <p className="flex items-center gap-2 rounded-full bg-white px-4 py-2.5 text-sm font-medium whitespace-nowrap shadow-[0_8px_24px_-12px_rgb(20_40_80/0.5)] backdrop-blur-xl">
         <Icon className="size-4 shrink-0 text-[oklch(0.62_0.17_250)]" />
