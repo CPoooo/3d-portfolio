@@ -3,7 +3,7 @@
 import { useRef } from "react"
 import { Fan, House, Lighthouse, Mailbox, Printer, Shrub, StickyNote, TreeDeciduous, type LucideIcon } from "lucide-react"
 
-import type { Landmark, Place } from "@/lib/world"
+import { placeName, type Landmark, type Place } from "@/lib/world"
 import { cn } from "@/lib/utils"
 
 export const LANDMARK_ICON: Record<Landmark, LucideIcon> = {
@@ -79,7 +79,7 @@ export function PlacesRail({
                 <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-[color-mix(in_oklch,var(--p)_22%,white)] text-[color-mix(in_oklch,var(--p)_70%,black)]">
                   <Icon className="size-[18px]" strokeWidth={2.25} />
                 </span>
-                {p.kind === "about" ? "About me" : p.title}
+                {placeName(p)}
               </button>
             </li>
           )

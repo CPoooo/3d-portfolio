@@ -8,7 +8,7 @@ import { ArrowRight, Hand, MousePointerClick } from "lucide-react"
 import { site } from "@/content/site"
 import { resolveMode, type Mode } from "@/lib/mode"
 import { approachPoint } from "@/lib/walk"
-import { buildPlaces, type Place } from "@/lib/world"
+import { buildPlaces, placeName, type Place } from "@/lib/world"
 import { WorldLabels } from "@/components/world/labels"
 import { arrive, walkTo, world, worldStore } from "@/components/world/store"
 import { Minimap } from "./minimap"
@@ -135,7 +135,7 @@ export function PlayPage() {
                 <span className="grid size-10 shrink-0 place-items-center rounded-full bg-[var(--p)] text-white">
                   <ArrowRight className="size-5" />
                 </span>
-                <span className="truncate">Open {near.kind === "about" ? "About me" : near.title}</span>
+                <span className="truncate">Open {placeName(near)}</span>
                 <kbd className="ml-1 hidden rounded-md bg-black/5 px-1.5 py-0.5 font-mono text-[11px] font-medium text-black/50 sm:inline">
                   E
                 </kbd>
@@ -158,6 +158,7 @@ function Hint({ visible, coarse }: { visible: boolean; coarse: boolean }) {
   return (
     <div
       aria-live="polite"
+      data-testid="hint"
       className={`pointer-events-none absolute inset-x-0 top-[calc(max(0.75rem,env(safe-area-inset-top))+10rem)] z-30 flex justify-center sm:top-[calc(max(0.75rem,env(safe-area-inset-top))+4.25rem)] px-4 transition-all duration-500 ${visible ? "translate-y-0 opacity-100" : "-translate-y-2 opacity-0"}`}
     >
       <p className="flex items-center gap-2 rounded-full bg-white px-4 py-2.5 text-sm font-medium whitespace-nowrap shadow-[0_8px_24px_-12px_rgb(20_40_80/0.5)] backdrop-blur-xl">

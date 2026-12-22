@@ -223,6 +223,11 @@ const round = (n: number) => Math.round(n * 100) / 100
 
 const SOCIAL_LABEL: Record<string, string> = { github: "GitHub", linkedin: "LinkedIn", x: "X" }
 
+/** A place's name in buttons, labels and lists: the about note reads "About me", everything else its title. */
+export function placeName(p: Pick<Place, "kind" | "title">) {
+  return p.kind === "about" ? "About me" : p.title
+}
+
 /** Short label for the card's top line. */
 export function placeKindLabel(p: Place) {
   switch (p.kind) {

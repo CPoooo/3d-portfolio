@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest"
 import { experience } from "@/content/experience"
 import { projects } from "@/content/projects"
 import { site } from "@/content/site"
-import { biomeAt, buildPlaces, ISLAND_RADIUS, LANDMARK_BIOME, PROJECT_LANDMARKS } from "@/lib/world"
+import { biomeAt, buildPlaces, ISLAND_RADIUS, LANDMARK_BIOME, placeName, PROJECT_LANDMARKS } from "@/lib/world"
 
 const places = buildPlaces()
 
@@ -81,5 +81,13 @@ describe("buildPlaces", () => {
 
   it("points every place at the same content on the website", () => {
     for (const p of places) expect(p.lameHref).toMatch(/^\/(#|projects\/)/)
+  })
+})
+
+describe("placeName", () => {
+  it("calls the note on the pole About me and everything else by its title", () => {
+    expect(placeName({ kind: "about", title: "Cameron Pool" })).toBe("About me")
+    expect(placeName({ kind: "project", title: "Rabbit Holes" })).toBe("Rabbit Holes")
+    expect(placeName({ kind: "resume", title: "Résumé" })).toBe("Résumé")
   })
 })
