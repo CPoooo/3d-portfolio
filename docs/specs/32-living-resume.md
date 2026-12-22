@@ -23,6 +23,7 @@ Cameron: "every time I update my résumé and automatically that is the new one 
 - it is really a PDF, of one or two pages, between 20 KB and 1 MB
 - it contains his name, his email address and his current employer, all read from `src/content`
 - **it has no blanks left to fill in:** nothing in square brackets, and no `TODO`, `XX` or `N users`. A draft with blanks is the most likely mistake, and the worst one for a recruiter to open
+- **its experience section says nothing about his work beyond D32.** Compare the section with the one on the site: any new line there stops the job, and he decides
 - it has no phone number or street address that the PDF on the site doesn't already have
 - at least a third of its words match the current one, so an empty or wrong Doc can't get through
 
@@ -41,7 +42,7 @@ Cameron: "every time I update my résumé and automatically that is the new one 
 
 ## Needs Cameron, once
 
-1. ~~Finish the Doc.~~ Done on Dec 22: the Doc named in D30 is finished, and its PDF is on the site.
+1. Say which Doc the site follows. D32 allows nothing about his work beyond the employer's name and RAG, so the Doc must be a version that keeps to that. The PDF on the site today does.
 2. In that Doc: **Share**, **General access**, **Anyone with the link**, **Viewer**.
 3. On GitHub, in this repo: **Settings**, **Secrets and variables**, **Actions**, **New repository secret**. The name is `RESUME_DOC_ID`. The value is the long part of the Doc's address between `/d/` and `/edit`.
 
