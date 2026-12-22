@@ -16,8 +16,6 @@ const HISS: Record<Tool, { type: BiquadFilterType; pitch: number; q: number; lev
 /** Five notes that sound fine in any order, because plants bloom when they like. */
 const NOTES = [392, 440, 523.25, 587.33, 659.25, 783.99]
 
-export type Sound = ReturnType<typeof createSound>
-
 export function createSound() {
   let on = false
   let audio: AudioContext | null = null

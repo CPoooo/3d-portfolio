@@ -65,7 +65,7 @@ button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
   .tools { order: -1; grid-template-columns: 1fr 1fr; align-content: space-evenly; }
   .acts { grid-template-columns: 1fr; align-content: space-evenly; }
 }
-@container (max-width: 359px) {
+@container (max-width: 419px) {
   .tools button { font-size: 12px; }
 }
 .still * { transition: none !important; }

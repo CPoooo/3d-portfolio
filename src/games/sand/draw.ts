@@ -58,7 +58,7 @@ const alphaOf = (id: number) => (id === GLASS ? 120 : id === STEAM || id === STE
 /** Flames and steam are light, so they cast no shadow. */
 const isLight = (id: number) => id >= FLAME && id < GLASS
 
-export const rgb = (hex: string) => [1, 3, 5].map((n) => parseInt(hex.slice(n, n + 2), 16)) as [number, number, number]
+const rgb = (hex: string) => [1, 3, 5].map((n) => parseInt(hex.slice(n, n + 2), 16)) as [number, number, number]
 /** One pixel the way a canvas stores it on every phone and computer we care about (little-endian). */
 const pack = ([r, g, b]: number[], alpha: number) => ((alpha << 24) | (b << 16) | (g << 8) | r) >>> 0
 const towards = (from: number[], to: number, amount: number) => from.map((c) => Math.round(c + (to - c) * amount))
