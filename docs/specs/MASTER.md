@@ -56,25 +56,25 @@ Not in Version 1: more islands and fast travel, the boat and fishing, a kart rac
 
 Goal (D25): finish Version 1 on Dec 22 and leave no nightly builds behind. The main chat starts the next row that is ready with: "Follow the prompt in this row, for this item."
 
-This table is the only place that holds status: `running`, `next`, `waiting`, `done` with its commit, or `dropped` with a reason. The session that finishes a row updates its own status and marks the next row.
+This table is the only place that holds status: `running`, `next`, `waiting`, `done` with its commit, or `dropped` with a reason. **Prepared on a branch** means the parts that need nothing else were started early, in new files only, and not merged. The session for that row starts by rebasing that branch on main, checks it against the spec like any other work, and connects it. "Must be true first" still holds before it merges. The history branch has no parts in it, because row 3 writes those. The session that finishes a row updates its own status and marks the next row.
 
 | # | Status | Role | Item | Must be true first | True after |
 | --- | --- | --- | --- | --- | --- |
 | 0 | running | build | [07](07-character-and-camera.md), [17](17-touch-joystick.md) Camera and controls | | F6. The framing everything else is judged in is settled |
 | 1a | next | [build](../roles/build.md) | [25](25-safety-net.md) Safety net | 0 is on main | GitHub is green on all three kinds of device. Damage to behaviour, looks or size is caught before a visitor sees it |
-| 1b | next | [build](../roles/build.md) | [31](31-paper-website.md) **The website, cut from paper** | nothing. It can start now | F18. What employers read looks like the island, and the old 3D background is gone |
+| 1b | running | [build](../roles/build.md) | [31](31-paper-website.md) **The website, cut from paper** | nothing. It can start now | F18. What employers read looks like the island, and the old 3D background is gone |
 | 2a | waiting | [build](../roles/build.md) | [20](20-load-speed.md) The world starts faster | 1a: size and looks are measured by a script. 1b: the old website 3D is gone | F7. Later features have a budget to stay inside |
 | 2b | waiting | [build](../roles/build.md) | [32](32-living-resume.md) A résumé that keeps itself current | 1a | F19, once Cameron has done its three steps |
 | 3 | waiting | [build](../roles/build.md) | [26](26-rewind-lever.md) part A: the island in named parts, the map pinned | 1a: pictures prove the split changed nothing | A new building is one new file, and adding it moves nothing else |
 | 4a | waiting | [build](../roles/build.md) | [21](21-arcade.md) parts A and B: the arcade, with tic-tac-toe in it | 3 | F8 and F11, and the frame that 6b and 8a reuse |
-| 4b | waiting | [build](../roles/build.md) | [26](26-rewind-lever.md) part B: the history from git, and photos | 3 | Facts and photos for every stop, checked against git |
+| 4b | waiting, prepared on `build/26b-history` | [build](../roles/build.md) | [26](26-rewind-lever.md) part B: the history from git, and photos | 3 | Facts and photos for every stop, checked against git |
 | 5 | waiting | [director](../roles/director.md) | First look, rows 0 to 4 | 4a and 4b are merged | Fresh eyes on the foundations. First bets |
 | 6a | waiting | [build](../roles/build.md) | [26](26-rewind-lever.md) part C: the lever | 4b | F9 |
-| 6b | waiting | [build](../roles/build.md) | [27](27-playable-projects.md) The Todo API you can play with | 4a | F10 |
+| 6b | waiting, prepared on `build/27-playable-todo-api` | [build](../roles/build.md) | [27](27-playable-projects.md) The Todo API you can play with | 4a | F10 |
 | 7 | waiting | [caretaker](../roles/caretaker.md) | Whatever rows 0 to 6 left untidy | 6a and 6b are merged | Same behaviour, simpler code. The first real entry for the gardener |
 | 8a | waiting | [build](../roles/build.md) | [21](21-arcade.md) part C: Undead Horizon inside the arcade | 7 | F11 at its best |
 | 8b | waiting | [build](../roles/build.md) | [30](30-gardener.md) The gardener | 7: there is a real entry to show | F16 |
-| 9 | waiting | [build](../roles/build.md) | [09](09-sound.md) Sound | 8a and 8b are merged, so everything that makes a sound exists | F12 |
+| 9 | waiting, prepared on `build/09-sound` | [build](../roles/build.md) | [09](09-sound.md) Sound | 8a and 8b are merged, so everything that makes a sound exists | F12 |
 | 10 | waiting | [build](../roles/build.md) | [28](28-true-words.md) True words | 1b is on main | F13, and Cameron's line on the pole |
 | 11 | waiting | [director](../roles/director.md) | Second look, with everything in | 9 | The whole is judged by someone who didn't build it |
 | 12 | waiting | [security](../roles/security.md) | The audit before Version 1 | 11 | Known exposure, fixed or listed |
