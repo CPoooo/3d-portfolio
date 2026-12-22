@@ -4,6 +4,7 @@
  * only to the few fields it shows (who you're standing next to, which card is open).
  * No three.js imports, so DOM components can use it cheaply.
  */
+import type { ArrivalStage } from "@/lib/arrival"
 import type { Vec2 } from "@/lib/walk"
 
 type Snapshot = {
@@ -13,10 +14,12 @@ type Snapshot = {
   landed: boolean
   /** The big map covers the world, so the scene stops rendering while it's open. */
   mapOpen: boolean
+  /** How far the world has loaded, for the arrival screen (spec 11). */
+  stage: ArrivalStage
 }
 
 const listeners = new Set<() => void>()
-let snapshot: Snapshot = { near: null, open: null, moved: false, landed: false, mapOpen: false }
+let snapshot: Snapshot = { near: null, open: null, moved: false, landed: false, mapOpen: false, stage: "page" }
 
 export const world = {
   /** Character position on the ground. */
@@ -62,6 +65,7 @@ export const worldStore = {
   markMoved: () => set({ moved: true }),
   markLanded: () => set({ landed: true }),
   setMapOpen: (mapOpen: boolean) => set({ mapOpen }),
+  setStage: (stage: ArrivalStage) => set({ stage }),
 }
 
 /**

@@ -6,6 +6,13 @@ const places = buildPlaces()
 const label = placeName
 
 test("the Play link opens the world and remembers the choice", async ({ page }) => {
+  await page.addInitScript(() => {
+    // Only on the first load, so the choice the link stores can be checked afterwards.
+    if (!sessionStorage.getItem("seeded")) {
+      sessionStorage.setItem("seeded", "1")
+      localStorage.setItem("cp-mode", "lame")
+    }
+  })
   await page.goto("/")
   await page.getByRole("link", { name: /^Play:/ }).click()
   await expect(page).toHaveURL(/\/play$/)
@@ -57,7 +64,10 @@ test("the résumé printer links the real PDF", async ({ page }, info) => {
 })
 
 test("website mode is always one obvious tap away and is remembered", async ({ page }) => {
+  test.slow()
   await page.goto("/play")
+  // While the world loads, the arrival screen has its own way out (arrival.spec.ts); this checks the one that stays.
+  await expect(page.getByTestId("arrival")).toHaveCount(0, { timeout: 60_000 })
   await page.getByRole("link", { name: /website mode/i }).click()
   await expect(page).toHaveURL(/\/$/)
   expect(await page.evaluate(() => localStorage.getItem("cp-mode"))).toBe("lame")

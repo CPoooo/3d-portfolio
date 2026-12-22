@@ -7,6 +7,7 @@ import { SmoothScroll } from "@/components/site/smooth-scroll"
 import { SceneBackground } from "@/components/three/scene-background"
 import { SceneDirector } from "@/components/three/scene-director"
 import { site } from "@/content/site"
+import { arrivalScript } from "@/lib/arrival"
 import { socialLinks } from "@/lib/links"
 import "./globals.css"
 
@@ -57,7 +58,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} ${instrumentSerif.variable} antialiased`}
+      suppressHydrationWarning
     >
+      <head>
+        {/* Spec 11: send a first-time player from "/" to the world before anything paints. */}
+        <script dangerouslySetInnerHTML={{ __html: arrivalScript() }} />
+      </head>
       <body id="top" className="grain min-h-svh">
         <script
           type="application/ld+json"

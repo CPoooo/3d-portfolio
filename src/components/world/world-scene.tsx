@@ -41,6 +41,7 @@ export default function WorldScene({ places }: { places: Place[] }) {
         flipflops={3}
       />
       <PauseWhenHidden />
+      <Warmup />
       <World places={places} touch={touch} />
     </Canvas>
   )
@@ -218,6 +219,29 @@ function ZoomInput() {
       el.removeEventListener("wheel", wheel)
     }
   }, [el])
+  return null
+}
+
+/**
+ * Spec 11: tell the arrival screen how far we are. The engine has arrived once
+ * this mounts; then compile every shader up front (behind the arrival screen,
+ * not on the explorer's first steps) and call it ready after a real frame.
+ */
+function Warmup() {
+  const { gl, scene, camera } = useThree()
+  useEffect(() => {
+    worldStore.setStage("engine")
+    let frame = 0
+    // Let the browser paint the progress bar before the compile blocks the thread.
+    const start = requestAnimationFrame(() => {
+      gl.compile(scene, camera)
+      frame = requestAnimationFrame(() => worldStore.setStage("ready"))
+    })
+    return () => {
+      cancelAnimationFrame(start)
+      cancelAnimationFrame(frame)
+    }
+  }, [gl, scene, camera])
   return null
 }
 

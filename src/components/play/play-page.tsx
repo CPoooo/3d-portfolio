@@ -11,6 +11,7 @@ import { approachPoint } from "@/lib/walk"
 import { buildPlaces, placeName, type Place } from "@/lib/world"
 import { WorldLabels } from "@/components/world/labels"
 import { arrive, walkTo, world, worldStore } from "@/components/world/store"
+import { Arrival } from "./arrival"
 import { Minimap } from "./minimap"
 import { ModeLink } from "./mode-link"
 import { PlaceCard } from "./place-card"
@@ -147,6 +148,8 @@ export function PlayPage() {
       ) : (
         <StillWorld onPick={pick} ready={mode !== null} />
       )}
+
+      {mode !== "lame" && !sceneFailed && <Arrival stage={snap.stage} />}
 
       <PlaceCard place={open} onClose={() => worldStore.open(null)} />
     </div>
