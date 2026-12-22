@@ -7,3 +7,7 @@ This version has breaking changes — APIs, conventions, and file structure may 
 This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
 
 <!-- END:nextjs-agent-rules -->
+
+## Working on this site
+
+Every session has a role: build, director, caretaker or security. Follow its prompt in `docs/roles/`. The plan is `docs/specs/MASTER.md`, and what must never break is in `docs/RULES.md`.

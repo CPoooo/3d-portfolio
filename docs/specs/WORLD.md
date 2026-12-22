@@ -4,11 +4,7 @@
 
 This file is the world's design language. Like Lisp, it starts with a few small primitives and grows by naming new forms built from old ones. Specs and code are written in these words, so a later session can say `(place house :breathe :door-swing)` and everyone knows what that means.
 
-**The ritual (every session, no exceptions):**
-
-1. **Add** at least one new form, or sharpen one so it does more.
-2. **Polish** one existing form: better motion, material, sound or feel, and say what changed.
-3. **Cut** one thing that isn't earning its place. Move it to the Graveyard with one line on why.
+**How it grows.** A build session records the forms it added, changed or removed. A director session tends the language itself: it adds a form, polishes one, and cuts one into the Graveyard with a line on why (`docs/roles/director.md`).
 
 Then keep `MASTER.md` and the sub-specs in step. Status tags: `live` (shipped and on screen), `spec` (written, not built), `idea` (worth trying).
 
@@ -144,17 +140,9 @@ Landmarks are handed to projects in order: house, cactus, tree, windmill, lighth
 (sound printer (whirr))                       ; spec 09
 ```
 
-## 9 · Ideas waiting their turn
+## 9 · Ideas
 
-- `(place arcade :cabinets (flyer kart invaders))`: a bright building whose cabinets each start one original mini game (spec 21).
-- `(dock :boat :sail free :fish)`: a jetty on the coast; step into the boat to sail round the island or fish (spec 22).
-- Day cycle tied to the visitor's local time (morning light at 8 a.m., golden hour at 6 p.m.).
-- Weather: a soft rain shower that drifts across the island now and then.
-- A hidden arcade cabinet that runs the real Tic-Tac-Toe minimax (spec 14).
-- `(wind :gust visible)`: once in a while a gust you can *see* crosses the meadow, a bright ripple travelling through the grass ahead of a few blown petals. The wind clock already exists; the gust just needs a moving front.
-- `(trail :next-unvisited)`: after you close a card, a line of soft glowing stones lights up the path to the nearest place you haven't opened yet, then fades. A gentle "go here next" that never blocks anything. Needs a `visited` set in the store (session-only, no storage).
-- `(beat :sound)`: spec 09 gives each beat its own synth sound by name (printer whirr, door creak, letter flap, leaf rustle).
-- `(sky :weather-by-hour)`: the sun disc and palette shift with the visitor's own clock, so a 6 p.m. visit is golden hour.
+They live in [`../BACKLOG.md`](../BACKLOG.md). A form with the tag `idea` above may be used by a spec, and then becomes `spec`.
 
 ## 10 · Graveyard
 

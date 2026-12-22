@@ -8,8 +8,11 @@ const label = placeName
 /** The map appears once the explorer has landed; a software GPU takes a while to play the drop. */
 const LANDED = { timeout: 40_000 }
 
-/** Sandboxes with a software GPU (PW_CHROMIUM_PATH) render the 1440px world at about 1 fps; clicks there time out. */
-const softwareDesktop = (name: string) => name === "desktop" && !!process.env.PW_CHROMIUM_PATH
+/**
+ * With no graphics card (our sandboxes, and GitHub's machines) the 1440px world draws about once a second,
+ * and clicks on the map time out. Spec 25 gives tests a clock to step and removes this.
+ */
+const softwareDesktop = (name: string) => name === "desktop" && !!(process.env.PW_CHROMIUM_PATH || process.env.CI)
 
 /** Spec 18. */
 test.describe("minimap", () => {

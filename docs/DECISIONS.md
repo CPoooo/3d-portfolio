@@ -1,0 +1,48 @@
+# Decisions
+
+What was decided, when, and in whose words. Newest first. Nothing here is a to-do: the work lives in [`specs/MASTER.md`](specs/MASTER.md).
+
+Rules for this file: quote Cameron exactly when his words are the source (a "…" marks a cut). A later line beats an earlier one. Never delete a line; strike it through and point to the one that replaced it. A session may add what Cameron decided. It may not add its own ideas as decisions.
+
+## Now in force
+
+| # | Date | Decision | Source |
+| --- | --- | --- | --- |
+| D27 | Dec 22 | After Version 1, one automatic run stays, and visitors can see that it happened. | "some thing that runs automatically that it's somehow cool, and is noticed the fact that it did run automatically" |
+| D26 | Dec 22 | Four kinds of session, in balance: build, director (finds and removes), caretaker, security. Checks run on every push and on the live site. | "Use a well-thought-out balance of all of these" and "Not afraid to remove the slow or weird or wrong abstracted!" |
+| D25 | Dec 22 | Finish Version 1 today if it can be done, with no nightly builds left over. | "I just want to see if we can somehow get it done today" |
+| D24 | Dec 22 | Build all of Version 1 now, sessions back to back in the background.  | "Run them all now today … I want you to complete the entirety of it." |
+| D23 | Dec 22 | The rewind lever, projects you can play and Cameron's own games in the arcade are approved. Read from "complete the entirety of it", said after he was shown all three, not from a yes to each one. | same message |
+| D22 | Dec 22 | Kart racer, fishing and blog island wait until after Version 1. | same reading as D23 |
+| D21 | Dec 22 | Tic-tac-toe is rebuilt, bigger and with settings, and is playable in the arcade. | "We should make the tic-tac-toe playable as well … it's a minimax algorithm, but we need to have it have settings" |
+| D20 | Dec 22 | Specs give direction first, so tests confirm a design that was thought through, with no regressions. | "actually having … an arrow of direction to know where to go, so your test succeed because you want them to without regression as well" |
+| D19 | Dec 22 | The live address is https://3d-portfolio-beta-lemon.vercel.app. | Cameron's message |
+| D18 | Dec 22 | Joystick on the right by default, can be flipped to the left. The other hand turns the camera. | "having the camera just be the other hand if you're just not touching the joystick, it'll use the camera" |
+| D17 | Dec 22 | Camera: attached to the character, pulled back a bit, pinch to zoom out. | "a little not floaty. I want it attached on the character well. I want it back a little bit from where it's at now. You should be able to zoom out via pinching" |
+| D16 | Dec 22 | One main island that holds almost everything. Smaller themed islands with fast travel come after Version 1, and the boat after that. | "Several but one main island" and "probably leave the extra islands out" |
+| D15 | Dec 22 | The arcade is the first big build. | "Arcade" |
+| D14 | Dec 22 | Visitors land straight in the world, behind an instant loading screen with honest funny lines and quick links. | "Can you instantaneously drop them into the 3-D world and give them like a loading spinner" |
+| D13 | Dec 22 | No Rust/WASM rewrite of the site. Load time is download and scene set-up, not computing. | "Yeah, I don't think so either." |
+| D12 | Dec 22 | The look stays. Polish builds on it, nobody restyles it. | "the current look and feel of it is actually beautiful" |
+| D11 | Dec 22 | Games are original, or Cameron's own. Never a copy of a real game's name, art, characters, levels or music. | agreed in session 5 |
+| D10 | Dec 22 | A minimap in play mode. | "I do not like the fact that there's no like mini map" |
+| D9 | Dec 22 | Engineering standard: typed pure logic apart from rendering, one source of truth, measured budgets, no dead code. | "whatever anthropic would do, we need to do here … make sure to be using foundational principles" |
+| D8 | Dec 22 | `WORLD.md` is the growing design language: add, polish and cut. | "a dedicated markdown file that is specifically like Lisp in charge of making the language bigger every day … but also removing what's not necessary" |
+| D7 | Dec 22 | Website mode is stupid simple and always one obvious tap away: a paragraph, the résumé, then project after project. | "there should be a blatantly obvious, hey, please take me back to website mode" |
+| D6 | Dec 22 | The concept: a polished 3D world with simple places that hold the work, a résumé printer, and an about note on a pole. | "simple location likes a houses or a tree or cactus … make it look polished like Wii sports style" |
+| D5 | Dec 22 | Nothing personal about Cameron in the world. No baseball theme. | "Do not add any customizations about me at all in there please." |
+| D4 | Dec 22 | Personal copy at a bare minimum everywhere. | "Make that minimum please" |
+| D3 | Dec 22 | Checked work goes live without asking. | "just go live" |
+| D2 | Dec 22 | Gorgeous on iPhone, Android, tablet and desktop. | "there should not be an ugly view of us ever" |
+| D1 | Dec 22 | Every word is true. | "no made up facts" |
+
+## Tensions to watch
+
+- **D5 against the rewind lever.** The history includes the rejected ballpark, which is baseball. It appears only as a photo of a past version, on the lever's stop for that commit, never as part of the world.
+- **D5 against a line about Cameron.** One true line on the about note was proposed on Dec 22. It reverses part of D5, so it needs his yes to the exact words and the place. See [spec 28](specs/28-true-words.md).
+
+## Replaced
+
+- ~~A Mario-style map with levels on a path~~, then ~~a search for a concept nobody has done~~, then ~~"Night Game", the ballpark~~. All replaced by D6 on Dec 22.
+- ~~The touch joystick jumps to wherever you touch~~ (spec 17, session 4). Replaced by D18.
+- ~~Dropping sand on the page and a sand sandbox~~: asked for on Dec 22 before the world existed. Not cancelled. Parked for after Version 1.

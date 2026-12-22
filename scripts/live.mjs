@@ -14,7 +14,9 @@ const pick = (source, pattern, what) => {
   if (!found) throw new Error(`Couldn't read ${what} from src/content`)
   return found
 }
-const base = (process.argv[2] ?? pick(siteSource, /url:[^\n]*"(https:[^"]+)"/, "the live address")).replace(/\/$/, "")
+/** What the pages must say about themselves, wherever they're served from. */
+const live = pick(siteSource, /url:[^\n]*"(https:[^"]+)"/, "the live address").replace(/\/$/, "")
+const base = (process.argv[2] ?? live).replace(/\/$/, "")
 const resume = pick(siteSource, /resume: "([^"]+)"/, "the résumé path")
 const titles = [...projectsSource.matchAll(/^    title: "([^"]+)"/gm)].map((m) => m[1])
 if (!titles.length) throw new Error("Couldn't read project titles from src/content")
@@ -31,14 +33,14 @@ const home = await get("/")
 const html = await home.text()
 expect(home.status === 200, "/ answers 200")
 for (const title of titles) expect(html.includes(title), `/ shows ${title} without JavaScript`)
-expect(html.includes(`property="og:url" content="${base}`), "link previews point at the live address")
+expect(html.includes(`property="og:url" content="${live}`), "link previews point at the live address")
 
 const sitemap = await (await get("/sitemap.xml")).text()
 const urls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1])
 expect(urls.length > titles.length, `the sitemap lists ${urls.length} pages`)
-expect(urls.every((u) => u.startsWith(base)), "every sitemap page is on the live address")
+expect(urls.every((u) => u.startsWith(live)), "every sitemap page is on the live address")
 
-for (const path of ["/play", resume, ...urls.map((u) => u.slice(base.length)).filter(Boolean)]) {
+for (const path of ["/play", resume, ...urls.map((u) => new URL(u).pathname).filter((p) => p !== "/")]) {
   const res = await get(path)
   expect(res.status === 200, `${path} answers 200`)
 }
