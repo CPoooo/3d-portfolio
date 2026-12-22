@@ -10,7 +10,7 @@ import * as THREE from "three"
 
 import { approachPoint, clampToIsland, FOOTPRINT, type Vec2 } from "@/lib/walk"
 import { ISLAND_RADIUS, WALK_RADIUS, type Place } from "@/lib/world"
-import { tapAllowed, walkToPoint, world } from "./store"
+import { now, tapAllowed, walkToPoint, world } from "./store"
 import { FINISH, LIGHT } from "./palette"
 import { beachAt, biomeWeights, heightAt, PALETTE, rng, SEA_LEVEL, shoreRadius, type Pad } from "./terrain"
 import { blobTexture, breathe, sway, wind } from "./wind"
@@ -96,12 +96,12 @@ function useTap() {
   const down = useRef<{ x: number; y: number; t: number } | null>(null)
   return {
     onPointerDown: (e: ThreeEvent<PointerEvent>) => {
-      down.current = { x: e.clientX, y: e.clientY, t: performance.now() }
+      down.current = { x: e.clientX, y: e.clientY, t: now() }
     },
     onPointerUp: (e: ThreeEvent<PointerEvent>) => {
       const d = down.current
       down.current = null
-      if (!d || Math.hypot(e.clientX - d.x, e.clientY - d.y) > 12 || performance.now() - d.t > 600) return
+      if (!d || Math.hypot(e.clientX - d.x, e.clientY - d.y) > 12 || now() - d.t > 600) return
       if (!tapAllowed()) return
       e.stopPropagation()
       walkToPoint(clampToIsland([e.point.x, e.point.z], WALK_RADIUS))

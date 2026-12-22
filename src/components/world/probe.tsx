@@ -1,0 +1,111 @@
+"use client"
+
+import { useEffect, useRef } from "react"
+import { advance, useFrame, useThree } from "@react-three/fiber"
+
+import type { ArrivalStage } from "@/lib/arrival"
+import { approachPoint, clampToIsland, type Obstacle, type Vec2 } from "@/lib/walk"
+import { WALK_RADIUS, type Place } from "@/lib/world"
+import { footprints } from "./blockers"
+import { setClock, walkTo, walkToPoint, world, worldStore } from "./store"
+
+/** What a test sees and does through `window.__world` (spec 25). Reads are copies, never the live objects. */
+export type Probe = {
+  /** Advance the world by this many seconds in 1/60 s steps. Draws only the last step, and only if asked. */
+  step(seconds: number, draw?: boolean): void
+  read(): {
+    pos: Vec2
+    heading: number
+    speed: number
+    near: string | null
+    open: string | null
+    landed: boolean
+    stage: ArrivalStage
+    camera: { yaw: number; pitch: number; distance: number }
+  }
+  /** The same path a tap on the ground takes. */
+  walkTo(target: Vec2): void
+  /** The same path a tap on the place takes. */
+  openPlace(id: string): void
+  /** Everything the explorer walks around. */
+  obstacles(): Obstacle[]
+  /** What the last drawn step cost. */
+  draws(): { calls: number; triangles: number }
+}
+
+declare global {
+  interface Window {
+    __world?: Probe
+  }
+}
+
+const STEP = 1 / 60
+
+/**
+ * Hands the world's clock to a test. It loads only at /play?probe=1, where the
+ * canvas starts with its own loop off (world-scene.tsx), so nothing here costs
+ * a visitor anything and every step the world takes is one the test asked for.
+ */
+export default function WorldProbe({ places }: { places: Place[] }) {
+  const get = useThree((s) => s.get)
+  const drawing = useRef(false)
+
+  // A callback with a priority takes over drawing, so steps that don't draw cost nothing.
+  useFrame(({ gl, scene, camera }) => {
+    if (!drawing.current) return
+    // Counted by hand: three.js can draw in several passes, and by itself reports only the last one.
+    gl.info.autoReset = false
+    gl.info.reset()
+    gl.render(scene, camera)
+  }, 1)
+
+  useEffect(() => {
+    const { clock } = get()
+    setClock(() => clock.elapsedTime * 1000)
+
+    window.__world = {
+      step(seconds, draw = false) {
+        const steps = Math.round(seconds / STEP)
+        for (let i = 1; i <= steps; i++) {
+          drawing.current = draw && i === steps
+          // From the clock's own time, not 0: the first step would otherwise go backwards and fling the explorer away.
+          advance(clock.elapsedTime + STEP, false)
+        }
+        drawing.current = false
+      },
+      read() {
+        const { near, open, landed, stage } = worldStore.get()
+        const { x, y, z } = get().camera.position
+        const [dx, dz] = [x - world.pos[0], z - world.pos[1]]
+        const distance = Math.hypot(dx, y, dz)
+        return {
+          pos: [...world.pos],
+          heading: world.heading,
+          speed: world.speed,
+          near,
+          open,
+          landed,
+          stage,
+          camera: { yaw: Math.atan2(dx, dz), pitch: Math.asin(y / distance), distance },
+        }
+      },
+      walkTo: (target) => walkToPoint(clampToIsland(target, WALK_RADIUS)),
+      openPlace(id) {
+        const place = places.find((p) => p.id === id)
+        if (!place) throw new Error(`No place called ${id}`)
+        walkTo(id, approachPoint(place.position, place.landmark, world.pos))
+      },
+      obstacles: () => footprints(places).concat(world.props).map((o) => ({ position: [...o.position], radius: o.radius })),
+      draws() {
+        const { calls, triangles } = get().gl.info.render
+        return { calls, triangles }
+      },
+    }
+    return () => {
+      delete window.__world
+      setClock()
+    }
+  }, [get, places])
+
+  return null
+}
