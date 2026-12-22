@@ -1,7 +1,7 @@
 import type { Experience } from "./types"
 
 /**
- * Most recent first: employer, titles, dates and one line. Keep it this short (D32).
+ * Most recent first: employer, titles, dates, one line and the tools. Keep it this short (D32).
  */
 export const experience: Experience[] = [
   {
@@ -16,5 +16,20 @@ export const experience: Experience[] = [
       { role: "Software Engineer", date: "Aug 2026" },
     ],
     summary: "Retrieval-augmented generation (RAG).",
+    stack: [
+      "TypeScript",
+      "Next.js",
+      "React",
+      "Vue",
+      "Express",
+      "Python",
+      "FastAPI",
+      "Flask",
+      "Neo4j",
+      "PostgreSQL",
+      "MCP",
+      "Ollama",
+      "Docker",
+    ],
   },
 ]
