@@ -12,3 +12,21 @@ export const PRESETS: { label: string; draft: Draft }[] = [
 export function pathOf(draft: Draft): string {
   return draft.method === "POST" ? "/todos" : `/todos/${draft.id}`
 }
+
+/**
+ * Phones turn a typed " into a curly one, which JSON doesn't allow. Straighten them only when that
+ * makes a broken body whole, so curly quotes inside a title stay as they are.
+ */
+export function straightQuotes(body: string): string {
+  const straight = body.replace(/[“”„]/g, '"')
+  return !parses(body) && parses(straight) ? straight : body
+}
+
+function parses(text: string): boolean {
+  try {
+    JSON.parse(text)
+    return true
+  } catch {
+    return false
+  }
+}

@@ -1,9 +1,7 @@
-"use client"
-
-import { useId, useRef, useState, type ChangeEvent, type FormEvent, type KeyboardEvent } from "react"
+import { useId, useRef, useState, type FormEvent, type KeyboardEvent } from "react"
 
 import { handle, initialState, YOU, type ApiResult, type ApiState } from "./api"
-import { pathOf, PRESETS, type Draft } from "./presets"
+import { pathOf, PRESETS, straightQuotes, type Draft } from "./presets"
 import { CREATE_SIGN, litRules, UPDATE_SIGN, type Piece } from "./sign"
 import { Clouds, Road } from "./road"
 
@@ -16,7 +14,8 @@ export function Panel() {
   const top = useRef<HTMLDivElement>(null)
   const bodyLabel = useId()
 
-  function send(next: Draft) {
+  function send(asTyped: Draft) {
+    const next = { ...asTyped, body: straightQuotes(asTyped.body) }
     const path = pathOf(next)
     const result = handle(api, { method: next.method, path, body: next.body, at: new Date().toISOString() })
     setDraft(next)
@@ -38,27 +37,13 @@ export function Panel() {
     }
   }
 
-  function onBody(event: ChangeEvent<HTMLTextAreaElement>) {
-    const box = event.target
-    // Phones turn a typed " into a curly one, which JSON doesn't allow. Same length, so the caret can stay.
-    const body = box.value.replace(/[“”„]/g, '"')
-    if (body !== box.value) {
-      const caret = box.selectionStart
-      box.value = body
-      box.setSelectionRange(caret, caret)
-    }
-    setDraft({ ...draft, body })
-  }
-
-  const method = sent?.method ?? draft.method
-
   return (
     <div className="page">
       <div className="stage" ref={top}>
         <div className="sky">
           <Clouds />
-          <Sign name="CreateTodoPayload" about="the rules for a new todo" pieces={CREATE_SIGN} up={method === "POST"} sent={sent} />
-          <Sign name="UpdateTodoPayload" about="the rules for a change" pieces={UPDATE_SIGN} up={method === "PATCH"} sent={sent} />
+          <Sign name="CreateTodoPayload" about="the rules for a new todo" pieces={CREATE_SIGN} method="POST" up={draft.method} sent={sent} />
+          <Sign name="UpdateTodoPayload" about="the rules for a change" pieces={UPDATE_SIGN} method="PATCH" up={draft.method} sent={sent} />
         </div>
         <Road run={sent?.run ?? 0} stage={sent?.result.stage} status={sent?.result.status} />
         <div className="verdict" role="status">
@@ -68,6 +53,8 @@ export function Panel() {
                 {sent.result.status} {STATUS_TEXT[sent.result.status]}.
               </b>{" "}
               {EXPLAIN[sent.result.stage]}
+              {/* The sign shows which rule. A screen reader hears it. */}
+              <span className="heard">{sent.result.issues.map((issue) => ` ${where(issue)}: ${issue.message}.`)}</span>
             </p>
           ) : (
             <p>Nothing sent yet. Pick a request and watch it fly.</p>
@@ -85,10 +72,18 @@ export function Panel() {
               </button>
             ))}
           </div>
+        </section>
 
+        <section className="reply" aria-labelledby={`${bodyLabel}-reply`}>
+          <h3 id={`${bodyLabel}-reply`}>The answer</h3>
+          {sent ? <Answer key={sent.run} sent={sent} /> : <p className="quiet">It shows up here, exactly as the API sends it.</p>}
+        </section>
+
+        <section className="own" aria-labelledby={`${bodyLabel}-own`}>
+          <h3 id={`${bodyLabel}-own`}>Write your own</h3>
           <form onSubmit={submit}>
             <fieldset>
-              <legend>Or write your own</legend>
+              <legend className="heard">Method and address</legend>
               <label className="route">
                 <input
                   type="radio"
@@ -130,7 +125,7 @@ export function Panel() {
               rows={2}
               maxLength={2000}
               value={draft.body}
-              onChange={onBody}
+              onChange={(e) => setDraft({ ...draft, body: e.target.value })}
               onKeyDown={onBodyKey}
               spellCheck={false}
               autoComplete="off"
@@ -141,11 +136,6 @@ export function Panel() {
               Send it
             </button>
           </form>
-        </section>
-
-        <section className="reply" aria-labelledby={`${bodyLabel}-reply`}>
-          <h3 id={`${bodyLabel}-reply`}>The answer</h3>
-          {sent ? <Answer key={sent.run} sent={sent} /> : <p className="quiet">It shows up here, exactly as the API sends it.</p>}
         </section>
 
         <section className="store" aria-labelledby={`${bodyLabel}-store`}>
@@ -175,10 +165,18 @@ export function Panel() {
 }
 
 /** Both signs are always there, one hidden, so the taller one sets the height and the buttons never move. */
-function Sign(props: { name: string; about: string; pieces: Piece[]; up: boolean; sent: Sent | null }) {
-  const lit = litRules(props.up && props.sent ? props.sent.result.issues : [])
+function Sign(props: {
+  name: string
+  about: string
+  pieces: Piece[]
+  method: Draft["method"]
+  up: Draft["method"]
+  sent: Sent | null
+}) {
+  const up = props.up === props.method
+  const lit = litRules(props.sent?.method === props.method ? props.sent.result.issues : [])
   return (
-    <div className="sign" data-up={props.up || undefined} aria-hidden={!props.up}>
+    <div className="sign" data-up={up || undefined} aria-hidden={!up}>
       <p>
         <code>{props.name}</code> {props.about}
       </p>
@@ -220,7 +218,7 @@ function Answer({ sent }: { sent: Sent }) {
           <ul className="issues">
             {issues.map((issue, i) => (
               <li key={i}>
-                <code>{issue.path.join(".") || "body"}</code> {issue.message}
+                <code>{where(issue)}</code> {issue.message}
               </li>
             ))}
           </ul>
@@ -228,6 +226,11 @@ function Answer({ sent }: { sent: Sent }) {
       )}
     </div>
   )
+}
+
+/** The field an issue is about, or the body as a whole. */
+function where(issue: ApiResult["issues"][number]): string {
+  return issue.path.join(".") || "body"
 }
 
 const STATUS_TEXT: Record<number, string> = {
@@ -239,11 +242,11 @@ const STATUS_TEXT: Record<number, string> = {
 }
 
 const EXPLAIN: Record<ApiResult["stage"], string> = {
-  json: "That isn't JSON, so the rules never ran.",
+  json: "Not a JSON object or list, so the rules never ran.",
   route: "The API has no such address.",
   id: "The id isn't a number, so the rules never ran.",
   rules: "Bounced. The rule that stopped it is lit up.",
-  database: "The database can't store an id that big.",
+  database: "Past the rules, but the database refuses it.",
   lookup: "Past the rules, but you have no such todo.",
-  done: "Through the gate and into the list.",
+  done: "Through the gate, and it's in the list.",
 }

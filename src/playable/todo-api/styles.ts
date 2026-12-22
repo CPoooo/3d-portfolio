@@ -40,6 +40,8 @@ button, input, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; touch-action: manipulation; }
 :focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
 
+.heard { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
 /* The gate */
 .stage { border-radius: var(--round); overflow: hidden; background: ${C.skyHorizon}; }
 .sky { position: relative; display: grid; align-items: end; padding: 10px 6px 0; }
@@ -106,9 +108,8 @@ mark { background: var(--no); color: #fff; border-radius: 4px; padding: 1px 3px;
   flex: 1 0 auto; min-height: 44px; padding: 0 14px; border-radius: 12px;
   background: var(--paper); border: 2px solid var(--edge); font-weight: 600; font-size: 15px;
 }
-form { margin-top: 14px; }
+form { margin-top: 8px; }
 fieldset { border: 0; padding: 0; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-legend { padding: 0 0 6px; font-weight: 700; font-size: 15px; }
 .route { position: relative; display: block; cursor: pointer; }
 .route input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
 .route span {
@@ -122,7 +123,7 @@ legend { padding: 0 0 6px; font-weight: 700; font-size: 15px; }
 .body-label { display: block; margin-top: 10px; font-size: 14px; font-weight: 700; }
 textarea { display: block; width: 100%; min-height: 64px; margin-top: 4px; padding: 10px 12px; resize: vertical; }
 .send {
-  width: 100%; min-height: 48px; margin-top: 10px; border: 0; border-radius: 12px;
+  width: 100%; min-height: 48px; margin-top: 10px; border: 2px solid transparent; border-radius: 12px;
   background: var(--blue); color: #fff; font-weight: 700; font-size: 17px;
 }
 .reply, .store { background: var(--paper); border-radius: var(--round); padding: 14px 16px; min-width: 0; }
@@ -146,14 +147,19 @@ textarea { display: block; width: 100%; min-height: 64px; margin-top: 4px; paddi
 
 @container (min-width: 760px) {
   .page { padding: 20px 24px 28px; }
-  .columns { grid-template-columns: 1fr 1fr; gap: 20px; }
-  .ask { grid-row: span 2; }
+  .columns { grid-template: "ask reply" auto "own reply" auto "own store" 1fr / 1fr 1fr; gap: 16px 20px; align-items: start; }
+  .ask { grid-area: ask; } .reply { grid-area: reply; } .own { grid-area: own; } .store { grid-area: store; }
   .sky { padding-top: 14px; }
   .sign { width: 100%; max-width: 760px; margin: 0 auto; }
   .sign pre { font-size: 14px; padding: 8px 10px; }
-  .store { order: -1; }
-  .ask { order: -2; }
   .verdict { min-height: 0; text-align: center; font-size: 16px; }
+}
+@container (min-width: 1000px) {
+  .columns { grid-template: "ask reply store" auto "own reply store" 1fr / 1.1fr 1.2fr 0.8fr; }
+}
+@media (forced-colors: active) {
+  .route input:checked + span { border: 4px solid Highlight; }
+  mark { outline: 2px solid Highlight; }
 }
 @media (hover: hover) {
   .presets button:hover { border-color: var(--blue); }

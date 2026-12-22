@@ -109,6 +109,7 @@ export function handle(state: ApiState, req: ApiRequest): ApiResult {
   if (req.path === "/todos" && req.method === "POST") {
     const payload = CreateTodoPayload.safeParse(json.value)
     if (!payload.success) return refuse(payload.error)
+    if (!storable(payload.data.title)) return answer("database", 500, { error: "Internal server error" })
     const todo: Todo = {
       id: state.nextId,
       userId: YOU,
@@ -148,8 +149,14 @@ export function handle(state: ApiState, req: ApiRequest): ApiResult {
     const todos = state.todos.filter((t) => t !== found)
     return answer("done", 200, { message: "Todo deleted successfully" }, { ...state, todos })
   }
+  if (!storable(changes.title)) return answer("database", 500, { error: "Internal server error" })
   const todo: Todo = { ...found, ...changes, updatedAt: req.at }
   return answer("done", 200, { todo }, { ...state, todos: state.todos.map((t) => (t === found ? todo : t)) })
+}
+
+/** Postgres text can hold anything but the zero character, which JSON can spell as \u0000. */
+function storable(title = ""): boolean {
+  return !title.includes("\0")
 }
 
 /** What `express.json()` does with a body: empty means `{}`, and only an object or a list is accepted. */

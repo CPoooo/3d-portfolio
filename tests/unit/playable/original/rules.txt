@@ -1,3 +1,6 @@
+// CPoooo/typesafe-todo-api at 9dc6d80f3a67af6d8fa5d8c47dcd6b8150ca1df1
+// src/handlers/todoHandlers.ts lines 7 to 16, src/handlers/authHandlers.ts lines 9 to 18
+
 const CreateTodoPayload = z.object({
   title: z.string().trim().min(1),
 });

@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest"
 import { projects } from "@/content/projects"
 import { getPlayable } from "@/playable/registry"
 import { handle, initialState, type ApiRequest } from "@/playable/todo-api/api"
-import { pathOf, PRESETS } from "@/playable/todo-api/presets"
+import { pathOf, PRESETS, straightQuotes } from "@/playable/todo-api/presets"
 import { CREATE_SIGN, litRules, UPDATE_SIGN, type Piece } from "@/playable/todo-api/sign"
 import source from "@/playable/todo-api/SOURCE.json"
 import answers from "./original/answers.json"
@@ -24,6 +24,7 @@ describe("the copied rules", () => {
 
   it("name the commit they came from", () => {
     expect(source.commit).toMatch(/^[0-9a-f]{40}$/)
+    expect(original.split("\n")[0]).toBe(`// ${source.repo} at ${source.commit}`)
   })
 
   it.each(copied)("%s matches the original word for word", (name) => {
@@ -65,6 +66,21 @@ describe("answers", () => {
   it("answers an id the database column can't hold the way the handler's catch does", () => {
     const req: ApiRequest = { method: "PATCH", path: "/todos/9e9", body: '{"completed":true}', at }
     expect(handle(initialState(), req)).toMatchObject({ stage: "database", status: 500, body: { error: "Internal server error" } })
+  })
+})
+
+it.each(["POST /todos", "PATCH /todos/1"])("%s: a character Postgres can't store is the handler's 500", (route) => {
+  const [method, path] = route.split(" ") as [ApiRequest["method"], string]
+  const result = handle(initialState(), { method, path, body: '{"title":"a\\u0000b"}', at })
+  expect(result).toMatchObject({ stage: "database", status: 500, state: initialState() })
+})
+
+describe("curly quotes", () => {
+  it("are straightened when a phone put them round the JSON", () => {
+    expect(straightQuotes("{ “title”: “Curly” }")).toBe('{ "title": "Curly" }')
+  })
+  it.each(['{ "title": "Read “Dune” tonight" }', "{ “title”: ", '{ "title": 1 }'])("leave %s alone", (body) => {
+    expect(straightQuotes(body)).toBe(body)
   })
 })
 
