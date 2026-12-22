@@ -91,3 +91,43 @@ Why: it is personal without any "about me" copy, it shows engineering (the physi
 ### Needs Cameron
 - Look at `/play` on your iPhone and say what feels off first. The test browser here can't show real frame rate or Safari.
 - The world puts five projects at five landmarks in content order (house, cactus, tree, windmill, lighthouse). If you'd rather pick which project lives where, tell me the pairs.
+
+## 2026-12-22 · Session 3 · Art pass and character feel
+
+**Theme:** make the world look and move like a finished game (specs 06 and 07, first pass of each).
+
+### Shipped
+- **Camera.** Low third-person framing instead of a map view, so the horizon, sea and sky are in shot. It eases toward the place you're walking to, leans in for an open card, and zooms with pinch (phones) or the wheel (desktop), clamped.
+- **Light and colour.** `palette.ts` now holds every colour, surface finish and the light rig. Neutral tone mapping keeps the toy colours saturated. The sun sits front right with longer shadows, plus a cool rim light from behind.
+- **Sky.** Three-stop gradient with a round sun disc and halo; eight big flat-bottomed clouds with a cool shaded belly.
+- **Coast.** The surf is built along the actual waterline at 192 points, with a lapping foam lip and bands rolling in.
+- **Wind.** One shared wind clock: grass tufts, flowers and palm fronds bend in it (vertex shader, no CPU cost), tree canopies breathe.
+- **Contact shadows.** Soft blob shadows under every tree, palm, cactus, rock, mesa and landmark, in one instanced draw.
+- **Mesas.** Smooth columns with layered rock bands and a pale cap, replacing flat-shaded cylinders. Far islands moved out and hazed toward the horizon.
+- **The explorer.** Eases into and out of walks, coasts to a stop after the keys are released, stretches when setting off, squashes when stopping, kicks up dust at each step (red dust on the mesa), looks around and hops after 3 s idle, and waves when a card opens.
+- **Labels** no longer slide under the top bar or the places rail on phones.
+- **Tests.** 12 new unit tests for the feel curves (`tests/unit/feel.test.ts`); 43 in total.
+
+### Before / after
+- Before: a steep, map-like view where the island filled the screen and the sky was hidden; flat cylinders for mesas; no movement in the scenery; the explorer started and stopped instantly.
+- After: at 1440x900 the explorer stands on the plaza with the meadow left, red mesas right, and the sea and sky across the top. At 390px the same, with labels clear of the header. Walking to the résumé printer and opening its card works on Android and desktop.
+
+### Verification
+- `npm run lint`, `npm run build`, `npm test` (43): pass.
+- `npm run test:e2e` on `android` and `desktop`: 21 passed, 3 skipped (the same two walking tests skip on desktop here as in session 2, plus the phone-only check).
+- WebKit (`iphone`) still can't install in this sandbox (tried `npx playwright install webkit` again: download failure). Screenshots at iPhone 13 size were taken in Chromium.
+- Not measured: real-phone frame rate. The new effects are cheap by design (shader-only wind, one instanced shadow draw, 10 dust puffs), but this needs a real device.
+
+### Reverted or adjusted
+- Contact shadows started too dark and too wide (they looked like dark discs on the grass); softened the gradient, dropped opacity to 0.26 and shrank them under landmarks.
+- The first lower camera still looked down too steeply; raised the aim point and pushed it further ahead.
+
+### Next, ranked by impact
+1. Spec 08: place interactions (printer prints on arrival, door swings, note lifts).
+2. Spec 16 then 11: website mode as "paragraph, résumé, project after project", then landing in the world by default.
+3. Finish spec 07: footprints on sand, keep tall props from blocking the camera.
+4. Spec 09: synthesized sound, muted by default.
+5. Spec 10: loading moment and quality tiers.
+
+### Needs Cameron
+- Open `/play` on your iPhone and say what feels off first. Safari can't run in this sandbox, so a real phone is the only check on frame rate and feel.

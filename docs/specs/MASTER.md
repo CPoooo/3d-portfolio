@@ -34,12 +34,14 @@ What that means here:
 ```
 src/content/*              facts (unchanged source of truth)
 src/lib/world.ts           content -> places with landmark, position, card content (pure, unit tested)
-src/lib/walk.ts            movement, collisions, proximity, input (pure, unit tested)
+src/lib/walk.ts            movement, collisions, proximity, input, feel curves (pure, unit tested)
 src/lib/mode.ts            Play/Lame preference and default rules (pure, unit tested)
 src/app/play/              the world route
 src/components/play/       DOM: places rail, place card, proximity prompt, mode toggle
 src/components/world/      R3F scene: island, sky, water, landmarks, character, camera (lazy, client only)
 src/components/world/store.ts  tiny store shared by DOM and scene (no three.js imports)
+src/components/world/palette.ts colours, finishes and the light rig (no three.js imports)
+src/components/world/wind.ts   shared wind clock, sway/breathe shader patches, blob shadow texture
 tests/unit/                Vitest
 tests/e2e/                 Playwright (iPhone 13 WebKit, Pixel 7 Chromium, desktop Chromium)
 ```
@@ -65,8 +67,8 @@ tests/e2e/                 Playwright (iPhone 13 WebKit, Pixel 7 Chromium, deskt
 | 03 | [Play/Lame mode and the /play shell](03-mode-and-play-shell.md) | done |
 | 04 | [Lame mode mobile polish](04-lame-mobile-polish.md) | done |
 | 05 | [World stage 1: island, landmarks, character, tap to walk](05-world-stage-1.md) | done |
-| 06 | [Art pass: lighting, materials, water, foliage, clouds](06-art-pass.md) | todo |
-| 07 | [Character feel and camera](07-character-and-camera.md) | todo |
+| 06 | [Art pass: lighting, materials, water, foliage, clouds](06-art-pass.md) | in progress (first pass live) |
+| 07 | [Character feel and camera](07-character-and-camera.md) | in progress (most live) |
 | 08 | [Place interactions: printer prints, note flutters, doors open](08-place-interactions.md) | todo |
 | 09 | [Sound design, muted by default](09-sound.md) | todo |
 | 10 | [Loading experience and adaptive quality](10-loading-and-quality.md) | todo |
@@ -87,14 +89,14 @@ tests/e2e/                 Playwright (iPhone 13 WebKit, Pixel 7 Chromium, deskt
 
 ## Next session starts here
 
-Session 2 (Dec 22, 2026) shipped stage 1 of the world on `/play`: an island with a meadow, a red mesa and a coast, eight landmarks (about pole, résumé printer, mailbox, and one per project), an original astronaut-style explorer that drops in from the sky, tap/click/WASD walking with steering around props, place cards, a places rail and an always-visible website-mode button. `/` is unchanged.
+Session 3 (Dec 22, 2026) shipped the first art pass and most of the character feel, live on `/play`: a low game camera with sky and horizon in shot, neutral tone mapping, a front-right sun with a rim light, a sun disc and big flat-bottomed clouds, surf built along the real coastline, grass and flowers swaying in one wind, breathing canopies, soft contact shadows under everything, layered mesas, hazy far islands, and an explorer that eases in and out of walks, kicks up dust, fidgets when idle and waves when a card opens. Pinch and wheel zoom. Labels no longer slide under the top bar or the rail.
 
 Do these, in order:
 
 1. Read this file, `WORLD.md` and the newest entry in `docs/polish-log.md`. `npm ci && npm test && npm run build`.
-2. **Spec 06, the art pass**, is next and is the biggest visible win. Write `src/components/world/palette.ts` first (pull the colours out of `terrain.ts` and the landmark materials), then: shoreline foam that hugs the actual coastline shape, wind-swayed grass tufts (vertex shader), a sun disc and fewer, bigger clouds, wet-sand band, blob AO under every prop. Compare screenshots at 390px and 1440px against `docs/polish-log.md`'s session 2 notes.
-3. Then **spec 07** (character feel: accel/decel, squash on stop, dust puffs, idle look-around, camera framing the place you're walking to). Put the curves in `src/lib/walk.ts` with unit tests.
-4. Write **spec 16, website mode**: `/` becomes "a paragraph, the résumé, then project after project", server-rendered. Then **spec 11**: send first-time visitors to the world, keep website mode one tap away, and keep crawlers on the HTML.
-5. Keep the `WORLD.md` ritual: add one form, polish one, cut one.
-6. Known gaps: labels can overlap the top bar on phones when a place is far up the screen (hide labels within ~70px of the header); the plaza looks a little empty; nothing in the world plays sound yet.
-7. Testing notes: Playwright's WebKit and Chromium downloads are blocked in this cloud sandbox (`PLAYWRIGHT_DOWNLOAD_HOST` points nowhere). Chromium comes from the `@sparticuz/chromium` npm package installed outside the repo: `npm i @sparticuz/chromium` in a folder outside the repo (it unpacks to `/tmp/chromium`), then `PW_CHROMIUM_PATH=/tmp/chromium npm run test:e2e -- --project=android --project=desktop`. Its software GPU renders the world at about 1 fps at 1440px, so the two walking tests skip on `desktop` there and run on `android`. Run all three projects, including `iphone` (WebKit), on a normal machine.
+2. **Spec 08, place interactions** (the printer prints a sheet as you arrive, the house door swings open, the note lifts in the wind, the mailbox flag). This is the next biggest "it's a game" moment. Build each as a named motion in `WORLD.md` §4.
+3. **Spec 16 then 11**: `/` becomes website mode ("a paragraph, the résumé, then project after project", server-rendered), then first-time visitors land in the world with website mode one tap away and crawlers kept on HTML.
+4. Finish spec 07: footprints on sand that fade, and keep tall props from blocking the camera (fade them or pull in).
+5. Finish spec 06: compare against a game's marketing screenshot at all three sizes; the plaza still reads a little empty, and the place rings could become proper pads.
+6. Keep the `WORLD.md` ritual: add one form, polish one, cut one.
+7. Testing notes are unchanged from session 2: WebKit can't download here (tried again in session 3, same failure). Chromium: `npm i @sparticuz/chromium` in a folder outside the repo, then `PW_CHROMIUM_PATH=/tmp/chromium npm run test:e2e -- --project=android --project=desktop`. The software GPU runs the world at about 1 fps, so allow ~30 s for the camera to settle before a screenshot.
