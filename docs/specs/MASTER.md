@@ -78,6 +78,7 @@ tests/e2e/                 Playwright (iPhone 13 WebKit, Pixel 7 Chromium, deskt
 | 14 | Easter-egg games playable in the world (e.g. the real Tic-Tac-Toe minimax at a table) | todo, spec not written |
 | 15 | Easter-egg discovery: command menu entries and a secret sequence | todo, spec not written |
 | 16 | [Website mode: a paragraph, the résumé, then project after project](16-website-mode.md) | done |
+| 17 | [Touch joystick for phones](17-touch-joystick.md) | done (needs a real iPhone check) |
 
 ## Arrival and website mode (Cameron, Dec 22, 2026)
 
@@ -92,11 +93,12 @@ tests/e2e/                 Playwright (iPhone 13 WebKit, Pixel 7 Chromium, deskt
 Session 4 (Dec 22, 2026) shipped two things, live on main:
 
 - **Spec 08, place interactions.** Every place notices the explorer (`attention`) and plays a short arrival beat before its card opens (`src/lib/beats.ts`, store `arrive`/`skipBeat`/`openIfDue`). The printer prints a sheet up out of its slot and tips it toward you, the house door swings open on a warm room, the note lifts, the mailbox drops its lid and a letter hops out, the tree drops leaves, the cactus bud opens, the windmill winds up, the lighthouse flashes. A tap during the beat opens the card at once.
+- **Spec 17, touch joystick.** Phones get a floating thumbstick: it rests bottom-right, jumps under your thumb when you drag anywhere on the world, slides flat, and the edge runs (`src/lib/joystick.ts`, `src/components/play/touch-stick.tsx`). Taps on places and pinch-zoom still work.
 - **Spec 16, website mode.** `/` is now: name, role, one paragraph (from `site.ts`), Résumé (PDF), Play the world; then the résumé; then every project in content order with Live, Code, Write-up; then contact. The old hero, snapshot, showcase, gallery, stack and about sections were deleted.
 
 Do these, in order:
 
-1. Read this file, `WORLD.md` and the newest entry in `docs/polish-log.md`. `npm ci && npm test && npm run build`.
+1. Read this file, `WORLD.md` and the newest entry in `docs/polish-log.md`. `npm ci && npm test && npm run build`. Session 5 is a live review with Cameron on his phone and owns the "Vision, from Cameron" section; follow whatever it records there over the list below. The new briefs at the end of PROMPT.md (MINIMAP, ENGINEERING STANDARD) apply.
 2. **Spec 11, land in the world.** Now that `/` is the simple website, write spec 11 and build it: a first-time visitor who can play goes straight to the world, with website mode one tap away; crawlers, reduced motion, no WebGL and a stored "lame" choice stay on `/`. Decide before paint (an inline script in the layout, or a cookie read in middleware), never a flash of the website first. Keep `/` server-rendered for link previews.
 3. **Spec 09, sound** (muted by default, one tap to unmute): synthesize the beat sounds named in `WORLD.md` §8 and §9 (`(beat :sound)`), plus footsteps by surface and a soft ambience. WebAudio only, no files.
 4. Finish spec 07: footprints on sand that fade; fade tall props (trees, the lighthouse) that come between the camera and the explorer.
