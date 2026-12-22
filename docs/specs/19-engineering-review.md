@@ -27,6 +27,7 @@ The standard every session holds the code to (also in PROMPT.md, ENGINEERING STA
 | 6 | `landmarks.tsx` (740 lines) and `scenery.tsx` (704 lines) each hold many unrelated components. | Split one file per landmark / scenery part, no behaviour change. | todo |
 | 7 | Camera and label layout use unnamed numbers (`15`, `13.5`, `11.5`, `8`, `2.6`, `132`, `104`, `96`). | Name them in a `CAMERA` / `LABEL_CLEARANCE` constant with a reason each; move the pure parts into `walk.ts` with tests. | todo |
 | 8 | No measured performance budget. | Spec 20. | todo |
+| 10 | `site.url` falls back to `https://3d-portfolio.vercel.app` when `NEXT_PUBLIC_SITE_URL` isn't set, and that address reportedly returns 404. Without the variable, the social card image, `og:url`, the sitemap, robots and the JSON-LD all point there (checked in a local build). The repo's homepage on GitHub lists `https://3d-portfolio-beta-lemon.vercel.app`. This sandbox can't open either address, so whether production sets the variable is unconfirmed. | Cameron confirms the live address; then set `NEXT_PUBLIC_SITE_URL` in Vercel, or change the fallback in `site.ts` to the real address. | needs Cameron |
 | 9 | `THREE.Clock` deprecation warning comes from React Three Fiber itself. | Nothing to do until R3F updates; noted so nobody chases it. | won't fix |
 
 ## Test plan

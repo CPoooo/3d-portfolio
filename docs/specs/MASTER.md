@@ -147,7 +147,7 @@ Do these, in order. Per the budget in PROMPT.md, take one item, finish it, hand 
 
 1. Read this file (Vision first), `WORLD.md` and the newest entry in `docs/polish-log.md`. `npm ci && npm test && npm run build`.
 2. **Spec 20, load speed.** Measure first load on a phone profile (Playwright with CPU and network throttling: time to the arrival screen, to `engine`, to `ready`). Write the budget into the spec, then make it faster: warm the world chunk from the website, look at what blocks `ready` (the environment map, shadow maps, physical materials, building the island), and precompute what can be. Keep the look exactly.
-3. Spec 19 findings 4 to 7 (finding 4, the website's old WebGL hero, is now only seen by website visitors: remove it).
+3. Spec 19 findings 4 to 7, and finding 10 (the site URL behind link previews and the sitemap) once Cameron confirms the live address (finding 4, the website's old WebGL hero, is now only seen by website visitors: remove it).
 4. **Spec 23, camera and controls,** from Cameron's answers in Vision: tighter follow, pulled back a little, pinch zoom out further; joystick fixed on the right (a setting flips it left), the other hand drags to turn the camera, pinch still zooms. Write testable values (distance, height, follow stiffness, zoom range) into the spec first.
 5. Spec 09 sound, then spec 21 the arcade.
 6. Keep the `WORLD.md` ritual: add one form, polish one, cut one.
