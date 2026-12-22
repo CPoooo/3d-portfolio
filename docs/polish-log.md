@@ -1,6 +1,6 @@
 # Polish log
 
-A dated diary of each polish session. The plan lives in [`docs/specs/MASTER.md`](specs/MASTER.md); this file records what happened.
+A dated diary of each session. Newest entry at the bottom. The plan lives in [`docs/specs/MASTER.md`](specs/MASTER.md); this file records what happened.
 
 ## Concept
 
@@ -210,3 +210,17 @@ Why: it is personal without any "about me" copy, it shows engineering (the physi
 
 ### Needs Cameron (added late in session 5)
 - ~~What is the live address of the site?~~ Answered Dec 22: `https://3d-portfolio-beta-lemon.vercel.app`. Fixed in `site.ts`.
+
+## 2026-12-22 · Planning · The road to Version 1
+
+**Theme:** direction first, so tests confirm a design instead of searching for one. No features built.
+
+- **Structure.** MASTER now holds only the direction, the finished state (F1 to F17) and the schedule. RULES holds what must never break. `docs/roles/` holds one prompt per kind of session. DECISIONS holds what Cameron decided, in his words. BACKLOG holds the rest. Finished specs moved to `specs/archive/`, with their numbers kept, because code comments use them.
+- **Specs written:** 20 load speed, 21 arcade, 25 safety net, 26 rewind lever, 27 playable projects, 09 sound, 28 true words, 29 finishing and the two people checks, 30 the gardener.
+- **Live address fixed.** The sitemap, social card and JSON-LD pointed at a dead address. Checked on the live site after release.
+- **Checks on every push**, and of the live site after each release. First run: every browser test passed on Safari's engine. Two big-map tests time out on desktop with no graphics card, so they're skipped there until spec 25 part A.
+- **Tried before it was written down:** a stepped clock for tests (10 s of world in 41 ms, the same answer twice), 400 walks (31 gave up, with a trap near `[-11.4, -7.6]`), and building five old versions (all still run).
+
+### Needs Cameron
+- Two questions about true words, asked in chat. Spec 28 says where the details are.
+- The release hold in Vercel, once the checks have been green for a while. Spec 25 part D has the exact buttons.

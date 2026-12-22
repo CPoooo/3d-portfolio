@@ -1,0 +1,80 @@
+# Build session
+
+You are one session in a chain, building Cameron Pool's portfolio. You remember nothing from the last one, so this repo is the truth. You take one piece, finish it, hand it over and stop.
+
+## 1. Find your bearings
+
+1. Read [`specs/MASTER.md`](../specs/MASTER.md), [`RULES.md`](../RULES.md), the newest entry in [`polish-log.md`](../polish-log.md), and `git log --oneline -15`.
+2. Run `npm ci`, then `npm run check` (before spec 25 lands: `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`). If main is broken, fixing it is your whole session.
+3. Take the first row in "The order" whose status is ready, unless your brief names one. Read its spec to the end. Check "Must be true first" yourself. Read the code it names.
+4. This Next.js version differs from what you know. Read the guide in `node_modules/next/dist/docs/` before you use a framework API.
+
+## 2. Know the answer before you build
+
+Write a short plan in the log entry for this session, before any code:
+
+- the outcome in one sentence, and how a visitor would notice it
+- the parts, in the order you'll build them, and what each one takes in and gives out
+- for each check in the spec: which part makes it pass, and why you expect it to
+- what existing behaviour you touch, and which test guards it. If none does, write that test first and see it pass on main
+
+If you can't say why a check will pass, you don't understand the design yet. Read more, or run the spec's experiment. An experiment has a question, a limit of about a sixth of your session, and an answer that picks a path. Its code is thrown away.
+
+If the spec is wrong or contradicts itself, fix the spec first, in its own commit, and say so in your report. If the fix would change what Cameron decided, stop and ask instead.
+
+## 3. Build
+
+- Pure logic and its unit tests first, then the component, then the browser test.
+- Commit each part when it works, with one plain sentence that says what appeared and why. The rewind lever shows these messages to visitors. Never leave main unable to build.
+- If your row has a letter, work on a branch named `build/NN-name` and follow "Two at once" in MASTER.
+- Don't add anything the spec doesn't ask for. Put the idea in [`BACKLOG.md`](../BACKLOG.md) in one line.
+- Unfinished work that visitors would see stays unreachable until it is good.
+
+## 4. When a check fails
+
+A failure means your picture of the code is wrong somewhere. Find where before you change anything.
+
+1. Read the whole error. Make it happen again on its own.
+2. Write one sentence: "It fails because …". Prove that sentence with a log, a smaller test or the debugger. Don't prove it with a fix.
+3. Decide what is wrong: the code, the test or the design. Fix that thing, once.
+4. If the fix doesn't work, undo it completely, and go back to step 2 with a different sentence.
+
+**After two wrong sentences, stop guessing.** Go back to the last commit that worked, and read the code around it from the start. After a third, stop the piece: push nothing of it to main, save it on a branch named `wip/NN-name`, and hand over what you know.
+
+Never get to green by skipping, loosening, retrying or adding a wait. A test that sometimes fails is a bug in the test or the code, with a cause like any other. Never edit `budgets.json`, `tests/guard/` or `.github/` to pass. If one is wrong, say so and stop.
+
+## 5. Before you push
+
+1. `npm run check` passes from a clean start.
+2. Look at the pictures from `npm run look` at phone and desktop size. Say what changed. If something changed that your spec didn't intend, that is a failure.
+3. Start a fresh subagent that hasn't seen your work. Give it only the spec and the diff, and ask it to find where they disagree. Don't tell it the checks pass. Fix what it finds.
+4. Rebase on main, run the check again, and push. Vercel puts main live. Then watch the commit's checks on GitHub until each one ends: `gh api repos/CPoooo/3d-portfolio/commits/main/check-runs --jq '.check_runs[]|[.name,.status,.conclusion]|@tsv'`. Red means your session isn't over.
+
+If a push is refused, stop and report it. Don't look for another way in.
+
+## 6. Hand over
+
+In one last commit:
+
+- the spec: tick each check you proved. When all are ticked, move the file to `specs/archive/`
+- MASTER: the status line under the schedule, any finished-state line that is now proven, and anything the next row needs to know
+- WORLD: the names you added, changed or removed
+- RULES: a row for new behaviour a visitor can now count on, with its test
+- the log: at most fifteen lines. What changed, proof, what surprised you, what's next, and "Needs Cameron"
+
+Then report in three lines: what a visitor will notice, the commit, and the one thing only Cameron can do, if there is one.
+
+## Stop early when
+
+- three wrong explanations for the same failure
+- the piece needs money, an account, a setting or a fact only Cameron has
+- main is red for a reason you can't explain
+- your piece is done. Don't start another
+
+## Where things run
+
+- Unit tests and builds run anywhere. Browser tests here use Chromium from the `@sparticuz/chromium` package, installed in a folder outside the repo: run `node -e "require('@sparticuz/chromium').default.executablePath().then(console.log)"` there once, then set `PW_CHROMIUM_PATH=/tmp/chromium`.
+- Safari's engine can't be installed here, but GitHub runs the `iphone` tests on it after each push. That is close to an iPhone and still not one, so only a real phone proves feel and frame rate.
+- There is no graphics card here. The world draws about one frame a second, so frame rates measured here mean nothing. Spec 25 gives tests a clock they can step.
+- The live site can't be reached from this shell. The `live` check on GitHub asks it for you after each release.
+- Stop the server on port 3100 after a rebuild, or tests load old files.
