@@ -1,0 +1,24 @@
+<!doctype html>
+<!-- A page for looking at a playable on its own. Never ships: npx vite tests/playable --config tests/playable/vite.config.ts -->
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Playable, on its own</title>
+  <style>
+    html, body { margin: 0; height: 100%; background: #79c3fb; font-family: system-ui, sans-serif; }
+    /* A stand-in for the arcade's frame: a title bar, and a box of definite height. */
+    dialog { box-sizing: border-box; display: flex; flex-direction: column; padding: 0; border: 0; width: 100%; height: 100dvh; max-width: none; max-height: none; overflow: hidden; background: #fff; }
+    header { display: flex; align-items: center; justify-content: space-between; height: 56px; flex: none; padding: 0 8px 0 16px; }
+    h2 { margin: 0; font-size: 18px; color: #1b2a44; }
+    header button { width: 44px; height: 44px; border: 0; background: none; font-size: 20px; }
+    #game { flex: 1; min-height: 0; }
+    @media (min-width: 900px) { dialog { width: 1200px; height: min(856px, 94dvh); margin: auto; border-radius: 28px; } }
+  </style>
+  <body>
+    <dialog open>
+      <header><h2></h2><button aria-label="Close">✕</button></header>
+      <div id="game"></div>
+    </dialog>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>
