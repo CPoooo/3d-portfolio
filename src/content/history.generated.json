@@ -1,0 +1,96 @@
+{
+  "newestStop": "e5e6516",
+  "commitsUpToNewestStop": 49,
+  "stops": [
+    {
+      "commit": "038c4a9",
+      "date": "2026-10-10T17:20:57-05:00",
+      "author": "CPoooo",
+      "subject": "Build 3D portfolio with project showcase, case studies and command menu",
+      "added": 8951,
+      "removed": 335,
+      "parts": []
+    },
+    {
+      "commit": "e56953b",
+      "date": "2026-12-22T18:48:56+00:00",
+      "author": "Claude",
+      "subject": "Add /play: the night ballpark with its lineup card",
+      "added": 456,
+      "removed": 0,
+      "parts": []
+    },
+    {
+      "commit": "3633d2f",
+      "date": "2026-12-22T19:37:09+00:00",
+      "author": "Claude",
+      "subject": "Replace the ballpark with a 3D world: walk to places that hold the work",
+      "added": 3115,
+      "removed": 891,
+      "parts": []
+    },
+    {
+      "commit": "35d286e",
+      "date": "2026-12-22T19:58:43+00:00",
+      "author": "Claude",
+      "subject": "World art pass: palette, sky, clouds, coastline surf, wind, contact shadows, layered mesas",
+      "added": 362,
+      "removed": 79,
+      "parts": []
+    },
+    {
+      "commit": "2913653",
+      "date": "2026-12-22T19:58:43+00:00",
+      "author": "Claude",
+      "subject": "Explorer feel and a low game camera: eased walks, squash and stretch, dust, idle, wave, framing, zoom",
+      "added": 364,
+      "removed": 36,
+      "parts": []
+    },
+    {
+      "commit": "cd40c48",
+      "date": "2026-12-22T20:17:24+00:00",
+      "author": "Claude",
+      "subject": "Places notice you and play an arrival beat: the printer prints, doors open, the note lifts",
+      "added": 756,
+      "removed": 79,
+      "parts": []
+    },
+    {
+      "commit": "202ae1c",
+      "date": "2026-12-22T20:33:35+00:00",
+      "author": "Claude",
+      "subject": "Touch joystick for phones: floating, flat, runs at the edge",
+      "added": 287,
+      "removed": 7,
+      "parts": []
+    },
+    {
+      "commit": "129f66b",
+      "date": "2026-12-22T20:47:58+00:00",
+      "author": "Claude",
+      "subject": "Minimap: a north-up map of the island, tap it for a big map to travel",
+      "added": 533,
+      "removed": 1,
+      "parts": []
+    },
+    {
+      "commit": "7f41c6e",
+      "date": "2026-12-22T21:24:09+00:00",
+      "author": "Claude",
+      "subject": "Land first-time players in the world, behind an instant arrival screen",
+      "added": 517,
+      "removed": 2,
+      "parts": []
+    },
+    {
+      "commit": "e5e6516",
+      "date": "2026-12-22T22:08:51+00:00",
+      "author": "Claude",
+      "subject": "Attach the camera to the explorer, and give each hand its own job",
+      "added": 1239,
+      "removed": 249,
+      "parts": []
+    }
+  ]
+}
