@@ -28,11 +28,8 @@ export const site = {
   /** The roles you are targeting. Shown in the recruiter snapshot. */
   seeking: ["Full-stack Engineer", "Frontend Engineer", "Backend Engineer"],
 
-  /** Industries and contract types you've worked in. Shown in the recruiter snapshot. Empty hides it. */
-  domains: ["SBIR contracts", "Federal R&D", "AI / RAG systems"],
-
   /** The handful of technologies you most want a recruiter to see. */
-  coreStack: ["TypeScript", "React", "Next.js", "Python", "PostgreSQL", "Neo4j"],
+  coreStack: ["TypeScript", "React", "Next.js", "Python", "PostgreSQL"],
 
   /** Public contact email. Leave empty to hide the email buttons. */
   email: "cameronpool2019@gmail.com",
