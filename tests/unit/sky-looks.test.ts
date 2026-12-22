@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
 
 import { LIGHT, PALETTE } from "@/components/world/palette"
+import { setSkyHour, skyLights, skyUniforms } from "@/components/world/sky/live"
 import { lookAt, LOOKS, sunAt, type SkyLook } from "@/components/world/sky/looks"
 import { STILLS, stillSkyCss } from "@/components/world/sky/still-sky"
 import { contrast, mixHex, oklchToHex, PHASES, SKY_ATTR } from "@/lib/sky-time"
@@ -102,15 +103,11 @@ describe("the sky at any hour", () => {
 const READABLE = 4.5
 
 describe("text stays readable at every hour", () => {
-  it("on the white pills over the live world, whatever sky or sea is behind them", () => {
-    // The thinnest pill is 85% white (the name in the header). Both inks used on pills, from play-page.tsx.
-    const over = (hex: string) => `#${bytes(hex).map((v) => Math.round(255 * 0.85 + v * 0.15).toString(16).padStart(2, "0")).join("")}`
-    const inks = [oklchToHex([0.25, 0.04, 250]), oklchToHex([0.45, 0.04, 250])]
-    for (const h of MINUTES) {
-      const now = lookAt(h)
-      for (const behind of [now.top, now.mid, now.horizon, now.glow, now.seaDeep, now.seaShallow, now.cloudBelly])
-        for (const ink of inks) expect(contrast(ink, over(behind)), `${ink} over ${behind} at ${h}`).toBeGreaterThan(READABLE)
-    }
+  it("on the white pills over the live world, whatever is behind them", () => {
+    // The thinnest pill is 85% white (the name in the header). Over pure black it is as dark as it can ever get, so this covers every sky.
+    const darkest = `#${Math.round(255 * 0.85).toString(16).repeat(3)}`
+    // Both inks used on pills, from play-page.tsx.
+    for (const ink of [0.25, 0.45]) expect(contrast(oklchToHex([ink, 0.04, 250]), darkest)).toBeGreaterThan(READABLE)
   })
 
   it.each(PHASES)("straight on the still %s picture, against every colour in it", (phase) => {
@@ -118,6 +115,23 @@ describe("text stays readable at every hour", () => {
     const base = stops.slice(1).flatMap(([c], i) => Array.from({ length: 11 }, (_, k) => mixHex(oklchToHex(stops[i][0]), oklchToHex(c), k / 10)))
     const all = sun ? base.flatMap((c) => Array.from({ length: 11 }, (_, k) => mixHex(c, oklchToHex(sun.color), (sun.alpha * k) / 10))) : base
     for (const text of [ink, soft]) for (const c of all) expect(contrast(oklchToHex(text), c), `${text} on ${c}`).toBeGreaterThan(READABLE)
+  })
+})
+
+describe("what the scene draws with", () => {
+  it("follows the hour in place, so everything holding a colour sees it change", () => {
+    const { top, stars, seaDeep } = skyUniforms
+    setSkyHour(23)
+    expect(`#${top.value.getHexString()}`).toBe(LOOKS.night.top)
+    expect(`#${seaDeep.value.getHexString()}`).toBe(LOOKS.night.seaDeep)
+    expect(stars.value).toBe(1)
+    expect(skyLights.key.intensity).toBe(LOOKS.night.keyIntensity)
+    expect(skyLights.reflections).toBe(LOOKS.night.reflections)
+    setSkyHour(12)
+    expect(`#${top.value.getHexString()}`).toBe(PALETTE.skyTop)
+    expect(stars.value).toBe(0)
+    expect(skyUniforms.top).toBe(top)
+    expect(skyLights.key.offset.toArray().map((v) => +v.toFixed(6))).toEqual([...LIGHT.sunOffset])
   })
 })
 

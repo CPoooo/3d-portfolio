@@ -38,7 +38,6 @@ export function LocalSky() {
       rim.current?.color.copy(l.rim.color)
       if (rim.current) rim.current.intensity = l.rim.intensity
       haze.current?.color.copy(skyUniforms.horizon.value)
-      scene.environmentIntensity = l.reflections
       // Nothing to draw by day: hidden, the stars cost no draw call.
       if (stars.current) stars.current.visible = skyUniforms.stars.value > 0
     }
@@ -53,6 +52,11 @@ export function LocalSky() {
       setSkyHour(12)
     }
   }, [scene])
+
+  // Every frame, not every check: drei's Environment puts the intensity back to 1 whenever the page around it re-renders.
+  useFrame(() => {
+    scene.environmentIntensity = skyLights.reflections
+  })
 
   return (
     <>

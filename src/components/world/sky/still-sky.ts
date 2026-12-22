@@ -6,7 +6,8 @@
  *
  * Text can sit anywhere on it, so each picture brings its own ink:
  * `var(--sky-ink)` for titles and `var(--sky-ink-soft)` for the line under
- * them. A unit test holds both to 4.5:1 against every colour in the picture.
+ * them. A unit test holds both to 4.5:1 against every colour in the picture
+ * (the stars are left out: they are specks, smaller than a full stop).
  */
 import { SKY_ATTR, type Oklch, type Phase } from "@/lib/sky-time"
 
@@ -68,22 +69,22 @@ export const STILLS: Record<Phase, Still> = {
 
 const css = ([l, c, h]: Oklch, alpha = 1) => `oklch(${l} ${c} ${h}${alpha < 1 ? ` / ${alpha}` : ""})`
 
-/** A few dozen stars, drawn once as a background. They stay in the top 300 px, above where a phone puts its words. */
+/** A few dozen stars, drawn once as a background. They keep to the top 200 px, above where an upright phone puts its words. */
 function starfield() {
   let seed = 9
   const next = () => (seed = (seed * 16807) % 2147483647) / 2147483647
-  const dots = Array.from({ length: 46 }, () => {
+  const dots = Array.from({ length: 34 }, () => {
     const r = 0.5 + next() ** 3 * 1.1
-    return `<circle cx='${(next() * 400).toFixed(0)}' cy='${(next() * 300).toFixed(0)}' r='${r.toFixed(1)}' opacity='${(0.45 + next() * 0.5).toFixed(2)}'/>`
+    return `<circle cx='${(next() * 400).toFixed(0)}' cy='${(next() * 200).toFixed(0)}' r='${r.toFixed(1)}' opacity='${(0.45 + next() * 0.5).toFixed(2)}'/>`
   }).join("")
-  return `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='400' height='300' fill='#e8f0ff'>${dots}</svg>`)}")`
+  return `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='400' height='200' fill='#e8f0ff'>${dots}</svg>`)}")`
 }
 
 function background(phase: Phase) {
   const { stops, sun } = STILLS[phase]
   const sky = `linear-gradient(180deg, ${stops.map(([c, at]) => `${css(c)} ${at}%`).join(", ")})`
   if (sun) return `radial-gradient(${sun.w}% ${sun.h}% at ${sun.x}% ${sun.y}%, ${css(sun.color, sun.alpha)}, transparent 70%), ${sky}`
-  return `${starfield()} 0 0 / 400px 300px repeat-x, ${sky}`
+  return `${starfield()} 0 0 / 400px 200px repeat-x, ${sky}`
 }
 
 /**

@@ -49,7 +49,7 @@ export function blendAt(hour: number): Blend {
   return { from: "day", to: "day", t: 0 }
 }
 
-/** The one phase nearest this hour, for a still picture that never shows a half-way blend. */
+/** The one phase nearest this hour. The still picture shows only whole phases: skyScript has to pick the same one in the page head, and is tested against this. */
 export function phaseAt(hour: number): Phase {
   const { from, to, t } = blendAt(hour)
   return t < 0.5 ? from : to
@@ -113,7 +113,7 @@ export function mixHex(a: string, b: string, t: number) {
   return linearToHex(oklabToLinear([p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t, p[2] + (q[2] - p[2]) * t]))
 }
 
-/** WCAG contrast between two colours, 1 to 21. Body text needs 4.5. */
+/** WCAG contrast between two colours, 1 to 21. Body text needs 4.5, and the unit tests hold every still sky to it. */
 export function contrast(a: string, b: string) {
   const lum = (hex: string) => {
     const [r, g, bl] = hexToLinear(hex)

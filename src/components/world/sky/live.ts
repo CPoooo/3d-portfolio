@@ -7,6 +7,7 @@
  */
 import * as THREE from "three"
 
+import { LIGHT } from "../palette"
 import { lookAt, MOON } from "./looks"
 
 const color = () => ({ value: new THREE.Color() })
@@ -70,7 +71,7 @@ export const skyLights = {
 }
 
 /** How far away the key light stands: the length of the day's own offset, so its shadow box fits the same. */
-const KEY_DISTANCE = 27.586
+const KEY_DISTANCE = Math.hypot(...LIGHT.sunOffset)
 
 export function setSkyHour(hour: number) {
   const now = lookAt(hour)
