@@ -27,7 +27,7 @@ If every title and line must come from `src/content/arcade.ts`, put those two st
 - `tests/unit/games/racer/`: 50 tests. The same inputs give the same race, a kart can't leave the track or cheat a lap, the gold window, the jump, every medal can be won, the ghost drives the line you drove, broken or blocked storage, thumb and keys, and no listener outside its own element.
 - In Chromium, with real touch, mouse and keyboard events: a drift and a crisp fold on touch and mouse, and a race from the menu to "Race again" on keys alone.
 - Five opens and closes leave no nodes, no frames and every audio context closed. No audio is made before a tap. Pausing stops the race and the sound.
-- 390 x 844 at double pixels and 1200 x 800: about 60 frames a second with no graphics card, about 1.5 ms of script a frame, no task over 50 ms.
+- 390 x 844 at double pixels and 1200 x 800: about 60 frames a second with no graphics card, about 1 ms of script a frame, no task over 50 ms. Cameron saw a slight stutter on his iPhone in the first version. The next one makes a fifth of the memory leftovers and never repaints the cutouts mid-race. Ask him whether it is gone.
 - About 21 KB gzipped, minified, everything included (limit 40 KB).
 - Looked at: 390 x 844, 1440 x 900, 320 x 480, 740 x 360.
 
@@ -39,5 +39,5 @@ If every title and line must come from `src/content/arcade.ts`, put those two st
 
 ## Not checked
 
-- A real phone, Safari's engine, and how it sounds to a person.
+- Frame rate on a real phone, and Safari's engine in tests. Cameron has played the first version on his iPhone and liked it.
 - Inside the arcade's own frame, which wasn't ready.

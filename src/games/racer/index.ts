@@ -279,7 +279,8 @@ export function mount(el: HTMLElement, host: Host): Handle {
   }
 
   // Sharp first, then fewer pixels if this device can't keep up.
-  let pixels = Math.min(devicePixelRatio || 1, 2)
+  const sharp = Math.min(devicePixelRatio || 1, 2)
+  let pixels = sharp
   let slow = 0
   function tick(now: number) {
     frame = requestAnimationFrame(tick)
@@ -292,7 +293,9 @@ export function mount(el: HTMLElement, host: Host): Handle {
     if (moving) advance(dt)
     render(moving ? dt : 0)
     if (screen === "race") sound.run(race.kart.speed, race.kart.drift ? Math.min(race.kart.held, 1) : 0, race.kart.boost > 0)
-    slow = gap > 0.024 && gap < 0.3 ? slow + 1 : Math.max(0, slow - 0.5)
+    // A phone saving its battery runs at a steady 30 a second whatever we draw, so only worse than that costs more sharpness.
+    const late = pixels === sharp ? 0.024 : 0.04
+    slow = gap > late && gap < 0.3 ? slow + 1 : Math.max(0, slow - 0.5)
     if (slow > 45 && pixels > 1) {
       pixels = Math.max(1, pixels - 0.5)
       slow = 0
