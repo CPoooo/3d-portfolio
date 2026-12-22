@@ -44,7 +44,7 @@ How the frame behaves:
 - Escape and the close button close it. A game may stop Escape only to close a panel of its own.
 - If loading or mounting fails, say "This cabinet is out of order", with a link to the game's own page, and log the error. The island carries on.
 
-**The building.** One new part in `src/components/world/parts/` (spec 26 part A made that folder) and one new place of kind `arcade`, on the meadow side near the plaza, with a notice (the sign lights up) and a beat (the door slides, 1 s at most). Its card lists the cabinets from the registry as 44 px buttons. Titles and lines come from `src/content/arcade.ts`, so the rule that the world says nothing of its own still holds. In website mode and with no 3D, the same card opens from the list.
+**The building.** One new part in `src/components/world/parts/` (spec 26 part A made that folder) and one new place of kind `arcade`, in the meadow at `[-13, -8]`, where the nearest place is 10 units away, with a notice (the sign lights up) and a beat (the door slides, 1 s at most). Its card lists the cabinets from the registry as 44 px buttons. Titles and lines come from `src/content/arcade.ts`, so the rule that the world says nothing of its own still holds. In website mode and with no 3D, the same card opens from the list.
 
 ## Part B · Tic-tac-toe
 
@@ -58,7 +58,9 @@ Agreed with the game's own session on Dec 22, 2026:
 - Say "can't lose" only about Hard and Max on 3x3, where a test in the game's repo plays every possible game. On 4x4 whoever starts can force a win. Bigger boards look ahead as far as time allows.
 - The project card for Tic-Tac-Toe gets a "Play it" button that opens the same cabinet, and keeps its link to the Python original.
 
-**If the game isn't merged when you start:** build part A against a tiny fake module in `tests/`, leave the cabinet out of the registry, and write in the handoff that adding it is one entry, three files and its tests. Don't put an unfinished game in front of visitors.
+**If the game isn't merged when you start:** build part A against a tiny fake module in `tests/`, and leave this cabinet out of the registry. The arcade still opens with Undead Horizon in it (below). Then tic-tac-toe becomes row 4c: one entry, three files and its tests.
+
+**Undead Horizon goes in from the first day** as a `page` cabinet that opens the live game in its own tab. That already meets F11. Part C is the attempt to do better.
 
 ## Part C · Undead Horizon (its own session, after parts A and B)
 
@@ -74,14 +76,16 @@ Cameron's Rust and WebAssembly game is live at `https://cpoooo.github.io/undead-
 
 `allow-same-origin` is safe here only because the game lives on a different address from ours. Never use it for a page on our own address.
 
-What a visitor should know, whichever way it goes: progress inside the frame may be kept apart from the game's own site, and sign-in may not work there. So the cabinet always has "Open the full game" as a second button, and nothing of the game loads before a tap. If it opens in its own tab, F11 is still met. Write which it was, and why, in DECISIONS as a finding.
+What a visitor should know, whichever way it goes: progress inside the frame may be kept apart from the game's own site, and sign-in may not work there. So the cabinet always has "Open the full game" as a second button, and nothing of the game loads before a tap. If it opens in its own tab, F11 is still met. Write which it was, and why, in the log.
 
 ## Must stay true
 
 - Nothing in `src/arcade/games/` is downloaded before its cabinet is opened. `npm run budget` checks it.
 - A game can't reach the world's store or the site's storage keys, apart from its own prefix.
 
-Look changes: landing spot, big map, and the new building's own view.
+This changes `world.test.ts`, which lists every place: add `arcade`, and name D15 in that commit.
+
+Look changes: landing spot, and the new building's own view.
 
 ## Checks
 

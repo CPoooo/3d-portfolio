@@ -6,7 +6,7 @@ You are one session in a chain, building Cameron Pool's portfolio. You remember 
 
 1. Read [`specs/MASTER.md`](../specs/MASTER.md), [`RULES.md`](../RULES.md), the newest entry in [`polish-log.md`](../polish-log.md), and `git log --oneline -15`.
 2. Run `npm ci`, then `npm run check` (before spec 25 lands: `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`). If main is broken, fixing it is your whole session.
-3. Take the first row in "The order" whose status is ready, unless your brief names one. Read its spec to the end. Check "Must be true first" yourself. Read the code it names.
+3. Take the row your brief names. If it names none, take the first row in MASTER's schedule marked "next". Read its spec to the end. Check "Must be true first" yourself. Read the code it names.
 4. This Next.js version differs from what you know. Read the guide in `node_modules/next/dist/docs/` before you use a framework API.
 
 ## 2. Know the answer before you build
@@ -41,12 +41,12 @@ A failure means your picture of the code is wrong somewhere. Find where before y
 
 **After two wrong sentences, stop guessing.** Go back to the last commit that worked, and read the code around it from the start. After a third, stop the piece: push nothing of it to main, save it on a branch named `wip/NN-name`, and hand over what you know.
 
-Never get to green by skipping, loosening, retrying or adding a wait. A test that sometimes fails is a bug in the test or the code, with a cause like any other. Never edit `budgets.json`, `tests/guard/` or `.github/` to pass. If one is wrong, say so and stop.
+Never get to green by skipping, loosening, retrying or adding a wait. A test that sometimes fails is a bug in the test or the code, with a cause like any other. Never loosen a test named under "Protected behaviour" in RULES, `budgets.json` or anything in `.github/` to pass. The only edits allowed there are the ones your spec names. If one is wrong, say so and stop.
 
 ## 5. Before you push
 
 1. `npm run check` passes from a clean start.
-2. Look at the pictures from `npm run look` at phone and desktop size. Say what changed. If something changed that your spec didn't intend, that is a failure.
+2. Look at the pictures from `npm run look` at phone and desktop size. Let a view change only if your part's `Look changes` line names it. Anything else that changed is a failure.
 3. Start a fresh subagent that hasn't seen your work. Give it only the spec and the diff, and ask it to find where they disagree. Don't tell it the checks pass. Fix what it finds.
 4. Rebase on main, run the check again, and push. Vercel puts main live. Then watch the commit's checks on GitHub until each one ends: `gh api repos/CPoooo/3d-portfolio/commits/main/check-runs --jq '.check_runs[]|[.name,.status,.conclusion]|@tsv'`. Red means your session isn't over.
 
@@ -57,7 +57,7 @@ If a push is refused, stop and report it. Don't look for another way in.
 In one last commit:
 
 - the spec: tick each check you proved. When all are ticked, move the file to `specs/archive/`
-- MASTER: the status line under the schedule, any finished-state line that is now proven, and anything the next row needs to know
+- MASTER: your row's status and the next row's, any finished-state line that is now proven, and anything the next row needs to know
 - WORLD: the names you added, changed or removed
 - RULES: a row for new behaviour a visitor can now count on, with its test
 - the log: at most fifteen lines. What changed, proof, what surprised you, what's next, and "Needs Cameron"

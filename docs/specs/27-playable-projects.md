@@ -34,7 +34,7 @@ src/playable/todo-api/panel.tsx   the panel, inside the arcade's frame (spec 21 
 - `zod` is a new dependency that only this panel loads. With it, the panel stays at 40 KB or less. If it doesn't fit, use `zod/mini` only if the definitions still behave the same, and prove that with the tests.
 - Works in website mode too: the project's page gets the same button.
 
-Look changes: the project card for the Todo API.
+Look changes: the card for the Todo API, and its project page.
 
 ## Checks
 

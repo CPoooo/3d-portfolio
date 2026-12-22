@@ -8,14 +8,13 @@ A dated diary of each session. Newest entry at the bottom. The plan lives in [`d
 
 **Session 1's pick, now rejected: Night Game.** The portfolio is a ballpark at night. The visitor bats, Cameron pitches, and every part of the work comes in as a pitch. The lineup card is the menu, the pitches fly with real physics (gravity, drag, Magnus), one tap swings, and Lame mode is the regular site. Full shortlist of 12 concepts, what was dropped and why, is in MASTER.md. Searches on Dec 22, 2026 found plenty of overworld, car, terminal, OS-desktop, planet, TV and receipt portfolios, and no batting or ballpark one.
 
-Why: it is personal without any "about me" copy, it shows engineering (the physics is real and tested) instead of claiming it, and it needs one tap, which suits a phone.
 
 ## 2026-12-22 · Session 1 · Concept, specs, tests, the lineup, and a phone fix
 
 **Theme:** plan the whole thing properly, then ship the first working stage.
 
 ### Shipped live first (Cameron asked for it ASAP)
-- **Personal copy cut to one line.** Removed the "Off the record" and "for devs" asides, the Now list and two of three About paragraphs, from the site and the README. About is now "I build software end to end: data models, APIs, auth and interfaces." Nothing on the site or in the README mentioned Rocky.
+- **Personal copy cut to one line.** Removed the "Off the record" and "for devs" asides, the Now list and two of three About paragraphs, from the site and the README. About is now "I build software end to end: data models, APIs, auth and interfaces."
 - **Phone layout bug.** At 390px the page was 454px wide, so phones zoomed out and the menu button sat off-screen. Two causes: the nav's GitHub/LinkedIn/Résumé links never hid (`buttonVariants`' `inline-flex` beat `hidden`), and single-column grids couldn't shrink below long cover URLs. Fixed both at the source. Verified no sideways scroll on `/`, `/projects` and two case studies.
 
 ### Then, on claude/polish and merged to main
@@ -47,7 +46,6 @@ Why: it is personal without any "about me" copy, it shows engineering (the physi
 
 ### Needs Cameron
 - **Next.js security update.** `next build` warns that Next.js 16.4.0 has known vulnerabilities, and `npm audit` lists critical advisories for it. Upgrading the framework is your call; nothing was changed. The build's own suggestion is `next upgrade --agent=security`.
-- The site doesn't say you pitched in college, so the ballpark never claims it. If you want one true line about that (for example on the scoreboard in spec 09), give me the exact words.
 
 ## 2026-12-22 · Session 2 · Next.js upgrade, the pivot, and world stage 1
 
@@ -224,3 +222,9 @@ Why: it is personal without any "about me" copy, it shows engineering (the physi
 ### Needs Cameron
 - Two questions about true words, asked in chat. Spec 28 says where the details are.
 - The release hold in Vercel, once the checks have been green for a while. Spec 25 part D has the exact buttons.
+
+### Later the same day
+
+- **Website mode gets its own direction (D28).** Cameron asked for the space background to go, and chose a cut-paper version of the same island. It is spec 31 and line F18, and it is one of the first two rows in the schedule, because employers read that page.
+- **A reviewer who had never seen the plan tried to follow it** and found 18 places where it broke. All are fixed in the specs. The biggest: adding one building would have moved nearly every tree, so spec 26 part A now pins the map first. It also found why the opening camera shot can replay by itself (spec 25 part A).
+- The schedule's table now holds each row's status.

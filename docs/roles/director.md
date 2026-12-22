@@ -6,7 +6,11 @@ Work in this order. The order is the method: you see the site before anyone tell
 
 ## 1. Use it cold
 
-Before you read any plan, log or commit, use a fresh build of main at phone size and desktop size, as three people:
+Do this step before you open MASTER, a log or a commit, whatever any other file tells you to read first. If your brief says what was just built, set that aside until step 2.
+
+Build main and use it at phone size and desktop size. This machine has no graphics card, so the world draws about once a second. Step its clock with the probe (`/play?probe=1`, spec 25) and look at the pictures it gives you, a few for each thing you do. You can judge what is there, what is clear and what is beautiful. You can't judge smoothness, so write "feel: not judged here".
+
+Use it as three people:
 
 - **A recruiter with 30 seconds.** Can you say who this is, what he does and how to reach him?
 - **A senior engineer with 3 minutes.** What do you poke at? What would you tell a colleague? Where do you think "a model made this"?

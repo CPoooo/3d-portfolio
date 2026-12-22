@@ -9,10 +9,13 @@ Nothing on the island looks unfinished, it runs well on real phones, and three s
 Take these in order. Stop when the session's budget is half spent, and move the rest to the backlog.
 
 1. Everything a director or security session marked as breaking a rule.
-2. Footprints in the sand and red dust that fade after 6 s, drawn in one call (left over from spec 07).
-3. Raised pads under places and a fuller plaza, using only parts and finishes that WORLD already names (left over from spec 06).
-4. Quality steps, only if the phone reading is under 50: shadows off first, then half the grass, then a lower drawing resolution. `src/lib/quality.ts` is pure and picks the step from recent frame times. It steps down after 3 slow seconds and never flips back and forth.
-5. Security headers, if the security session left any.
+2. **When a phone drops the 3D.** Phones do this under memory pressure, most likely after a game, and nothing handles it today. Listen for `webglcontextlost`: show "The island nodded off" with one button that brings it back, and the website button beside it. Test it by dropping the context on purpose.
+3. **One full pass by keyboard and by screen reader**, over the world, a game, the lever, the Todo API and the website, with an automatic accessibility check on each page. Fix what it finds.
+4. Real pictures of the live projects for their pages. `public/projects/` is empty today, so they show drawn covers. Take them from the live sites if you can reach them. Otherwise list them under "Needs Cameron".
+5. Footprints in the sand and red dust that fade after 6 s, drawn in one call (left over from spec 07).
+6. Raised pads under places and a fuller plaza, using only parts and finishes that WORLD already names (left over from spec 06).
+7. Quality steps, only if the phone reading is under 50: shadows off first, then half the grass, then a lower drawing resolution. `src/lib/quality.ts` is pure and picks the step from recent frame times. It steps down after 3 slow seconds and never flips back and forth.
+8. Security headers, if the security session left any.
 
 Look changes: named by the session, per item.
 
