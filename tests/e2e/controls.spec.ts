@@ -149,18 +149,31 @@ async function stickCentre(page: Page): Promise<Point> {
   return [b.x + b.width / 2, b.y + b.height / 2]
 }
 
-/** Wait until the opening shot and any easing have finished: the names stop moving. */
+/** Drawn frames the names must hold still for before the view counts as settled. */
+const STILL_FRAMES = 4
+
+/**
+ * Wait until the opening shot and any easing have finished: the names stop moving. Counts drawn frames
+ * rather than time, because on a busy machine two looks 400 ms apart can both see the same frame,
+ * which reads as "still" in the middle of the opening shot.
+ */
 async function settled(page: Page) {
-  const read = () => page.locator(".world-label").evaluateAll((els) => els.map((el) => (el as HTMLElement).style.transform).join())
-  let last = ""
-  await expect
-    .poll(async () => {
-      const now = await read()
-      const still = now !== "" && now === last
-      last = now
-      return still
-    }, { intervals: [400], timeout: 30_000 })
-    .toBe(true)
+  await page.evaluate(
+    (frames) =>
+      new Promise<void>((resolve) => {
+        let last = ""
+        let still = 0
+        const look = () => {
+          const now = Array.from(document.querySelectorAll<HTMLElement>(".world-label"), (el) => el.style.transform).join()
+          still = now !== "" && now === last ? still + 1 : 0
+          last = now
+          if (still >= frames) resolve()
+          else requestAnimationFrame(look)
+        }
+        requestAnimationFrame(look)
+      }),
+    STILL_FRAMES
+  )
 }
 
 /** Where the explorer is and which way it faces (degrees clockwise from north), off the minimap arrow. */
