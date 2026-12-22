@@ -33,7 +33,7 @@ export const SOUNDS = {
   "step:rock": { db: -20, gapMs: 120, bus: "world" },
   /** The explorer lands after the drop from the sky. */
   land: { db: -17, gapMs: 400, bus: "world" },
-  bird: { db: -32, gapMs: 2000, bus: "world" },
+  bird: { db: -39, gapMs: 2000, bus: "world" },
 
   "card-open": { db: -22, gapMs: 120, bus: "ui" },
   "card-close": { db: -23, gapMs: 120, bus: "ui" },
@@ -80,7 +80,7 @@ export const beatEvent = (landmark: Landmark) => `beat:${landmark}` as const
 
 /** Nothing the engine plays, alone or together, may pass this. */
 export const CEILING_DB = -12
-export const WAVES_DB = -26
+export const WAVES_DB = -33
 export const LEVER_DB = -27
 /** What is left of the world behind an open card or game. */
 export const DUCKED = 0.25
