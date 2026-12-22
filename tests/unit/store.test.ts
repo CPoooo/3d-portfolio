@@ -1,0 +1,61 @@
+import { beforeEach, describe, expect, it } from "vitest"
+
+import { arrive, openIfDue, skipBeat, walkTo, walkToPoint, world, worldStore } from "@/components/world/store"
+
+/** Spec 08: a place's beat plays, then its card opens; a tap skips the wait. */
+
+beforeEach(() => {
+  worldStore.open(null)
+  world.beat = null
+  world.pendingOpen = null
+  world.goal = null
+  world.target = null
+})
+
+describe("arriving at a place", () => {
+  it("plays the beat and opens the card only when it is due", () => {
+    arrive("resume", 1000, 5000)
+    expect(world.beat).toEqual({ id: "resume", at: 5000 })
+    expect(worldStore.get().open).toBeNull()
+    openIfDue(5500)
+    expect(worldStore.get().open).toBeNull()
+    openIfDue(6000)
+    expect(worldStore.get().open).toBe("resume")
+    expect(world.pendingOpen).toBeNull()
+  })
+  it("opens at once with no delay, and still starts the beat", () => {
+    arrive("about", 0, 100)
+    expect(worldStore.get().open).toBe("about")
+    expect(world.beat?.id).toBe("about")
+  })
+  it("skips to the card when asked again during the beat", () => {
+    arrive("contact", 800, 0)
+    arrive("contact", 0, 10)
+    expect(worldStore.get().open).toBe("contact")
+    expect(world.beat?.at).toBe(0)
+  })
+})
+
+describe("taps during a beat", () => {
+  it("a ground tap opens the waiting card instead of walking away", () => {
+    arrive("resume", 1000, 0)
+    walkToPoint([3, 3])
+    expect(worldStore.get().open).toBe("resume")
+    expect(world.target).toBeNull()
+  })
+  it("picking the same place skips; picking another cancels the wait and walks there", () => {
+    arrive("resume", 1000, 0)
+    walkTo("resume", [1, 1])
+    expect(worldStore.get().open).toBe("resume")
+
+    worldStore.open(null)
+    arrive("resume", 1000, 0)
+    walkTo("about", [2, 2])
+    expect(worldStore.get().open).toBeNull()
+    expect(world.pendingOpen).toBeNull()
+    expect(world.goal).toBe("about")
+  })
+  it("skipBeat does nothing when no card is waiting", () => {
+    expect(skipBeat()).toBe(false)
+  })
+})

@@ -10,7 +10,7 @@ import { resolveMode, type Mode } from "@/lib/mode"
 import { approachPoint } from "@/lib/walk"
 import { buildPlaces, type Place } from "@/lib/world"
 import { WorldLabels } from "@/components/world/labels"
-import { walkTo, world, worldStore } from "@/components/world/store"
+import { arrive, walkTo, world, worldStore } from "@/components/world/store"
 import { ModeLink } from "./mode-link"
 import { PlaceCard } from "./place-card"
 import { PlacesRail } from "./places-rail"
@@ -67,7 +67,7 @@ export function PlayPage() {
       const id = worldStore.get().near
       if (id && (e.key === "Enter" || e.key.toLowerCase() === "e")) {
         e.preventDefault()
-        worldStore.open(id)
+        arrive(id, 0)
       }
     }
     window.addEventListener("keydown", onKey)
@@ -124,14 +124,14 @@ export function PlayPage() {
             {near && !open && (
               <button
                 type="button"
-                onClick={() => worldStore.open(near.id)}
+                onClick={() => arrive(near.id, 0)}
                 className="pointer-events-auto mx-3 flex min-h-14 max-w-[calc(100%-1.5rem)] animate-in items-center gap-3 rounded-full bg-white py-2 pr-6 pl-2 text-base font-semibold shadow-[0_14px_40px_-12px_rgb(20_40_80/0.55)] ring-1 ring-black/5 duration-200 zoom-in-95 fade-in-0 active:scale-95"
                 style={{ "--p": near.accent } as React.CSSProperties}
               >
                 <span className="grid size-10 shrink-0 place-items-center rounded-full bg-[var(--p)] text-white">
                   <ArrowRight className="size-5" />
                 </span>
-                <span className="truncate">Open {near.title}</span>
+                <span className="truncate">Open {near.kind === "about" ? "About me" : near.title}</span>
                 <kbd className="ml-1 hidden rounded-md bg-black/5 px-1.5 py-0.5 font-mono text-[11px] font-medium text-black/50 sm:inline">
                   E
                 </kbd>

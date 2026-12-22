@@ -23,7 +23,8 @@ import {
   type Vec2,
 } from "@/lib/walk"
 import { WALK_RADIUS, type Place } from "@/lib/world"
-import { world, worldStore } from "./store"
+import { openDelay } from "@/lib/beats"
+import { arrive, openIfDue, world, worldStore } from "./store"
 import { biomeWeights, heightAt, PALETTE, type Pad } from "./terrain"
 
 const DROP_HEIGHT = 16
@@ -133,6 +134,8 @@ export function Character({ places, pads, reduced }: { places: Place[]; pads: Pa
       if (input[0] || input[1]) {
         world.target = null
         world.goal = null
+        // Walking off with the keys cancels a card that was waiting for its beat.
+        world.pendingOpen = null
         worldStore.markMoved()
         s.dir = input
         want = WALK_SPEED
@@ -189,16 +192,18 @@ export function Character({ places, pads, reduced }: { places: Place[]; pads: Pa
         // Forgiving on purpose: if a prop stopped the explorer a step short, still open the place.
         if (goal && dist(world.pos, goal.position) <= reach(goal.landmark) + 1.5) {
           world.heading = Math.atan2(goal.position[0] - world.pos[0], goal.position[1] - world.pos[1])
-          worldStore.open(goal.id)
+          arrive(goal.id, openDelay(goal.landmark, reduced))
         }
       }
+      openIfDue()
     }
 
     // Stretch on setting off, squash on stopping, a wave when a card opens.
     if (moving && !s.wasMoving) s.stretch = 1
     if (!moving && s.wasMoving && world.speed < WALK_SPEED * 0.9) s.settle = 1
     s.wasMoving = moving
-    const isOpen = !!worldStore.get().open
+    // The wave starts with the place's beat, not when the card finally appears.
+    const isOpen = !!worldStore.get().open || !!world.pendingOpen
     if (isOpen && !s.wasOpen) s.wave = 1
     s.wasOpen = isOpen
     s.stretch = Math.max(0, s.stretch - dt * 4)

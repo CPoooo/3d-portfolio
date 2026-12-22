@@ -27,6 +27,10 @@ export const world = {
   pinchAt: 0,
   /** Scenery the explorer walks around (trees, mesas, palms), filled in by the scatter. */
   props: [] as { position: Vec2; radius: number }[],
+  /** The place playing its arrival beat and when it started (performance.now ms). Spec 08. */
+  beat: null as { id: string; at: number } | null,
+  /** A card waiting for its beat to finish, and when it is due. */
+  pendingOpen: null as { id: string; at: number } | null,
 }
 
 function set(patch: Partial<Snapshot>) {
@@ -48,8 +52,43 @@ export const worldStore = {
   markLanded: () => set({ landed: true }),
 }
 
+/**
+ * Arrive at a place: play its beat, then open its card after `delayMs`.
+ * With no delay the card opens at once and the beat plays behind it.
+ */
+export function arrive(id: string, delayMs: number, now = performance.now()) {
+  // Asking again for a card that's already waiting just skips to it.
+  if (world.pendingOpen?.id === id) return void skipBeat()
+  world.beat = { id, at: now }
+  if (delayMs > 0) {
+    world.pendingOpen = { id, at: now + delayMs }
+  } else {
+    world.pendingOpen = null
+    worldStore.open(id)
+  }
+}
+
+/** Open a card that is waiting for its beat right now (a tap during the beat). */
+export function skipBeat() {
+  const p = world.pendingOpen
+  if (!p) return false
+  world.pendingOpen = null
+  worldStore.open(p.id)
+  return true
+}
+
+/** Open the waiting card if its beat is over. Called every frame. */
+export function openIfDue(now = performance.now()) {
+  if (world.pendingOpen && now >= world.pendingOpen.at) skipBeat()
+}
+
 /** Ask the character to walk to a place and open it on arrival. */
 export function walkTo(id: string, target: Vec2) {
+  if (world.pendingOpen) {
+    // Picking the place whose beat is playing skips to its card; picking another cancels it.
+    if (world.pendingOpen.id === id) return void skipBeat()
+    world.pendingOpen = null
+  }
   world.goal = id
   world.target = target
   worldStore.markMoved()
@@ -57,6 +96,8 @@ export function walkTo(id: string, target: Vec2) {
 
 /** Walk somewhere with no place to open. */
 export function walkToPoint(target: Vec2) {
+  // A tap during a beat means "show me now", not "walk away".
+  if (skipBeat()) return
   world.goal = null
   world.target = target
   worldStore.markMoved()
