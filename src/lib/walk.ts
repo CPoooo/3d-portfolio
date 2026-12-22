@@ -172,3 +172,57 @@ export function steerStep(pos: Vec2, target: Vec2, obstacles: Obstacle[], speed:
   }
   return { pos: [pos[0] + ux * step, pos[1] + uz * step] as Vec2, arrived: false }
 }
+
+/* ------------------------------------------------------------ feel (spec 07) */
+
+/** How fast the explorer picks up speed and sheds it, in units per second squared. */
+export const WALK_ACCEL = 26
+export const WALK_DECEL = 38
+
+/** Move `current` speed toward `target` with separate limits for speeding up and slowing down. */
+export function approachSpeed(current: number, target: number, dt: number, accel = WALK_ACCEL, decel = WALK_DECEL) {
+  if (current < target) return Math.min(target, current + accel * dt)
+  return Math.max(Math.max(0, target), current - decel * dt)
+}
+
+/** Top speed allowed with `distance` left to go, so a walk eases into its stop. */
+export function arrivalSpeed(distance: number, max = WALK_SPEED, decel = WALK_DECEL * 0.45) {
+  return Math.min(max, Math.max(1.6, Math.sqrt(2 * decel * Math.max(0, distance))))
+}
+
+/**
+ * Where the camera should look: a point `ahead` units up the screen from the
+ * explorer, eased toward a place being approached (at most halfway there) so
+ * the place slides into frame. Places beyond 14 units don't pull at all.
+ */
+export function frameAim(pos: Vec2, focus: Vec2 | null, ahead: number): Vec2 {
+  const base: Vec2 = [pos[0], pos[1] - ahead]
+  if (!focus) return base
+  const d = dist(pos, focus)
+  const pull = Math.max(0, 1 - Math.max(0, d - 4) / 10)
+  if (pull <= 0) return base
+  const mid: Vec2 = [(pos[0] + focus[0]) / 2, (pos[1] + focus[1]) / 2]
+  const w = pull * 0.85
+  return [base[0] + (mid[0] - base[0]) * w, base[1] + (mid[1] - base[1]) * w]
+}
+
+export const ZOOM_MIN = 0.7
+export const ZOOM_MAX = 1.45
+export function clampZoom(z: number) {
+  if (!Number.isFinite(z)) return 1
+  return Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, z))
+}
+
+/** Seconds standing still before the explorer starts to fidget. */
+export const IDLE_AFTER = 3
+
+/** Idle fidget after standing still `t` seconds: a slow look left and right, and a small hop every few seconds. */
+export function idlePose(t: number) {
+  if (t < IDLE_AFTER) return { look: 0, hop: 0 }
+  const u = t - IDLE_AFTER
+  const ramp = Math.min(1, u / 0.8)
+  const look = Math.sin(u * 0.9) * 0.55 * ramp * (0.6 + 0.4 * Math.sin(u * 0.37))
+  const cycle = u % 5.5
+  const hop = cycle > 4.6 && cycle < 5.0 ? Math.sin(((cycle - 4.6) / 0.4) * Math.PI) * 0.22 : 0
+  return { look, hop }
+}

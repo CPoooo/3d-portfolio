@@ -6,10 +6,13 @@ import * as THREE from "three"
 
 import {
   angleDelta,
+  approachSpeed,
+  arrivalSpeed,
   clampToIsland,
   damp,
   dist,
   FOOTPRINT,
+  idlePose,
   inputVector,
   isMoveKey,
   nearestPlace,
@@ -21,10 +24,11 @@ import {
 } from "@/lib/walk"
 import { WALK_RADIUS, type Place } from "@/lib/world"
 import { world, worldStore } from "./store"
-import { heightAt, PALETTE, type Pad } from "./terrain"
+import { biomeWeights, heightAt, PALETTE, type Pad } from "./terrain"
 
 const DROP_HEIGHT = 16
 const GRAVITY = 30
+const PUFFS = 10
 
 /**
  * The visitor's explorer: a small, faceless astronaut-ish figure, built from
@@ -40,6 +44,9 @@ export function Character({ places, pads, reduced }: { places: Place[]; pads: Pa
   const shadow = useRef<THREE.Mesh>(null)
   const marker = useRef<THREE.Mesh>(null)
   const puff = useRef<THREE.Mesh>(null)
+  const head = useRef<THREE.Group>(null)
+  const dust = useRef<THREE.InstancedMesh>(null)
+  const scratch = useMemo(() => ({ m: new THREE.Matrix4(), c: new THREE.Color() }), [])
 
   const state = useRef({
     y: reduced ? 0 : DROP_HEIGHT,
@@ -50,6 +57,18 @@ export function Character({ places, pads, reduced }: { places: Place[]; pads: Pa
     stuck: 0,
     lastPos: [0, 0] as Vec2,
     puffT: reduced ? 1 : 0,
+    /** Last direction of travel, so the explorer coasts to a stop instead of halting dead. */
+    dir: [0, 1] as Vec2,
+    idleT: 0,
+    /** Stretch when setting off, squash when stopping (0..1, decaying). */
+    stretch: 0,
+    settle: 0,
+    wasMoving: false,
+    wave: 0,
+    wasOpen: false,
+    stepSide: 0,
+    puffs: Array.from({ length: PUFFS }, () => ({ t: 1, x: 0, y: 0, z: 0, dark: false })),
+    nextPuff: 0,
   })
 
   const obstacles = useMemo(
@@ -108,23 +127,42 @@ export function Character({ places, pads, reduced }: { places: Place[]; pads: Pa
     }
 
     let moving = false
+    let want = 0
     if (s.landed && !worldStore.get().open) {
       const input = inputVector(world.held)
-      let next: Vec2 = world.pos
       if (input[0] || input[1]) {
         world.target = null
         world.goal = null
         worldStore.markMoved()
-        next = [world.pos[0] + input[0] * WALK_SPEED * dt, world.pos[1] + input[1] * WALK_SPEED * dt]
+        s.dir = input
+        want = WALK_SPEED
+      } else if (world.target) {
+        want = arrivalSpeed(dist(world.pos, world.target))
+      }
+    }
+    // Speed eases up and down (spec 07): a quick start, a slightly quicker stop.
+    world.speed = approachSpeed(world.speed, want, dt)
+
+    if (s.landed && !worldStore.get().open) {
+      let next: Vec2 = world.pos
+      if (want > 0 && !world.target) {
+        next = [world.pos[0] + s.dir[0] * world.speed * dt, world.pos[1] + s.dir[1] * world.speed * dt]
         moving = true
       } else if (world.target) {
-        const step = steerStep(world.pos, world.target, obstacles.concat(world.props), WALK_SPEED, dt)
+        const step = steerStep(world.pos, world.target, obstacles.concat(world.props), Math.max(world.speed, 0.5), dt)
+        const dx = step.pos[0] - world.pos[0]
+        const dz = step.pos[1] - world.pos[1]
+        const l = Math.hypot(dx, dz)
+        if (l > 1e-6) s.dir = [dx / l, dz / l]
         next = step.pos
         moving = !step.arrived
         if (step.arrived) world.target = null
+      } else if (world.speed > 0.05) {
+        // Coasting to a stop after the keys are released.
+        next = [world.pos[0] + s.dir[0] * world.speed * dt, world.pos[1] + s.dir[1] * world.speed * dt]
       }
 
-      if (moving || next !== world.pos) {
+      if (next !== world.pos) {
         next = clampToIsland(resolveCollisions(next, obstacles.concat(world.props)), WALK_RADIUS)
         const dx = next[0] - world.pos[0]
         const dz = next[1] - world.pos[1]
@@ -134,7 +172,7 @@ export function Character({ places, pads, reduced }: { places: Place[]; pads: Pa
 
       // Blocked by a footprint: count it as arrived if the goal is in reach, else give up.
       if (world.target) {
-        s.stuck = dist(world.pos, s.lastPos) < WALK_SPEED * dt * 0.2 ? s.stuck + dt : 0
+        s.stuck = dist(world.pos, s.lastPos) < Math.max(world.speed, 1) * dt * 0.2 ? s.stuck + dt : 0
         if (s.stuck > 0.35) {
           world.target = null
           moving = false
@@ -156,22 +194,42 @@ export function Character({ places, pads, reduced }: { places: Place[]; pads: Pa
       }
     }
 
-    world.speed += ((moving ? WALK_SPEED : 0) - world.speed) * damp(12, dt)
-    const speed01 = world.speed / WALK_SPEED
+    // Stretch on setting off, squash on stopping, a wave when a card opens.
+    if (moving && !s.wasMoving) s.stretch = 1
+    if (!moving && s.wasMoving && world.speed < WALK_SPEED * 0.9) s.settle = 1
+    s.wasMoving = moving
+    const isOpen = !!worldStore.get().open
+    if (isOpen && !s.wasOpen) s.wave = 1
+    s.wasOpen = isOpen
+    s.stretch = Math.max(0, s.stretch - dt * 4)
+    s.settle = Math.max(0, s.settle - dt * 3.2)
+    s.wave = Math.max(0, s.wave - dt * 0.7)
+    s.idleT = moving || world.speed > 0.1 || !s.landed ? 0 : s.idleT + dt
+    const idle = idlePose(s.idleT)
+
+    const speed01 = Math.min(1, world.speed / WALK_SPEED)
 
     // Walk cycle.
+    const before = Math.floor(s.phase / Math.PI)
     s.phase += dt * (4 + speed01 * 7)
+    const planted = Math.floor(s.phase / Math.PI) !== before
     const swing = Math.sin(s.phase) * speed01
     const bob = Math.abs(Math.sin(s.phase)) * 0.12 * speed01
-    const idle = Math.sin(s.phase * 0.35) * 0.02 * (1 - speed01)
+    const breath = Math.sin(s.phase * 0.35) * 0.02 * (1 - speed01)
     s.squash = Math.max(0, s.squash - dt * 3.5)
-    const sq = Math.sin(s.squash * Math.PI) * 0.28
+    const sq =
+      Math.sin(s.squash * Math.PI) * 0.28 + Math.sin(s.settle * Math.PI) * 0.1 - Math.sin(s.stretch * Math.PI) * 0.08
 
     const ground = heightAt(world.pos[0], world.pos[1], pads)
-    g.position.set(world.pos[0], ground + s.y, world.pos[1])
+    g.position.set(world.pos[0], ground + s.y + idle.hop, world.pos[1])
     g.rotation.y = world.heading
+    if (head.current) {
+      head.current.rotation.y += (idle.look - head.current.rotation.y) * damp(6, dt)
+      // Glance up at the card's landmark while waving.
+      head.current.rotation.x += ((s.wave > 0 ? -0.18 : 0) - head.current.rotation.x) * damp(6, dt)
+    }
     if (body.current) {
-      body.current.position.y = bob + idle
+      body.current.position.y = bob + breath
       body.current.rotation.x = speed01 * 0.16
       body.current.scale.set(1 + sq * 0.6, 1 - sq, 1 + sq * 0.6)
     }
@@ -180,7 +238,39 @@ export function Character({ places, pads, reduced }: { places: Place[]; pads: Pa
     if (footL.current) footL.current.position.y = Math.max(0, Math.sin(s.phase)) * 0.12 * speed01
     if (footR.current) footR.current.position.y = Math.max(0, -Math.sin(s.phase)) * 0.12 * speed01
     if (handL.current) handL.current.position.z = -swing * 0.25
-    if (handR.current) handR.current.position.z = swing * 0.25
+    if (handR.current) {
+      handR.current.position.z = swing * 0.25
+      // A little wave on arrival: the hand rises, waggles, and drops back.
+      const up = Math.sin(Math.min(1, s.wave * 1.4) * Math.PI * 0.5)
+      handR.current.position.y = 0.78 + up * 0.85
+      handR.current.position.x = -0.44 - up * 0.12 + (s.wave > 0 ? Math.sin(s.wave * 40) * 0.08 * up : 0)
+    }
+
+    // Dust puffs at each footfall while walking briskly; red dust on the mesa.
+    if (planted && speed01 > 0.55 && s.landed) {
+      const p = s.puffs[s.nextPuff]
+      s.nextPuff = (s.nextPuff + 1) % PUFFS
+      s.stepSide = 1 - s.stepSide
+      const side = s.stepSide ? 0.18 : -0.18
+      p.t = 0
+      p.x = world.pos[0] + Math.cos(world.heading) * side - Math.sin(world.heading) * 0.15
+      p.z = world.pos[1] - Math.sin(world.heading) * side - Math.cos(world.heading) * 0.15
+      p.y = ground + 0.08
+      p.dark = biomeWeights(p.x, p.z).mesa > 0.5
+    }
+    if (dust.current) {
+      const { m, c } = scratch
+      for (let i = 0; i < PUFFS; i++) {
+        const p = s.puffs[i]
+        p.t = Math.min(1, p.t + dt * 1.9)
+        const k = p.t < 1 ? (1 - p.t) * (0.12 + p.t * 0.28) : 0
+        m.makeScale(k, k * 0.8, k).setPosition(p.x, p.y + p.t * 0.35, p.z)
+        dust.current.setMatrixAt(i, m)
+        dust.current.setColorAt(i, c.set(p.dark ? "#f1b98c" : "#fff7ea"))
+      }
+      dust.current.instanceMatrix.needsUpdate = true
+      if (dust.current.instanceColor) dust.current.instanceColor.needsUpdate = true
+    }
 
     if (shadow.current) {
       shadow.current.position.set(world.pos[0], ground + 0.03, world.pos[1])
@@ -225,7 +315,9 @@ export function Character({ places, pads, reduced }: { places: Place[]; pads: Pa
           <mesh position={[0, 1.04, -0.43]} material={mats.accent}>
             <boxGeometry args={[0.3, 0.08, 0.04]} />
           </mesh>
-          {/* Helmet and visor */}
+          {/* Helmet and visor turn together as the head. */}
+          <group ref={head} position-y={1.2}>
+          <group position-y={-1.2}>
           <mesh position-y={1.45} material={mats.suit} castShadow>
             <sphereGeometry args={[0.36, 32, 24]} />
           </mesh>
@@ -235,6 +327,8 @@ export function Character({ places, pads, reduced }: { places: Place[]; pads: Pa
           <mesh position={[0.29, 1.62, 0]} material={mats.accent}>
             <sphereGeometry args={[0.06, 12, 10]} />
           </mesh>
+          </group>
+          </group>
           {/* Hands */}
           <group ref={handL} position={[0.44, 0.78, 0]}>
             <mesh material={mats.suit} castShadow>
@@ -268,6 +362,10 @@ export function Character({ places, pads, reduced }: { places: Place[]; pads: Pa
         <ringGeometry args={[0.32, 0.46, 40]} />
         <meshBasicMaterial color="#ffffff" transparent opacity={0.9} depthWrite={false} toneMapped={false} />
       </mesh>
+      <instancedMesh ref={dust} args={[undefined, undefined, PUFFS]} frustumCulled={false}>
+        <icosahedronGeometry args={[1, 1]} />
+        <meshStandardMaterial roughness={1} transparent opacity={0.85} depthWrite={false} />
+      </instancedMesh>
       <mesh ref={puff} rotation-x={-Math.PI / 2} visible={false} renderOrder={3}>
         <ringGeometry args={[0.5, 0.75, 48]} />
         <meshBasicMaterial color="#fff6e6" transparent opacity={0} depthWrite={false} toneMapped={false} />
