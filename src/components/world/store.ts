@@ -36,7 +36,7 @@ export const world = {
   zoom: 1,
   /** Where a swipe has turned the camera. See turnView. */
   view: { yaw: 0, tilt: 0 } as View,
-  /** When a finger last turned or zoomed the camera, so lifting it doesn't count as a tap. See tapAllowed. */
+  /** When a finger last turned or zoomed the camera, so lifting it doesn't count as a tap. A real tap clears it. See tapAllowed. */
   dragAt: -Infinity,
   /** Scenery the explorer walks around (trees, mesas, palms), filled in by the scatter. */
   props: [] as { position: Vec2; radius: number }[],
