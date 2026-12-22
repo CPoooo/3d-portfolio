@@ -6,7 +6,7 @@ What must stay true whatever is being built, for every kind of session. A sessio
 
 1. **Every word is true.** Facts come from `src/content`, the résumé PDF or public code. If a fact is missing, leave it out and put it under "Needs Cameron" in the log.
 2. **Nothing personal about Cameron in the world**, and no baseball theme (D5). The only exceptions are the four lines he chose himself (D31). No other quotes of his go on the site.
-   **Nothing about Cameron's work, anywhere** (D32): the site, the resume, this repo, commit messages, any other repo or demo. Only that he is a Software Engineer at Knowledge Based Systems, Inc., and "RAG". No project, client, colleague or product names, and no hints at them.
+   **Nothing about Cameron's work, anywhere** (D32): the site, the resume, this repo, commit messages, any other repo or demo. Only that he is a Software Engineer at Knowledge Based Systems, Inc., "RAG", and the technologies and frameworks he uses. No project, client, colleague or product names, and no hints at them.
 3. **The look stays** (D12). Build on it. A restyle needs Cameron.
 4. **Website mode is always one tap away and always complete.**
 5. **Original art, names and sound only** (D11).
