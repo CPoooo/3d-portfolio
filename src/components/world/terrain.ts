@@ -61,6 +61,30 @@ export function heightAt(x: number, z: number, pads: Pad[] = []): number {
   return h * (1 - edge) - edge * edge * 1.6 + (1 - edge) * 0.05
 }
 
+/** The sea's surface height. The ground is under water wherever heightAt is below it. */
+export const SEA_LEVEL = -0.35
+
+/** Bisection steps for shoreRadius: 22 halvings of a 10-unit bracket is far below a pixel. */
+const SHORE_STEPS = 22
+
+/**
+ * Distance from the centre to the waterline along a direction (angle 0 is -z,
+ * clockwise seen from above). Shared by the surf and the minimap, so both
+ * follow the island's real coastline.
+ */
+export function shoreRadius(angle: number, pads: Pad[] = []) {
+  const sx = Math.sin(angle)
+  const sz = -Math.cos(angle)
+  let lo = ISLAND_RADIUS - 6
+  let hi = ISLAND_RADIUS + 4
+  for (let k = 0; k < SHORE_STEPS; k++) {
+    const mid = (lo + hi) / 2
+    if (heightAt(sx * mid, sz * mid, pads) > SEA_LEVEL) lo = mid
+    else hi = mid
+  }
+  return lo
+}
+
 /** How sandy the ground is near the shore (0 inland, 1 on the beach). */
 export function beachAt(x: number, z: number) {
   return smooth(ISLAND_RADIUS - 4.5, ISLAND_RADIUS - 2, Math.hypot(x, z))
