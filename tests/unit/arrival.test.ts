@@ -26,6 +26,9 @@ const cases: [string, Partial<LandingEnv>, boolean][] = [
   ["2 GB of memory", { deviceMemory: 2 }, false],
   ["2 cores", { hardwareConcurrency: 2 }, false],
   ["a #section link into the website", { hash: "#projects" }, false],
+  ["someone who just pressed the way out of the world", { from: "/play" }, false],
+  ["the way out, after choosing Play on an earlier visit", { from: "/play", stored: "play" }, false],
+  ["someone coming back from a project page", { from: "/projects/rabbit-holes" }, true],
   ["another page", { path: "/projects" }, false],
   ["Googlebot", { userAgent: "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)" }, false],
   ["a link preview", { userAgent: "Slackbot-LinkExpanding 1.0 (+https://api.slack.com/robots)" }, false],
@@ -36,16 +39,24 @@ const cases: [string, Partial<LandingEnv>, boolean][] = [
 function runScript(env: LandingEnv) {
   let replaced: string | null = null
   const attrs: Record<string, string> = {}
-  const location = { pathname: env.path, hash: env.hash, search: "", replace: (u: string) => (replaced = u) }
+  const origin = "https://example.test"
+  const location = { origin, pathname: env.path, hash: env.hash, search: "", replace: (u: string) => (replaced = u) }
   const navigator = {
     userAgent: env.userAgent,
     connection: { saveData: env.saveData },
     deviceMemory: env.deviceMemory,
     hardwareConcurrency: env.hardwareConcurrency,
   }
-  const localStorage = { getItem: (k: string) => (k === MODE_KEY ? env.stored : null) }
+  let stored = env.stored
+  const localStorage = {
+    getItem: (k: string) => (k === MODE_KEY ? stored : null),
+    setItem: (k: string, v: string) => {
+      if (k === MODE_KEY) stored = v
+    },
+  }
   const matchMedia = (q: string) => ({ matches: q.includes("reduced-motion") && env.reducedMotion })
   const document = {
+    referrer: env.from ? origin + env.from : "",
     createElement: () => ({ getContext: () => (env.webgl ? {} : null) }),
     documentElement: { setAttribute: (k: string, v: string) => (attrs[k] = v) },
   }
@@ -56,7 +67,7 @@ function runScript(env: LandingEnv) {
     matchMedia,
     document
   )
-  return { replaced, arriving: ARRIVING_ATTR in attrs }
+  return { replaced, arriving: ARRIVING_ATTR in attrs, stored }
 }
 
 describe("landing in the world", () => {
@@ -70,6 +81,10 @@ describe("landing in the world", () => {
       expect(run.arriving).toBe(expected)
     })
   }
+
+  it("remembers the website for someone who pressed the way out before React loaded", () => {
+    expect(runScript({ ...person, from: "/play" }).stored).toBe("lame")
+  })
 
   it("never throws, even if storage and media queries do", () => {
     const script = new Function("location", "navigator", "localStorage", "matchMedia", "document", arrivalScript())
