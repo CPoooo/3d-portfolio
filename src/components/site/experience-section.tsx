@@ -6,11 +6,24 @@ import { Reveal } from "./reveal"
 import { SectionHeading } from "./section-heading"
 import { Chip } from "./status"
 
-export function ExperienceSection() {
+export function ExperienceSection({
+  index = "03",
+  eyebrow = "Experience",
+  title = "Where I've worked",
+  children,
+}: {
+  index?: string
+  eyebrow?: string
+  title?: string
+  /** Shown beside the heading, e.g. the résumé PDF button. */
+  children?: React.ReactNode
+}) {
   return (
     <section id="experience" data-scene="section" className="px-4 py-24 md:px-8 md:py-32">
       <div className="mx-auto max-w-6xl">
-        <SectionHeading index="03" eyebrow="Experience" title="Where I've worked" />
+        <SectionHeading index={index} eyebrow={eyebrow} title={title}>
+          {children}
+        </SectionHeading>
 
         <ol className="border-t border-border">
           {experience.map((job, i) => (

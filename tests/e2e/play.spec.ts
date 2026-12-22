@@ -7,7 +7,7 @@ const label = (p: (typeof places)[number]) => (p.kind === "about" ? "About me" :
 
 test("the Play link opens the world and remembers the choice", async ({ page }) => {
   await page.goto("/")
-  await page.getByRole("link", { name: /^Play/ }).click()
+  await page.getByRole("link", { name: /^Play:/ }).click()
   await expect(page).toHaveURL(/\/play$/)
   expect(await page.evaluate(() => localStorage.getItem("cp-mode"))).toBe("play")
 })
