@@ -51,7 +51,7 @@ export function ProjectGallery({ projects }: { projects: Project[] }) {
         })}
       </div>
 
-      <motion.ul layout={!reduced} className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+      <motion.ul layout={!reduced} className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
         <AnimatePresence mode="popLayout" initial={false}>
           {shown.map((p) => (
             <motion.li

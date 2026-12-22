@@ -60,7 +60,7 @@ function WorkCard({
       >
         <div className="pointer-events-none absolute -top-40 -left-40 size-[32rem] rounded-full bg-[radial-gradient(closest-side,color-mix(in_oklch,var(--p)_16%,transparent),transparent)]" />
 
-        <div className="relative grid gap-8 p-6 md:p-10 lg:grid-cols-[1fr_1.2fr] lg:gap-12">
+        <div className="relative grid grid-cols-1 gap-8 p-6 md:p-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] lg:gap-12">
           <div className="flex flex-col">
             <div className="flex items-center justify-between font-mono text-[11px] text-muted-foreground">
               <span>
