@@ -6,7 +6,7 @@ Any change that breaks behaviour, looks or size is caught by a script, for a kno
 
 ## What is already true
 
-- The first runs on GitHub (Dec 22): every test passed on Safari's engine, for the first time ever. Android and desktop are red: about six tests time out, because those machines have no graphics card either. The big-map tests are skipped on desktop for now. **Making both green through part A is this session's first job**, and part A removes that skip.
+- The first runs on GitHub (Dec 22): every test passed on Safari's engine, for the first time ever. After that, the same code passed on some runs and failed on others. The tests that wait for the world to draw time out by chance, because those machines have no graphics card either. The big-map tests are skipped on desktop for now. **Making the result the same every time, through part A, is this session's first job.** Part A removes that skip, and the retry in `playwright.config.ts` goes too, because a retry hides this. One failure wasn't chance: it was a real bug in the way out of the loading screen, fixed that day.
 - GitHub runs lint, types, unit tests, known vulnerabilities and the browser tests (Safari's engine, Android, desktop) on every push, and checks the live site after each release (`check.yml`, `live.yml`, `scripts/live.mjs`).
 - The planning session built a throwaway version of part A to see whether it would work. It did, and it found a real bug. The numbers are below.
 
