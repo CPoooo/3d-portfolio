@@ -8,6 +8,7 @@ Rules for this file: quote Cameron exactly when his words are the source (a "…
 
 | # | Date | Decision | Source |
 | --- | --- | --- | --- |
+| D29 | Dec 22 | The Axum Todo API comes off the site. It isn't worth having an AI finish it, because the TypeScript Todo API and Undead Horizon already cover both halves. | "Hide it it's not even close to done. Or we just upgrade it but is coding that agentically worth it? If not remove" |
 | D28 | Dec 22 | Website mode becomes a cut-paper version of the same island: completely flat pieces in a space with depth. The old space background and its planet go. All art original. | "it's like a cut paper version of the same map that's fire … the way it's like three dimensional but he's completely flat is really amazing" |
 | D27 | Dec 22 | After Version 1, one automatic run stays, and visitors can see that it happened. | "some thing that runs automatically that it's somehow cool, and is noticed the fact that it did run automatically" |
 | D26 | Dec 22 | Four kinds of session, in balance: build, director (finds and removes), caretaker, security. Checks run on every push and on the live site. | "Use a well-thought-out balance of all of these" and "Not afraid to remove the slow or weird or wrong abstracted!" |
