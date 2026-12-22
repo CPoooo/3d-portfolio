@@ -25,7 +25,9 @@ These work today. The test in the right column fails if one stops working. Never
 | Every string in the world comes from `src/content` | `world.test.ts` |
 | No moment before a card is longer than 1.2 s, and a tap skips it | `beats.test.ts`, `store.test.ts` |
 | Walking stays on the island and out of landmarks | `walk.test.ts`. Known gap: some walks give up on the way (spec 25 has the evidence and the fix) |
-| A still tap walks or opens. A drag is never a tap. Pinch always zooms | `joystick.test.ts` and the camera session's tests |
+| A still tap walks or opens. A drag never does. One hand moves while the other looks | `joystick.test.ts`, `touch-gestures.test.ts`, `controls.spec.ts` |
+| The camera never lags behind the explorer, and never ends up inside a landmark | `camera.test.ts` |
+| The joystick can switch sides, and the side is remembered | `stick-side.test.ts`, `controls.spec.ts` |
 | The map lists every place as a 44 px button, and the world stops drawing behind it | `minimap.spec.ts` |
 | Reduced motion, no WebGL and weak devices get every place with no 3D | `mode.test.ts`, `play.spec.ts` |
 | The website is server-rendered with every project in order, and never scrolls sideways at 390 px | `website.spec.ts`, `smoke.spec.ts` |
@@ -46,7 +48,7 @@ Conditions: production build, Chromium, 1440 × 900, nothing cached. Sizes are w
 
 | What | Measured Dec 22, 2026 | Limit |
 | --- | --- | --- |
-| Script for `/play` until it is ready | 557 KB | 560 KB now. Specs 31 and 20 lower it, then spec 20 sets the limit to its result plus 5% |
+| Script for `/play` until it is ready | 557 KB, then about 559 KB with the new camera | 560 KB now. Specs 31 and 20 lower it, then spec 20 sets the limit to its result plus 5% |
 | Biggest chunk (three.js) | 242 KB | 245 KB |
 | Script for the website | 518 KB, of which 242 KB is three.js | 520 KB now. Spec 31 takes it under 280 KB with no three.js |
 | Draw calls at the landing spot | 152 | 170, with every Version 1 feature in |
