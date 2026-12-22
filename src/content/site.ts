@@ -41,8 +41,8 @@ export const site = {
   /** Drop a portrait at /public/portrait.jpg and set this to "/portrait.jpg" */
   portrait: "",
 
-  /** Your deployed URL. Used for SEO and social cards. */
-  url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://3d-portfolio.vercel.app",
+  /** The live address. Social cards, the sitemap, robots.txt and the JSON-LD use it. Set NEXT_PUBLIC_SITE_URL to override it. */
+  url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://3d-portfolio-beta-lemon.vercel.app",
 
   /** Source code for this site. Shown in the footer. */
   source: "https://github.com/CPoooo/3d-portfolio",

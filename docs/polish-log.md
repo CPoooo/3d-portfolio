@@ -209,4 +209,4 @@ Why: it is personal without any "about me" copy, it shows engineering (the physi
 - More decisions from Cameron are in MASTER.md: islands (one main, themed others, fast travel, after Version 1), the boat later, the camera tighter and further back, the joystick on one side with the other hand turning the camera, and a draft "Version 1 is done when" list.
 
 ### Needs Cameron (added late in session 5)
-- What is the live address of the site? Link previews, the sitemap and the social card image use `site.url`, which falls back to `https://3d-portfolio.vercel.app` (reportedly a 404) unless `NEXT_PUBLIC_SITE_URL` is set in Vercel. GitHub lists `https://3d-portfolio-beta-lemon.vercel.app`. Spec 19, finding 10.
+- ~~What is the live address of the site?~~ Answered Dec 22: `https://3d-portfolio-beta-lemon.vercel.app`. Fixed in `site.ts`.
