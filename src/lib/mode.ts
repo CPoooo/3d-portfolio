@@ -1,7 +1,8 @@
 /**
  * Play (the 3D world) or Lame (website mode, the regular site).
- * Pure rules plus two storage helpers that never throw.
+ * Pure rules, plus reading and storing the visitor's choice.
  */
+import { browserStorage, readChoice, storeChoice, type StorageLike } from "./storage"
 
 export type Mode = "play" | "lame"
 
@@ -30,29 +31,10 @@ export function resolveMode(env: ModeEnv): Mode {
   return "play"
 }
 
-type StorageLike = Pick<Storage, "getItem" | "setItem">
-
-function storage(): StorageLike | null {
-  try {
-    return typeof window === "undefined" ? null : window.localStorage
-  } catch {
-    return null
-  }
+export function readStoredMode(s: StorageLike | null = browserStorage()): Mode | null {
+  return readChoice<Mode>(MODE_KEY, ["play", "lame"], s)
 }
 
-export function readStoredMode(s: StorageLike | null = storage()): Mode | null {
-  try {
-    const v = s?.getItem(MODE_KEY)
-    return v === "play" || v === "lame" ? v : null
-  } catch {
-    return null
-  }
-}
-
-export function storeMode(mode: Mode, s: StorageLike | null = storage()) {
-  try {
-    s?.setItem(MODE_KEY, mode)
-  } catch {
-    // Private browsing or blocked storage: the choice just isn't remembered.
-  }
+export function storeMode(mode: Mode, s: StorageLike | null = browserStorage()) {
+  storeChoice(MODE_KEY, mode, s)
 }
