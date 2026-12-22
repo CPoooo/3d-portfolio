@@ -54,5 +54,6 @@ h2{font-size:clamp(38px,11cqw,64px);line-height:.95;font-weight:900;letter-spaci
 @container (min-width:640px){.tracks{grid-template-columns:repeat(3,1fr)}.track{grid-template-columns:1fr;text-align:center;justify-items:center;padding:14px 10px;gap:7px}.track svg{width:112px;height:112px}.track .best{text-align:center;min-height:28px}.big{font-size:110px}}
 @container (min-aspect-ratio:1/1){.hint{bottom:5%}}
 @container (max-height:560px){h2{font-size:34px}.menu{gap:8px}.tracks{gap:8px}.track svg{width:54px;height:54px}.track{padding-block:5px}.card{padding:12px;gap:8px}.card .stamp{width:44px;height:46px;font-size:13px}.card .best{font-size:34px}}
+@container (max-width:374px){.hud{gap:5px}.hud .paper{padding-inline:9px;gap:7px;white-space:nowrap}.hud .time{font-size:19px;min-width:3.2em}.hud button{padding:0}}
 @container (max-width:639px) and (max-height:560px){.track{grid-template-columns:54px 1fr auto}}
 `

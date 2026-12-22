@@ -80,6 +80,24 @@ describe("what the game remembers", () => {
     expect(saves.best(clover)?.time).toBe(ghost.time)
   })
 
+  it("believes the newest lap even when the device refuses to store it", () => {
+    vi.stubGlobal("localStorage", {
+      getItem: () => JSON.stringify({ ...ghost, time: 99 }),
+      setItem: () => {
+        throw new Error("full")
+      },
+    })
+    const saves = openSaves("x:")
+    expect(saves.best(clover)?.time).toBe(99)
+    saves.setBest(clover, ghost)
+    expect(saves.best(clover)?.time).toBe(ghost.time)
+  })
+
+  it("gives the medal for the time on the screen", () => {
+    expect(medalFor(clover, clover.medals.gold + 0.005)).toBe("gold")
+    expect(medalFor(clover, clover.medals.gold + 0.01)).toBe("silver")
+  })
+
   it("names the medal you have and the next one", () => {
     const { gold, silver, bronze } = clover.medals
     expect([gold, silver, bronze, bronze + 1].map((t) => medalFor(clover, t))).toEqual(["gold", "silver", "bronze", null])

@@ -16,7 +16,7 @@ export type TrackSpec = {
   line: string
   biome: Biome
   points: readonly Vec[]
-  /** Lap times in seconds. bot.test.ts proves that a careful driver can beat each one. */
+  /** Lap times in seconds. sim.test.ts proves that a careful driver can beat each one. */
   medals: Record<Medal, number>
   /** How far round the lap a paper ramp stands, as a share of the lap. */
   ramp?: number
