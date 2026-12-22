@@ -11,7 +11,12 @@ import {
   resolveCollisions,
   steerStep,
   stepToward,
+  WALK_SPEED,
+  walkFrame,
+  type Obstacle,
+  type Vec2,
 } from "@/lib/walk"
+import { findRoute } from "@/lib/route"
 
 describe("stepToward", () => {
   it("moves at the given speed", () => {
@@ -105,5 +110,49 @@ describe("steerStep", () => {
   it("still walks right up to an obstacle that holds the target", () => {
     const { pos } = steerStep([0, 0], [4, 0], [{ position: [5, 0], radius: 1 }], 5, 0.1)
     expect(pos[1]).toBeCloseTo(0)
+  })
+})
+
+describe("walkFrame", () => {
+  const EDGE = 21.5
+  /** Walks the way the explorer does, for up to 15 seconds, and says where it ended. */
+  function walk(from: Vec2, target: Vec2, obstacles: Obstacle[]) {
+    let state = { route: findRoute(from, target, obstacles, EDGE), stuck: 0 }
+    let pos = from
+    for (let i = 0; i < 15 * 60; i++) {
+      const frame = walkFrame(pos, state, WALK_SPEED, obstacles, EDGE, 1 / 60)
+      pos = frame.pos
+      state = frame.walk
+      if (frame.done) break
+    }
+    return pos
+  }
+
+  // Two rocks by the house, 0.6 apart. The explorer is 0.9 wide, so it got into the gap, stopped, and never got out.
+  const rocks: Obstacle[] = [
+    { position: [-10.86, -6.89], radius: 0.41 },
+    { position: [-10.92, -8.55], radius: 0.63 },
+  ]
+  it("walks around the gap near [-11.4, -7.6] instead of into it", () => {
+    expect(dist(walk([5.21, -9.48], [-17.32, -9.08], rocks), [-17.32, -9.08])).toBeLessThan(0.1)
+  })
+  it("gets out again from inside the gap", () => {
+    expect(dist(walk([-10.4, -7.61], [-13.93, -2.18], rocks), [-13.93, -2.18])).toBeLessThan(0.1)
+  })
+  it("doesn't sway between two ways around for good", () => {
+    const pair: Obstacle[] = [
+      { position: [15.94, 9.65], radius: 0.66 },
+      { position: [14.51, 8.81], radius: 0.64 },
+    ]
+    expect(dist(walk([16.5, 11.8], [14.4, 5.7], pair), [14.4, 5.7])).toBeLessThan(0.1)
+  })
+  it("reaches a spot right behind a tree", () => {
+    const tree: Obstacle = { position: [-4.91, -14.18], radius: 1.1 }
+    expect(dist(walk([-5.5, -1.2], [-4.9, -16.3], [tree]), [-4.9, -16.3])).toBeLessThan(0.1)
+  })
+  it("gives up soon after it can't get closer", () => {
+    const house: Obstacle = { position: [5, 0], radius: 2.3 }
+    const end = walk([0, 0], [5, 0], [house])
+    expect(end[0]).toBeCloseTo(5 - 2.3 - 0.45)
   })
 })

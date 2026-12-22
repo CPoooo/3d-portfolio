@@ -190,13 +190,17 @@ const BLOCKED_SHARE = 0.2
 /** Seconds of being blocked before a walk gives up. */
 const GIVE_UP_AFTER = 0.35
 
-/** One frame of a walk to `target`: steer, stay out of everything, and notice when it's getting nowhere. */
-export function walkFrame(from: Vec2, target: Vec2, stuck: number, speed: number, obstacles: Obstacle[], radius: number, dt: number) {
-  const step = steerStep(from, target, obstacles, Math.max(speed, CREEP), dt)
+/** A walk under way: the corners still ahead (see route.ts), the last one its target, and seconds spent blocked. */
+export type Walk = { route: Vec2[]; stuck: number }
+
+/** One frame of a walk: steer to the next corner, stay out of everything, and notice when it's getting nowhere. */
+export function walkFrame(from: Vec2, { route, stuck }: Walk, speed: number, obstacles: Obstacle[], radius: number, dt: number) {
+  const step = steerStep(from, route[0], obstacles, Math.max(speed, CREEP), dt)
   const pos = clampToIsland(resolveCollisions(step.pos, obstacles), radius)
-  const blocked = dist(pos, from) < Math.max(speed, 1) * dt * BLOCKED_SHARE
-  const waited = blocked ? stuck + dt : 0
-  return { pos, heading: step.pos, stuck: waited, arrived: step.arrived, gaveUp: !step.arrived && waited > GIVE_UP_AFTER }
+  const ahead = step.arrived ? route.slice(1) : route
+  const blocked = !step.arrived && dist(pos, from) < Math.max(speed, 1) * dt * BLOCKED_SHARE
+  const walk: Walk = { route: ahead, stuck: blocked ? stuck + dt : 0 }
+  return { pos, toward: step.pos, walk, done: !ahead.length || walk.stuck > GIVE_UP_AFTER }
 }
 
 /* ------------------------------------------------------------ feel (spec 07) */
