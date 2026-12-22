@@ -75,3 +75,48 @@ test.describe("with reduced motion", () => {
     await expect(page.getByTestId("place-card").getByRole("heading", { name: about.title })).toBeVisible()
   })
 })
+
+test.describe("touch joystick (spec 17)", () => {
+  test("rests bottom-right on phones, follows a drag anywhere on the world, and lets go", async ({ page, isMobile }) => {
+    test.skip(!isMobile, "phones only")
+    test.slow() // The software GPU in CI sandboxes keeps the main thread busy.
+    await page.goto("/play")
+    const stick = page.getByTestId("touch-stick")
+    const centreX = () => stick.evaluate((el) => {
+      const r = el.getBoundingClientRect()
+      return r.left + r.width / 2
+    })
+    await expect(stick).toBeVisible({ timeout: 30_000 })
+    const rest = (await stick.boundingBox())!
+    const vw = page.viewportSize()!.width
+    expect(rest.x + rest.width / 2).toBeGreaterThan(vw / 2) // right half, for the right thumb
+    expect(rest.height).toBeGreaterThanOrEqual(44)
+
+    // Synthetic touch: start on the open world near the top-left, then drag.
+    const fire = (type: string, x: number, y: number) =>
+      page.evaluate(
+        ([type, x, y]) => {
+          const canvas = document.querySelector("[data-testid=world-canvas] canvas")!
+          const ev = new PointerEvent(type as string, { pointerId: 7, pointerType: "touch", isPrimary: true, clientX: x as number, clientY: y as number, bubbles: true, cancelable: true })
+          ;(type === "pointerdown" ? canvas : window).dispatchEvent(ev)
+        },
+        [type, x, y] as const
+      )
+    await fire("pointerdown", 120, 300)
+    for (let i = 1; i <= 6; i++) await fire("pointermove", 120 + i * 10, 300 - i * 6)
+    await expect(stick).toHaveAttribute("data-active", "true")
+    expect(Math.abs((await centreX()) - 120)).toBeLessThan(4) // the stick jumped under the thumb
+    // Steering counts as moving: the first-visit hint goes away.
+    await expect(page.getByText("Drag to move, or tap a place to open it.").locator("..")).toHaveClass(/opacity-0/, { timeout: 15_000 })
+    await fire("pointerup", 180, 264)
+    await expect(stick).toHaveAttribute("data-active", "false")
+  })
+
+  test("is not shown on desktop", async ({ page, isMobile }) => {
+    test.skip(!!isMobile, "desktop only")
+    await page.goto("/play")
+    await expect(page.getByTestId("world-canvas").locator("canvas")).toBeVisible({ timeout: 15_000 })
+    await page.waitForTimeout(3000)
+    await expect(page.getByTestId("touch-stick")).toHaveCount(0)
+  })
+})
