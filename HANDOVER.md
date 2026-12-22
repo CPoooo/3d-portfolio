@@ -31,7 +31,7 @@ In `src/arcade/registry.ts`, with the title and line in `src/content/arcade.ts`:
 ## Proven
 
 - `tests/unit/game-fishing.test.ts`: the rules, the journal, and 40 simulated days each for a clumsy and a sharp player at phone and desktop width. The clumsy one lands about two in three of the fish it hooks.
-- Played in Chromium with real touch, mouse and key events at 390 x 844 and 1440 x 900, to the end of a day by touch, with no console errors. Looked at 320 x 480 and 800 x 340 too.
+- Played in Chromium with real touch, mouse and key events at 390 x 844 and 1440 x 900, with no console errors. The evening and the end of the day were reached by touch from a day that started in the afternoon. Looked at 320 x 480 and 800 x 340 too.
 - Pausing stops time, frames and sound. `destroy` leaves an empty shadow root and a closed audio context, and `mount` works again after five rounds. No audio exists before a tap. It plays with storage blocked.
 - About 17 KB gzipped, nothing imported.
 
@@ -40,5 +40,5 @@ In `src/arcade/registry.ts`, with the title and line in `src/content/arcade.ts`:
 - Nobody has played it by hand. A script did, so whether it is fun, and how it sounds, still needs a person.
 - Safari, a real phone, and frame rate. Script takes about 0.3 ms a frame here, but there is no graphics card, so painting times mean nothing.
 - It is a game for the eyes. A screen reader hears bites, catches and the day's result, but not where the ripples are.
-- The full-day playthrough was by touch. Mouse and keys were played to several catches, and the end-of-day card was used by keyboard.
+- No single playthrough ran from morning to night in the browser. Whole days are proven in the simulation only.
 - No second reader has checked the code against the brief.
