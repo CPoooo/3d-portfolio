@@ -220,7 +220,7 @@ A dated diary of each session. Newest entry at the bottom. The plan lives in [`d
 - **Tried before it was written down:** a stepped clock for tests (10 s of world in 41 ms, the same answer twice), 400 walks (31 gave up, with a trap near `[-11.4, -7.6]`), and building five old versions (all still run).
 
 ### Needs Cameron
-- Two questions about true words, asked in chat. Spec 28 says where the details are.
+- ~~Two questions about true words.~~ Both answered on Dec 22 (D29, D31).
 - The release hold in Vercel, once the checks have been green for a while. Spec 25 part D has the exact buttons.
 
 ### Later the same day

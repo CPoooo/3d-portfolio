@@ -75,13 +75,13 @@ This table is the only place that holds status: `running`, `next`, `waiting`, `d
 | 8a | waiting | [build](../roles/build.md) | [21](21-arcade.md) part C: Undead Horizon inside the arcade | 7 | F11 at its best |
 | 8b | waiting | [build](../roles/build.md) | [30](30-gardener.md) The gardener | 7: there is a real entry to show | F16 |
 | 9 | waiting | [build](../roles/build.md) | [09](09-sound.md) Sound | 8a and 8b are merged, so everything that makes a sound exists | F12 |
-| 10 | waiting | [build](../roles/build.md) | [28](28-true-words.md) True words | Cameron's answers | F13 |
+| 10 | waiting | [build](../roles/build.md) | [28](28-true-words.md) True words | 1b is on main | F13, and Cameron's line on the pole |
 | 11 | waiting | [director](../roles/director.md) | Second look, with everything in | 9 | The whole is judged by someone who didn't build it |
 | 12 | waiting | [security](../roles/security.md) | The audit before Version 1 | 11 | Known exposure, fixed or listed |
 | 13 | waiting | [build](../roles/build.md) | [29](29-finish.md) Finishing touches | 11 and 12 | No rule is broken. Ready for people |
 | 14 | waiting | Cameron | [29](29-finish.md) The phone check and the stranger check | 13 | F14, F15, F17 |
 
-Row 10 can run in any earlier gap once the answers are in. It runs alone, because it shares files with 1b and 6b.
+Row 10 can run in any earlier gap. It runs alone, because it shares files with 1b and 6b.
 
 **Two at once.** Rows with the same number and a different letter may run side by side. They were cut so that they share no source files:
 

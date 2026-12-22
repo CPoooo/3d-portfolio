@@ -8,6 +8,7 @@ Rules for this file: quote Cameron exactly when his words are the source (a "…
 
 | # | Date | Decision | Source |
 | --- | --- | --- | --- |
+| D31 | Dec 22 | Four lines of Cameron's own go on the site, and no other quotes. Bare ground: "Minecraft survival island, day 1". Island rebuilt: "Kinda cool, isn't it?". Note on the pole: "Text-driven development, by Cameron and Claude." By the link to the specs: "It's not vibe coding if it's cool enough." | "Just 'kinda cool isn't it?'", "'It's not vibe coding if its cool enough'", "Other than that I'm in" |
 | D30 | Dec 22 | The résumé PDF updates itself from one Google Doc of Cameron's. The words on the page still need his yes. | "every time I update my résumé and automatically that is the new one to have in there. So it's never stale?" and "Add it" |
 | D29 | Dec 22 | The Axum Todo API comes off the site. It isn't worth having an AI finish it, because the TypeScript Todo API and Undead Horizon already cover both halves. | "Hide it it's not even close to done. Or we just upgrade it but is coding that agentically worth it? If not remove" |
 | D28 | Dec 22 | Website mode becomes a cut-paper version of the same island: completely flat pieces in a space with depth. The old space background and its planet go. All art original. | "it's like a cut paper version of the same map that's fire … the way it's like three dimensional but he's completely flat is really amazing" |
@@ -42,7 +43,7 @@ Rules for this file: quote Cameron exactly when his words are the source (a "…
 ## Tensions to watch
 
 - **D5 against the rewind lever.** The history includes the rejected ballpark, which is baseball. It appears only as a photo of a past version, on the lever's stop for that commit, never as part of the world.
-- **D5 against a line about Cameron.** One true line on the about note was proposed on Dec 22. It reverses part of D5, so it needs his yes to the exact words and the place. See [spec 28](specs/28-true-words.md).
+- **D5 against his own words.** Settled by D31: the four lines he chose are allowed, and D5 holds for everything else. See specs [26](specs/26-rewind-lever.md) and [28](specs/28-true-words.md).
 
 ## Replaced
 
