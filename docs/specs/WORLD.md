@@ -89,7 +89,7 @@ A place = a landmark + a card + a ring + a label + a **notice** + a **beat**. Co
 (place lighthouse :card project  :notice (brighten beam) :beat (flash lamp))            ; live
 ```
 
-Landmarks are handed to projects in order: house, cactus, tree, windmill, lighthouse. A sixth project starts the cycle again.
+Landmarks are handed to projects in order: house, cactus, tree, lighthouse, windmill. There are four projects today, so the windmill is waiting for a fifth. A sixth starts the cycle again.
 
 ## 5 · The explorer
 

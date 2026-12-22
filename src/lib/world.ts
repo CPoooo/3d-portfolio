@@ -39,7 +39,7 @@ export type Place = {
 }
 
 /** Project landmarks, in the order they are handed out. Neighbours never repeat. */
-export const PROJECT_LANDMARKS = ["house", "cactus", "tree", "windmill", "lighthouse"] as const
+export const PROJECT_LANDMARKS = ["house", "cactus", "tree", "lighthouse", "windmill"] as const
 
 /** Which biome each landmark lives in. */
 export const LANDMARK_BIOME: Record<Landmark, Biome> = {

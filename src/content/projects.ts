@@ -115,22 +115,6 @@ export const projects: Project[] = [
     ],
   },
   {
-    slug: "todo-axum-api",
-    title: "Axum Todo API",
-    tagline: "A REST API in Rust with Axum and Tokio.",
-    summary: "A todo service in Rust exploring Axum routing, extractors and async handlers.",
-    year: "2026",
-    status: "Archived",
-    category: "Backend",
-    role: "Engineering",
-    stack: ["Rust", "Axum", "Tokio"],
-    accent: "#f2b766",
-    links: {
-      repo: "https://github.com/CPoooo/todo-axum-api",
-    },
-    highlights: ["Typed extractors and JSON handlers", "Async runtime with Tokio"],
-  },
-  {
     slug: "tic-tac-toe-minimax",
     title: "Tic-Tac-Toe Minimax AI",
     tagline: "A tic-tac-toe opponent that searches every move and never loses.",
