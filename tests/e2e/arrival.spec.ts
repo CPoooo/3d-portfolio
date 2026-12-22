@@ -55,6 +55,20 @@ test("the way out goes to the website and stays there", async ({ page }) => {
   await expect(page.locator("#about")).toBeVisible()
 })
 
+test("the way out works before the page's script has loaded", async ({ page }) => {
+  // A slow phone: hold back every script, so the link is still a plain link.
+  let hold = true
+  await page.route("**/_next/static/chunks/*.js", (route) => (hold ? route.abort() : route.continue()))
+  await page.goto("/play")
+  await page.getByTestId("arrival").getByRole("link", { name: /Take me to the website/ }).click()
+  await expect(page).toHaveURL(/\/$/)
+  await expect(page.locator("#about")).toBeVisible()
+  hold = false
+  await page.reload()
+  await expect(page).toHaveURL(/\/$/)
+  await expect(page.locator("#about")).toBeVisible()
+})
+
 test("the arrival screen clears once the world is ready", async ({ page }) => {
   test.slow()
   await page.goto("/play")

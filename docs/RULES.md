@@ -19,7 +19,7 @@ These work today. The test in the right column fails if one stops working. Never
 | What a visitor can count on | Guarded by |
 | --- | --- |
 | `/` sends a capable first-time visitor to the world before anything paints. Everyone else gets the website | `arrival.test.ts`, `arrival.spec.ts` |
-| Four exits on the loading screen from the first second | `arrival.spec.ts` |
+| Four exits on the loading screen from the first second, even before the page's script has loaded | `arrival.spec.ts` |
 | The website button is always visible in the world, and the choice is remembered | `play.spec.ts` |
 | Every place opens the real content by tap, keyboard or the list | `play.spec.ts`, `world.test.ts` |
 | Every string in the world comes from `src/content` | `world.test.ts` |

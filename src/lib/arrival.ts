@@ -24,6 +24,8 @@ export const ARRIVING_ATTR = "data-arriving"
 export type LandingEnv = {
   path: string
   hash: string
+  /** The page the visitor came from on this site, as a path. Empty for anywhere else. */
+  from?: string
   userAgent: string
   stored: string | null
   reducedMotion: boolean
@@ -37,9 +39,13 @@ export type LandingEnv = {
  * Should this page load go to the world? Only a full load of "/" with no
  * #section (a #section means "show me that part of the website"), from a
  * person, on a device that resolveMode would put in Play.
+ *
+ * Coming from the world means they pressed the way out, so they stay. On a slow
+ * phone that press can land before React does, when the link is still a plain
+ * link and nothing has remembered the choice yet.
  */
 export function landsInWorld(env: LandingEnv) {
-  if (env.path !== "/" || env.hash) return false
+  if (env.path !== "/" || env.hash || env.from === WORLD_PATH) return false
   if (BOT_PATTERN.test(env.userAgent)) return false
   return resolveMode(env) === "play"
 }
@@ -51,6 +57,7 @@ export function landsInWorld(env: LandingEnv) {
 export function arrivalScript() {
   return `(function(){try{
 var l=location;if(l.pathname!=="/"||l.hash)return;
+if((document.referrer||"").split("?")[0]===l.origin+${JSON.stringify(WORLD_PATH)}){try{localStorage.setItem(${JSON.stringify(MODE_KEY)},"lame")}catch(e){}return}
 var n=navigator;if(${BOT_PATTERN}.test(n.userAgent||""))return;
 var s=null;try{s=localStorage.getItem(${JSON.stringify(MODE_KEY)})}catch(e){}
 if(s==="lame")return;
