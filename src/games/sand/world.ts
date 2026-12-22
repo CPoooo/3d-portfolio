@@ -481,7 +481,14 @@ const HEIGHTS = [
 ] as const
 
 /** How many rings a bud opens into. */
-const RINGS = [3, 6, 1, 1] as const
+const RINGS = [4, 6, 1, 1] as const
+/** How far a bloom reaches in one direction: petals with gaps between them, or the lumps of a treetop. */
+function reachOf(plant: number, dx: number, dy: number): number {
+  const angle = Math.atan2(dy, dx) + Math.PI / 2
+  if (plant === Plant.Daisy) return 2.1 + 2.5 * Math.abs(Math.sin(angle * 2))
+  if (plant === Plant.Tree) return 5.2 + 1.3 * Math.abs(Math.cos(angle * 2 + 0.6))
+  return 1.4
+}
 const OPEN = 16
 
 const randomPlant = (world: World) =>
@@ -664,7 +671,7 @@ function bud(world: World, x: number, y: number) {
     for (let dy = -out; dy <= out; dy++) {
       for (let dx = -out; dx <= out; dx++) {
         const far = Math.hypot(dx, plant === Plant.Tree ? dy * 1.25 : dy)
-        if (far > ring - 0.6 && far <= ring + 0.4) {
+        if (far > ring - 0.6 && far <= ring + 0.4 && far <= reachOf(plant, dx, dy)) {
           const leafy = plant === Plant.Tree && !oneIn(world, 9)
           sprig(world, x + dx, y + dy, leafy ? Cell.Leaf : Cell.Petal, tint[i])
         }
@@ -773,7 +780,7 @@ function tipOut(world: World) {
 /* ---------- Pouring ---------- */
 
 /** How much of the brush fills on each step. Stone and the rubber fill all of it. */
-const FLOW: Record<Tool, number> = { sand: 5, water: 3, seed: 90, stone: 1, fire: 7, rubber: 1 }
+const FLOW: Record<Tool, number> = { sand: 6, water: 4, seed: 160, stone: 1, fire: 4, rubber: 1 }
 
 /**
  * One step of pouring along a line, in cells. A finger held still pours on one
