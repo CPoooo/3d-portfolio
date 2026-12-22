@@ -94,7 +94,7 @@ Each works in its own clone, on a branch named `build/NN-name`. **a** merges fir
 
 **What beats the schedule:**
 
-1. Main is red, or the live check failed: the next session fixes that and nothing else. One known exception: the `android` and `desktop` jobs have been red since Dec 22, because GitHub's machines draw the world too slowly. That is 1a's job and doesn't hold 1b, whose own tests must pass.
+1. Main is red, or the live check failed: the next session fixes that and nothing else. One known exception until 1a lands: browser tests that wait for the world to draw pass on some runs and time out on others, because GitHub's machines have no graphics card. That is 1a's job and doesn't hold 1b, whose own tests must pass.
 2. A build session says it fought the code: bring the caretaker forward.
 3. A director finds a broken rule: that becomes the next build.
 4. A role has nothing worth doing: it says so and ends early.
