@@ -45,6 +45,7 @@ Each line is true or false, and names what proves it. **[x]** is proven on main.
 | [ ] F14 | On Cameron's iPhone and one Android phone, `/play?stats=1` shows a middle frame rate of 50 or more over a 30-second walk, with no second below 30. Low Power Mode is off, because it caps Safari at 30. | the phone check, spec 29 |
 | [ ] F15 | Three developers who had never seen it tried it cold, and it passed the test in spec 29. | the stranger check, run by Cameron |
 | [ ] F16 | A small robot shows when the site last looked after itself and what changed, from the real history. | spec 30 |
+| [ ] F19 | The résumé PDF follows Cameron's own Google Doc by itself, and a bad or unfinished version never replaces a good one. | spec 32 |
 | [ ] F17 | Every check on GitHub is green, no spec has an open item, and Cameron has said "that's Version 1". | GitHub, and his words |
 
 Why 50 in F14: phones draw 60 times a second, and one missed frame in six is about where walking stops feeling smooth. Nobody has measured a real phone yet. The first reading on Cameron's phone goes in spec 29. If it is below 50, reaching it is the work, and lowering the number needs his yes.
@@ -62,7 +63,8 @@ This table is the only place that holds status: `running`, `next`, `waiting`, `d
 | 0 | running | build | [07](07-character-and-camera.md), [17](17-touch-joystick.md) Camera and controls | | F6. The framing everything else is judged in is settled |
 | 1a | next | [build](../roles/build.md) | [25](25-safety-net.md) Safety net | 0 is on main | GitHub is green on all three kinds of device. Damage to behaviour, looks or size is caught before a visitor sees it |
 | 1b | next | [build](../roles/build.md) | [31](31-paper-website.md) **The website, cut from paper** | nothing. It can start now | F18. What employers read looks like the island, and the old 3D background is gone |
-| 2 | waiting | [build](../roles/build.md) | [20](20-load-speed.md) The world starts faster | 1a: size and looks are measured by a script. 1b: the old website 3D is gone | F7. Later features have a budget to stay inside |
+| 2a | waiting | [build](../roles/build.md) | [20](20-load-speed.md) The world starts faster | 1a: size and looks are measured by a script. 1b: the old website 3D is gone | F7. Later features have a budget to stay inside |
+| 2b | waiting | [build](../roles/build.md) | [32](32-living-resume.md) A résumé that keeps itself current | 1a | F19, once Cameron has done its three steps |
 | 3 | waiting | [build](../roles/build.md) | [26](26-rewind-lever.md) part A: the island in named parts, the map pinned | 1a: pictures prove the split changed nothing | A new building is one new file, and adding it moves nothing else |
 | 4a | waiting | [build](../roles/build.md) | [21](21-arcade.md) parts A and B: the arcade, with tic-tac-toe in it | 3 | F8 and F11, and the frame that 6b and 8a reuse |
 | 4b | waiting | [build](../roles/build.md) | [26](26-rewind-lever.md) part B: the history from git, and photos | 3 | Facts and photos for every stop, checked against git |
@@ -86,6 +88,7 @@ Row 10 can run in any earlier gap once the answers are in. It runs alone, becaus
 | Pair | The first one owns | The second one owns |
 | --- | --- | --- |
 | 1a, 1b | `src/components/world/`, `src/lib/`, `scripts/`, `budgets.json`, `.github/`, `package.json`, `play.spec.ts`, `minimap.spec.ts` | `src/app/` (`/play`'s own page only to move it), `src/components/site/`, deleting `src/components/three/`, `projects.ts`, `README.md`, `website.spec.ts` |
+| 2a, 2b | `src/`, `budgets.json`, `next.config.ts` | `.github/workflows/`, `scripts/resume.mjs`, `src/lib/resume.ts` and its test, `docs/roles/caretaker.md` |
 | 4a, 4b | `src/arcade/`, one new part, `src/content/map.ts`, `src/content/arcade.ts`, `parts.ts` | `src/content/history*`, `scripts/`, `public/history/` |
 | 6a, 6b | `src/components/world/`, `src/lib/history.ts`, `src/content/map.ts`, `parts.ts`, `/history` | `src/playable/`, `place-card.tsx`, `projects.ts` |
 | 8a, 8b | `src/arcade/` | one new part, `src/content/map.ts`, `parts.ts`, `src/content/upkeep.json`, the footer |
@@ -101,7 +104,7 @@ Each works in its own clone, on a branch named `build/NN-name`. **a** merges fir
 
 **If time or budget runs short,** drop 8a first (F11 is already met, because the game opens in its own tab). Then 9, which waives F12. Never drop 12, the security audit, once 4a is live. Mark a dropped row `dropped`, and its F line "waived by Cameron" with the date, only after he has said so.
 
-**After Version 1:** one automatic run stays, a [caretaker](../roles/caretaker.md) once a week. The gardener on the island shows what it did. No other scheduled builds.
+**After Version 1:** one automatic session stays, a [caretaker](../roles/caretaker.md) once a week. The gardener on the island shows what it did. The small résumé job (spec 32) also runs by itself, with no AI in it. No other scheduled builds.
 
 **When a database arrives.** There is none, so there is no migration job. The day one is added: each change is a numbered file that is never edited after it ships, it runs on a copy of real data first, the old code keeps working while it runs, and the way back is written before the way forward.
 
