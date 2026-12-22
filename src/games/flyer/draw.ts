@@ -59,7 +59,7 @@ export const WIND_COLOUR: Record<Wind, string> = {
 const TAU = Math.PI * 2
 const wave = (x: number, a: number, b: number) => Math.sin(x * 0.9 + a) * 0.6 + Math.sin(x * 2.3 + b) * 0.4
 
-/** A full-width sheet with a wavy top edge, `depth` times as slow as the glider. */
+/** A full-width sheet with a wavy top edge. `shift` slides it, less for sheets further back. */
 function sheet(c: Pen, g: Stage, top: number, height: number, stretch: number, shift: number, colour: string, seed: number) {
   const edge = () => {
     c.beginPath()

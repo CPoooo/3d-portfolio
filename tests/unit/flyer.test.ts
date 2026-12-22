@@ -16,9 +16,8 @@ function glide(held: boolean, time: number, wind: Wind | null = null, y = 6) {
 
 /** Fly the course's own line by pressing exactly when its pathfinder did. */
 function followLine(seed: number, distance: number) {
-  const ahead = layCourse(seed)
-  ahead.layTo(distance + 10)
-  const presses = new Set(ahead.presses)
+  const presses = new Set<number>()
+  layCourse(seed, (step) => presses.add(step)).layTo(distance + 10)
   const run = newRun(seed)
   for (let i = 0; run.body.x < distance && !run.over; i++) {
     if (presses.has(i)) press(run, !run.held)
@@ -171,6 +170,29 @@ describe("a run", () => {
     flyLevel(run, 6, seconds(3))
     expect(run.over).toBe(false)
     expect(metres(run)).toBeGreaterThan(12)
+  })
+
+  it("counts a tap that is over before the next step", () => {
+    const run = newRun(1)
+    press(run, true)
+    press(run, false)
+    let most = 0
+    for (let i = 0; i < seconds(0.2); i++) {
+      stepRun(run)
+      most = Math.max(most, run.body.fold)
+    }
+    expect(most).toBe(1)
+    expect(run.body.fold).toBeLessThan(1)
+  })
+
+  it("does not reward doing nothing: most untouched flights end before the first new paper", () => {
+    let far = 0
+    for (let seed = 1; seed <= 200; seed++) {
+      const run = newRun(seed)
+      while (!run.over && run.body.x < 60) stepRun(run)
+      if (!run.over) far++
+    }
+    expect(far).toBeLessThan(20)
   })
 
   it("folds enough stars into a spare sheet and never holds more than two", () => {

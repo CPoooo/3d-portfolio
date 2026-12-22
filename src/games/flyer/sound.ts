@@ -2,7 +2,7 @@ import type { Wind } from "./flight"
 
 /**
  * Paper, air and a thumb piano, all made on the spot. Nothing exists until
- * sound is on and the visitor has pressed something.
+ * sound is on and the visitor presses something in the game.
  */
 export type Sound = {
   /** Call from inside a press: browsers only start sound there. */
@@ -34,6 +34,8 @@ export function makeSound(startOn: boolean): Sound {
   function build() {
     if (ctx || typeof AudioContext === "undefined") return
     ctx = new AudioContext()
+    // Starting and stopping take time. When one lands, check it is still what we want.
+    ctx.onstatechange = settle
     out = ctx.createGain()
     out.gain.value = 0.9
     out.connect(ctx.destination)
@@ -57,7 +59,8 @@ export function makeSound(startOn: boolean): Sound {
   function settle() {
     if (!ctx) return
     const wanted = on && !paused
-    if (wanted && ctx.state === "suspended") void ctx.resume().catch(() => {})
+    // Not only "suspended": iPhones also say "interrupted", after a call.
+    if (wanted && ctx.state !== "running" && ctx.state !== "closed") void ctx.resume().catch(() => {})
     if (!wanted && ctx.state === "running") void ctx.suspend().catch(() => {})
   }
 
@@ -107,7 +110,6 @@ export function makeSound(startOn: boolean): Sound {
     },
     setOn(next) {
       on = next
-      if (on) build()
       settle()
     },
     setPaused(next) {
@@ -134,6 +136,7 @@ export function makeSound(startOn: boolean): Sound {
     },
     destroy() {
       on = false
+      if (ctx) ctx.onstatechange = null
       void ctx?.close().catch(() => {})
       ctx = out = air = null
     },
