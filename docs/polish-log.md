@@ -201,3 +201,9 @@ Why: it is personal without any "about me" copy, it shows engineering (the physi
 ### Needs Cameron
 - Arcade first or boat first?
 - `src/content/skills.ts` isn't shown anywhere any more. Keep it for later or delete it?
+
+### Later in session 5 · Spec 11, land in the world
+- Opening `/` as a first-time player now goes straight to the world before anything paints, with an instant arrival screen: the explorer bobbing on a cloud, rotating lines ("No, you're not being hacked. This is a portfolio."), a progress bar tied to real loading steps, and Take me to the website, Résumé (PDF), GitHub and Email from the first second. After 6 s the website button grows. Shaders compile behind the screen and the explorer's drop waits for it to clear.
+- The redirect is an inline head script tested against the same table as `resolveMode` (13 cases), so the two can't drift.
+- Verification: lint, build, 109 unit tests, e2e on android and desktop pass (the website-mode button test now waits for the arrival screen to clear). Screenshots at Pixel 7 size reviewed.
+- More decisions from Cameron are in MASTER.md: islands (one main, themed others, fast travel, after Version 1), the boat later, the camera tighter and further back, the joystick on one side with the other hand turning the camera, and a draft "Version 1 is done when" list.
