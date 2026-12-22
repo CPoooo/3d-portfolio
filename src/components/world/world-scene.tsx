@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useMemo, useRef, useState } from "react"
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react"
 import { Canvas, useFrame, useThree } from "@react-three/fiber"
 import { Environment, Lightformer, PerformanceMonitor } from "@react-three/drei"
 import * as THREE from "three"
@@ -19,7 +19,11 @@ import { world, worldStore } from "./store"
 import { PALETTE } from "./terrain"
 import { LIGHT } from "./palette"
 
+/** Lets a test step the world by hand (spec 25). Nobody downloads it without ?probe=1. */
+const WorldProbe = lazy(() => import("./probe"))
+
 export default function WorldScene({ places }: { places: Place[] }) {
+  const [probing] = useState(() => new URLSearchParams(window.location.search).get("probe") === "1")
   const touch = useMemo(() => typeof window !== "undefined" && window.matchMedia("(pointer: coarse)").matches, [])
   const maxDpr = touch ? 1.75 : 2
   const [dpr, setDpr] = useState(Math.min(maxDpr, typeof window !== "undefined" ? window.devicePixelRatio : 1))
@@ -29,6 +33,7 @@ export default function WorldScene({ places }: { places: Place[] }) {
       // three r186 dropped soft PCF and fell back to PCF with a warning on every load; ask for PCF directly.
       shadows={{ type: THREE.PCFShadowMap }}
       dpr={dpr}
+      frameloop={probing ? "never" : "always"}
       gl={{ antialias: true, powerPreference: "high-performance" }}
       camera={{ fov: 42, near: 0.5, far: 900, position: [0, 30, 30] }}
       onCreated={({ gl }) => {
@@ -38,12 +43,22 @@ export default function WorldScene({ places }: { places: Place[] }) {
       }}
       style={{ touchAction: "none" }}
     >
-      <PerformanceMonitor
-        onDecline={() => setDpr((d) => Math.max(1, d - 0.25))}
-        onIncline={() => setDpr((d) => Math.min(maxDpr, d + 0.25))}
-        flipflops={3}
-      />
-      <PauseWhenHidden />
+      {probing ? (
+        // Its own boundary: suspending the canvas's would take the whole world down while this loads.
+        <Suspense fallback={null}>
+          <WorldProbe places={places} />
+        </Suspense>
+      ) : (
+        <>
+          {/* Both of these answer to real time, which a stepped world doesn't have. */}
+          <PerformanceMonitor
+            onDecline={() => setDpr((d) => Math.max(1, d - 0.25))}
+            onIncline={() => setDpr((d) => Math.min(maxDpr, d + 0.25))}
+            flipflops={3}
+          />
+          <PauseWhenHidden />
+        </>
+      )}
       <Warmup />
       <World places={places} touch={touch} />
     </Canvas>

@@ -25,7 +25,7 @@ import {
 } from "@/lib/beats"
 import { approachPoint, FOOTPRINT } from "@/lib/walk"
 import type { Landmark, Place } from "@/lib/world"
-import { tapAllowed, walkTo, world, worldStore } from "./store"
+import { now, tapAllowed, walkTo, world, worldStore } from "./store"
 import { heightAt, PALETTE, type Pad } from "./terrain"
 
 /** Every landmark is built facing +z; this turns it to face the landing spot. */
@@ -153,7 +153,7 @@ function usePlaceFx(id: string, landmark: Landmark) {
     fx.open = snap.open === id
     fx.a = attend(fx.a, fx.near || fx.open, fx.dt)
     const b = world.beat
-    const raw = b && b.id === id ? (performance.now() - b.at) / BEAT_MS[landmark] : -1
+    const raw = b && b.id === id ? (now() - b.at) / BEAT_MS[landmark] : -1
     const beating = raw >= 0 && raw < 1
     fx.started = beating && !fx.beating
     fx.ended = fx.beating && !beating

@@ -11,7 +11,6 @@ import {
   clampToIsland,
   damp,
   dist,
-  FOOTPRINT,
   idlePose,
   inputVector,
   isMoveKey,
@@ -25,6 +24,7 @@ import {
 } from "@/lib/walk"
 import { WALK_RADIUS, type Place } from "@/lib/world"
 import { openDelay } from "@/lib/beats"
+import { footprints } from "./blockers"
 import { arrive, openIfDue, world, worldStore } from "./store"
 import { biomeWeights, heightAt, PALETTE, type Pad } from "./terrain"
 
@@ -73,10 +73,7 @@ export function Character({ places, pads, reduced }: { places: Place[]; pads: Pa
     nextPuff: 0,
   })
 
-  const obstacles = useMemo(
-    () => places.map((p) => ({ position: p.position, radius: FOOTPRINT[p.landmark] ?? 0.6 })).concat([{ position: [0, -1.9] as Vec2, radius: 0.2 }]),
-    [places]
-  )
+  const obstacles = useMemo(() => footprints(places), [places])
 
   const mats = useMemo(
     () => ({
