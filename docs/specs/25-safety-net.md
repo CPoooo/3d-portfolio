@@ -37,7 +37,7 @@ How, as proven in the experiment:
 - Start `t` from `clock.elapsedTime`, **not from 0**. Starting at 0 makes the first step hundreds of seconds negative and throws the explorer to the edge of the island. The experiment hit exactly this.
 - A `useFrame` with priority 1 takes over drawing, so steps that don't draw cost nothing.
 - **Keep the loop stopped.** `PauseWhenHidden` calls `setFrameloop` on every store change, which would start the loop again at the first event. It must do nothing under `?probe=1`.
-- In React Three Fiber, every call to `setFrameloop` also sets the clock back to 0. The camera's 2.6 s opening shot reads that clock, so today it replays whenever the visitor lands, nears a place or opens a card. The camera session (row 0) was told. Check that it's fixed: `setFrameloop` is called only when the paused state really changes, and the opening shot counts its own time.
+- In React Three Fiber, every call to `setFrameloop` also sets the clock back to 0. The camera's 2.6 s opening shot reads that clock, so it used to replay whenever the visitor lands, nears a place or opens a card. Row 0 fixed the camera side in `230c35f`: the opening shot plays once. Nothing else may read that clock as if it never went back.
 - Moments use `performance.now()` today (`store.ts`: `arrive`, `openIfDue`). Give the store one `now()` that reads the stepped clock when the probe is on, and use it everywhere. Otherwise cards open on real time while walking runs on test time.
 
 **Measured in the experiment:** ten seconds of the world took 41 ms, against about ten seconds of real waiting. Two separate runs ended at the same position to the last digit.
