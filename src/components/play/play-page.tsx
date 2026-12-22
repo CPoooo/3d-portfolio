@@ -7,6 +7,7 @@ import { ArrowRight, Hand, MousePointerClick } from "lucide-react"
 
 import { site } from "@/content/site"
 import { resolveMode, type Mode } from "@/lib/mode"
+import { otherSide, readStickSide, storeStickSide, type StickSide } from "@/lib/stick-side"
 import { approachPoint } from "@/lib/walk"
 import { buildPlaces, placeName, type Place } from "@/lib/world"
 import { WorldLabels } from "@/components/world/labels"
@@ -21,6 +22,12 @@ import { TouchControls } from "./touch-controls"
 const WorldScene = dynamic(() => import("@/components/world/world-scene"), { ssr: false })
 
 const places = buildPlaces()
+
+/** On narrow phones the Open button shares its row with the joystick, so it keeps to the other side and wraps. */
+const BESIDE_STICK: Record<StickSide, string> = {
+  right: "max-sm:max-w-[calc(100%-11.5rem)] max-sm:gap-2 max-sm:self-start max-sm:rounded-3xl max-sm:pr-4 max-sm:text-sm max-sm:leading-tight",
+  left: "max-sm:max-w-[calc(100%-11.5rem)] max-sm:gap-2 max-sm:self-end max-sm:rounded-3xl max-sm:pr-4 max-sm:text-sm max-sm:leading-tight",
+}
 
 function detectMode(): Mode {
   let webgl = false
@@ -50,6 +57,7 @@ export function PlayPage() {
   const snap = useSyncExternalStore(worldStore.subscribe, worldStore.get, worldStore.get)
   const [sceneFailed, setSceneFailed] = useState(false)
   const surface = useRef<HTMLDivElement>(null)
+  const [side, setSide] = useState(readStickSide)
 
   const live = mode === "play" && !sceneFailed
   const open = useMemo(() => places.find((p) => p.id === snap.open) ?? null, [snap.open])
@@ -62,6 +70,12 @@ export function PlayPage() {
     },
     [live]
   )
+
+  const flipStick = () => {
+    const next = otherSide(side)
+    storeStickSide(next)
+    setSide(next)
+  }
 
   // Enter or E opens the place you're standing at.
   useEffect(() => {
@@ -120,7 +134,7 @@ export function PlayPage() {
       {live ? (
         <>
           <Hint visible={snap.landed && !snap.moved} coarse={coarse} />
-          <TouchControls surface={surface} stick={coarse && snap.landed && !open} />
+          <TouchControls surface={surface} stick={coarse && snap.landed && !open} side={side} onFlip={flipStick} />
           {snap.landed && <Minimap places={places} onPick={pick} hidden={!!open} />}
           <main
             id="main"
@@ -131,13 +145,13 @@ export function PlayPage() {
               <button
                 type="button"
                 onClick={() => arrive(near.id, 0)}
-                className="pointer-events-auto mx-3 flex min-h-14 max-w-[calc(100%-1.5rem)] animate-in items-center gap-3 rounded-full bg-white py-2 pr-6 pl-2 text-base font-semibold shadow-[0_14px_40px_-12px_rgb(20_40_80/0.55)] ring-1 ring-black/5 duration-200 zoom-in-95 fade-in-0 active:scale-95"
+                className={`pointer-events-auto mx-3 flex min-h-14 max-w-[calc(100%-1.5rem)] animate-in items-center gap-3 rounded-full bg-white py-2 pr-6 pl-2 text-left text-base font-semibold shadow-[0_14px_40px_-12px_rgb(20_40_80/0.55)] ring-1 ring-black/5 duration-200 zoom-in-95 fade-in-0 active:scale-95 ${coarse ? BESIDE_STICK[side] : ""}`}
                 style={{ "--p": near.accent } as React.CSSProperties}
               >
                 <span className="grid size-10 shrink-0 place-items-center rounded-full bg-[var(--p)] text-white">
                   <ArrowRight className="size-5" />
                 </span>
-                <span className="truncate">Open {placeName(near)}</span>
+                <span className={coarse ? "sm:truncate" : "truncate"}>Open {placeName(near)}</span>
                 <kbd className="ml-1 hidden rounded-md bg-black/5 px-1.5 py-0.5 font-mono text-[11px] font-medium text-black/50 sm:inline">
                   E
                 </kbd>

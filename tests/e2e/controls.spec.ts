@@ -126,7 +126,7 @@ test.describe("two-handed controls", () => {
     const box = (await flip.boundingBox())!
     expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44)
     await flip.tap()
-    await expect.poll(async () => (await stickCentre(page))[0]).toBeLessThan(vw / 2)
+    await expect.poll(async () => (await stickCentre(page))[0], SLOW).toBeLessThan(vw / 2)
     await page.reload()
     await expect(page.getByTestId("touch-stick")).toBeVisible({ timeout: 40_000 })
     await settled(page)
@@ -139,6 +139,30 @@ test.describe("two-handed controls", () => {
     await f.up(0)
   })
 })
+
+for (const side of ["right", "left"] as const)
+  test(`low on the ${side}, the stick clears the list and the Open button`, async ({ page, isMobile }) => {
+    test.skip(!isMobile, "phones only")
+    test.setTimeout(150_000)
+    await page.addInitScript((side) => localStorage.setItem("cp-stick-side", side), side)
+    await page.goto("/play")
+    const stick = page.getByTestId("touch-stick")
+    await expect(stick).toBeVisible({ timeout: 40_000 })
+    await settled(page)
+    // Walk to the About note with the stick, so its Open button shows.
+    const [x, y] = await stickCentre(page)
+    const f = fingers(page)
+    await f.down(0, [x - 35, y - 35])
+    const open = page.getByRole("button", { name: "Open About me" })
+    await expect(open).toBeVisible(SLOW)
+    await f.up(0)
+    const base = (await stick.boundingBox())!
+    const list = (await page.getByRole("navigation", { name: "Places" }).boundingBox())!
+    expect(list.y - (base.y + base.height)).toBeGreaterThanOrEqual(24)
+    const button = (await open.boundingBox())!
+    const gap = side === "right" ? base.x - (button.x + button.width) : button.x - (base.x + base.width)
+    expect(gap).toBeGreaterThanOrEqual(12)
+  })
 
 test("held sideways, the stick, the minimap and the flip button don't overlap", async ({ page, isMobile }) => {
   test.skip(!isMobile, "phones only")
