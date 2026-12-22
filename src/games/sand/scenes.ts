@@ -54,7 +54,7 @@ function hourglass(world: World) {
   const bottom = h - Math.round(h * 0.06)
   const neck = Math.round((top + bottom) / 2)
   const wall = 3
-  const gap = 2
+  const gap = 1
   const widthAt = (y: number) => {
     const t = Math.abs(y - neck) / (neck - top)
     return gap + (half - gap) * Math.min(1, Math.pow(t, 0.8) * 1.12)
