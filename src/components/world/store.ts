@@ -21,6 +21,10 @@ export const world = {
   goal: null as string | null,
   held: new Set<string>(),
   speed: 0,
+  /** Camera zoom from pinch or wheel (1 = default). See clampZoom. */
+  zoom: 1,
+  /** When the last pinch ended, so the lifted fingers don't count as a tap. */
+  pinchAt: 0,
   /** Scenery the explorer walks around (trees, mesas, palms), filled in by the scatter. */
   props: [] as { position: Vec2; radius: number }[],
 }

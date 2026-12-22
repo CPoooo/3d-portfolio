@@ -4,29 +4,7 @@
  */
 import { BIOMES, ISLAND_RADIUS, type Biome } from "@/lib/world"
 
-export const PALETTE = {
-  skyTop: "#3f9ef2",
-  skyHorizon: "#cfeeff",
-  seaDeep: "#1d86d6",
-  seaShallow: "#4fd3e6",
-  foam: "#ffffff",
-  grass: "#79cf4a",
-  grassLight: "#a6e36a",
-  mesa: "#e0703f",
-  mesaLight: "#f2a56b",
-  mesaDark: "#b8502f",
-  coast: "#f4dc9c",
-  sand: "#f7e2a8",
-  path: "#f1dfb4",
-  bark: "#8a5a3b",
-  leaf: "#4fb63f",
-  leafLight: "#7fd651",
-  rock: "#c8c3bb",
-  white: "#fbfbf8",
-  suit: "#f5f6f8",
-  visor: "#1b2a44",
-  accent: "#ff8a3d",
-}
+export { PALETTE } from "./palette"
 
 /** Small deterministic RNG so the scenery is the same on every visit. */
 export function rng(seed: number) {

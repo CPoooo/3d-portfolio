@@ -11,7 +11,9 @@ import * as THREE from "three"
 import { approachPoint, clampToIsland, FOOTPRINT, type Vec2 } from "@/lib/walk"
 import { ISLAND_RADIUS, WALK_RADIUS, type Place } from "@/lib/world"
 import { walkToPoint, world } from "./store"
+import { FINISH, LIGHT } from "./palette"
 import { beachAt, biomeWeights, heightAt, PALETTE, rng, type Pad } from "./terrain"
+import { blobTexture, breathe, sway, wind } from "./wind"
 
 const SEA_LEVEL = -0.35
 
@@ -36,7 +38,8 @@ export function Island({ pads }: { pads: Pad[] }) {
     const mesaLight = new THREE.Color(PALETTE.mesaLight)
     const coast = new THREE.Color(PALETTE.coast)
     const sand = new THREE.Color(PALETTE.sand)
-    const wet = new THREE.Color("#d9b77a")
+    const wet = new THREE.Color(PALETTE.wetSand)
+    const deep = new THREE.Color(PALETTE.grassDeep)
     const tmp = new THREE.Color()
 
     pos.push(0, heightAt(0, 0, pads), 0)
@@ -53,7 +56,7 @@ export function Island({ pads }: { pads: Pad[] }) {
         const w = biomeWeights(x, z)
         const n = Math.sin(x * 0.9) * Math.cos(z * 0.7) * 0.5 + 0.5
         c.setRGB(0, 0, 0)
-        c.add(tmp.copy(grass).lerp(grassLight, n * 0.55 + y * 0.4).multiplyScalar(w.meadow))
+        c.add(tmp.copy(grass).lerp(grassLight, n * 0.55 + y * 0.4).lerp(deep, Math.max(0, -y) * 1.4).multiplyScalar(w.meadow))
         // Mesa: layered red bands that follow height, like eroded rock.
         const band = Math.sin(y * 9 + x * 0.05) * 0.5 + 0.5
         c.add(tmp.copy(mesa).lerp(mesaLight, band * 0.6 + n * 0.2).multiplyScalar(w.mesa))
@@ -84,7 +87,7 @@ export function Island({ pads }: { pads: Pad[] }) {
 
   return (
     <mesh geometry={geometry} receiveShadow {...tap}>
-      <meshStandardMaterial vertexColors roughness={0.9} metalness={0} />
+      <meshStandardMaterial vertexColors roughness={FINISH.ground.roughness} metalness={0} />
     </mesh>
   )
 }
@@ -100,6 +103,7 @@ function useTap() {
       const d = down.current
       down.current = null
       if (!d || Math.hypot(e.clientX - d.x, e.clientY - d.y) > 12 || performance.now() - d.t > 600) return
+      if (performance.now() - world.pinchAt < 350) return
       e.stopPropagation()
       walkToPoint(clampToIsland([e.point.x, e.point.z], WALK_RADIUS))
     },
@@ -144,17 +148,23 @@ const foamFragment = /* glsl */ `
   uniform float uTime;
   varying vec2 vUv;
   void main() {
-    // vUv.y runs across the ring (0 inner, 1 outer). Bands roll outward and fade.
-    float band = fract(vUv.y * 1.6 - uTime * 0.22);
-    float a = smoothstep(0.0, 0.25, band) * (1.0 - smoothstep(0.35, 0.7, band));
-    a *= smoothstep(0.0, 0.25, vUv.y) * (1.0 - smoothstep(0.55, 1.0, vUv.y));
-    a *= 0.75 + 0.25 * sin(vUv.x * 120.0 + uTime);
-    gl_FragColor = vec4(vec3(1.0), a * 0.85);
+    // vUv.y runs across the surf band: 0 a little up the beach, ~0.21 the waterline, 1 out at sea.
+    float t = vUv.y;
+    float wobble = sin(vUv.x * 210.0 + uTime * 0.8) * 0.012 + sin(vUv.x * 57.0 - uTime * 0.5) * 0.018;
+    // A crisp lip of foam that laps up and down the sand.
+    float lap = 0.2 + sin(uTime * 0.9 + vUv.x * 6.283 * 3.0) * 0.035 + wobble;
+    float lip = smoothstep(lap - 0.07, lap - 0.01, t) * (1.0 - smoothstep(lap + 0.02, lap + 0.09, t));
+    // Bands that roll in toward the shore and fade.
+    float band = fract(t * 2.2 + uTime * 0.18 + wobble * 3.0);
+    float roll = smoothstep(0.0, 0.18, band) * (1.0 - smoothstep(0.26, 0.5, band));
+    roll *= smoothstep(lap, lap + 0.15, t) * (1.0 - smoothstep(0.55, 1.0, t)) * 0.6;
+    float a = max(lip, roll);
+    gl_FragColor = vec4(vec3(1.0), a * 0.92);
     #include <colorspace_fragment>
   }
 `
 
-export function Sea() {
+export function Sea({ pads }: { pads: Pad[] }) {
   const sea = useMemo(
     () =>
       new THREE.ShaderMaterial({
@@ -171,24 +181,52 @@ export function Sea() {
     []
   )
   const foam = useMemo(() => {
-    const g = new THREE.RingGeometry(ISLAND_RADIUS - 2.2, ISLAND_RADIUS + 0.8, 160, 4)
-    // Ring UVs: x around, y across.
-    const uv = g.attributes.uv as THREE.BufferAttribute
-    const p = g.attributes.position as THREE.BufferAttribute
-    for (let i = 0; i < uv.count; i++) {
-      const x = p.getX(i)
-      const y = p.getY(i)
-      uv.setXY(i, Math.atan2(y, x) / (Math.PI * 2) + 0.5, (Math.hypot(x, y) - (ISLAND_RADIUS - 2.2)) / 3)
+    // Find where the ground meets the water at each angle, so the surf hugs the real coastline.
+    const segs = 192
+    const across = 5
+    const inner = -0.7
+    const outer = 2.6
+    const pos: number[] = []
+    const uv: number[] = []
+    const idx: number[] = []
+    for (let j = 0; j <= segs; j++) {
+      const a = (j / segs) * Math.PI * 2
+      const sx = Math.sin(a)
+      const sz = -Math.cos(a)
+      let lo = ISLAND_RADIUS - 6
+      let hi = ISLAND_RADIUS + 4
+      for (let k = 0; k < 22; k++) {
+        const mid = (lo + hi) / 2
+        if (heightAt(sx * mid, sz * mid, pads) > SEA_LEVEL) lo = mid
+        else hi = mid
+      }
+      for (let i = 0; i <= across; i++) {
+        const t = i / across
+        const r = lo + inner + (outer - inner) * t
+        pos.push(sx * r, 0, sz * r)
+        uv.push(j / segs, t)
+      }
     }
+    for (let j = 0; j < segs; j++)
+      for (let i = 0; i < across; i++) {
+        const a0 = j * (across + 1) + i
+        const b0 = (j + 1) * (across + 1) + i
+        idx.push(a0, b0, a0 + 1, a0 + 1, b0, b0 + 1)
+      }
+    const g = new THREE.BufferGeometry()
+    g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3))
+    g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2))
+    g.setIndex(idx)
     const m = new THREE.ShaderMaterial({
       vertexShader: /* glsl */ `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
       fragmentShader: foamFragment,
       uniforms: { uTime: { value: 0 } },
       transparent: true,
       depthWrite: false,
+      side: THREE.DoubleSide,
     })
     return { g, m }
-  }, [])
+  }, [pads])
 
   useFrame((_, dt) => {
     sea.uniforms.uTime.value += dt
@@ -202,7 +240,7 @@ export function Sea() {
       <mesh rotation-x={-Math.PI / 2} position-y={SEA_LEVEL} material={sea} {...tap}>
         <circleGeometry args={[260, 96]} />
       </mesh>
-      <mesh rotation-x={-Math.PI / 2} position-y={SEA_LEVEL + 0.02} geometry={foam.g} material={foam.m} renderOrder={1} />
+      <mesh position-y={SEA_LEVEL + 0.02} geometry={foam.g} material={foam.m} renderOrder={1} />
     </>
   )
 }
@@ -217,17 +255,24 @@ export function Sky() {
         depthWrite: false,
         uniforms: {
           uTop: { value: new THREE.Color(PALETTE.skyTop) },
+          uMid: { value: new THREE.Color(PALETTE.skyMid) },
           uHorizon: { value: new THREE.Color(PALETTE.skyHorizon) },
-          uSun: { value: new THREE.Vector3(0.45, 0.55, -0.7).normalize() },
+          uDisc: { value: new THREE.Color(PALETTE.sunDisc) },
+          uSun: { value: new THREE.Vector3(...LIGHT.sunOffset).normalize() },
         },
         vertexShader: /* glsl */ `varying vec3 vDir; void main(){ vDir = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
         fragmentShader: /* glsl */ `
-          uniform vec3 uTop; uniform vec3 uHorizon; uniform vec3 uSun; varying vec3 vDir;
+          uniform vec3 uTop; uniform vec3 uMid; uniform vec3 uHorizon; uniform vec3 uDisc; uniform vec3 uSun; varying vec3 vDir;
           void main(){
-            float h = clamp(vDir.y, 0.0, 1.0);
-            vec3 col = mix(uHorizon, uTop, pow(h, 0.55));
-            float s = max(dot(normalize(vDir), uSun), 0.0);
-            col += vec3(1.0, 0.93, 0.75) * (pow(s, 600.0) * 1.5 + pow(s, 12.0) * 0.18);
+            vec3 d = normalize(vDir);
+            float h = clamp(d.y, 0.0, 1.0);
+            vec3 col = mix(uHorizon, uMid, smoothstep(0.0, 0.22, h));
+            col = mix(col, uTop, smoothstep(0.18, 0.75, h));
+            float s = max(dot(d, uSun), 0.0);
+            // A clean round sun with a soft rim, a warm halo and a wide glow.
+            float disc = smoothstep(0.9988, 0.9993, s);
+            col = mix(col, uDisc * 1.25, disc);
+            col += vec3(1.0, 0.9, 0.7) * (pow(s, 90.0) * 0.45 + pow(s, 10.0) * 0.16);
             gl_FragColor = vec4(col, 1.0);
             #include <tonemapping_fragment>
             #include <colorspace_fragment>
@@ -247,15 +292,19 @@ export function Clouds() {
   const puffs = useMemo(() => {
     const r = rng(7)
     const out: { p: [number, number, number]; s: number }[] = []
-    for (let c = 0; c < 11; c++) {
-      const a = (c / 11) * Math.PI * 2 + r() * 0.4
-      const d = 40 + r() * 50
-      const y = 16 + r() * 14
-      const n = 4 + Math.floor(r() * 3)
+    const clusters = 8
+    for (let c = 0; c < clusters; c++) {
+      const a = (c / clusters) * Math.PI * 2 + r() * 0.5
+      const d = 70 + r() * 55
+      const y = 24 + r() * 16
+      const n = 5 + Math.floor(r() * 4)
+      const size = 4 + r() * 3
       for (let i = 0; i < n; i++) {
+        const k = i - (n - 1) / 2
+        const off = (1 - Math.abs(k) / n) // big in the middle, small at the ends
         out.push({
-          p: [Math.sin(a) * d + (i - n / 2) * 2.6 + r(), y + r() * 1.5 - (Math.abs(i - n / 2) * 0.4), -Math.cos(a) * d + r() * 2],
-          s: 2.2 + r() * 2.2 - Math.abs(i - n / 2) * 0.35,
+          p: [Math.sin(a) * d + Math.cos(a) * k * size * 0.75, y + off * size * 0.35, -Math.cos(a) * d + Math.sin(a) * k * size * 0.75 + (r() - 0.5) * size],
+          s: size * (0.55 + off * 0.6) * (0.85 + r() * 0.3),
         })
       }
     }
@@ -265,19 +314,44 @@ export function Clouds() {
   useLayoutEffect(() => {
     const m = new THREE.Matrix4()
     puffs.forEach((p, i) => {
-      m.compose(new THREE.Vector3(...p.p), new THREE.Quaternion(), new THREE.Vector3(p.s, p.s * 0.72, p.s))
+      // Squashed so every cluster has the same flat underside.
+      m.compose(new THREE.Vector3(...p.p), new THREE.Quaternion(), new THREE.Vector3(p.s, p.s * 0.62, p.s * 0.9))
       mesh.current!.setMatrixAt(i, m)
     })
     mesh.current!.instanceMatrix.needsUpdate = true
   }, [puffs])
+  const material = useMemo(
+    () =>
+      new THREE.ShaderMaterial({
+        fog: false,
+        uniforms: { uTop: { value: new THREE.Color(PALETTE.cloud) }, uBottom: { value: new THREE.Color(PALETTE.cloudShade) } },
+        vertexShader: /* glsl */ `
+          varying float vUp; varying vec3 vN;
+          void main(){
+            vUp = position.y;
+            vN = normalize(mat3(modelMatrix * instanceMatrix) * normal);
+            gl_Position = projectionMatrix * viewMatrix * modelMatrix * instanceMatrix * vec4(position, 1.0);
+          }`,
+        fragmentShader: /* glsl */ `
+          uniform vec3 uTop; uniform vec3 uBottom; varying float vUp; varying vec3 vN;
+          void main(){
+            // Bright tops, a cool shaded belly, a hint of sun on the sunny side.
+            float t = smoothstep(-0.6, 0.7, vUp);
+            vec3 col = mix(uBottom, uTop, t);
+            col += vec3(1.0, 0.95, 0.85) * max(dot(vN, normalize(vec3(${LIGHT.sunOffset.join(".0, ")}.0))), 0.0) * 0.08;
+            gl_FragColor = vec4(col, 1.0);
+            #include <colorspace_fragment>
+          }`,
+      }),
+    []
+  )
   useFrame((_, dt) => {
-    if (group.current) group.current.rotation.y += dt * 0.006
+    if (group.current) group.current.rotation.y += dt * 0.004
   })
   return (
     <group ref={group}>
-      <instancedMesh ref={mesh} args={[undefined, undefined, puffs.length]} frustumCulled={false}>
-        <sphereGeometry args={[1, 20, 14]} />
-        <meshStandardMaterial color="#ffffff" emissive="#dfefff" emissiveIntensity={0.55} roughness={1} />
+      <instancedMesh ref={mesh} args={[undefined, material, puffs.length]} frustumCulled={false}>
+        <sphereGeometry args={[1, 24, 16]} />
       </instancedMesh>
     </group>
   )
@@ -289,11 +363,12 @@ export function FarIslands() {
     const r = rng(11)
     return Array.from({ length: 7 }, (_, i) => {
       const a = (i / 7) * Math.PI * 2 + 0.5 + r() * 0.3
-      const d = 85 + r() * 40
+      const d = 135 + r() * 45
       return {
         p: [Math.sin(a) * d, SEA_LEVEL - 1, -Math.cos(a) * d] as [number, number, number],
-        s: [8 + r() * 10, 4 + r() * 6, 8 + r() * 10] as [number, number, number],
-        color: i % 3 === 1 ? PALETTE.mesa : PALETTE.leaf,
+        s: [12 + r() * 14, 3 + r() * 5, 12 + r() * 14] as [number, number, number],
+        // Aerial perspective: far land takes on the haze of the horizon.
+        color: "#" + new THREE.Color(i % 3 === 1 ? PALETTE.mesa : PALETTE.leaf).lerp(new THREE.Color(PALETTE.skyHorizon), 0.45).getHexString(),
       }
     })
   }, [])
@@ -311,18 +386,62 @@ export function FarIslands() {
 
 /* ---------------------------------------------------------------- scatter */
 
+/**
+ * A mesa column with layered rock bands baked into vertex colours, a pale cap,
+ * and a slightly wobbly outline so no two faces catch the light the same way.
+ */
+function strataColumn() {
+  const g = new THREE.CylinderGeometry(0.82, 1, 1, 14, 10, false)
+  const p = g.attributes.position as THREE.BufferAttribute
+  const colors: number[] = []
+  const bands = [PALETTE.mesaDark, PALETTE.mesa, PALETTE.mesaLight, PALETTE.mesa, PALETTE.mesaDark, PALETTE.mesaLight].map((c) => new THREE.Color(c))
+  const cap = new THREE.Color(PALETTE.mesaCap)
+  const c = new THREE.Color()
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i)
+    const y = p.getY(i)
+    const z = p.getZ(i)
+    const a = Math.atan2(x, z)
+    const r = Math.hypot(x, z)
+    const top = y > 0.499 && r < 0.83
+    if (r > 0.01) {
+      const wob = 1 + Math.sin(a * 3 + y * 4) * 0.05 + Math.sin(a * 7) * 0.025
+      p.setX(i, x * wob)
+      p.setZ(i, z * wob)
+    }
+    if (top) c.copy(cap)
+    else {
+      const t = (y + 0.5) * (bands.length - 1)
+      const k = Math.floor(t)
+      c.copy(bands[k]).lerp(bands[Math.min(bands.length - 1, k + 1)], t - k)
+    }
+    colors.push(c.r, c.g, c.b)
+  }
+  g.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3))
+  g.computeVertexNormals()
+  return g
+}
+
 type Instance = { p: [number, number, number]; s: [number, number, number]; r?: number; color?: string }
 
 function Instanced({
   items,
   children,
   castShadow = false,
+  receiveShadow = true,
   color,
+  geometry,
+  material,
+  renderOrder,
 }: {
   items: Instance[]
-  children: React.ReactNode
+  children?: React.ReactNode
   castShadow?: boolean
+  receiveShadow?: boolean
   color?: boolean
+  geometry?: THREE.BufferGeometry
+  material?: THREE.Material
+  renderOrder?: number
 }) {
   const ref = useRef<THREE.InstancedMesh>(null)
   useLayoutEffect(() => {
@@ -339,7 +458,13 @@ function Instanced({
     if (ref.current!.instanceColor) ref.current!.instanceColor.needsUpdate = true
   }, [items, color])
   return (
-    <instancedMesh ref={ref} args={[undefined, undefined, items.length]} castShadow={castShadow} receiveShadow>
+    <instancedMesh
+      ref={ref}
+      args={[geometry, material, items.length]}
+      castShadow={castShadow}
+      receiveShadow={receiveShadow}
+      renderOrder={renderOrder}
+    >
       {children}
     </instancedMesh>
   )
@@ -480,8 +605,43 @@ export function Scatter({ places, pads }: { places: Place[]; pads: Pad[] }) {
       const w = 1.6 + r2() * 1.4
       mesas.push({ p: [x, heightAt(x, z, pads) + h / 2 - 0.2, z], s: [w, h, w * (0.8 + r2() * 0.4)], r: r2() * 3 })
     }
-    return { stones, trunks, canopies, palms, fronds, rocks, flowers, tufts, cacti, mesas }
+    // Soft contact shadows under everything that stands on the ground (blob ambient occlusion).
+    const blobs: Instance[] = []
+    const blob = (x: number, z: number, r: number) => blobs.push({ p: [x, heightAt(x, z, pads) + 0.04, z], s: [r, r, r] })
+    for (const t of trunks) blob(t.p[0], t.p[2], 1.25 * t.s[0])
+    for (const t of palms) blob(t.p[0], t.p[2], 1.1)
+    for (const t of cacti) blob(t.p[0], t.p[2], 0.75 * t.s[0])
+    for (const t of rocks) blob(t.p[0], t.p[2], t.s[0] * 1.5)
+    for (const t of mesas) blob(t.p[0], t.p[2], t.s[0] * 1.45)
+    for (const p of places) blob(p.position[0], p.position[1], (FOOTPRINT[p.landmark] ?? 1) * 0.95 + 0.35)
+    return { stones, trunks, canopies, palms, fronds, rocks, flowers, tufts, cacti, mesas, blobs }
   }, [places, pads])
+
+  const mats = useMemo(
+    () => ({
+      canopy: breathe(new THREE.MeshStandardMaterial({ roughness: FINISH.foliage.roughness }), 0.025),
+      frond: sway(new THREE.MeshStandardMaterial({ color: "#3fae49", roughness: FINISH.foliage.roughness }), 0.12, 1.3),
+      flower: sway(new THREE.MeshStandardMaterial({ roughness: 0.5, emissive: "#ffffff", emissiveIntensity: 0.08 }), 0.6, 2.1),
+      tuft: sway(new THREE.MeshStandardMaterial({ roughness: 0.8 }), 0.3, 2.1),
+      blob: new THREE.MeshBasicMaterial({
+        color: PALETTE.shade,
+        alphaMap: blobTexture(),
+        transparent: true,
+        opacity: 0.26,
+        depthWrite: false,
+        polygonOffset: true,
+        polygonOffsetFactor: -2,
+      }),
+      mesa: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: FINISH.rock.roughness }),
+    }),
+    []
+  )
+  const blobGeometry = useMemo(() => new THREE.PlaneGeometry(2, 2).rotateX(-Math.PI / 2), [])
+  const mesaGeometry = useMemo(() => strataColumn(), [])
+
+  useFrame((_, dt) => {
+    wind.uTime.value += Math.min(dt, 0.1)
+  })
 
   useLayoutEffect(() => {
     world.props = [
@@ -513,17 +673,15 @@ export function Scatter({ places, pads }: { places: Place[]; pads: Pad[] }) {
         <cylinderGeometry args={[0.16, 0.24, 1.4, 10]} />
         <meshStandardMaterial color={PALETTE.bark} roughness={0.8} />
       </Instanced>
-      <Instanced items={data.canopies} castShadow color>
+      <Instanced items={data.canopies} castShadow color material={mats.canopy}>
         <sphereGeometry args={[1, 22, 16]} />
-        <meshStandardMaterial roughness={0.55} />
       </Instanced>
       <Instanced items={data.palms} castShadow>
         <cylinderGeometry args={[0.13, 0.2, 2.6, 10]} />
         <meshStandardMaterial color="#b98a5c" roughness={0.8} />
       </Instanced>
-      <Instanced items={data.fronds} castShadow>
+      <Instanced items={data.fronds} castShadow material={mats.frond}>
         <sphereGeometry args={[1, 14, 8]} />
-        <meshStandardMaterial color="#3fae49" roughness={0.6} />
       </Instanced>
       <Instanced items={data.cacti} castShadow>
         <capsuleGeometry args={[0.28, 0.6, 6, 12]} />
@@ -533,18 +691,14 @@ export function Scatter({ places, pads }: { places: Place[]; pads: Pad[] }) {
         <dodecahedronGeometry args={[1, 1]} />
         <meshStandardMaterial roughness={0.7} flatShading />
       </Instanced>
-      <Instanced items={data.flowers} color>
+      <Instanced items={data.flowers} color material={mats.flower}>
         <sphereGeometry args={[1, 8, 6]} />
-        <meshStandardMaterial roughness={0.5} emissive="#ffffff" emissiveIntensity={0.08} />
       </Instanced>
-      <Instanced items={data.tufts} color>
+      <Instanced items={data.tufts} color material={mats.tuft}>
         <coneGeometry args={[1, 1, 5]} />
-        <meshStandardMaterial roughness={0.8} />
       </Instanced>
-      <Instanced items={data.mesas} castShadow>
-        <cylinderGeometry args={[0.85, 1, 1, 9, 4]} />
-        <meshStandardMaterial color="#d3653a" roughness={0.85} flatShading />
-      </Instanced>
+      <Instanced items={data.mesas} castShadow geometry={mesaGeometry} material={mats.mesa} />
+      <Instanced items={data.blobs} geometry={blobGeometry} material={mats.blob} receiveShadow={false} renderOrder={1} />
     </>
   )
 }
