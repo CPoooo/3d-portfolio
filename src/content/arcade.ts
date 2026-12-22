@@ -15,7 +15,7 @@ export const arcade = {
     ticTacToe: {
       title: "Tic-tac-toe",
       line: "Four opponents who talk back, and a look at how they think.",
-      page: `/projects/${ticTacToe.slug}`,
+      page: ticTacToe.links.live ?? `/projects/${ticTacToe.slug}`,
     },
     undeadHorizon: {
       title: undeadHorizon.title,

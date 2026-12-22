@@ -69,6 +69,7 @@ The build gives the same hash as the one pinned in the spec. I looked at all fou
 
 ## Worth knowing
 
+- The game's repo now publishes the game on its own live page. When `projects.ts` gets that address as the project's `live` link, the "out of order" sign points there by itself. Until then it goes to the project's page.
 - One of Biscuit's lines in the game says "résumé" with accents. The site writes it without. It is one word in `web/src/opponents.ts` in the game's repo, then the update command above.
 - The game keeps its own blue. The site's lighter blues are too pale behind white text.
 - Pressing Tab on the last control returns to the first on the next drawn frame. A test that presses Tab faster than that sees focus slip out for a moment. People can't.
