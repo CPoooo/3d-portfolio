@@ -1,24 +1,18 @@
 import { expect, test, type Page } from "@playwright/test"
 
+import { openWorld, skipPixels, step, stepUntilOpen } from "./world"
+
 /**
  * Two hands (spec 17) and the attached camera (spec 07). What the camera did is
  * read off the page: place names move with the view, and the minimap arrow is
  * the explorer.
  */
 type Point = [number, number]
-/** A software GPU may take several seconds to draw the few frames a change needs. */
-const SLOW = { timeout: 20_000 }
-
-// These check gestures, not pixels; at 1x a software GPU draws them about three times as fast.
-test.use({ deviceScaleFactor: 1 })
 
 test.describe("two-handed controls", () => {
   test.beforeEach(async ({ page, isMobile }) => {
     test.skip(!isMobile, "phones only")
-    test.setTimeout(150_000) // Android in CI draws on a software GPU, about a frame a second.
-    await page.goto("/play")
-    await expect(page.getByTestId("touch-stick")).toBeVisible({ timeout: 40_000 })
-    await settled(page)
+    await openWorld(page)
   })
 
   test("a drag off the stick turns the view, and only a still tap walks", async ({ page }) => {
@@ -29,15 +23,17 @@ test.describe("two-handed controls", () => {
     await f.down(0, [230, 420])
     await f.slide({ 0: [[230, 420], [130, 420]] })
     await f.up(0)
+    await step(page, 0.5)
     // The island follows the finger: ground beyond the explorer, dragged left, goes left.
-    await expect.poll(() => centreX(label), SLOW).toBeLessThan(x0 - 30)
+    expect(await centreX(label)).toBeLessThan(x0 - 30)
     expect(await explorer(page)).toEqual(before)
     await expect(page.getByTestId("place-card")).toHaveCount(0)
     await expect(page.getByTestId("hint")).toHaveCSS("opacity", "1") // nobody walked anywhere
     // Turning again and tapping the ground straight after, with no pause, still walks there.
     const { width, height } = page.viewportSize()!
     await f.quickTapAfterDrag([[120, 420], [80, 420]], [width * 0.3, height * 0.7])
-    await expect.poll(() => explorer(page), SLOW).not.toEqual(before)
+    await step(page, 1)
+    expect(await explorer(page)).not.toEqual(before)
   })
 
   test("one thumb moves while the other looks, and up follows the view", async ({ page }) => {
@@ -45,8 +41,9 @@ test.describe("two-handed controls", () => {
     const up: Point = [stick[0], stick[1] - 50]
     const f = fingers(page)
     await f.down(0, up)
+    await step(page, 1)
     // With the view untouched, up walks north on the map.
-    await expect.poll(async () => Math.abs((await explorer(page)).heading), SLOW).toBeLessThan(8)
+    expect(Math.abs((await explorer(page)).heading)).toBeLessThan(8)
     const start = await explorer(page)
     // The other hand takes hold of the ground in front of the explorer and drags it right, which turns the
     // view about 90 degrees to the right, while the first keeps steering.
@@ -55,30 +52,12 @@ test.describe("two-handed controls", () => {
     await f.slide({ 1: [[75, near], [240, near]] })
     await f.up(1)
     await expect(page.getByTestId("touch-stick")).toHaveAttribute("data-active", "true")
-    await expect.poll(async () => (await explorer(page)).heading, SLOW).toBeGreaterThan(75)
+    await step(page, 1)
+    expect((await explorer(page)).heading).toBeGreaterThan(75)
     expect((await explorer(page)).heading).toBeLessThan(105)
     expect((await explorer(page)).x).toBeGreaterThan(start.x)
     await f.up(0)
     await expect(page.getByTestId("touch-stick")).toHaveAttribute("data-active", "false")
-  })
-
-  test("the wide opening shot plays once: setting off or closing the map never replays it", async ({ page }) => {
-    const rest = await narrowestGap(page, 2)
-    // Setting off tells the page the explorer has moved, which used to restart the shot.
-    const f = fingers(page)
-    const [x, y] = await stickCentre(page)
-    const settingOff = narrowestGap(page, 10)
-    await f.down(0, [x, y - 20])
-    expect(await settingOff).toBeGreaterThan(rest * 0.8)
-    await f.up(0)
-    await settled(page)
-    // The big map really does pause the world, and coming back must not restart it either.
-    const before = await narrowestGap(page, 2)
-    await page.getByRole("button", { name: "Open the map" }).tap()
-    await expect(page.getByTestId("world-map")).toBeVisible()
-    await page.getByRole("button", { name: "Close the map" }).tap()
-    await expect(page.getByTestId("world-map")).toBeHidden()
-    expect(await narrowestGap(page, 10)).toBeGreaterThan(before * 0.95)
   })
 
   test("a pinch zooms out and back in", async ({ page }) => {
@@ -92,10 +71,12 @@ test.describe("two-handed controls", () => {
     await f.down(0, wide[0])
     await f.down(1, wide[1])
     await f.slide({ 0: [wide[0], tight[0]], 1: [wide[1], tight[1]] })
-    await expect.poll(gap, SLOW).toBeLessThan(rest * 0.5)
+    await step(page, 1)
+    expect(await gap()).toBeLessThan(rest * 0.5)
     await f.slide({ 0: [tight[0], wide[0]], 1: [tight[1], wide[1]] })
     await f.up(0, 1)
-    await expect.poll(gap, SLOW).toBeGreaterThan(rest * 0.9)
+    await step(page, 1)
+    expect(await gap()).toBeGreaterThan(rest * 0.9)
     await expect(page.getByTestId("place-card")).toHaveCount(0)
   })
 
@@ -104,10 +85,11 @@ test.describe("two-handed controls", () => {
     await f.down(0, [80, 420])
     await f.slide({ 0: [[80, 420], [130, 420]] })
     await f.up(0)
-    await settled(page)
+    await step(page, 1)
     const label = page.locator(".world-label", { hasText: "Resume" })
     await page.touchscreen.tap(await centreX(label), await centreY(label))
-    await expect(page.getByTestId("place-card").getByRole("heading", { name: "Resume" })).toBeVisible({ timeout: 40_000 })
+    await stepUntilOpen(page, "resume")
+    await expect(page.getByTestId("place-card").getByRole("heading", { name: "Resume" })).toBeVisible()
   })
 
   test("a drag that starts on a place's name turns the view and doesn't open it", async ({ page }) => {
@@ -118,7 +100,8 @@ test.describe("two-handed controls", () => {
     await f.down(0, at)
     await f.slide({ 0: [at, [at[0] + 140, at[1]]] })
     await f.up(0)
-    await expect.poll(() => centreX(label), SLOW).toBeGreaterThan(at[0] + 30)
+    await step(page, 0.5)
+    expect(await centreX(label)).toBeGreaterThan(at[0] + 30)
     expect(await explorer(page)).toEqual(before)
   })
 
@@ -128,16 +111,15 @@ test.describe("two-handed controls", () => {
     const box = (await flip.boundingBox())!
     expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44)
     await flip.tap()
-    await expect.poll(async () => (await stickCentre(page))[0], SLOW).toBeLessThan(vw / 2)
-    await page.reload()
-    await expect(page.getByTestId("touch-stick")).toBeVisible({ timeout: 40_000 })
-    await settled(page)
+    await expect.poll(async () => (await stickCentre(page))[0]).toBeLessThan(vw / 2)
+    await openWorld(page) // a fresh visit
     const [x, y] = await stickCentre(page)
     expect(x).toBeLessThan(vw / 2)
     await expect(page.getByRole("button", { name: "Move the joystick to the right" })).toBeVisible()
     const f = fingers(page)
     await f.down(0, [x + 45, y])
-    await expect.poll(async () => (await explorer(page)).x, SLOW).toBeGreaterThan(1)
+    await step(page, 1)
+    expect((await explorer(page)).x).toBeGreaterThan(1)
     await f.up(0)
   })
 })
@@ -145,18 +127,17 @@ test.describe("two-handed controls", () => {
 for (const side of ["right", "left"] as const)
   test(`low on the ${side}, the stick clears the list and the Open button`, async ({ page, isMobile }) => {
     test.skip(!isMobile, "phones only")
-    test.setTimeout(150_000)
     await page.addInitScript((side) => localStorage.setItem("cp-stick-side", side), side)
-    await page.goto("/play")
+    await openWorld(page)
     const stick = page.getByTestId("touch-stick")
-    await expect(stick).toBeVisible({ timeout: 40_000 })
-    await settled(page)
+    await expect(stick).toBeVisible()
     // Walk to the About note with the stick, so its Open button shows.
     const [x, y] = await stickCentre(page)
     const f = fingers(page)
     await f.down(0, [x - 35, y - 35])
     const open = page.getByRole("button", { name: "Open About me" })
-    await expect(open).toBeVisible(SLOW)
+    await step(page, 0.4)
+    await expect(open).toBeVisible()
     await f.up(0)
     const base = (await stick.boundingBox())!
     const list = (await page.getByRole("navigation", { name: "Places" }).boundingBox())!
@@ -166,15 +147,38 @@ for (const side of ["right", "left"] as const)
     expect(gap).toBeGreaterThanOrEqual(12)
   })
 
+test("the wide opening shot plays once: setting off or closing the map never replays it", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "phones only")
+  // In real time, because what used to replay it was the frame loop pausing and starting again.
+  await skipPixels(page)
+  await page.goto("/play")
+  await expect(page.getByTestId("touch-stick")).toBeVisible()
+  await settled(page)
+  const rest = await narrowestGap(page, 2)
+  // Setting off tells the page the explorer has moved, which used to restart the shot.
+  const f = fingers(page)
+  const [x, y] = await stickCentre(page)
+  const settingOff = narrowestGap(page, 10)
+  await f.down(0, [x, y - 20])
+  expect(await settingOff).toBeGreaterThan(rest * 0.8)
+  await f.up(0)
+  await settled(page)
+  // The big map really does pause the world, and coming back must not restart it either.
+  const before = await narrowestGap(page, 2)
+  await page.getByRole("button", { name: "Open the map" }).tap()
+  await expect(page.getByTestId("world-map")).toBeVisible()
+  await page.getByRole("button", { name: "Close the map" }).tap()
+  await expect(page.getByTestId("world-map")).toBeHidden()
+  expect(await narrowestGap(page, 10)).toBeGreaterThan(before * 0.95)
+})
+
 test("held sideways, the stick, the minimap and the flip button don't overlap", async ({ page, isMobile }) => {
   test.skip(!isMobile, "phones only")
-  test.setTimeout(150_000)
   const vp = page.viewportSize()!
   await page.setViewportSize({ width: Math.max(vp.width, vp.height), height: Math.min(vp.width, vp.height) })
-  await page.goto("/play")
+  await openWorld(page)
   const parts = [page.getByTestId("touch-stick"), page.getByTestId("minimap"), page.getByRole("button", { name: /^Move the joystick/ }), page.getByRole("navigation", { name: "Places" })]
-  for (const p of parts) await expect(p).toBeVisible({ timeout: 40_000 })
-  await settled(page)
+  for (const p of parts) await expect(p).toBeVisible()
   const boxes = await Promise.all(parts.map(async (p) => (await p.boundingBox())!))
   for (let i = 0; i < boxes.length; i++)
     for (let j = i + 1; j < boxes.length; j++) {

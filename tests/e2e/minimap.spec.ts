@@ -1,27 +1,17 @@
 import { expect, test } from "@playwright/test"
 
 import { buildPlaces, placeName } from "../../src/lib/world"
+import { drawn, openWorld, skipPixels, stepUntilOpen } from "./world"
 
 const places = buildPlaces()
 const label = placeName
 
-/** The map appears once the explorer has landed; a software GPU takes a while to play the drop. */
-const LANDED = { timeout: 40_000 }
-
-/**
- * With no graphics card (our sandboxes, and GitHub's machines) the 1440px world draws about once a second,
- * and clicks on the map time out. Spec 25 gives tests a clock to step and removes this.
- */
-const softwareDesktop = (name: string) => name === "desktop" && !!(process.env.PW_CHROMIUM_PATH || process.env.CI)
-
 /** Spec 18. */
 test.describe("minimap", () => {
-  test.slow()
-
   test("shows once the explorer lands, clear of the website button", async ({ page }) => {
-    await page.goto("/play")
+    await openWorld(page)
     const map = page.getByRole("button", { name: "Open the map" })
-    await expect(map).toBeVisible(LANDED)
+    await expect(map).toBeVisible()
     await expect(map).toHaveCSS("opacity", "1")
     const mapBox = (await map.boundingBox())!
     const site = (await page.getByRole("link", { name: /website mode/i }).boundingBox())!
@@ -29,10 +19,9 @@ test.describe("minimap", () => {
     expect(mapBox.width).toBeGreaterThanOrEqual(44)
   })
 
-  test("opens a big map where every place is a real, big enough button", async ({ page }, info) => {
-    test.skip(softwareDesktop(info.project.name), "software GPU at desktop size; covered on the phone project")
-    await page.goto("/play")
-    await page.getByRole("button", { name: "Open the map" }).click(LANDED)
+  test("opens a big map where every place is a real, big enough button", async ({ page }) => {
+    await openWorld(page)
+    await page.getByRole("button", { name: "Open the map" }).click()
     const big = page.getByTestId("world-map")
     await expect(big).toBeVisible()
     // Measure after the open animation (it zooms in from 95%).
@@ -47,14 +36,31 @@ test.describe("minimap", () => {
     await expect(big).toBeHidden()
   })
 
-  test("picking a place on the big map closes it and sets off toward that place", async ({ page }, info) => {
-    test.skip(softwareDesktop(info.project.name), "software GPU at desktop size; covered on the phone project")
-    await page.goto("/play")
-    await page.getByRole("button", { name: "Open the map" }).click(LANDED)
+  test("picking a place on the big map closes it and sets off toward that place", async ({ page }) => {
+    await openWorld(page)
+    await page.getByRole("button", { name: "Open the map" }).click()
     const target = places.find((p) => p.kind === "resume")!
     await page.getByTestId("world-map").getByRole("button", { name: label(target), exact: true }).click()
     await expect(page.getByTestId("world-map")).toBeHidden()
     // The first-visit hint fades once the explorer has been asked to move.
-    await expect(page.getByTestId("hint")).toHaveCSS("opacity", "0", { timeout: 20_000 })
+    await expect(page.getByTestId("hint")).toHaveCSS("opacity", "0")
+    // Under way, and there soon.
+    await stepUntilOpen(page, target.id)
+  })
+
+  test("the world stops drawing behind the big map, and starts again after", async ({ page }) => {
+    await skipPixels(page) // real time: a stepped world never draws by itself
+    await page.goto("/play")
+    await page.getByRole("button", { name: "Open the map" }).click()
+    await expect(page.getByTestId("world-map")).toBeVisible()
+    const frames = () => page.evaluate(async () => {
+      for (let i = 0; i < 10; i++) await new Promise(requestAnimationFrame)
+    })
+    await frames()
+    const paused = await drawn(page)
+    await frames()
+    expect(await drawn(page)).toBe(paused)
+    await page.keyboard.press("Escape")
+    await expect.poll(() => drawn(page)).toBeGreaterThan(paused)
   })
 })
