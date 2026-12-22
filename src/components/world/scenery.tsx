@@ -12,10 +12,9 @@ import { approachPoint, clampToIsland, FOOTPRINT, type Vec2 } from "@/lib/walk"
 import { ISLAND_RADIUS, WALK_RADIUS, type Place } from "@/lib/world"
 import { walkToPoint, world } from "./store"
 import { FINISH, LIGHT } from "./palette"
-import { beachAt, biomeWeights, heightAt, PALETTE, rng, type Pad } from "./terrain"
+import { beachAt, biomeWeights, heightAt, PALETTE, rng, SEA_LEVEL, shoreRadius, type Pad } from "./terrain"
 import { blobTexture, breathe, sway, wind } from "./wind"
 
-const SEA_LEVEL = -0.35
 
 export function padsFor(places: Place[]): Pad[] {
   return [{ x: 0, z: 0, r: 3 }, ...places.map((p) => ({ x: p.position[0], z: p.position[1], r: (FOOTPRINT[p.landmark] ?? 1) + 1.2 }))]
@@ -194,16 +193,10 @@ export function Sea({ pads }: { pads: Pad[] }) {
       const a = (j / segs) * Math.PI * 2
       const sx = Math.sin(a)
       const sz = -Math.cos(a)
-      let lo = ISLAND_RADIUS - 6
-      let hi = ISLAND_RADIUS + 4
-      for (let k = 0; k < 22; k++) {
-        const mid = (lo + hi) / 2
-        if (heightAt(sx * mid, sz * mid, pads) > SEA_LEVEL) lo = mid
-        else hi = mid
-      }
+      const shore = shoreRadius(a, pads)
       for (let i = 0; i <= across; i++) {
         const t = i / across
-        const r = lo + inner + (outer - inner) * t
+        const r = shore + inner + (outer - inner) * t
         pos.push(sx * r, 0, sz * r)
         uv.push(j / segs, t)
       }
