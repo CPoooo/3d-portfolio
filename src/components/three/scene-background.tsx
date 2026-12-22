@@ -1,6 +1,7 @@
 "use client"
 
 import dynamic from "next/dynamic"
+import { usePathname } from "next/navigation"
 import { useSyncExternalStore } from "react"
 
 const HeroScene = dynamic(() => import("./hero-scene"), { ssr: false })
@@ -20,11 +21,15 @@ function hasWebGL() {
 
 /** Fixed, full-viewport WebGL layer that sits behind the whole page. */
 export function SceneBackground() {
+  const pathname = usePathname()
   const supported = useSyncExternalStore(
     () => () => {},
     hasWebGL,
     () => false
   )
+
+  // The ballpark paints its own night.
+  if (pathname.startsWith("/play")) return null
 
   return (
     <div aria-hidden className="pointer-events-none fixed inset-0 -z-10">
