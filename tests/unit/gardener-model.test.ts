@@ -25,7 +25,7 @@ describe("the gardener's model", () => {
 
   it("is thrifty: what a frame draws, shadows included, stays small", () => {
     const drawn = count(rig.robot.geometry) * 2 + count(rig.garden.geometry) + count(buildShed()) * 2
-    expect(drawn).toBeLessThan(8500)
+    expect(drawn).toBeLessThan(9300)
   })
   it("takes every colour from the palette", () => {
     const allowed = new Set(Object.values(PALETTE).map((c) => new THREE.Color(c).getHexString()))
@@ -42,7 +42,7 @@ describe("the gardener's model", () => {
       const low = Math.min(...at.map((v) => v.y))
       expect(low, `at ${t}`).toBeGreaterThan(-0.06)
       expect(low - p.hop, `at ${t}`).toBeLessThan(0.03)
-      expect(Math.max(...at.map((v) => v.y))).toBeLessThan(2.1)
+      expect(Math.max(...at.map((v) => v.y))).toBeLessThan(2.2)
       for (const v of at) expect(Math.hypot(v.x - p.position[0], v.z - p.position[1])).toBeLessThan(1.3)
     }
   })

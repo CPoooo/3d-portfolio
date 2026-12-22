@@ -73,7 +73,7 @@ function paint() {
 
 const DROPS = 12
 /** One bone per moving part. Beds and plants have one per spot. */
-const BONES = ["root", "body", "head", "eye", "shut", "leafL", "leafR", "arm", "can", "wave", "footL", "footR"] as const
+const BONES = ["root", "body", "head", "eye", "shut", "hat", "leafL", "leafR", "arm", "can", "wave", "footL", "footR"] as const
 type BoneName = (typeof BONES)[number]
 const BED = BONES.length
 const PLANT = BED + SPOTS.length
@@ -88,12 +88,36 @@ const HEAD_AT: Vec3 = [0, 0.74, 0]
 const SHOULDER: Vec3 = [0.35, 0.46, 0.12]
 const HAND = 0.38
 const EYE_AT: Vec3 = [0, 0.2, 0.345]
+/** Where its two leaves meet, just above the hat's crown. */
+const SPROUT_AT: Vec3 = [0, 0.7, -0.05]
+const HAT_AT: Vec3 = [0, 0.37, -0.03]
+/** Worn on the back of the head, so the camera above still sees its eye. Asleep, it slips down over it. */
+const HAT_TILT = { worn: -0.27, asleep: 0.12 } as const
 /** Where the water leaves the can, from the can's handle. */
 const ROSE = new THREE.Vector3(0, -0.06, 0.45)
 
 const POT: [number, number][] = [
   [0.1, 0], [0.21, 0.005], [0.26, 0.05], [0.33, 0.2], [0.36, 0.38], [0.355, 0.52],
 ]
+
+/** A straw hat with a blue ribbon and a daisy tucked in it. The underside is lit a little, or the grass turns it green. */
+function hatPieces(on: (name: BoneName, look?: Look) => Look) {
+  const straw: Look = { matte: true, glow: 0.22 }
+  // One line from under the brim, around its edge and up over the crown.
+  const shape: [number, number][] = [
+    [0.27, -0.02], [0.49, -0.008], [0.49, 0.022], [0.295, 0.015], [0.285, 0.13], [0.24, 0.215], [0.15, 0.25], [0, 0.262],
+  ]
+  return [
+    piece(turned(shape), PALETTE.coast, on("hat", straw)),
+    piece(turned([[0.475, -0.022], [0.515, 0.003], [0.475, 0.034]]), PALETTE.wetSand, on("hat", straw)),
+    piece(turned([[0.303, 0.015], [0.298, 0.105]]), PALETTE.skyTop, on("hat")),
+    ...Array.from({ length: 5 }, (_, i) => {
+      const a = (i / 5) * Math.PI * 2
+      return piece(ball(0.04, 5, 3), PALETTE.white, on("hat", { at: [0.17 + Math.sin(a) * 0.052, 0.075 + Math.cos(a) * 0.052, 0.262 - Math.sin(a) * 0.03], size: [1, 1, 0.6], glow: 0.15 }))
+    }),
+    piece(ball(0.03, 6, 4), PALETTE.accent, on("hat", { at: [0.18, 0.075, 0.282] })),
+  ]
+}
 
 function robotPieces() {
   const on = (name: BoneName, look: Look = {}): Look => ({ ...look, bone: bone(name) })
@@ -113,13 +137,14 @@ function robotPieces() {
     piece(ball(0.036, 7, 4), PALETTE.sunDisc, on("body", { at: [0, 0.3, 0.358], size: [1, 1, 0.6] })),
 
     // Head: a cream dome with a dark face.
-    piece(ball(0.35, 18, 9), PALETTE.suit, on("head", { at: [0, 0.19, 0], size: [1, 0.92, 1], glow: 0.12 })),
+    piece(new THREE.SphereGeometry(0.35, 18, 8, 0, Math.PI * 2, 0.45, Math.PI - 0.45), PALETTE.suit, on("head", { at: [0, 0.19, 0], size: [1, 0.92, 1], glow: 0.12 })),
     piece(new THREE.SphereGeometry(0.357, 18, 3, 0, Math.PI * 2, 0, 0.8), PALETTE.visor, on("head", { at: [0, 0.19, 0], turn: [Math.PI / 2, 0, 0], size: [1, 1, 0.92] })),
     ...[-1, 1].map((side) =>
       piece(ball(0.05, 9, 4), PALETTE.mesaLight, on("head", { at: [side * 0.265, 0.1, 0.205], turn: [0, side * 0.9, 0], size: [1.15, 0.8, 0.35], glow: 0.2, matte: true }))
     ),
-    // The stalk its two leaves grow from.
-    piece(tube(0.022, 0.032, 0.16, 7), PALETTE.leaf, on("head", { at: [0, 0.57, 0] })),
+    // The stalk its two leaves grow from, up through its hat.
+    piece(tube(0.022, 0.032, 0.2, 7), PALETTE.leaf, on("head", { at: [0, 0.61, SPROUT_AT[2]] })),
+    ...hatPieces(on),
     ...leaf("leafL", 1),
     ...leaf("leafR", -1),
 
@@ -199,14 +224,14 @@ export function buildGardener() {
   robot.add(parts.root, ...bones.slice(BED))
   parts.root.add(parts.body, parts.footL, parts.footR)
   parts.body.add(parts.head, parts.arm, parts.wave)
-  parts.head.add(parts.eye, parts.shut, parts.leafL, parts.leafR)
+  parts.head.add(parts.eye, parts.shut, parts.hat, parts.leafL, parts.leafR)
   parts.arm.add(parts.can)
   parts.root.scale.setScalar(SCALE)
   parts.head.position.set(...HEAD_AT)
   parts.eye.position.set(...EYE_AT)
   parts.shut.position.set(EYE_AT[0], EYE_AT[1], EYE_AT[2] + 0.015)
-  parts.leafL.position.set(0, 0.63, 0)
-  parts.leafR.position.set(0, 0.63, 0)
+  parts.leafL.position.set(...SPROUT_AT)
+  parts.leafR.position.set(...SPROUT_AT)
   parts.arm.position.set(-SHOULDER[0], SHOULDER[1], SHOULDER[2])
   parts.wave.position.set(...SHOULDER)
   parts.can.position.set(0, -HAND, 0)
@@ -258,7 +283,7 @@ export function applyPose({ parts, beds, plants, drops }: GardenerRig, p: Garden
   parts.root.position.set(x, groundAt(x, z) + p.hop, z)
   parts.root.rotation.y = p.heading
 
-  const { body, head, eye, shut, leafL, leafR, arm, can, wave, footL, footR } = parts
+  const { body, head, eye, shut, hat, leafL, leafR, arm, can, wave, footL, footR } = parts
   body.position.y = 0.13 - p.sit * SIT_DROP + Math.abs(lift) * 0.035 * p.stepping
   body.rotation.set(p.pitch - p.sit * 0.1, 0, p.roll)
   body.scale.set(1 - breath, 1 + breath, 1 - breath)
@@ -273,6 +298,10 @@ export function applyPose({ parts, beds, plants, drops }: GardenerRig, p: Garden
   eye.scale.set(open > 0.02 ? 1 : HIDDEN, Math.max(HIDDEN, open), 1)
   shut.scale.setScalar(Math.max(HIDDEN, Math.min(1, closed * 3 - 1.6)))
   shut.rotation.z = p.smile < 0 ? Math.PI : 0
+  // The hat jumps when it does, a moment longer in the air than its head.
+  const asleep = Math.max(0, -p.smile)
+  hat.position.set(HAT_AT[0], HAT_AT[1] + p.hop * 0.5, HAT_AT[2] + asleep * 0.05)
+  hat.rotation.set(HAT_TILT.worn + (HAT_TILT.asleep - HAT_TILT.worn) * asleep, 0, 0.07 - p.roll * 0.5)
   const flutter = Math.sin(p.time * 3.1) * 0.05 + lift * 0.1 * p.stepping
   leafL.rotation.z = 0.25 + p.leaves * 0.6 + flutter
   leafR.rotation.z = -0.25 - p.leaves * 0.6 + flutter

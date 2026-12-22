@@ -11,14 +11,15 @@ Delete this file before merging. Nothing on this branch is reachable by a visito
 | `src/lib/upkeep.ts` | The card's words, the footer's line, the ten-day rule, and the check of every entry against git |
 | `src/content/upkeep.json` | `[]`. No caretaker run has finished, so there is nothing true to put in it |
 
-It is a flowerpot that got up to look after the others: one round eye, two leaves that move like ears, a watering can. It walks past five beds, waters each, shuts its eye happily when a flower springs up, stubs its toe on the path once a round and looks back at the stone. Come within 3.2 units and it stops, turns, looks up and waves. If the last run is over 10 days old, or there is none, it dozes by its shed and the flowers droop. It still looks up at you.
+It is a flowerpot that got up to look after the others: one round eye, two leaves that move like ears, a watering can, and a straw hat with a daisy in it (Cameron's idea). It walks past five beds, waters each, shuts its eye happily when a flower springs up, stubs its toe on the path once a round and looks back at the stone. Come within 3.2 units and it stops, turns, looks up and waves. If the last run is over 10 days old, or there is none, it dozes by its shed with its hat slipped over its eye, and the flowers droop. It still looks up at you.
 
 ## Proven
 
 - Unit tests: the three wordings and the empty one, the 10-day rule at 9, 10 and 11 days, a made-up commit, a changed word, another role's commit and an unmerged commit all refused, the round never crosses a pad or treads on a bed, it never walks into a visitor, feet and can stay out of the ground, water lands in the bed, every colour is from the palette.
 - 5 draw calls, shadows included, measured on the real island (176 to 181 at the landing spot). The place's ring makes 6, which is the limit.
-- About 8,400 triangles a frame, shadows included. RULES leaves 16,000 for all of Version 1.
+- About 9,200 triangles a frame, shadows included. RULES leaves 16,000 for all of Version 1.
 - 5.0 KB gzipped for the model and its round, 1.9 KB for `upkeep.ts` (some of both is already in the page).
+- The hat is worn on the back of its head on purpose: the game's camera looks down, and a level brim hides the eye.
 - Looked at in Chromium at 390 x 844 and 1440 x 900, from the game's camera and close up. Pictures are in the shared folder, `portfolio-polish/parallel/`, names starting `09-gardener`.
 
 ## What row 8b adds
