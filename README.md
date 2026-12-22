@@ -12,10 +12,7 @@ The portfolio of **Cameron Pool**, a full-stack software engineer. Built with Ne
 
 *Intern (Feb 2025) → Junior Software Engineer (Apr 2025) → Software Engineer (Aug 2026)*
 
-- Full-stack apps and Python AI backends
-- Frontends in Next.js/React and Vue, with TypeScript and Express services
-- RAG backends in Flask and FastAPI over Neo4j and PostgreSQL
-- MCP servers, local LLMs with Ollama, everything in Docker
+- Retrieval-augmented generation (RAG)
 
 **Projects**
 - [Rabbit Holes](https://github.com/CPoooo/simple-blog-app): social blogging platform with OAuth, feeds, uploads and 14 Playwright E2E suites
@@ -24,7 +21,7 @@ The portfolio of **Cameron Pool**, a full-stack software engineer. Built with Ne
 - [Axum Todo API](https://github.com/CPoooo/todo-axum-api): REST API in Rust with Axum and Tokio
 - [Tic-Tac-Toe Minimax AI](https://github.com/CPoooo/tic-tac-toe-minimax-ai-game): Python and Pygame game against an unbeatable minimax AI
 
-**Stack:** TypeScript, Python, Rust, SQL · React, Next.js, Vue · Node.js, Express, FastAPI, Flask · PostgreSQL, Neo4j · RAG, MCP, Ollama · Docker, Playwright, Vitest
+**Stack:** TypeScript, Python, Rust, SQL · React, Next.js, Vue · Node.js, Express, FastAPI, Flask · PostgreSQL · RAG, MCP, Ollama · Docker, Playwright, Vitest
 
 ## Run it
 
