@@ -50,7 +50,8 @@ export function createSound(): Sound {
       loop.connect(soft).connect(hush).connect(out)
       loop.start()
     }
-    if (ctx.state === "suspended") void ctx.resume().catch(() => {})
+    // An iPhone calls it "interrupted" after a call or a locked screen, so ask for anything but running.
+    if (ctx.state !== "running") void ctx.resume().catch(() => {})
     return ctx
   }
 
