@@ -22,6 +22,7 @@ Cameron: "every time I update my résumé and automatically that is the new one 
 
 - it is really a PDF, of one or two pages, between 20 KB and 1 MB
 - it contains his name, his email address and his current employer, all read from `src/content`
+- **it has no blanks left to fill in:** nothing in square brackets, and no `TODO`, `XX` or `N users`. A draft with blanks is the most likely mistake, and the worst one for a recruiter to open
 - it has no phone number or street address that the PDF on the site doesn't already have
 - at least a third of its words match the current one, so an empty or wrong Doc can't get through
 
@@ -40,8 +41,8 @@ Cameron: "every time I update my résumé and automatically that is the new one 
 
 ## Needs Cameron, once
 
-1. Say which Doc is the real one. The PDF on the site was added on Oct 10.
-2. In that Doc: **Share**, **General access**, **Anyone with the link**, **Viewer**.
+1. Finish the Doc. It is chosen and named (D30), and still has blanks to fill in. Until then the PDF on the site is the right one.
+2. In that Doc, once it's ready: **Share**, **General access**, **Anyone with the link**, **Viewer**.
 3. On GitHub, in this repo: **Settings**, **Secrets and variables**, **Actions**, **New repository secret**. The name is `RESUME_DOC_ID`. The value is the long part of the Doc's address between `/d/` and `/edit`.
 
 Everything can be built and tested before he does this.
@@ -55,7 +56,7 @@ Look changes: none.
 
 ## Checks
 
-- [ ] Unit: `checkResume` accepts today's PDF, and refuses an empty one, a sign-in page saved as a PDF, one without his email, a three-page one, and one with a new phone number.
+- [ ] Unit: `checkResume` accepts today's PDF, and refuses an empty one, a sign-in page saved as a PDF, one without his email, a three-page one, one with a new phone number, and one with `[N users]` in it.
 - [ ] Unit: with two exports that differ, nothing is written.
 - [ ] On a branch, with a test Doc: a changed Doc ends as a new commit that touches only the PDF, and an unchanged one ends with no commit.
 - [ ] On a branch: with the Doc's sharing off, the job fails, says why in one sentence without the address, and the PDF is unchanged.
