@@ -1,5 +1,5 @@
 import { PALETTE as P } from "@/components/world/palette"
-import { type Saves, clock, medalFor, nextMedal } from "./saves"
+import { type CameraChoice, type Saves, clock, medalFor, nextMedal } from "./saves"
 import { outline } from "./scene"
 import type { Medal, Track } from "./tracks"
 
@@ -50,7 +50,7 @@ export type Actions = {
   swapCamera(): void
 }
 
-export function createUi(tracks: readonly Track[], saves: Saves, actions: Actions) {
+export function createUi(tracks: readonly Track[], saves: Saves, camera: () => CameraChoice, actions: Actions) {
   const lap = el("span")
   const time = el("span", "time")
   const gap = el("div", "paper gap")
@@ -67,17 +67,25 @@ export function createUi(tracks: readonly Track[], saves: Saves, actions: Action
   live.setAttribute("aria-live", "polite")
   hud.hidden = big.hidden = hint.hidden = panel.hidden = true
 
+  const setHint = (html: string) => {
+    if (hint.dataset.now === html) return
+    hint.dataset.now = html
+    hint.hidden = !html
+    hint.innerHTML = html
+  }
   const show = (...children: HTMLElement[]) => {
+    setHint("")
+    big.hidden = true
     panel.replaceChildren(...children)
     panel.hidden = false
   }
-  const cameraButton = () => button("paper go", actions.swapCamera, saves.camera() === "whole" ? "View: whole track" : "View: behind the kart")
+  const cameraButton = () => button("paper go", actions.swapCamera, camera() === "whole" ? "View: whole track" : "View: behind the kart")
 
   return {
     nodes: [hud, big, hint, panel, live],
 
     menu(how: string, focus: boolean) {
-      hud.hidden = hint.hidden = big.hidden = true
+      hud.hidden = true
       const list = tracks.map((track) => {
         const best = saves.best(track)?.time ?? null
         const medal = best === null ? null : medalFor(track, best)
@@ -93,15 +101,14 @@ export function createUi(tracks: readonly Track[], saves: Saves, actions: Action
       if (focus) (list.find((_, i) => tracks[i].id === saves.lastTrack()) ?? list[0]).focus({ preventScroll: true })
     },
 
-    paused() {
-      hint.hidden = big.hidden = true
+    paused(focus: boolean) {
       const go = button("paper go main", actions.resume, "Keep going")
       show(el("div", "paper card", el("h3", "", "Paused"), el("div", "row", go, button("paper go", actions.again, "Start again"), button("paper go", actions.menu, "Tracks")), el("div", "row", cameraButton())))
-      go.focus({ preventScroll: true })
+      if (focus) go.focus({ preventScroll: true })
     },
 
     results(r: Result) {
-      hud.hidden = hint.hidden = big.hidden = true
+      hud.hidden = true
       const record = r.before === null || r.best < r.before
       const medal = medalFor(r.track, r.best)
       const next = nextMedal(r.track, record ? r.best : Math.min(r.best, r.before ?? r.best))
@@ -157,12 +164,7 @@ export function createUi(tracks: readonly Track[], saves: Saves, actions: Action
       big.textContent = text
     },
 
-    hint(html: string) {
-      if (hint.dataset.now === html) return
-      hint.dataset.now = html
-      hint.hidden = !html
-      hint.innerHTML = html
-    },
+    hint: setHint,
 
     say(text: string) {
       live.textContent = text

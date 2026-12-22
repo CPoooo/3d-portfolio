@@ -11,10 +11,12 @@ export function createSound(on: boolean) {
   let hum: { flap: OscillatorNode; flapGain: GainNode; wind: BiquadFilterNode; windGain: GainNode } | null = null
   let noise: AudioBuffer
   let enabled = on
+  /** True while the game is paused: nothing may sound, whatever is switched on. */
+  let hushed = false
 
   /** Call from a tap or key press: browsers allow sound only then. */
   function wake() {
-    if (!enabled) return
+    if (!enabled || hushed) return
     if (!audio) {
       try {
         audio = new AudioContext()
@@ -131,13 +133,17 @@ export function createSound(on: boolean) {
     land: () => rustle(260, 0.16, 0.7),
     lap: (best: boolean) => (best ? [659, 831, 988, 1319] : [659, 831]).forEach((f, i) => tone(f, i * 0.08, 0.22, 0.2)),
     finish: () => [523, 659, 784, 1047, 784, 1047].forEach((f, i) => tone(f, i * 0.11, 0.3, 0.22)),
-    pause() {
-      if (audio) void audio.suspend().catch(() => {})
+    hush(value: boolean) {
+      hushed = value
+      // Never makes the first sound: that waits for a tap or a key.
+      if (audio && !value) wake()
+      else if (audio) void audio.suspend().catch(() => {})
     },
     close() {
       if (audio) void audio.close().catch(() => {})
       audio = hum = null
       enabled = false
+      hushed = true
     },
   }
 }

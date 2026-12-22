@@ -6,7 +6,7 @@ import { keyFor, keyInput, lift, press, slide, thumb, thumbInput } from "./input
 import { lerp, wrap } from "./math"
 import { clock, openSaves } from "./saves"
 import { type Shown, createScene } from "./scene"
-import { DT, type Input, LAPS, type Race, createRace, foldAt, step } from "./sim"
+import { DT, GOLD_FROM, type Input, LAPS, type Race, createRace, step } from "./sim"
 import { createSound } from "./sound"
 import { CSS } from "./style"
 import { SPECS, type Track, buildTrack } from "./tracks"
@@ -47,7 +47,8 @@ export function mount(el: HTMLElement, host: Host): Handle {
   const saves = openSaves(host.storagePrefix)
   const sound = createSound(host.sound)
   const scene = createScene(canvas, host.reducedMotion)
-  if (!saves.camera()) saves.setCamera(host.reducedMotion ? "whole" : "follow")
+  /** Your own choice wins. Until you make one, reduced motion gets the camera that never moves. */
+  const camera = () => saves.camera() ?? (host.reducedMotion ? "whole" : "follow")
 
   type Screen = "menu" | "race" | "panel" | "results"
   let screen: Screen = "menu"
@@ -58,7 +59,6 @@ export function mount(el: HTMLElement, host: Host): Handle {
   let ghost: Ghost | null = null
   let before: number | null = null
   let tape: Recorder = record()
-  let bestTape: Ghost | null = null
   let spare = 0
   let rolled = 0
   let last = 0
@@ -93,12 +93,11 @@ export function mount(el: HTMLElement, host: Host): Handle {
     shown = earlier = pose(race)
     spare = rolled = ready = 0
     tape = record()
-    bestTape = null
     scene.settle(race.kart.dir)
   }
 
   function start(next: Track) {
-    sound.wake()
+    sound.hush(false)
     saves.setLastTrack(next.id)
     freshRace(next)
     ghost = saves.best(track)
@@ -108,14 +107,17 @@ export function mount(el: HTMLElement, host: Host): Handle {
     held.clear()
     ui.race()
     ui.big("3")
-    ui.hint(usesKeys ? "<b>Arrows</b> steer. Hold <b>Space</b> to drift." : "<b>Slide</b> to steer. Slide <b>further</b> to drift.")
+    openingHint()
     ui.say(`${track.name}. ${LAPS} laps.`)
     game.focus({ preventScroll: true })
   }
 
+  const openingHint = () => ui.hint(usesKeys ? "<b>Arrows</b> steer. Hold <b>Space</b> to drift." : "<b>Slide</b> to steer. Slide <b>further</b> to drift.")
+
   function openMenu(focus: boolean) {
     // The menu sits over a kart that drives itself.
     screen = "menu"
+    sound.hush(false)
     freshRace(track)
     for (let i = 0; i < 260; i++) step(race, botInput(race))
     shown = earlier = pose(race)
@@ -124,45 +126,45 @@ export function mount(el: HTMLElement, host: Host): Handle {
     ui.menu(how(), focus)
   }
 
-  function openPause() {
+  function openPause(focus = true) {
     if (screen !== "race" || race.phase === "done") return
     screen = "panel"
     lift(finger)
     held.clear()
-    sound.pause()
-    ui.paused()
+    sound.hush(true)
+    ui.paused(focus)
   }
 
-  const ui = createUi(tracks, saves, {
+  const ui = createUi(tracks, saves, camera, {
     start,
     again: () => start(track),
     menu: () => openMenu(true),
-    pause: openPause,
+    pause: () => openPause(),
     next: () => start(tracks[(tracks.indexOf(track) + 1) % tracks.length]),
     resume() {
-      sound.wake()
+      sound.hush(false)
       screen = "race"
       ready = race.phase === "racing" ? 0.9 : 0
+      if (race.phase === "countdown") openingHint()
       ui.race()
       game.focus({ preventScroll: true })
     },
     swapCamera() {
-      saves.setCamera(saves.camera() === "whole" ? "follow" : "whole")
+      saves.setCamera(camera() === "whole" ? "follow" : "whole")
       applyCamera()
       if (screen === "menu") ui.menu(how(), false)
-      else ui.paused()
+      else ui.paused(false)
       const buttons = root.querySelectorAll<HTMLButtonElement>(".wrap button")
       buttons[buttons.length - 1]?.focus({ preventScroll: true })
     },
   })
   // While you race, the menu's demo and the race use the camera you picked.
-  const applyCamera = () => scene.setWhole(saves.camera() === "whole")
+  const applyCamera = () => scene.setWhole(camera() === "whole")
   game.append(...ui.nodes)
 
   function finish() {
     screen = "results"
     const best = Math.min(...race.laps)
-    if (bestTape && (before === null || best < before)) saves.setBest(track, bestTape)
     ui.results({ track, laps: race.laps, total: race.laps.reduce((a, b) => a + b, 0), crisp: race.crisp, best, before })
   }
 
@@ -204,23 +206,25 @@ export function mount(el: HTMLElement, host: Host): Handle {
   }
 
   function onLap(lap: number, time: number) {
-    const best = ghost === null || time < ghost.time
+    const beaten = ghost !== null && time < ghost.time
+    const best = ghost === null || beaten
     if (best) {
-      // From here on you race the lap you have just driven.
-      ghost = bestTape = finishGhost(tape, track, time)
+      // From here on you race the lap you have just driven, and it's safe even if you stop now.
+      ghost = finishGhost(tape, track, time)
+      saves.setBest(track, ghost)
     }
     tape = record()
-    sound.lap(best && lap > 1)
+    sound.lap(beaten)
     if (lap < LAPS) scene.pop(clock(time), best ? P.accent : P.visor)
-    ui.say(`Lap ${lap}, ${clock(time)} seconds${best && lap > 1 ? ", your best" : ""}.`)
+    ui.say(`Lap ${lap}, ${clock(time)} seconds${beaten ? ", your best" : ""}.`)
   }
 
   function hints() {
     const k = race.kart
     if (race.phase === "countdown") return
     if (race.clock > 0.7) ui.big("")
-    if (learnt || saves.best(track)) return ui.hint(race.clock < 2.5 ? "Let go of a drift on <b>gold</b>" : "")
-    if (k.drift) return ui.hint(foldAt(k.held) === "crisp" ? "<b>Now, let go!</b>" : "Hold it until <b>gold</b>")
+    if (learnt || before !== null) return ui.hint(race.clock < 2.5 ? "Let go of a drift on <b>gold</b>" : "")
+    if (k.drift) return ui.hint(k.held < GOLD_FROM ? "Hold it until <b>gold</b>" : "<b>Now, let go!</b>")
     if (race.clock > 14) ui.hint("")
   }
 
@@ -282,6 +286,8 @@ export function mount(el: HTMLElement, host: Host): Handle {
     const gap = last ? (now - last) / 1000 : 0
     last = now
     const dt = Math.min(gap, LONGEST_FRAME)
+    // Keys only reach the game while it has the focus, so losing it to the page around us pauses the race.
+    if (screen === "race" && usesKeys && !root.activeElement && document.hasFocus()) openPause(false)
     const moving = screen === "race" || (screen === "menu" && !host.reducedMotion)
     if (moving) advance(dt)
     render(moving ? dt : 0)
@@ -360,14 +366,16 @@ export function mount(el: HTMLElement, host: Host): Handle {
         lift(finger)
         fingerId = null
         held.clear()
-        sound.pause()
+        sound.hush(true)
       } else {
         if (screen === "race" && race.phase === "racing") ready = 0.9
-        if (screen !== "panel") sound.wake()
+        sound.hush(screen === "panel")
         run()
       }
     },
-    setSound: (on) => sound.set(on),
+    setSound(on) {
+      if (!gone) sound.set(on)
+    },
     destroy() {
       if (gone) return
       gone = true
