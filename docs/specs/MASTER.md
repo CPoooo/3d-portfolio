@@ -69,7 +69,7 @@ tests/e2e/                 Playwright (iPhone 13 WebKit, Pixel 7 Chromium, deskt
 | 05 | [World stage 1: island, landmarks, character, tap to walk](05-world-stage-1.md) | done |
 | 06 | [Art pass: lighting, materials, water, foliage, clouds](06-art-pass.md) | in progress (first pass live) |
 | 07 | [Character feel and camera](07-character-and-camera.md) | in progress (most live) |
-| 08 | [Place interactions: printer prints, note flutters, doors open](08-place-interactions.md) | todo |
+| 08 | [Place interactions: printer prints, note flutters, doors open](08-place-interactions.md) | done (sound for each beat waits for 09) |
 | 09 | [Sound design, muted by default](09-sound.md) | todo |
 | 10 | [Loading experience and adaptive quality](10-loading-and-quality.md) | todo |
 | 11 | Play by default and the pre-paint redirect | todo, spec not written |
@@ -77,7 +77,7 @@ tests/e2e/                 Playwright (iPhone 13 WebKit, Pixel 7 Chromium, deskt
 | 13 | Drop sand onto the home page text (toggle, off by default) | todo, spec not written |
 | 14 | Easter-egg games playable in the world (e.g. the real Tic-Tac-Toe minimax at a table) | todo, spec not written |
 | 15 | Easter-egg discovery: command menu entries and a secret sequence | todo, spec not written |
-| 16 | Website mode: a paragraph, the résumé, then project after project | todo, spec not written |
+| 16 | [Website mode: a paragraph, the résumé, then project after project](16-website-mode.md) | done |
 
 ## Arrival and website mode (Cameron, Dec 22, 2026)
 
@@ -89,14 +89,18 @@ tests/e2e/                 Playwright (iPhone 13 WebKit, Pixel 7 Chromium, deskt
 
 ## Next session starts here
 
-Session 3 (Dec 22, 2026) shipped the first art pass and most of the character feel, live on `/play`: a low game camera with sky and horizon in shot, neutral tone mapping, a front-right sun with a rim light, a sun disc and big flat-bottomed clouds, surf built along the real coastline, grass and flowers swaying in one wind, breathing canopies, soft contact shadows under everything, layered mesas, hazy far islands, and an explorer that eases in and out of walks, kicks up dust, fidgets when idle and waves when a card opens. Pinch and wheel zoom. Labels no longer slide under the top bar or the rail.
+Session 4 (Dec 22, 2026) shipped two things, live on main:
+
+- **Spec 08, place interactions.** Every place notices the explorer (`attention`) and plays a short arrival beat before its card opens (`src/lib/beats.ts`, store `arrive`/`skipBeat`/`openIfDue`). The printer prints a sheet up out of its slot and tips it toward you, the house door swings open on a warm room, the note lifts, the mailbox drops its lid and a letter hops out, the tree drops leaves, the cactus bud opens, the windmill winds up, the lighthouse flashes. A tap during the beat opens the card at once.
+- **Spec 16, website mode.** `/` is now: name, role, one paragraph (from `site.ts`), Résumé (PDF), Play the world; then the résumé; then every project in content order with Live, Code, Write-up; then contact. The old hero, snapshot, showcase, gallery, stack and about sections were deleted.
 
 Do these, in order:
 
 1. Read this file, `WORLD.md` and the newest entry in `docs/polish-log.md`. `npm ci && npm test && npm run build`.
-2. **Spec 08, place interactions** (the printer prints a sheet as you arrive, the house door swings open, the note lifts in the wind, the mailbox flag). This is the next biggest "it's a game" moment. Build each as a named motion in `WORLD.md` §4.
-3. **Spec 16 then 11**: `/` becomes website mode ("a paragraph, the résumé, then project after project", server-rendered), then first-time visitors land in the world with website mode one tap away and crawlers kept on HTML.
-4. Finish spec 07: footprints on sand that fade, and keep tall props from blocking the camera (fade them or pull in).
-5. Finish spec 06: compare against a game's marketing screenshot at all three sizes; the plaza still reads a little empty, and the place rings could become proper pads.
-6. Keep the `WORLD.md` ritual: add one form, polish one, cut one.
-7. Testing notes are unchanged from session 2: WebKit can't download here (tried again in session 3, same failure). Chromium: `npm i @sparticuz/chromium` in a folder outside the repo, then `PW_CHROMIUM_PATH=/tmp/chromium npm run test:e2e -- --project=android --project=desktop`. The software GPU runs the world at about 1 fps, so allow ~30 s for the camera to settle before a screenshot.
+2. **Spec 11, land in the world.** Now that `/` is the simple website, write spec 11 and build it: a first-time visitor who can play goes straight to the world, with website mode one tap away; crawlers, reduced motion, no WebGL and a stored "lame" choice stay on `/`. Decide before paint (an inline script in the layout, or a cookie read in middleware), never a flash of the website first. Keep `/` server-rendered for link previews.
+3. **Spec 09, sound** (muted by default, one tap to unmute): synthesize the beat sounds named in `WORLD.md` §8 and §9 (`(beat :sound)`), plus footsteps by surface and a soft ambience. WebAudio only, no files.
+4. Finish spec 07: footprints on sand that fade; fade tall props (trees, the lighthouse) that come between the camera and the explorer.
+5. Finish spec 06: the plaza reads empty; the place rings could become proper raised pads. Try `(trail :next-unvisited)` from `WORLD.md` §9.
+6. Spec 10: a loading moment for the world and quality tiers for weaker phones.
+7. Keep the `WORLD.md` ritual: add one form, polish one, cut one.
+8. Testing: WebKit still can't download here. Chromium: `npm i @sparticuz/chromium` in a folder outside the repo, run `node -e "require('@sparticuz/chromium').default.executablePath().then(console.log)"` there once to unpack `/tmp/chromium`, then `PW_CHROMIUM_PATH=/tmp/chromium npm run test:e2e -- --project=android --project=desktop`. After a rebuild, stop the old server on port 3100 (`fuser -k 3100/tcp`) or the tests load stale chunks. Pushing needs the repo attached to the session with push access.
