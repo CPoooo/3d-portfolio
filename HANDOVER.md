@@ -11,7 +11,13 @@ Delete this file before merging. Joins main any time after the paper website.
 
 **The rule on work (D32, and spec 32 as it is on main now).** Only Projects, Skills, Education, Certifications and Awards may gain words by themselves. A new line anywhere else, or a line that names the employer, stops the job and waits for Cameron. The copy on the site is what counts as approved, so once he approves a wording, someone puts that PDF in place by hand and the job carries on from it.
 
-**The Doc "Resume 2027" isn't the source yet.** Spec 32 asks Cameron to say which Doc the site follows, and it has to keep to D32. The job refuses one that doesn't. He either edits that Doc or makes a public version as its own.
+**The Doc is "Resume 2027", in its Dec 22 rewrite.** It waits for Cameron's yes. The job rightly refuses it until then, because its opening lines and job history are new to the site. The order is:
+
+1. Cameron says yes to the new resume.
+2. A session puts that exact PDF at `public/Cameron-Pool-Resume.pdf` by hand. That makes its wording the approved copy.
+3. Cameron takes his two steps below, and the job runs by itself from then on. Checked with the live Doc: once its PDF is on the site, it passes, a new skill passes, and the older, longer version is still refused.
+
+**What a stranger with the link can see (checked Dec 22).** The Doc holds no comments and no suggestions. Older versions need permission to edit, says Google's help page "Find out what's changed in a file", so the link must be **Viewer**, never Editor. Whoever has the link sees each edit as it is typed, so notes and drafts don't belong in this Doc.
 
 ## Lines the joining session adds
 
@@ -40,7 +46,7 @@ Delete this file before merging. Joins main any time after the paper website.
 
 ## Not proven yet
 
-- A real Google Doc from export to a live page. It needs Cameron's Doc. After his steps, press **Run workflow** on the resume job and watch that one run.
+- A real Google Doc from export to a live page. It needs Cameron's Doc. After his steps, run the job once and watch it.
 - That Vercel builds a commit made by the job. The same run shows it. If it doesn't, spec 32 has the other way.
 - The refusal when sharing is off, against the real Google. It is tested with a saved answer.
 - Who gets GitHub's email when the job fails. GitHub sends it to whoever last changed the schedule line. Look at the first red run, and if Cameron got no mail, tell him another way.
@@ -52,9 +58,9 @@ Delete this file before merging. Joins main any time after the paper website.
 - A change of font or spacing alone doesn't count as a change. A changed link does.
 - An extra branch, `proof/32-resume-job`, was used for the GitHub trial and now equals an older copy of this one. It can be deleted. The session wasn't allowed to delete it.
 
-## Cameron's steps, all on a phone
+## Cameron's steps, all on a phone, after his yes
 
-1. In Google Docs, open the version you want public. It should say no more about work than the site does.
-2. Tap the three dots, **Share & export**, then **Share** or **Manage access**. Change **Restricted** to **Anyone with the link**, and leave it on **Viewer**. Then **Copy link**.
-3. In the phone's browser, signed in to GitHub, open `github.com/CPoooo/3d-portfolio/settings/secrets/actions/new`. Name: `RESUME_DOC_ID`. Secret: paste the whole link. Tap **Add secret**.
-4. Once this is on main, open `github.com/CPoooo/3d-portfolio/actions/workflows/resume.yml` and tap **Run workflow**. It takes about 16 minutes when the Doc differs from the site.
+1. In Google Docs, open Resume 2027. Tap the three dots, **Share & export**, then **Share** or **Manage access**. Change **Restricted** to **Anyone with the link**, and leave it on **Viewer**. Then **Copy link**.
+2. In the phone's browser, signed in to GitHub, open `github.com/CPoooo/3d-portfolio/settings/secrets/actions/new`. Name: `RESUME_DOC_ID`. Secret: paste the whole link. Tap **Add secret**.
+
+To see it work at once, when this is on main: open `github.com/CPoooo/3d-portfolio/actions/workflows/resume.yml` and tap **Run workflow**. Otherwise it runs within the hour.
