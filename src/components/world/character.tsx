@@ -21,7 +21,9 @@ import {
   walkFrame,
   WALK_SPEED,
   type Vec2,
+  type Walk,
 } from "@/lib/walk"
+import { findRoute } from "@/lib/route"
 import { WALK_RADIUS, type Place } from "@/lib/world"
 import { openDelay } from "@/lib/beats"
 import { footprints } from "./blockers"
@@ -56,7 +58,9 @@ export function Character({ places, pads, reduced }: { places: Place[]; pads: Pa
     landed: reduced,
     squash: 0,
     phase: 0,
-    stuck: 0,
+    /** The walk to `target`, planned once when a tap sets it. */
+    walk: { route: [], stuck: 0 } as Walk,
+    target: null as Vec2 | null,
     puffT: reduced ? 1 : 0,
     /** Last direction of travel, so the explorer coasts to a stop instead of halting dead. */
     dir: [0, 1] as Vec2,
@@ -157,15 +161,19 @@ export function Character({ places, pads, reduced }: { places: Place[]; pads: Pa
         next = slide(world.speed * dt)
         moving = true
       } else if (world.target) {
-        const step = walkFrame(world.pos, world.target, s.stuck, world.speed, solid, WALK_RADIUS, dt)
-        const dx = step.heading[0] - world.pos[0]
-        const dz = step.heading[1] - world.pos[1]
+        if (world.target !== s.target) {
+          s.target = world.target
+          s.walk = { route: findRoute(world.pos, world.target, solid, WALK_RADIUS), stuck: 0 }
+        }
+        const step = walkFrame(world.pos, s.walk, world.speed, solid, WALK_RADIUS, dt)
+        const dx = step.toward[0] - world.pos[0]
+        const dz = step.toward[1] - world.pos[1]
         const l = Math.hypot(dx, dz)
         if (l > 1e-6) s.dir = [dx / l, dz / l]
         next = step.pos
-        s.stuck = step.stuck
-        moving = !step.arrived && !step.gaveUp
-        if (!moving) world.target = null
+        s.walk = step.walk
+        moving = !step.done
+        if (step.done) world.target = null
       } else if (world.speed > 0.05) {
         // Coasting to a stop after the keys are released.
         next = slide(world.speed * dt)
