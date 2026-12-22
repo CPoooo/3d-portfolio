@@ -34,7 +34,8 @@ Each line is true or false, and names what proves it. **[x]** is proven on main.
 | [x] F4 | Search engines, link previews, reduced motion and phones with no 3D get the full website. | `arrival.test.ts`, `website.spec.ts` |
 | [x] F5 | The minimap shows where you are and takes you to any place. | `minimap.spec.ts` |
 | [ ] F6 | The camera is attached to the character, sits back, zooms by pinch, and turns with the hand that isn't on the joystick. The joystick can switch sides. | specs 07 and 17 |
-| [ ] F7 | The website loads no 3D code. The world stays inside the download, draw and set-up limits in RULES, which are set from measurements in spec 20. | `npm run budget` |
+| [ ] F18 | **Website mode is the same island, cut from paper:** completely flat pieces standing in real depth, laid out by the real map. The space background and its planet are gone, nothing moves with the scroll, and the name, role and Résumé button are on the first screen of a phone. | `website.spec.ts`, contrast check, spec 31 |
+| [ ] F7 | The website loads no 3D code. The world stays inside the download, draw and set-up limits in RULES, which are set from measurements in spec 20. | `npm run budget`, specs 31 and 20 |
 | [ ] F8 | The arcade holds tic-tac-toe with settings, playable to the end by touch, mouse and keyboard. None of it loads before it is opened. | spec 21 |
 | [ ] F9 | **Pulling the lever un-builds the island through its real commits to bare ground, and builds it back.** Every stop's hash, date, author and message match git. | spec 26 |
 | [ ] F10 | **At the Todo API's place you send a request, good or bad, and see the answer the project's own validation rules give.** | spec 27 |
@@ -54,49 +55,52 @@ Not in Version 1: more islands and fast travel, the boat and fishing, a kart rac
 
 Goal (D25): finish Version 1 on Dec 22 and leave no nightly builds behind. The main chat starts the next row that is ready with: "Follow the prompt in this row, for this item."
 
-| # | Role and prompt | Item | Must be true first | True after |
-| --- | --- | --- | --- | --- |
-| 0 | build | [07](07-character-and-camera.md), [17](17-touch-joystick.md) Camera and controls | | F6. The framing everything else is judged in is settled |
-| 1 | [build](../roles/build.md) | [25](25-safety-net.md) Safety net | 0 is on main | Damage to behaviour, looks or size is caught before a visitor sees it |
-| 2 | [build](../roles/build.md) | [20](20-load-speed.md) Load speed | 1: size and looks are measured by a script | F7. Later features have a budget to stay inside |
-| 3 | [build](../roles/build.md) | [26](26-rewind-lever.md) part A: the island in named parts | 1: pictures prove the split changed nothing | A new building is one new file |
-| 4a | [build](../roles/build.md) | [21](21-arcade.md) parts A and B: arcade, tic-tac-toe | 3, and the game's commit is agreed | F8, and the frame that 6b and 8a reuse |
-| 4b | [build](../roles/build.md) | [26](26-rewind-lever.md) part B: the history from git, and photos | 3 | Facts and photos for every stop, checked against git |
-| 5 | [director](../roles/director.md) | First look, rows 0 to 4 | 4a and 4b are merged | Fresh eyes on the foundations. First bets |
-| 6a | [build](../roles/build.md) | [26](26-rewind-lever.md) part C: the lever | 4b | F9 |
-| 6b | [build](../roles/build.md) | [27](27-playable-projects.md) The Todo API you can play with | 4a | F10 |
-| 7 | [caretaker](../roles/caretaker.md) | Whatever rows 0 to 6 left untidy | 6a and 6b are merged | Same behaviour, simpler code. The first real entry for the gardener |
-| 8a | [build](../roles/build.md) | [21](21-arcade.md) part C: Undead Horizon | 7 | F11 |
-| 8b | [build](../roles/build.md) | [30](30-gardener.md) The gardener | 7: there is a real entry to show | F16 |
-| 9 | [build](../roles/build.md) | [09](09-sound.md) Sound | 8a and 8b are merged, so everything that makes a sound exists | F12 |
-| 10 | [director](../roles/director.md) | Second look, with everything in | 9 | The whole is judged by someone who didn't build it |
-| 11 | [security](../roles/security.md) | The audit before Version 1 | 10 | Known exposure, fixed or listed |
-| 12 | [build](../roles/build.md) | [29](29-finish.md) Finishing touches | 10 and 11 | No rule is broken. Ready for people |
-| 13 | Cameron | [29](29-finish.md) The phone check and the stranger check | 12 | F14, F15 |
-| any gap | [build](../roles/build.md) | [28](28-true-words.md) True words. Never beside 6b, which shares `projects.ts` | nothing for the wording fixes. Cameron's answers for the rest | F13 |
+This table is the only place that holds status: `running`, `next`, `waiting`, `done` with its commit, or `dropped` with a reason. The session that finishes a row updates its own status and marks the next row.
 
-Status, newest first. The session that finishes a row updates this line and nothing else in the table:
+| # | Status | Role | Item | Must be true first | True after |
+| --- | --- | --- | --- | --- | --- |
+| 0 | running | build | [07](07-character-and-camera.md), [17](17-touch-joystick.md) Camera and controls | | F6. The framing everything else is judged in is settled |
+| 1a | next | [build](../roles/build.md) | [25](25-safety-net.md) Safety net | 0 is on main | GitHub is green on all three kinds of device. Damage to behaviour, looks or size is caught before a visitor sees it |
+| 1b | next | [build](../roles/build.md) | [31](31-paper-website.md) **The website, cut from paper** | nothing. It can start now | F18. What employers read looks like the island, and the old 3D background is gone |
+| 2 | waiting | [build](../roles/build.md) | [20](20-load-speed.md) The world starts faster | 1a: size and looks are measured by a script. 1b: the old website 3D is gone | F7. Later features have a budget to stay inside |
+| 3 | waiting | [build](../roles/build.md) | [26](26-rewind-lever.md) part A: the island in named parts, the map pinned | 1a: pictures prove the split changed nothing | A new building is one new file, and adding it moves nothing else |
+| 4a | waiting | [build](../roles/build.md) | [21](21-arcade.md) parts A and B: the arcade, with tic-tac-toe if its commit is agreed | 3 | F8 and F11, and the frame that 6b and 8a reuse |
+| 4b | waiting | [build](../roles/build.md) | [26](26-rewind-lever.md) part B: the history from git, and photos | 3 | Facts and photos for every stop, checked against git |
+| 4c | waiting | [build](../roles/build.md) | Tic-tac-toe into the arcade, only if 4a had to open without it | 4a, and the game is merged | F8 |
+| 5 | waiting | [director](../roles/director.md) | First look, rows 0 to 4 | 4a and 4b are merged | Fresh eyes on the foundations. First bets |
+| 6a | waiting | [build](../roles/build.md) | [26](26-rewind-lever.md) part C: the lever | 4b | F9 |
+| 6b | waiting | [build](../roles/build.md) | [27](27-playable-projects.md) The Todo API you can play with | 4a | F10 |
+| 7 | waiting | [caretaker](../roles/caretaker.md) | Whatever rows 0 to 6 left untidy | 6a and 6b are merged | Same behaviour, simpler code. The first real entry for the gardener |
+| 8a | waiting | [build](../roles/build.md) | [21](21-arcade.md) part C: Undead Horizon inside the arcade | 7 | F11 at its best |
+| 8b | waiting | [build](../roles/build.md) | [30](30-gardener.md) The gardener | 7: there is a real entry to show | F16 |
+| 9 | waiting | [build](../roles/build.md) | [09](09-sound.md) Sound | 8a and 8b are merged, so everything that makes a sound exists | F12 |
+| 10 | waiting | [build](../roles/build.md) | [28](28-true-words.md) True words | Cameron's answers | F13 |
+| 11 | waiting | [director](../roles/director.md) | Second look, with everything in | 9 | The whole is judged by someone who didn't build it |
+| 12 | waiting | [security](../roles/security.md) | The audit before Version 1 | 11 | Known exposure, fixed or listed |
+| 13 | waiting | [build](../roles/build.md) | [29](29-finish.md) Finishing touches | 11 and 12 | No rule is broken. Ready for people |
+| 14 | waiting | Cameron | [29](29-finish.md) The phone check and the stranger check | 13 | F14, F15, F17 |
 
-> **Row 0 is running. Rows 1 to 13 are waiting, in order.**
+Row 10 can run in any earlier gap once the answers are in. It runs alone, because it shares files with 1b and 6b.
 
-**Two at once.** Rows with the same number and a different letter may run side by side. They were cut so that they share no source files:
+**Two at once.** Rows with the same number and a different letter may run side by side (4c is the exception: it follows 4a). They were cut so that they share no source files:
 
 | Pair | The first one owns | The second one owns |
 | --- | --- | --- |
-| 4a, 4b | `src/arcade/`, one new part, `world.ts`, `src/content/arcade.ts` | `src/content/history*`, `scripts/`, `public/history/`, the proofs in `parts/index.ts` |
-| 6a, 6b | `src/components/world/`, `src/lib/history.ts`, `world.ts`, `/history` | `src/playable/`, `place-card.tsx`, `projects.ts` |
-| 8a, 8b | `src/arcade/` | one new part, `world.ts`, `src/content/upkeep.json`, the footer |
+| 1a, 1b | `src/components/world/`, `src/lib/`, `scripts/`, `budgets.json`, `.github/`, `package.json`, `play.spec.ts`, `minimap.spec.ts` | `src/app/` (`/play`'s own page only to move it), `src/components/site/`, deleting `src/components/three/`, `projects.ts`, `README.md`, `website.spec.ts` |
+| 4a, 4b | `src/arcade/`, one new part, `src/content/map.ts`, `src/content/arcade.ts`, `parts.ts` | `src/content/history*`, `scripts/`, `public/history/` |
+| 6a, 6b | `src/components/world/`, `src/lib/history.ts`, `src/content/map.ts`, `parts.ts`, `/history` | `src/playable/`, `place-card.tsx`, `projects.ts` |
+| 8a, 8b | `src/arcade/` | one new part, `src/content/map.ts`, `parts.ts`, `src/content/upkeep.json`, the footer |
 
-Each works in its own clone, on a branch named `build/NN-name`. **a** merges first. **b** then rebases, runs the full check again, and merges. Only then does **b** touch the shared documents (this file, the log, WORLD, RULES). If either needs a file the other owns, it waits for the merge. Everything not in this table runs alone.
+Each works in its own clone, on a branch named `build/NN-name`. **a** merges first, except that **1b** may merge whenever it is ready. The one that merges second rebases, runs the full check again, and merges. Only then does it touch the shared documents (this file, the log, WORLD, RULES, DECISIONS). If either needs a file the other owns, it waits for that merge. Everything not in this table runs alone.
 
 **What beats the schedule:**
 
-1. Main is red, or the live check failed: the next session fixes that and nothing else.
+1. Main is red, or the live check failed: the next session fixes that and nothing else. One known exception: the `android` and `desktop` jobs have been red since Dec 22, because GitHub's machines draw the world too slowly. That is 1a's job and doesn't hold 1b, whose own tests must pass.
 2. A build session says it fought the code: bring the caretaker forward.
 3. A director finds a broken rule: that becomes the next build.
 4. A role has nothing worth doing: it says so and ends early.
 
-**If time or budget runs short,** drop 8a first (the game still opens in its own tab), then 9. Never drop 11 once 4a is live.
+**If time or budget runs short,** drop 8a first (F11 is already met, because the game opens in its own tab). Then 9, which waives F12. Never drop 12, the security audit, once 4a is live. Mark a dropped row `dropped`, and its F line "waived by Cameron" with the date, only after he has said so.
 
 **After Version 1:** one automatic run stays, a [caretaker](../roles/caretaker.md) once a week. The gardener on the island shows what it did. No other scheduled builds.
 
@@ -109,12 +113,13 @@ src/content/*                facts. The only source of words about Cameron and h
 src/lib/*                    pure, typed, unit tested. No React, no three.js, no DOM
   world.ts places · walk.ts movement · beats.ts moments · minimap.ts · arrival.ts · mode.ts
   gestures and camera (specs 07 and 17) · history.ts (spec 26)
+src/content/map.ts           where each place stands · parts.ts what the island is made of (spec 26)
 src/components/world/*       the 3D scene. Reads lib and content, owns no facts. Loaded only for play mode
 src/components/play/*        the DOM over the scene: rail, cards, map, joystick, arrival screen
-src/components/site/*        website mode. Plain HTML, no 3D
+src/components/site/*        website mode, the paper island (spec 31). HTML, SVG and CSS, no three.js
 src/arcade/*                 the frame around games, and the games (spec 21). Each loads when opened
 src/playable/*               projects you can try (spec 27). Each loads when opened
-tests/unit, tests/e2e        what must stay true. tests/guard: the checks a builder may not edit (spec 25)
+tests/unit, tests/e2e        what must stay true
 scripts/*                    check, budget, look, links
 ```
 

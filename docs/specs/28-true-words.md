@@ -6,10 +6,10 @@ A sceptical engineer can check any claim on the site and find it true, and every
 
 ## How
 
-1. The list of claims already checked against the real repos, with what to change, is in the project's private folder: `/mnt/project-files/portfolio-polish/true-words-findings.md`. If you can't read it, do the check again yourself. Never write findings about Cameron's own work into this public repo.
-2. Wording that public code proves needs updating may be corrected without asking. Adding or removing a project is Cameron's decision.
+1. Check each claim in `src/content` and `README.md` against its source. Notes from an earlier check are with your brief.
+2. Wording that public code has outgrown may be updated without asking. Spec 31 does this first, because it opens the website anyway. Adding or removing a project is Cameron's decision.
 3. A project whose repo a stranger can't open shows no "Code" button.
-4. One true line about Cameron on the about note was proposed. It reverses part of D5, so nothing goes in without his yes to the exact words and the place. The candidates are in the same private file.
+4. One true line about Cameron on the about note was proposed. It reverses part of D5, so nothing goes in without his yes to the exact words and the place. Candidates are with your brief.
 
 ## Checks
 

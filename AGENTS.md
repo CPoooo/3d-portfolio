@@ -10,4 +10,4 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 ## Working on this site
 
-Every session has a role: build, director, caretaker or security. Follow its prompt in `docs/roles/`. The plan is `docs/specs/MASTER.md`, and what must never break is in `docs/RULES.md`.
+Every session has a role: build, director, caretaker or security. Open its prompt in `docs/roles/` first and follow its order. The plan is `docs/specs/MASTER.md`, and what must never break is in `docs/RULES.md`.

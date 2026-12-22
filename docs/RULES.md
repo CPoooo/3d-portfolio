@@ -46,9 +46,9 @@ Conditions: production build, Chromium, 1440 × 900, nothing cached. Sizes are w
 
 | What | Measured Dec 22, 2026 | Limit |
 | --- | --- | --- |
-| Script for `/play` until it is ready | 557 KB | 560 KB now. Spec 20 lowers it, then sets the limit to its result plus 5% |
+| Script for `/play` until it is ready | 557 KB | 560 KB now. Specs 31 and 20 lower it, then spec 20 sets the limit to its result plus 5% |
 | Biggest chunk (three.js) | 242 KB | 245 KB |
-| 3D code loaded by the website | it loads the old background | 0 KB after spec 20 |
+| Script for the website | 518 KB, of which 242 KB is three.js | 520 KB now. Spec 31 takes it under 280 KB with no three.js |
 | Draw calls at the landing spot | 152 | 170, with every Version 1 feature in |
 | Triangles at the landing spot | 184,000 | 200,000 |
 | A game or playable before it is opened | none yet | 0 KB |

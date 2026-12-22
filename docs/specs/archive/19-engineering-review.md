@@ -2,7 +2,7 @@
 
 **Status:** in progress (started session 5, Dec 22, 2026)
 
-Cameron, Dec 22, 2026: "treating this like we're not fucking around ... whatever anthropic would do, we need to do here, whatever Google would do with agentic coding ... make sure to be using foundational principles."
+Cameron, Dec 22, 2026: "whatever anthropic would do, we need to do here, whatever Google would do with agentic coding ... make sure to be using foundational principles."
 
 The standard every session holds the code to (also in PROMPT.md, ENGINEERING STANDARD):
 
