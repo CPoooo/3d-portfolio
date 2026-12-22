@@ -5,8 +5,11 @@ import { Canvas, useFrame, useThree } from "@react-three/fiber"
 import { Environment, Lightformer, PerformanceMonitor } from "@react-three/drei"
 import * as THREE from "three"
 
-import { clampZoom, damp, frameAim } from "@/lib/walk"
+import { cameraPose, clampTilt, frameShift, shotFor } from "@/lib/camera"
+import { declutter, type LabelBox } from "@/lib/declutter"
+import { clampZoom, damp, dist, type Vec2 } from "@/lib/walk"
 import { BIOMES, type Place } from "@/lib/world"
+import { landmarkBlockers } from "./blockers"
 import { Character } from "./character"
 import { LABEL_HEIGHT, Places, Signpost } from "./landmarks"
 import { labelEls } from "./labels"
@@ -81,7 +84,7 @@ function World({ places, touch }: { places: Place[]; touch: boolean }) {
       <Places places={places} pads={pads} />
       <Character places={places} pads={pads} reduced={false} />
       <CameraRig places={places} />
-      <ZoomInput />
+      <WheelZoom />
       <LabelProjector places={places} pads={pads} />
     </>
   )
@@ -124,100 +127,80 @@ function Sun({ touch }: { touch: boolean }) {
   )
 }
 
+/** Seconds the opening shot takes to settle as the explorer lands. */
+const INTRO_SECONDS = 2.6
+/** How much closer the camera leans while a card is open or about to open. */
+const CARD_LEAN = 0.8
+/** Easing rates (per second) for the deliberate moves. The follow itself has none: see camera.ts. */
+const EASE = { zoom: 14, lean: 6, frame: 4 } as const
+/** Longest step the easing takes in one frame, so a slow frame can't jump. */
+const MAX_STEP = 1 / 20
+
 /**
- * Game camera: low behind the explorer so the horizon and sky stay in shot,
- * like a third-person game rather than a map. Portrait screens sit a little
- * higher and further back so more of the island fits. The framing eases toward
- * the place you're walking to (frameAim), leans in when a card opens, and
- * follows pinch or wheel zoom.
+ * Spec 07: puts the camera where cameraPose says, every frame, from where the
+ * explorer is right now. It runs after Character in the tree, so it always
+ * sees this frame's position. Only zoom, lean and place framing ease.
  */
 function CameraRig({ places }: { places: Place[] }) {
-  const look = useRef(new THREE.Vector3(0, 0, 0))
-  const desired = useMemo(() => new THREE.Vector3(), [])
-  const aim = useMemo(() => new THREE.Vector3(), [])
-  const t0 = useRef<number | null>(null)
-  const zoom = useRef(1)
+  const landmarks = useMemo(() => landmarkBlockers(places), [places])
+  const eased = useRef({ zoom: 1, lean: 1, frame: [0, 0] as Vec2, start: null as number | null })
 
   useFrame((state, delta) => {
-    const dt = Math.min(delta, 1 / 20)
+    const dt = Math.min(delta, MAX_STEP)
+    const e = eased.current
     const cam = state.camera as THREE.PerspectiveCamera
-    const portrait = state.size.width / state.size.height < 0.9
-    const fov = portrait ? 52 : 42
-    if (Math.abs(cam.fov - fov) > 0.01) {
-      cam.fov = fov
+    const shot = shotFor(state.size.width, state.size.height)
+    const { view } = world
+    // Turning the phone changes the resting pitch, and with it how far the view can tilt.
+    view.tilt = clampTilt(view.tilt, shot)
+
+    e.start ??= state.clock.elapsedTime
+    const settling = Math.min(1, (state.clock.elapsedTime - e.start) / INTRO_SECONDS)
+
+    const { open } = worldStore.get()
+    const card = open ?? world.pendingOpen?.id ?? null
+    const focus = places.find((p) => p.id === (world.goal ?? card))?.position ?? null
+    const shift = frameShift(world.pos, focus, view.yaw, shot)
+    e.zoom += (clampZoom(world.zoom) - e.zoom) * damp(EASE.zoom, dt)
+    e.lean += ((card ? CARD_LEAN : 1) - e.lean) * damp(EASE.lean, dt)
+    const k = damp(EASE.frame, dt)
+    e.frame = [e.frame[0] + (shift[0] - e.frame[0]) * k, e.frame[1] + (shift[1] - e.frame[1]) * k]
+
+    const pose = cameraPose({
+      pos: world.pos,
+      yaw: view.yaw,
+      tilt: view.tilt,
+      zoom: e.zoom,
+      lean: e.lean,
+      intro: 1 - Math.pow(1 - settling, 3),
+      shot,
+      frame: e.frame,
+      blockers: world.tall.length ? landmarks.concat(world.tall) : landmarks,
+    })
+    if (cam.fov !== pose.fov) {
+      cam.fov = pose.fov
       cam.updateProjectionMatrix()
     }
-    if (t0.current === null) t0.current = state.clock.elapsedTime
-    // Open with a wide establishing shot that settles in as the explorer lands.
-    const intro = Math.min(1, (state.clock.elapsedTime - t0.current) / 2.6)
-    const ease = 1 - Math.pow(1 - intro, 3)
-    const { open, near } = worldStore.get()
-    zoom.current += (clampZoom(world.zoom) - zoom.current) * damp(8, dt)
-    const lean = (open || world.pendingOpen ? 0.8 : 1) * zoom.current
-    const back = (portrait ? 15 : 13.5) * lean * (1 + (1 - ease) * 1.1)
-    const up = (portrait ? 11.5 : 8) * lean * (1 + (1 - ease) * 1.6)
-    const [x, z] = world.pos
-    desired.set(x, up, z + back)
-    // Frame the place you're heading to (or standing at), so it slides into view.
-    const focusId = world.goal ?? open ?? near
-    const focus = focusId ? places.find((p) => p.id === focusId)?.position ?? null : null
-    const [ax, az] = frameAim(world.pos, focus, portrait ? 6 : 5.5)
-    aim.set(ax, 1.5, az)
-    const k = damp(intro < 1 ? 6 : 3, dt)
-    cam.position.lerp(desired, k)
-    look.current.lerp(aim, damp(intro < 1 ? 6 : 2.6, dt))
-    cam.lookAt(look.current)
+    cam.position.set(...pose.position)
+    cam.lookAt(...pose.aim)
+    cam.updateMatrixWorld()
   })
   return null
 }
 
-/** Pinch on phones and the wheel on desktop change world.zoom (clamped in the camera). */
-function ZoomInput() {
+/** Zoom per wheel pixel. */
+const WHEEL_ZOOM = 0.0012
+
+/** The wheel zooms on desktop; touch zoom is a pinch (touch-controls.tsx). */
+function WheelZoom() {
   const el = useThree((s) => s.gl.domElement)
   useEffect(() => {
-    const pts = new Map<number, { x: number; y: number }>()
-    let start = 0
-    let startZoom = 1
-    const spread = () => {
-      const [a, b] = [...pts.values()]
-      return Math.hypot(a.x - b.x, a.y - b.y)
-    }
-    const down = (e: PointerEvent) => {
-      pts.set(e.pointerId, { x: e.clientX, y: e.clientY })
-      if (pts.size === 2) {
-        start = spread()
-        startZoom = world.zoom
-      }
-    }
-    const move = (e: PointerEvent) => {
-      if (!pts.has(e.pointerId)) return
-      pts.set(e.pointerId, { x: e.clientX, y: e.clientY })
-      if (pts.size === 2 && start > 0) {
-        world.zoom = clampZoom(startZoom * (start / Math.max(1, spread())))
-        world.pinchAt = performance.now()
-      }
-    }
-    const up = (e: PointerEvent) => {
-      if (pts.size === 2) world.pinchAt = performance.now()
-      pts.delete(e.pointerId)
-      if (pts.size < 2) start = 0
-    }
     const wheel = (e: WheelEvent) => {
       e.preventDefault()
-      world.zoom = clampZoom(world.zoom * Math.exp(e.deltaY * 0.0012))
+      world.zoom = clampZoom(world.zoom * Math.exp(e.deltaY * WHEEL_ZOOM))
     }
-    el.addEventListener("pointerdown", down)
-    el.addEventListener("pointermove", move)
-    el.addEventListener("pointerup", up)
-    el.addEventListener("pointercancel", up)
     el.addEventListener("wheel", wheel, { passive: false })
-    return () => {
-      el.removeEventListener("pointerdown", down)
-      el.removeEventListener("pointermove", move)
-      el.removeEventListener("pointerup", up)
-      el.removeEventListener("pointercancel", up)
-      el.removeEventListener("wheel", wheel)
-    }
+    return () => el.removeEventListener("wheel", wheel)
   }, [el])
   return null
 }
@@ -260,24 +243,45 @@ function PauseWhenHidden() {
   return null
 }
 
-/** Moves the DOM labels to sit above their landmarks. Hidden when behind the camera or far off screen. */
+/** Screen edges the names keep clear of: the top bar (taller on phones, with the map) and the places rail. */
+const LABEL_EDGE = { topPhone: 132, top: 104, bottom: 96, phoneBelow: 640 } as const
+
+/**
+ * Moves the DOM labels to sit above their landmarks. Hidden when behind the
+ * camera, under the bars, or overlapping the name of a place nearer the
+ * explorer (which happens zoomed far out).
+ */
 function LabelProjector({ places, pads }: { places: Place[]; pads: ReturnType<typeof padsFor> }) {
   const anchors = useMemo(
-    () => places.map((p) => ({ id: p.id, v: new THREE.Vector3(p.position[0], groundAt(p.position[0], p.position[1], pads) + LABEL_HEIGHT[p.landmark], p.position[1]) })),
+    () =>
+      places.map((p) => ({
+        id: p.id,
+        at: p.position,
+        v: new THREE.Vector3(p.position[0], groundAt(p.position[0], p.position[1], pads) + LABEL_HEIGHT[p.landmark], p.position[1]),
+      })),
     [places, pads]
   )
   const v = useMemo(() => new THREE.Vector3(), [])
+  const shown = useRef(new Set<string>())
   useFrame(({ camera, size }) => {
+    const top = size.width < LABEL_EDGE.phoneBelow ? LABEL_EDGE.topPhone : LABEL_EDGE.top
+    const boxes: (LabelBox & { away: number })[] = []
     for (const a of anchors) {
       const el = labelEls.get(a.id)
       if (!el) continue
       v.copy(a.v).project(camera)
       const x = (v.x * 0.5 + 0.5) * size.width
       const y = (-v.y * 0.5 + 0.5) * size.height
-      // Keep labels clear of the top bar and the places rail, so they never sit under them.
-      const top = size.width < 640 ? 132 : 104
-      const visible = v.z < 1 && Math.abs(v.x) < 1.1 && y - 34 > top && y < size.height - 96
+      const height = el.offsetHeight
       el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) translate(-50%, -100%)`
+      if (v.z < 1 && Math.abs(v.x) < 1.1 && y - height > top && y < size.height - LABEL_EDGE.bottom)
+        boxes.push({ id: a.id, x, y, width: el.offsetWidth, height, shown: shown.current.has(a.id), away: dist(world.pos, a.at) })
+    }
+    shown.current = declutter(boxes.sort((a, b) => a.away - b.away))
+    for (const a of anchors) {
+      const el = labelEls.get(a.id)
+      if (!el) continue
+      const visible = shown.current.has(a.id)
       el.style.opacity = visible ? "1" : "0"
       el.style.pointerEvents = visible ? "auto" : "none"
     }

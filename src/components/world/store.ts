@@ -5,6 +5,7 @@
  * No three.js imports, so DOM components can use it cheaply.
  */
 import type { ArrivalStage } from "@/lib/arrival"
+import type { Blocker, View } from "@/lib/camera"
 import type { Vec2 } from "@/lib/walk"
 
 type Snapshot = {
@@ -33,18 +34,28 @@ export const world = {
   speed: 0,
   /** Camera zoom from pinch or wheel (1 = default). See clampZoom. */
   zoom: 1,
-  /** When the last pinch ended, so the lifted fingers don't count as a tap. */
-  pinchAt: 0,
+  /** Where a swipe has turned the camera. See turnView. */
+  view: { yaw: 0, tilt: 0 } as View,
+  /** When a finger last turned or zoomed the camera, so lifting it doesn't count as a tap. See tapAllowed. */
+  dragAt: -Infinity,
   /** Scenery the explorer walks around (trees, mesas, palms), filled in by the scatter. */
   props: [] as { position: Vec2; radius: number }[],
+  /** Scenery tall enough to block the lens, also from the scatter (spec 07 lift). */
+  tall: [] as Blocker[],
   /** The place playing its arrival beat and when it started (performance.now ms). Spec 08. */
   beat: null as { id: string; at: number } | null,
   /** A card waiting for its beat to finish, and when it is due. */
   pendingOpen: null as { id: string; at: number } | null,
-  /** Touch joystick (spec 17): unit direction and speed as a multiple of WALK_SPEED. */
+  /** Touch joystick (spec 17): unit direction on screen and speed as a multiple of WALK_SPEED. */
   stick: { dir: [0, 0] as Vec2, speed: 0 },
-  /** When the joystick was last steering, so the lifted thumb doesn't count as a tap on a place. */
-  stickAt: 0,
+}
+
+/** How long after a camera drag a tap is still taken for its fingers lifting. */
+const TAP_GUARD_MS = 350
+
+/** Is this tap a real one, not a finger lifting after it turned or zoomed the camera? */
+export function tapAllowed(now = performance.now()) {
+  return now - world.dragAt >= TAP_GUARD_MS
 }
 
 function set(patch: Partial<Snapshot>) {

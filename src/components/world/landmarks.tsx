@@ -25,7 +25,7 @@ import {
 } from "@/lib/beats"
 import { approachPoint, FOOTPRINT } from "@/lib/walk"
 import type { Landmark, Place } from "@/lib/world"
-import { walkTo, world, worldStore } from "./store"
+import { tapAllowed, walkTo, world, worldStore } from "./store"
 import { heightAt, PALETTE, type Pad } from "./terrain"
 
 /** Every landmark is built facing +z; this turns it to face the landing spot. */
@@ -59,8 +59,8 @@ function PlaceMarker({ place, y }: { place: Place; y: number }) {
   const lift = useRef<THREE.Group>(null)
   const go = (e: ThreeEvent<MouseEvent>) => {
     e.stopPropagation()
-    // A thumb lifting off the joystick isn't a tap on the place under it.
-    if (performance.now() - world.stickAt < 300) return
+    // A finger lifting after turning the camera isn't a tap on the place under it.
+    if (!tapAllowed()) return
     walkTo(place.id, approachPoint(place.position, place.landmark, world.pos))
   }
 

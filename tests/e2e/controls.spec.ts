@@ -1,0 +1,200 @@
+import { expect, test, type Page } from "@playwright/test"
+
+/**
+ * Two hands (spec 17) and the attached camera (spec 07). What the camera did is
+ * read off the page: place names move with the view, and the minimap arrow is
+ * the explorer.
+ */
+type Point = [number, number]
+/** A software GPU may take several seconds to draw the few frames a change needs. */
+const SLOW = { timeout: 20_000 }
+
+// These check gestures, not pixels; at 1x a software GPU draws them about three times as fast.
+test.use({ deviceScaleFactor: 1 })
+
+test.describe("two-handed controls", () => {
+  test.beforeEach(async ({ page, isMobile }) => {
+    test.skip(!isMobile, "phones only")
+    test.setTimeout(150_000) // Android in CI draws on a software GPU, about a frame a second.
+    await page.goto("/play")
+    await expect(page.getByTestId("touch-stick")).toBeVisible({ timeout: 40_000 })
+    await settled(page)
+  })
+
+  test("a drag off the stick turns the view and the explorer stays put", async ({ page }) => {
+    const before = await explorer(page)
+    const label = page.locator(".world-label", { hasText: "Résumé" })
+    const x0 = await centreX(label)
+    const f = fingers(page)
+    await f.down(0, [80, 420])
+    await f.slide({ 0: [[80, 420], [180, 420]] })
+    await f.up(0)
+    // Looking right slides the world left.
+    await expect.poll(() => centreX(label), SLOW).toBeLessThan(x0 - 60)
+    expect(await explorer(page)).toEqual(before)
+    await expect(page.getByTestId("place-card")).toHaveCount(0)
+    await expect(page.getByTestId("hint")).toHaveCSS("opacity", "1") // nobody walked anywhere
+  })
+
+  test("one thumb moves while the other looks, and up follows the view", async ({ page }) => {
+    const stick = await stickCentre(page)
+    const up: Point = [stick[0], stick[1] - 50]
+    const f = fingers(page)
+    await f.down(0, up)
+    // With the view untouched, up walks north on the map.
+    await expect.poll(async () => Math.abs((await explorer(page)).heading), SLOW).toBeLessThan(8)
+    const start = await explorer(page)
+    // The other hand lands and swipes about 90 degrees to the right while the first keeps steering.
+    await f.down(1, [40, 420])
+    await f.slide({ 1: [[40, 420], [275, 420]] })
+    await f.up(1)
+    await expect(page.getByTestId("touch-stick")).toHaveAttribute("data-active", "true")
+    await expect.poll(async () => (await explorer(page)).heading, SLOW).toBeGreaterThan(75)
+    expect((await explorer(page)).heading).toBeLessThan(105)
+    expect((await explorer(page)).x).toBeGreaterThan(start.x)
+    await f.up(0)
+    await expect(page.getByTestId("touch-stick")).toHaveAttribute("data-active", "false")
+  })
+
+  test("a pinch zooms out and back in", async ({ page }) => {
+    // Two places on screen at rest: how far apart their names sit is the zoom.
+    const gap = async () =>
+      Math.abs((await centreX(page.locator(".world-label", { hasText: "Résumé" }))) - (await centreX(page.locator(".world-label", { hasText: "About me" }))))
+    const rest = await gap()
+    const f = fingers(page)
+    const wide: Point[] = [[60, 300], [240, 480]]
+    const tight: Point[] = [[140, 380], [160, 400]]
+    await f.down(0, wide[0])
+    await f.down(1, wide[1])
+    await f.slide({ 0: [wide[0], tight[0]], 1: [wide[1], tight[1]] })
+    await expect.poll(gap, SLOW).toBeLessThan(rest * 0.5)
+    await f.slide({ 0: [tight[0], wide[0]], 1: [tight[1], wide[1]] })
+    await f.up(0, 1)
+    await expect.poll(gap, SLOW).toBeGreaterThan(rest * 0.9)
+    await expect(page.getByTestId("place-card")).toHaveCount(0)
+  })
+
+  test("taps still walk to a place after the view has turned", async ({ page }) => {
+    const f = fingers(page)
+    await f.down(0, [80, 420])
+    await f.slide({ 0: [[80, 420], [130, 420]] })
+    await f.up(0)
+    await settled(page)
+    const label = page.locator(".world-label", { hasText: "Résumé" })
+    await page.touchscreen.tap(await centreX(label), await centreY(label))
+    await expect(page.getByTestId("place-card").getByRole("heading", { name: "Résumé" })).toBeVisible({ timeout: 40_000 })
+  })
+
+  test("a drag that starts on a place's name turns the view and doesn't open it", async ({ page }) => {
+    const label = page.locator(".world-label", { hasText: "About me" })
+    const at: Point = [await centreX(label), await centreY(label)]
+    const before = await explorer(page)
+    const f = fingers(page)
+    await f.down(0, at)
+    await f.slide({ 0: [at, [at[0] + 90, at[1]]] })
+    await f.up(0)
+    await expect.poll(() => centreX(label), SLOW).toBeLessThan(at[0] - 30)
+    expect(await explorer(page)).toEqual(before)
+  })
+
+  test("the stick flips to the left, is remembered, and still steers", async ({ page }) => {
+    const vw = page.viewportSize()!.width
+    const flip = page.getByRole("button", { name: "Move the joystick to the left" })
+    const box = (await flip.boundingBox())!
+    expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44)
+    await flip.tap()
+    await expect.poll(async () => (await stickCentre(page))[0]).toBeLessThan(vw / 2)
+    await page.reload()
+    await expect(page.getByTestId("touch-stick")).toBeVisible({ timeout: 40_000 })
+    await settled(page)
+    const [x, y] = await stickCentre(page)
+    expect(x).toBeLessThan(vw / 2)
+    await expect(page.getByRole("button", { name: "Move the joystick to the right" })).toBeVisible()
+    const f = fingers(page)
+    await f.down(0, [x + 45, y])
+    await expect.poll(async () => (await explorer(page)).x, SLOW).toBeGreaterThan(1)
+    await f.up(0)
+  })
+})
+
+test("held sideways, the stick, the minimap and the flip button don't overlap", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "phones only")
+  test.setTimeout(150_000)
+  const vp = page.viewportSize()!
+  await page.setViewportSize({ width: Math.max(vp.width, vp.height), height: Math.min(vp.width, vp.height) })
+  await page.goto("/play")
+  const parts = [page.getByTestId("touch-stick"), page.getByTestId("minimap"), page.getByRole("button", { name: /^Move the joystick/ }), page.getByRole("navigation", { name: "Places" })]
+  for (const p of parts) await expect(p).toBeVisible({ timeout: 40_000 })
+  await settled(page)
+  const boxes = await Promise.all(parts.map(async (p) => (await p.boundingBox())!))
+  for (let i = 0; i < boxes.length; i++)
+    for (let j = i + 1; j < boxes.length; j++) {
+      const [a, b] = [boxes[i], boxes[j]]
+      const apart = a.x + a.width <= b.x || b.x + b.width <= a.x || a.y + a.height <= b.y || b.y + b.height <= a.y
+      expect(apart, `${i} and ${j} overlap`).toBe(true)
+    }
+})
+
+/* ---------------------------------------------------------------- helpers */
+
+const centreX = (l: ReturnType<Page["locator"]>) => l.evaluate((el) => el.getBoundingClientRect().left + el.getBoundingClientRect().width / 2)
+const centreY = (l: ReturnType<Page["locator"]>) => l.evaluate((el) => el.getBoundingClientRect().top + el.getBoundingClientRect().height / 2)
+
+async function stickCentre(page: Page): Promise<Point> {
+  const b = (await page.getByTestId("touch-stick").boundingBox())!
+  return [b.x + b.width / 2, b.y + b.height / 2]
+}
+
+/** Wait until the opening shot and any easing have finished: the names stop moving. */
+async function settled(page: Page) {
+  const read = () => page.locator(".world-label").evaluateAll((els) => els.map((el) => (el as HTMLElement).style.transform).join())
+  let last = ""
+  await expect
+    .poll(async () => {
+      const now = await read()
+      const still = now !== "" && now === last
+      last = now
+      return still
+    }, { intervals: [400], timeout: 30_000 })
+    .toBe(true)
+}
+
+/** Where the explorer is and which way it faces (degrees clockwise from north), off the minimap arrow. */
+async function explorer(page: Page) {
+  const t = await page.getByTestId("minimap").locator("g[transform]").getAttribute("transform")
+  const [, x, y, deg] = t!.match(/translate\(([-\d.]+) ([-\d.]+)\) rotate\(([-\d.]+)\)/)!.map(Number)
+  const heading = ((deg + 540) % 360) - 180
+  return { x: x - 50, y: y - 50, heading }
+}
+
+/**
+ * Fingers on the page. Each lands on whatever is under it and keeps its own id, in one round trip per
+ * gesture. Pointer events rather than a browser's own multi-touch, because only Chrome can send that
+ * and Safari's engine is the one to get right.
+ */
+function fingers(page: Page) {
+  const send = (events: { type: string; id: number; at: Point }[]) =>
+    page.evaluate((events) => {
+      for (const { type, id, at } of events) {
+        const init = { pointerId: id + 10, pointerType: "touch", isPrimary: id === 0, clientX: at[0], clientY: at[1], bubbles: true, cancelable: true }
+        const target = (type === "pointerdown" && document.elementFromPoint(at[0], at[1])) || document.body
+        target.dispatchEvent(new PointerEvent(type, init))
+      }
+    }, events)
+  return {
+    down: (id: number, at: Point) => send([{ type: "pointerdown", id, at }]),
+    up: (...ids: number[]) => send(ids.map((id) => ({ type: "pointerup", id, at: [0, 0] as Point }))),
+    /** Slides every listed finger along together. */
+    slide(paths: Record<number, [from: Point, to: Point]>, steps = 10) {
+      const ids = Object.keys(paths).map(Number)
+      return send(
+        Array.from({ length: steps }, (_, i) => (i + 1) / steps).flatMap((k) =>
+          ids.map((id) => {
+            const [from, to] = paths[id]
+            return { type: "pointermove", id, at: [from[0] + (to[0] - from[0]) * k, from[1] + (to[1] - from[1]) * k] as Point }
+          })
+        )
+      )
+    },
+  }
+}

@@ -1,0 +1,19 @@
+/** The tall things the camera has to rise over (spec 07 lift), as plain cylinders. No three.js imports. */
+import type { Blocker } from "@/lib/camera"
+import type { Landmark, Place } from "@/lib/world"
+
+/** Each landmark's real size, from its model in landmarks.tsx: widest radius and highest point. */
+const LANDMARK_SIZE: Record<Landmark, { radius: number; height: number }> = {
+  pole: { radius: 0.5, height: 2.6 },
+  printer: { radius: 1, height: 1.8 },
+  mailbox: { radius: 0.6, height: 1.7 },
+  house: { radius: 2.4, height: 4.2 },
+  tree: { radius: 2.2, height: 5.3 },
+  cactus: { radius: 1.7, height: 3.3 },
+  windmill: { radius: 1.9, height: 7.2 },
+  lighthouse: { radius: 1.9, height: 7.8 },
+}
+
+export function landmarkBlockers(places: Pick<Place, "position" | "landmark">[]): Blocker[] {
+  return places.map((p) => ({ position: p.position, ...LANDMARK_SIZE[p.landmark] }))
+}

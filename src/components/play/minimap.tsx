@@ -140,7 +140,7 @@ export function Minimap({ places, onPick, hidden }: { places: Place[]; onPick: (
         aria-label="Open the map"
         data-testid="minimap"
         inert={hidden}
-        className={`pointer-events-auto absolute top-[calc(max(0.75rem,env(safe-area-inset-top))+3.75rem)] right-3 z-40 size-[5.5rem] overflow-hidden rounded-full bg-white/90 p-1 shadow-[0_10px_28px_-10px_rgb(20_40_80/0.55)] ring-1 ring-black/5 backdrop-blur-xl animate-in transition-[opacity,transform] duration-500 fade-in-0 zoom-in-90 active:scale-95 sm:right-6 sm:size-28 ${hidden ? "pointer-events-none opacity-0" : "opacity-100"}`}
+        className={`pointer-events-auto absolute top-[calc(max(0.75rem,env(safe-area-inset-top))+3.75rem)] right-3 z-40 size-[5.5rem] overflow-hidden rounded-full bg-white/90 p-1 shadow-[0_10px_28px_-10px_rgb(20_40_80/0.55)] ring-1 ring-black/5 backdrop-blur-xl animate-in transition-[opacity,transform] duration-500 fade-in-0 zoom-in-90 active:scale-95 sm:right-6 sm:size-28 short:size-[5.5rem] ${hidden ? "pointer-events-none opacity-0" : "opacity-100"}`}
       >
         <span className="block size-full overflow-hidden rounded-full">
           <MapArt places={places} detail={false} />
