@@ -41,8 +41,8 @@ Cameron: "every time I update my résumé and automatically that is the new one 
 
 ## Needs Cameron, once
 
-1. Finish the Doc. It is chosen and named (D30), and still has blanks to fill in. Until then the PDF on the site is the right one.
-2. In that Doc, once it's ready: **Share**, **General access**, **Anyone with the link**, **Viewer**.
+1. ~~Finish the Doc.~~ Done on Dec 22: the Doc named in D30 is finished, and its PDF is on the site.
+2. In that Doc: **Share**, **General access**, **Anyone with the link**, **Viewer**.
 3. On GitHub, in this repo: **Settings**, **Secrets and variables**, **Actions**, **New repository secret**. The name is `RESUME_DOC_ID`. The value is the long part of the Doc's address between `/d/` and `/edit`.
 
 Everything can be built and tested before he does this.
