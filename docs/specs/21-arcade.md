@@ -91,6 +91,7 @@ Look changes: landing spot, and the new building's own view.
 - [ ] Browser: walk to the arcade, open tic-tac-toe, finish a game by touch, by mouse and by keyboard only, close it, and the explorer is where you left them. Android, desktop and Safari's engine.
 - [ ] Browser: opening and closing five times leaves one canvas, no workers, and no errors in the console.
 - [ ] Browser: with the game's file blocked, the "out of order" message shows and the island still works.
+- [ ] Look at pictures of the game inside the frame, at 390 × 844 and 1440 × 900. Its own tests only measured the layout, so its session never saw it.
 - [ ] A screen reader hears the cell names and the result.
 - [ ] `npm run budget`: 0 KB before opening, 40 KB or less after.
 - [ ] Part C: the experiment's three answers are written down, and the matching checks above pass for it.
