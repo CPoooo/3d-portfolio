@@ -1,9 +1,9 @@
 import { expect, test } from "@playwright/test"
 
-import { buildPlaces } from "../../src/lib/world"
+import { buildPlaces, placeName } from "../../src/lib/world"
 
 const places = buildPlaces()
-const label = (p: (typeof places)[number]) => (p.kind === "about" ? "About me" : p.title)
+const label = placeName
 
 test("the Play link opens the world and remembers the choice", async ({ page }) => {
   await page.goto("/")

@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react"
 
 import { approachPoint } from "@/lib/walk"
-import type { Place } from "@/lib/world"
+import { placeName, type Place } from "@/lib/world"
 import { walkTo, world } from "./store"
 
 /**
@@ -40,7 +40,7 @@ function Label({ place }: { place: Place }) {
       className="world-label absolute top-0 left-0 rounded-full bg-white/95 px-3 py-1.5 text-[13px] font-semibold text-[oklch(0.25_0.04_250)] opacity-0 shadow-[0_6px_18px_-8px_rgb(20_40_80/0.6)] transition-opacity duration-300"
       style={{ boxShadow: `inset 0 -3px 0 ${place.accent}, 0 6px 18px -8px rgb(20 40 80 / 0.6)` }}
     >
-      {place.kind === "about" ? "About me" : place.title}
+      {placeName(place)}
     </button>
   )
 }
