@@ -51,14 +51,12 @@ How the frame behaves:
 Agreed with the game's own session on Dec 22, 2026:
 
 - The code is Cameron's repo `CPoooo/tic-tac-toe-minimax-ai-game`, folder `web/`. Build with `cd web && npm ci && npm run build:arcade`. Take only `web/dist-arcade/arcade.js` and `arcade.d.ts`.
-- **Take it only from the game's main branch, after `web-rebuild` is merged.** Commit: *not merged yet. Look in `/mnt/project-files/portfolio-polish/ARCADE-CONTRACT.md`, then write the hash here.*
+- **Use this commit from the game's main branch:** `211055ad5e16422eadcc0a220bd4c64c2a28f94a`. The `arcade.js` built there has sha256 `f9c37a6c8e88a9e67fda632f8a115af4825f824e429b9219b5315f4f953cbf12`. If your build gives another hash, stop and find out why before you copy it.
 - `SOURCE.json` holds the repo, the full commit and the file's sha256. A unit test recomputes the hash, so the copy can't drift or be edited here.
 - About 15 KB gzipped. The game keeps its own settings: board size, level, who starts, show the AI's scores, pruning, transposition table.
 - It thinks in a worker made from a Blob. If a security policy is ever added, it must allow `worker-src blob:`.
 - Say "can't lose" only about Hard and Max on 3x3, where a test in the game's repo plays every possible game. On 4x4 whoever starts can force a win. Bigger boards look ahead as far as time allows.
 - The project card for Tic-Tac-Toe gets a "Play it" button that opens the same cabinet, and keeps its link to the Python original.
-
-**If the game isn't merged when you start:** build part A against a tiny fake module in `tests/`, and leave this cabinet out of the registry. The arcade still opens with Undead Horizon in it (below). Then tic-tac-toe becomes row 4c: one entry, three files and its tests.
 
 **Undead Horizon goes in from the first day** as a `page` cabinet that opens the live game in its own tab. That already meets F11. Part C is the attempt to do better.
 
