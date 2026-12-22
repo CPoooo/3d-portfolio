@@ -8,6 +8,7 @@ Rules for this file: quote Cameron exactly when his words are the source (a "…
 
 | # | Date | Decision | Source |
 | --- | --- | --- | --- |
+| D30 | Dec 22 | The résumé PDF updates itself from one Google Doc of Cameron's. The words on the page still need his yes. | "every time I update my résumé and automatically that is the new one to have in there. So it's never stale?" and "Add it" |
 | D29 | Dec 22 | The Axum Todo API comes off the site. It isn't worth having an AI finish it, because the TypeScript Todo API and Undead Horizon already cover both halves. | "Hide it it's not even close to done. Or we just upgrade it but is coding that agentically worth it? If not remove" |
 | D28 | Dec 22 | Website mode becomes a cut-paper version of the same island: completely flat pieces in a space with depth. The old space background and its planet go. All art original. | "it's like a cut paper version of the same map that's fire … the way it's like three dimensional but he's completely flat is really amazing" |
 | D27 | Dec 22 | After Version 1, one automatic run stays, and visitors can see that it happened. | "some thing that runs automatically that it's somehow cool, and is noticed the fact that it did run automatically" |
