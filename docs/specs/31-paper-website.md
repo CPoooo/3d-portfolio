@@ -17,7 +17,7 @@ This is what employers read. **If beauty and quick reading ever pull apart, read
 ## The paper island
 
 - **Same map.** Places come from `buildPlaces()`, the coast from `coastline(shoreRadius)` (`src/lib/minimap.ts` and `components/world/terrain.ts`), colours from `components/world/palette.ts`. None of those import three.js. If a place moves on the island, it moves on the paper.
-- **How it's made:** one element with CSS `perspective`. The ground is three or four stacked sheets (sea, sand, grass, red rock), tilted back. Each place is a flat SVG cutout that stands up on the ground at its own depth: house, cactus, tree, windmill, lighthouse, printer, note on a pole, mailbox, and the explorer.
+- **How it's made:** one element with CSS `perspective`. The ground is three or four stacked sheets (sea, sand, grass, red rock), tilted back. Each place is a flat SVG cutout that stands up on the ground at its own depth: house, cactus, tree, lighthouse, printer, note on a pole, mailbox, and the explorer.
 - **Paper you can believe in:** a thin lighter edge along each cut, a slightly uneven outline, and a soft shadow drawn as a second flat shape. No blur filters, because they're slow on phones.
 - **Flat is the magic.** When you tap or point at a piece, it turns once on its own axis. For a moment you see it edge-on, as thin as a line, and it's back. Then it takes you to its section. With a mouse, the whole stage tilts by up to 5 degrees. On a phone it settles once when the page opens, and then holds still.
 - **Nothing moves with the scroll.** That is the thing he disliked.
