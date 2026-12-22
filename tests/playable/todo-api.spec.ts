@@ -85,6 +85,28 @@ test("curly quotes from a phone keyboard don't break the JSON", async ({ page })
   await page.getByLabel("Body").fill("{ “title”: “Curly” }")
   await page.getByRole("button", { name: "Send it" }).click()
   await expect(answer(page)).toContainText("201")
+
+  await page.getByLabel("Body").fill('{ "title": "Read “Dune” tonight" }')
+  await page.getByRole("button", { name: "Send it" }).click()
+  await expect(list(page).last()).toContainText("Read “Dune” tonight")
+})
+
+test("the sign follows the method you pick, and the refusal is said as well as lit", async ({ page }) => {
+  await openPanel(page)
+  await page.getByRole("button", { name: "An empty title" }).click()
+  await expect(page.getByRole("status")).toContainText("title: Too small")
+  await page.getByRole("radio", { name: "PATCH" }).check()
+  await expect(page.locator(".sign[data-up]")).toContainText("UpdateTodoPayload")
+  await expect(page.locator(".sign[data-up] mark")).toHaveCount(0)
+})
+
+test("the answer starts on the first screen", async ({ page }) => {
+  for (const [width, height] of [[390, 844], [1280, 720], [1440, 900]]) {
+    await page.setViewportSize({ width, height })
+    await openPanel(page)
+    for (let i = 0; i < 6; i++) await page.getByRole("button", { name: "A good todo" }).click()
+    await expect(answer(page).locator("pre")).toBeInViewport({ ratio: 0.2 })
+  }
 })
 
 test("nothing scrolls sideways, and every control is big enough to touch", async ({ page }) => {
