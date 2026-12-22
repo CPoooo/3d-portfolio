@@ -1,0 +1,8 @@
+{
+  "repo": "https://github.com/CPoooo/tic-tac-toe-minimax-ai-game",
+  "folder": "web",
+  "script": "build:arcade",
+  "output": "dist-arcade",
+  "commit": "50444847cad74547057d313f578e9498c101ff8c",
+  "sha256": "c29e8b3fc67ede6bf0ef0547a341254081415288d436db7ba1e669e10cc2a51e"
+}
