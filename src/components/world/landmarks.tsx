@@ -59,6 +59,8 @@ function PlaceMarker({ place, y }: { place: Place; y: number }) {
   const lift = useRef<THREE.Group>(null)
   const go = (e: ThreeEvent<MouseEvent>) => {
     e.stopPropagation()
+    // A thumb lifting off the joystick isn't a tap on the place under it.
+    if (performance.now() - world.stickAt < 300) return
     walkTo(place.id, approachPoint(place.position, place.landmark, world.pos))
   }
 

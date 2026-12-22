@@ -14,6 +14,7 @@ import { arrive, walkTo, world, worldStore } from "@/components/world/store"
 import { ModeLink } from "./mode-link"
 import { PlaceCard } from "./place-card"
 import { PlacesRail } from "./places-rail"
+import { TouchStick } from "./touch-stick"
 
 const WorldScene = dynamic(() => import("@/components/world/world-scene"), { ssr: false })
 
@@ -81,7 +82,7 @@ export function PlayPage() {
 
       {live && (
         <SceneBoundary onError={() => setSceneFailed(true)}>
-          <div className="absolute inset-0 isolate z-0 animate-in fade-in-0 duration-700" data-testid="world-canvas">
+          <div className="absolute inset-0 isolate z-0 touch-none animate-in fade-in-0 duration-700" data-testid="world-canvas">
             <WorldScene places={places} />
             {snap.landed && <WorldLabels places={places} />}
           </div>
@@ -116,6 +117,7 @@ export function PlayPage() {
       {live ? (
         <>
           <Hint visible={snap.landed && !snap.moved} coarse={coarse} />
+          <TouchStick enabled={coarse && snap.landed && !open} />
           <main
             id="main"
             className="pointer-events-none absolute inset-x-0 bottom-0 z-30 flex flex-col items-center gap-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
@@ -158,7 +160,7 @@ function Hint({ visible, coarse }: { visible: boolean; coarse: boolean }) {
     >
       <p className="flex items-center gap-2 rounded-full bg-white px-4 py-2.5 text-sm font-medium whitespace-nowrap shadow-[0_8px_24px_-12px_rgb(20_40_80/0.5)] backdrop-blur-xl">
         <Icon className="size-4 shrink-0 text-[oklch(0.62_0.17_250)]" />
-        {coarse ? "Tap to walk. Tap a place to open it." : "Click to walk, or use WASD. Click a place to open it."}
+        {coarse ? "Drag to move, or tap a place to open it." : "Click to walk, or use WASD. Click a place to open it."}
       </p>
     </div>
   )

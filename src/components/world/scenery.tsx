@@ -104,6 +104,7 @@ function useTap() {
       down.current = null
       if (!d || Math.hypot(e.clientX - d.x, e.clientY - d.y) > 12 || performance.now() - d.t > 600) return
       if (performance.now() - world.pinchAt < 350) return
+      if (performance.now() - world.stickAt < 300) return
       e.stopPropagation()
       walkToPoint(clampToIsland([e.point.x, e.point.z], WALK_RADIUS))
     },

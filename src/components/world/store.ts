@@ -31,6 +31,10 @@ export const world = {
   beat: null as { id: string; at: number } | null,
   /** A card waiting for its beat to finish, and when it is due. */
   pendingOpen: null as { id: string; at: number } | null,
+  /** Touch joystick (spec 17): unit direction and speed as a multiple of WALK_SPEED. */
+  stick: { dir: [0, 0] as Vec2, speed: 0 },
+  /** When the joystick was last steering, so the lifted thumb doesn't count as a tap on a place. */
+  stickAt: 0,
 }
 
 function set(patch: Partial<Snapshot>) {

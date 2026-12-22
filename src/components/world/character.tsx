@@ -130,15 +130,18 @@ export function Character({ places, pads, reduced }: { places: Place[]; pads: Pa
     let moving = false
     let want = 0
     if (s.landed && !worldStore.get().open) {
-      const input = inputVector(world.held)
+      // Keys win over the touch joystick; either one steers directly.
+      const keys = inputVector(world.held)
+      const useKeys = !!(keys[0] || keys[1])
+      const input = useKeys ? keys : world.stick.speed > 0 ? world.stick.dir : keys
       if (input[0] || input[1]) {
         world.target = null
         world.goal = null
-        // Walking off with the keys cancels a card that was waiting for its beat.
+        // Walking off cancels a card that was waiting for its beat.
         world.pendingOpen = null
         worldStore.markMoved()
         s.dir = input
-        want = WALK_SPEED
+        want = useKeys ? WALK_SPEED : WALK_SPEED * world.stick.speed
       } else if (world.target) {
         want = arrivalSpeed(dist(world.pos, world.target))
       }
@@ -213,10 +216,12 @@ export function Character({ places, pads, reduced }: { places: Place[]; pads: Pa
     const idle = idlePose(s.idleT)
 
     const speed01 = Math.min(1, world.speed / WALK_SPEED)
+    // Past walking speed (the joystick's edge) the explorer runs: quicker steps, more lean.
+    const run = Math.max(0, Math.min(1, (world.speed / WALK_SPEED - 1) / 0.35))
 
     // Walk cycle.
     const before = Math.floor(s.phase / Math.PI)
-    s.phase += dt * (4 + speed01 * 7)
+    s.phase += dt * (4 + speed01 * 7 + run * 4)
     const planted = Math.floor(s.phase / Math.PI) !== before
     const swing = Math.sin(s.phase) * speed01
     const bob = Math.abs(Math.sin(s.phase)) * 0.12 * speed01
@@ -235,7 +240,7 @@ export function Character({ places, pads, reduced }: { places: Place[]; pads: Pa
     }
     if (body.current) {
       body.current.position.y = bob + breath
-      body.current.rotation.x = speed01 * 0.16
+      body.current.rotation.x = speed01 * 0.16 + run * 0.12
       body.current.scale.set(1 + sq * 0.6, 1 - sq, 1 + sq * 0.6)
     }
     if (footL.current) footL.current.position.z = swing * 0.28
