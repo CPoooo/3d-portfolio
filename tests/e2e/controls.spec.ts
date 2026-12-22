@@ -21,7 +21,7 @@ test.describe("two-handed controls", () => {
     await settled(page)
   })
 
-  test("a drag off the stick turns the view and the explorer stays put", async ({ page }) => {
+  test("a drag off the stick turns the view, and only a still tap walks", async ({ page }) => {
     const before = await explorer(page)
     const label = page.locator(".world-label", { hasText: "Résumé" })
     const x0 = await centreX(label)
@@ -34,6 +34,10 @@ test.describe("two-handed controls", () => {
     expect(await explorer(page)).toEqual(before)
     await expect(page.getByTestId("place-card")).toHaveCount(0)
     await expect(page.getByTestId("hint")).toHaveCSS("opacity", "1") // nobody walked anywhere
+    // A still tap on the ground walks there, turned view and all.
+    const { width, height } = page.viewportSize()!
+    await page.touchscreen.tap(width * 0.3, height * 0.7)
+    await expect.poll(() => explorer(page), SLOW).not.toEqual(before)
   })
 
   test("one thumb moves while the other looks, and up follows the view", async ({ page }) => {
@@ -62,8 +66,8 @@ test.describe("two-handed controls", () => {
       Math.abs((await centreX(page.locator(".world-label", { hasText: "Résumé" }))) - (await centreX(page.locator(".world-label", { hasText: "About me" }))))
     const rest = await gap()
     const f = fingers(page)
-    const wide: Point[] = [[60, 300], [240, 480]]
-    const tight: Point[] = [[140, 380], [160, 400]]
+    const wide: Point[] = [[60, 250], [200, 400]]
+    const tight: Point[] = [[120, 315], [140, 335]]
     await f.down(0, wide[0])
     await f.down(1, wide[1])
     await f.slide({ 0: [wide[0], tight[0]], 1: [wide[1], tight[1]] })
