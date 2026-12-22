@@ -1,0 +1,50 @@
+# Keeps the resume on the site the same as Cameron's Google Doc (spec 32). No AI in it.
+# It can write to the repo, so it runs only our own script, installs no packages and never prints the Doc.
+name: resume
+
+on:
+  schedule:
+    # Not on the hour, when GitHub is busiest and often late.
+    - cron: "23 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write # to commit the one file
+  actions: write # to start check.yml, because a push made with this token doesn't
+
+concurrency:
+  # A run waits 15 minutes in the middle, so two could overlap.
+  group: resume
+
+jobs:
+  resume:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 22
+      - name: Get pdftotext
+        run: command -v pdftotext || { sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils; }
+      - name: Compare the Doc with the site
+        id: look
+        env:
+          RESUME_DOC_ID: ${{ secrets.RESUME_DOC_ID }}
+        run: node --no-warnings scripts/resume.mjs
+      - name: Publish the new PDF
+        if: steps.look.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ github.ref_name }}
+          PDF: public/Cameron-Pool-Resume.pdf
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update the resume PDF from Cameron's Doc" -- "$PDF"
+          # Someone else may have pushed during the wait. Try once more on top of their work, and never force.
+          if ! git push origin "HEAD:$BRANCH" && ! { git pull --rebase origin "$BRANCH" && git push origin "HEAD:$BRANCH"; }; then
+            echo "::warning title=Resume::Another push got in the way. The next run tries again."
+            exit 0
+          fi
+          gh workflow run check.yml --ref "$BRANCH"
