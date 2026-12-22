@@ -229,3 +229,17 @@ A dated diary of each session. Newest entry at the bottom. The plan lives in [`d
 - **A reviewer who had never seen the plan tried to follow it** and found 18 places where it broke. All are fixed in the specs. The biggest: adding one building would have moved nearly every tree, so spec 26 part A now pins the map first. It also found why the opening camera shot can replay by itself (spec 25 part A).
 - The schedule's table now holds each row's status.
 - **The new checks found a live bug, now fixed.** On a slow phone, pressing "Take me to the website" before the page's script had loaded sent a first-time visitor straight back to the island. The choice was only remembered by script that wasn't there yet. The arrival script now treats coming from `/play` as that choice.
+
+## 2026-12-22 · Session 6 · The camera, attached, and controls for two hands
+
+**Theme:** Cameron's own notes from playing on a phone (specs 07 and 17): not floaty, attached, pulled back, pinch to zoom out, the stick in one hand and the camera in the other.
+
+- **Why it felt floaty.** The camera chased the explorer on a spring, so it trailed 2 to 3 units and slid after every stop. Now it has no spring: its position is computed from the explorer's each frame (`camera.ts`). It also stopped leaning toward every place you walk past.
+- **Two hands.** A finger's job is settled where it lands: the stick steers, anywhere else looks, two pinch (`touch-gestures.ts`). Up on the stick is always away from the camera, also mid-turn. The stick stays put; a button by the minimap flips it and remembers.
+- **Also new because the camera turns:** it rises over a mesa or tower in front of the lens (`liftOver`), and names that would pile up when zoomed out give way to the nearest place (`declutter.ts`).
+- **Decided:** "touching anywhere moves the stick there" (1:25 PM) and "if you're just not touching the joystick, it'll use the camera" (2:18 PM) can't both hold. The newer words win; spec 17 keeps both.
+- **Surprises.** A fixed look-ahead hid the explorer behind the places rail from high up. A quick flick can arrive as one big move, and the first version threw it away. Held sideways, the stick sat under the minimap. All three have tests now.
+- **Still open in spec 07:** footprints, and fading a tree that stands between the camera and the explorer.
+
+### Needs Cameron
+- On a real iPhone: is the look speed right, and does swiping right to look right feel natural? Each is one number in `LOOK` (`camera.ts`).
