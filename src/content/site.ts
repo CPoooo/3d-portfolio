@@ -53,29 +53,14 @@ export const site = {
     x: "",
   },
 
-  about: [
-    "I build software end to end: data models, APIs, auth, and interfaces people enjoy using.",
-    "At KBSI I build web apps and RAG backends.",
-    "Most of my work lives in TypeScript and Next.js. On the side I go deep on Rust, operating systems and interpreters, because understanding the layer below makes the layer above better.",
-  ],
+  about: ["I build software end to end: data models, APIs, auth and interfaces."],
 
   /** The personal aside under the hero. Empty arrays hide each card. */
-  offTheRecord: [
-    "I got into software convinced I'd be a great game developer, like every young nerd does. These days I specialize in full-stack, with a quiet yearning to go embedded someday. Rust hypeboy.",
-    "Side quest: using AI to work out optimal pitching mechanics and training. Who knows, maybe one day we see 110+ mph off the mound.",
-    "Also a competitive programmer wannabe. Hand me a hard problem and a timer.",
-  ],
-  forDevs: [
-    "Here for the code, not the hiring? Even better. Jobs are boring.",
-    "If you're building something open source or have something interesting to show me, let me know.",
-  ],
+  offTheRecord: [] as string[],
+  forDevs: [] as string[],
 
   /** What you are focused on right now. */
-  now: [
-    "Shipping Rabbit Holes, a social blogging platform",
-    "Working through Crafting Interpreters in Rust",
-    "Reading OSTEP and writing the exercises in C",
-  ],
+  now: [] as string[],
 
   education: [
     // { school: "University", degree: "B.S. Computer Science", year: "2025" },

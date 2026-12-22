@@ -6,16 +6,6 @@ The portfolio of **Cameron Pool**, a full-stack software engineer. Built with Ne
 
 [LinkedIn](https://www.linkedin.com/in/cameron-pool-9b1a6b313/) · [GitHub](https://github.com/CPoooo) · [cameronpool2019@gmail.com](mailto:cameronpool2019@gmail.com) · [Résumé (PDF)](public/Cameron-Pool-Resume.pdf)
 
-## Off the record
-
-I got into software convinced I'd be a great game developer, like every young nerd does. These days I specialize in full-stack, with a quiet yearning to go embedded someday. Rust hypeboy.
-
-Side quest: using AI to work out optimal pitching mechanics and training. Maybe one day we see 110+ mph off the mound.
-
-Also a competitive programmer wannabe. Hand me a hard problem and a timer.
-
-Not a recruiter? If you're building something open source or have something interesting to show me, reach out.
-
 ## Résumé
 
 **Software Engineer, Knowledge Based Systems, Inc. (KBSI)** · Feb 2025 – Present
