@@ -31,7 +31,7 @@ async function picture(page: Page, name: string) {
 }
 
 test.describe.configure({ retries: 0 })
-test.setTimeout(300_000)
+test.setTimeout(600_000) // The island draws about a frame a second here.
 
 test.beforeEach(async ({ page, isMobile }) => {
   await page.setViewportSize(isMobile ? { width: 390, height: 844 } : { width: 1440, height: 900 })
@@ -166,6 +166,7 @@ test("one full run inside the frame", async ({ page, isMobile, browserName }, in
   say(p, "sound after a tap", await sound(frame))
   say(p, "words at the start", await words(frame))
 
+  await picture(page, `${p}-1b-start`)
   if (isMobile) {
     say(p, "joystick", await drag(page, frame, [100, 600], [165, 600], 2500, browserName))
     await picture(page, `${p}-2-walked`)
