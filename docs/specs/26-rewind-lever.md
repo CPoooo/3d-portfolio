@@ -74,7 +74,7 @@ type History = {
 - **First stops:** `038c4a9` first site · `e56953b` the ballpark · `3633d2f` the island · `35d286e` art pass · `2913653` character and camera · `cd40c48` places react · `202ae1c` joystick · `129f66b` minimap · `7f41c6e` landing in the world. Then today's pieces as they land: the camera, the arcade, the lever itself.
 - It is a selection, so the page says so, in the form "12 of 45 commits", counted from git.
 - Leave out commits whose message or photo shows something personal: `985c5be`, `406023a` and `e1525b8`.
-- **Decisions are told, not quoted, for now.** "Cameron turned the ballpark down and asked for a world with simple places." His exact words go on the page only after he says yes to each one. The candidates are in "Needs Cameron" below.
+- **Decisions are told, not quoted.** "Cameron turned the ballpark down and asked for a world with simple places." The only words of his at the lever are the three lines in "His words" below.
 
 **From now on, commit messages are read by visitors.** One part, one commit, one plain sentence that says what appeared and why.
 
@@ -108,17 +108,22 @@ Look changes, part A: none. Part B: none. Part C: landing spot, and the lever's 
 - [ ] C: unit tests for the four rules, including the first and last stop.
 - [ ] C: with the probe, go to the first stop and count what is drawn: sea, sky, plaza, explorer, lever. Come back, and `read()` gives the same answer as before.
 - [ ] C: the whole thing works by touch, mouse and keyboard, and a screen reader hears each stop's date and title.
+- [ ] C: the three lines appear in their places, word for word, and `/history` shows the same three. A unit test holds the exact text.
 - [ ] C: Escape, "Back to today" and the website button work at every stop, also in the middle of folding.
 - [ ] `/history` shows every stop with JavaScript off, and isn't wider than a 390 px screen.
 - [ ] A fresh subagent picks three stops and confirms by git that every fact on them is right.
 
-## Needs Cameron
+## His words (D31)
 
-Yes or no to showing his exact words at a stop. Until then the paraphrase stays.
+Exactly these, letter for letter, from `src/content/history.ts`. No other quotes of his go on the site.
 
-- Ballpark: "I do NOT like the baseball game sub game."
-- The island: "simple location likes a houses or a tree or cactus"
-- Minimap: "I do not like the fact that there's no like mini map."
+| Where | Words |
+| --- | --- |
+| The bare ground, when everything has folded away | "Minecraft survival island, day 1" |
+| The island rebuilt, when you come back to today | "Kinda cool, isn't it?" |
+| Beside the link to the specs, on the lever's panel and on `/history` | "It's not vibe coding if it's cool enough." |
+
+The link goes to `docs/specs/MASTER.md` in the public repo. The first line is only words: nothing on the island may look like that game (D11).
 
 ## Out of scope
 

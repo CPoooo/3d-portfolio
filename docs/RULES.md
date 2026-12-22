@@ -5,7 +5,7 @@ What must stay true whatever is being built, for every kind of session. A sessio
 ## Always
 
 1. **Every word is true.** Facts come from `src/content`, the résumé PDF or public code. If a fact is missing, leave it out and put it under "Needs Cameron" in the log.
-2. **Nothing personal about Cameron in the world**, and no baseball theme (D5). The one possible exception is written in spec 28 and waits for his yes.
+2. **Nothing personal about Cameron in the world**, and no baseball theme (D5). The only exceptions are the four lines he chose himself (D31). No other quotes of his go on the site.
 3. **The look stays** (D12). Build on it. A restyle needs Cameron.
 4. **Website mode is always one tap away and always complete.**
 5. **Original art, names and sound only** (D11).
