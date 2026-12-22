@@ -51,7 +51,7 @@ How the frame behaves:
 Agreed with the game's own session on Dec 22, 2026:
 
 - The code is Cameron's repo `CPoooo/tic-tac-toe-minimax-ai-game`, folder `web/`. Build with `cd web && npm ci && npm run build:arcade`. Take only `web/dist-arcade/arcade.js` and `arcade.d.ts`.
-- **Use this commit from the game's main branch:** `9ec719c29ee04347a81882534b1a6c17e1f1a620`. The `arcade.js` built there has sha256 `eb4b6052f02d1e5a6e3e6432e2f7fae9b94f09a0a88c5137e4a5a7fd940e6074`. If your build gives another hash, stop and find out why before you copy it.
+- **Use this commit from the game's main branch:** `50444847cad74547057d313f578e9498c101ff8c`. The `arcade.js` built there has sha256 `c29e8b3fc67ede6bf0ef0547a341254081415288d436db7ba1e669e10cc2a51e`. If your build gives another hash, stop and find out why before you copy it.
 - `SOURCE.json` holds the repo, the full commit and the file's sha256. A unit test recomputes the hash, so the copy can't drift or be edited here.
 - About 27 KB gzipped. Each level is a character who talks to you in a chat above the board. The game keeps its own settings: board size, level, who starts, show the AI's scores, pruning, transposition table.
 - It thinks in a worker made from a Blob. If a security policy is ever added, it must allow `worker-src blob:`.
