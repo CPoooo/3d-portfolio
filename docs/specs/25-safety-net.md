@@ -70,6 +70,7 @@ How, as proven in the experiment:
 - `npm run check` runs everything a builder needs, in parallel where safe: lint, typecheck, unit, build, budget, unused, then the android and desktop browser tests. It ends with one line per check.
 - Before spec 31 lands, the website still loads three.js, so its limit starts at today's size. Spec 31 lowers it to none.
 - Add `budget` and `unused` to `check.yml`.
+- Its `code` job checks out the whole git history (`fetch-depth: 0`). Specs 26 and 30 test their facts against real commits, and those tests can't pass on GitHub's usual one-commit copy.
 
 ## Part D · What only Cameron can switch on
 

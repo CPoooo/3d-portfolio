@@ -22,6 +22,9 @@ jobs:
     steps:
       # Actions are pinned to a commit, so a moved tag can't change what runs here.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          # The whole history: some tests check facts on the island against the commits they name.
+          fetch-depth: 0
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: 22
