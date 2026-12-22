@@ -11,11 +11,7 @@ Delete this file before merging. Joins main any time after the paper website.
 
 **The rule on work (D32, and spec 32 as it is on main now).** Only Projects, Skills, Education, Certifications and Awards may gain words by themselves. A new line anywhere else, or a line that names the employer, stops the job and waits for Cameron. The copy on the site is what counts as approved, so once he approves a wording, someone puts that PDF in place by hand and the job carries on from it.
 
-**The Doc is "Resume 2027", in its Dec 22 rewrite.** It waits for Cameron's yes. The job rightly refuses it until then, because its opening lines and job history are new to the site. The order is:
-
-1. Cameron says yes to the new resume.
-2. A session puts that exact PDF at `public/Cameron-Pool-Resume.pdf` by hand. That makes its wording the approved copy.
-3. Cameron takes his two steps below, and the job runs by itself from then on. Checked with the live Doc: once its PDF is on the site, it passes, a new skill passes, and the older, longer version is still refused.
+**The Doc is "Resume 2027".** Cameron said on Dec 22 to put its new version on the site, and that PDF is there now. Checked with the live Doc: it matches the site, a new skill passes, and the older, longer version is refused. When he wants new wording about his job or at the top, he approves it, a session puts that PDF in place by hand, and the job carries on from there.
 
 **What a stranger with the link can see (checked Dec 22).** The Doc holds no comments and no suggestions. Older versions need permission to edit, says Google's help page "Find out what's changed in a file", so the link must be **Viewer**, never Editor. Whoever has the link sees each edit as it is typed, so notes and drafts don't belong in this Doc.
 
@@ -35,7 +31,7 @@ Delete this file before merging. Joins main any time after the paper website.
 
 3. `docs/roles/caretaker.md`: "Check that `resume.yml` ran in the last day. Compare the words in `src/content/experience.ts` with the PDF, and list what differs for Cameron. Never edit them yourself."
 4. `docs/RULES.md`, protected behaviour: "The resume link always gives a good PDF. A draft, a new phone number or address, or a new line about work never replaces it" | `resume.test.ts`
-5. In spec 32, tick the first two checks. MASTER row 2b: built, waiting for Cameron's steps.
+5. In spec 32, tick the first two checks. MASTER row 2b: built, waiting for Cameron's two steps.
 
 ## Proven
 
@@ -58,7 +54,7 @@ Delete this file before merging. Joins main any time after the paper website.
 - A change of font or spacing alone doesn't count as a change. A changed link does.
 - An extra branch, `proof/32-resume-job`, was used for the GitHub trial and now equals an older copy of this one. It can be deleted. The session wasn't allowed to delete it.
 
-## Cameron's steps, all on a phone, after his yes
+## Cameron's steps, all on a phone
 
 1. In Google Docs, open Resume 2027. Tap the three dots, **Share & export**, then **Share** or **Manage access**. Change **Restricted** to **Anyone with the link**, and leave it on **Viewer**. Then **Copy link**.
 2. In the phone's browser, signed in to GitHub, open `github.com/CPoooo/3d-portfolio/settings/secrets/actions/new`. Name: `RESUME_DOC_ID`. Secret: paste the whole link. Tap **Add secret**.
