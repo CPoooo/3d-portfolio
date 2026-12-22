@@ -22,10 +22,35 @@ Look changes: the new button, landing spot.
 
 ## Checks
 
-- [ ] Unit: every event has a sound, the ground is chosen right on grass, sand and rock, and steps can't come too close together.
+- [x] Unit: every event has a sound, the ground is chosen right on grass, sand and rock, and steps can't come too close together.
 - [ ] Browser: no audio context before the tap, one after it, none running in a hidden tab, and the choice is remembered. Safari's engine included.
 - [ ] Cameron listens on his phone with the ring switch both ways. Only he can judge whether it's nice.
 
 ## Out of scope
 
 Music, voices, and sound in website mode.
+
+## Handover: the sounds are made, nothing is connected yet
+
+Built early on `build/09-sound`, in new files only. The island doesn't use any of it until row 9 connects it. Rebase this branch first.
+
+| File | Holds |
+| --- | --- |
+| `src/lib/sound.ts` | the one list of sounds, their loudness and pacing, the ground underfoot, the lever's pitch, `say` and `listen`, and the remembered choice |
+| `src/components/world/sound-scores.ts` | what each sound is made of, and the arithmetic that draws it. A new sound is one line in the list and one score here |
+| `src/components/world/sound-engine.ts` | plays them. Only the speaker button may import it, with `import()` |
+
+**Proven.** Unit tests cover every rule above and measure every sound: length, clicks, rumble, hiss, and loops with no seam. In Chromium's real audio, a busy walk stays under -14 dB. Every sound fired at once, far past what the island can do, stays at -12.1 dB.
+
+**Not proven.** Safari's engine, any real phone, and whether it's nice. Nobody but Cameron can judge that. No fresh-eyes review of the diff yet.
+
+**Row 9 connects:**
+
+1. The speaker button. Make the `AudioContext` inside the tap, then `import()` the engine and pass it in. Safari can refuse a context made after the `import()` answers. A second tap calls `close()`.
+2. A returning visitor who had it on: the same, on their first `pointerup` or key press. A `pointerdown` from a finger doesn't count as a tap.
+3. Steps, where `character.tsx` plants a foot: `say("step", groundUnder(biomeWeights(x, z), beachAt(x, z)))`.
+4. Moments: `say(beatEvent(place.landmark))` in `arrive`, `say("land")` with `markLanded`, and `card-open` and `card-close` where the open card changes.
+5. Later places use `beat:arcade`, `beat:lever` and `beat:gardener`. If they add those landmarks to `BEAT_MS`, a test already holds the list to it. The rest are `lever-stop`, `gardener-water`, `gate-send`, `gate-pass` and `gate-bounce`.
+6. The rewind slider: `engine.lever(position)`, 0 for bare ground and 1 for today, on every move. The tone fades by itself.
+7. `engine.duck(cardOpen || gameOpen)`.
+8. The browser checks above, and `npm run budget`: nothing of the engine or the scores before the first tap.
