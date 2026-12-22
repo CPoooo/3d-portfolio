@@ -5,7 +5,7 @@ import { ArrowLeftRight } from "lucide-react"
 
 import { shotFor, turnView } from "@/lib/camera"
 import { readStick, STICK_RANGE } from "@/lib/joystick"
-import { otherSide, readStickSide, storeStickSide } from "@/lib/stick-side"
+import { otherSide, type StickSide } from "@/lib/stick-side"
 import { createTouchGestures, type Gesture } from "@/lib/touch-gestures"
 import { clampZoom } from "@/lib/walk"
 import { world } from "@/components/world/store"
@@ -21,9 +21,19 @@ const CATCH = 20
  * stick zoom. touch-gestures.ts decides which finger does what; this feeds it
  * pointer events and writes the answers to the world store. Mice are left alone.
  */
-export function TouchControls({ surface, stick }: { surface: RefObject<HTMLElement | null>; stick: boolean }) {
+export function TouchControls({
+  surface,
+  stick,
+  side,
+  onFlip,
+}: {
+  surface: RefObject<HTMLElement | null>
+  /** Show the joystick. Turning and pinching work either way. */
+  stick: boolean
+  side: StickSide
+  onFlip: () => void
+}) {
   const [gestures] = useState(createTouchGestures)
-  const [side, setSide] = useState(readStickSide)
   const [steering, setSteering] = useState(false)
   const zone = useRef<HTMLDivElement>(null)
   const knob = useRef<HTMLDivElement>(null)
@@ -110,11 +120,6 @@ export function TouchControls({ surface, stick }: { surface: RefObject<HTMLEleme
   )
 
   if (!stick) return null
-  const flip = () => {
-    const next = otherSide(side)
-    storeStickSide(next)
-    setSide(next)
-  }
   return (
     <>
       <div
@@ -122,7 +127,7 @@ export function TouchControls({ surface, stick }: { surface: RefObject<HTMLEleme
         ref={zone}
         aria-hidden
         data-side={side}
-        className={`absolute bottom-[calc(max(0.75rem,env(safe-area-inset-bottom))+8.25rem)] z-30 grid touch-none place-items-center rounded-full duration-200 select-none [-webkit-touch-callout:none] animate-in fade-in-0 zoom-in-90 short:bottom-[calc(max(0.75rem,env(safe-area-inset-bottom))+3.5rem)] ${side === "right" ? "right-[env(safe-area-inset-right)]" : "left-[env(safe-area-inset-left)]"}`}
+        className={`absolute bottom-[calc(max(0.75rem,env(safe-area-inset-bottom))+5.25rem)] z-30 grid touch-none place-items-center rounded-full duration-200 select-none [-webkit-touch-callout:none] animate-in fade-in-0 zoom-in-90 short:bottom-[calc(max(0.75rem,env(safe-area-inset-bottom))+3.5rem)] ${side === "right" ? "right-[env(safe-area-inset-right)]" : "left-[env(safe-area-inset-left)]"}`}
         style={{ width: BASE + CATCH * 2, height: BASE + CATCH * 2 }}
       >
         <div
@@ -141,7 +146,7 @@ export function TouchControls({ surface, stick }: { surface: RefObject<HTMLEleme
       {/* By the minimap, out of reach of both thumbs, so nobody flips the stick by accident. */}
       <button
         type="button"
-        onClick={flip}
+        onClick={onFlip}
         aria-label={`Move the joystick to the ${otherSide(side)}`}
         className="absolute top-[calc(max(0.75rem,env(safe-area-inset-top))+3.75rem)] right-[6.75rem] z-40 sm:right-36 short:sm:right-[7.5rem] grid size-11 place-items-center rounded-full bg-white/90 text-[oklch(0.35_0.05_250)] shadow-[0_8px_22px_-12px_rgb(20_40_80/0.55)] ring-1 ring-black/5 backdrop-blur-xl active:scale-95"
       >

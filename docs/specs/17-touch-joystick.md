@@ -43,6 +43,7 @@ So a thumb on the stick plus one finger is move and look; a thumb on the stick p
 - [x] A drag that starts on a place's name turns the camera and doesn't open the place. A tap right after a drag, however quick, still counts.
 - [x] Every finger is let go when the tab hides, the app switches or a card opens, so the explorer never runs on alone.
 - [x] The stick clears the minimap on a phone held sideways.
+- [x] The stick sits 48 px lower than it first did (Cameron, from an iPhone Air: "move joystick control down some"): its base is 116 px above the bottom of the page, or 138 px where the home indicator needs room. The Open button moves to the other side of the row on phones, so the two never overlap.
 - [x] The first-visit hint teaches all three: "Move with the stick. Drag to look around. Tap a place to open it."
 
 ## Test plan
