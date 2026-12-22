@@ -1,4 +1,4 @@
-import { type Vec, clamp } from "./math"
+import type { Vec } from "./math"
 import { EDGE, type Track, beside } from "./tracks"
 
 /**
@@ -27,14 +27,27 @@ export const NEAR = 1
 /** A point on the screen: x, y, pixels per unit there, and distance from the camera. */
 export type Dot = [x: number, y: number, scale: number, depth: number]
 
+/** The turn of the camera last used, worked out once instead of for every point. */
+let aimed: Camera | null = null
+let [cos, sin, cosDown, sinDown] = [1, 0, 1, 0]
+function aim(c: Camera) {
+  if (c === aimed) return
+  aimed = c
+  cos = Math.cos(c.yaw)
+  sin = Math.sin(c.yaw)
+  cosDown = Math.cos(c.pitch)
+  sinDown = Math.sin(c.pitch)
+}
+
 export function project(c: Camera, x: number, y: number, z = 0): Dot {
-  const [dx, dy] = [x - c.x, y - c.y]
-  const [cos, sin] = [Math.cos(c.yaw), Math.sin(c.yaw)]
+  aim(c)
+  const dx = x - c.x
+  const dy = y - c.y
   const ahead = dx * cos + dy * sin
   const right = dy * cos - dx * sin
   const down = c.height - z
-  const depth = ahead * Math.cos(c.pitch) + down * Math.sin(c.pitch)
-  const low = down * Math.cos(c.pitch) - ahead * Math.sin(c.pitch)
+  const depth = ahead * cosDown + down * sinDown
+  const low = down * cosDown - ahead * sinDown
   const scale = c.zoom / Math.max(depth, 0.01)
   return [c.cx + right * scale, c.cy + low * scale, scale, depth]
 }
@@ -108,25 +121,47 @@ export function whole(w: number, h: number, track: Track): Camera {
   return cam
 }
 
-/** Ground points as screen points, cut off where the ground passes under the camera. */
-export function lay(c: Camera, points: readonly Vec[], dx = 0, dy = 0, z = 0): Vec[] {
-  const [cos, sin] = [Math.cos(c.yaw), Math.sin(c.yaw)]
-  const [cp, sp] = [Math.cos(c.pitch), Math.sin(c.pitch)]
-  const down = c.height - z
-  const flat = points.map((p) => {
-    const [px, py] = [p[0] + dx - c.x, p[1] + dy - c.y]
-    const ahead = px * cos + py * sin
-    return [py * cos - px * sin, down * cp - ahead * sp, ahead * cp + down * sp] as const
-  })
-  const out: Vec[] = []
-  const put = (r: number, l: number, d: number) => out.push([c.cx + (r * c.zoom) / d, c.cy + (l * c.zoom) / d])
-  for (let i = 0; i < flat.length; i++) {
-    const [p, q] = [flat[i], flat[(i + 1) % flat.length]]
-    if (p[2] >= NEAR) put(p[0], p[1], p[2])
-    if (p[2] >= NEAR !== q[2] >= NEAR) {
-      const t = clamp((NEAR - p[2]) / (q[2] - p[2]), 0, 1)
-      put(p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t, NEAR)
+/**
+ * Adds a ground shape to the canvas path, cut off where the ground passes
+ * under the camera. It runs thousands of times a frame, so it makes no arrays:
+ * the leftovers would make a phone stop now and then to clear them away.
+ */
+export function trace(g: CanvasRenderingContext2D, c: Camera, points: readonly Vec[], shiftX = 0, shiftY = 0) {
+  aim(c)
+  const n = points.length
+  const baseLow = c.height * cosDown
+  const baseDepth = c.height * sinDown
+  const ox = shiftX - c.x
+  const oy = shiftY - c.y
+  let started = false
+  let [pr, pl, pd] = [0, 0, 0]
+  for (let i = -1; i < n; i++) {
+    const p = points[i < 0 ? n - 1 : i]
+    const x = p[0] + ox
+    const y = p[1] + oy
+    const ahead = x * cos + y * sin
+    const right = y * cos - x * sin
+    const low = baseLow - ahead * sinDown
+    const depth = baseDepth + ahead * cosDown
+    if (i >= 0) {
+      if (pd >= NEAR !== depth >= NEAR) {
+        const t = (NEAR - pd) / (depth - pd)
+        const k = c.zoom / NEAR
+        const [sx, sy] = [c.cx + (pr + (right - pr) * t) * k, c.cy + (pl + (low - pl) * t) * k]
+        if (started) g.lineTo(sx, sy)
+        else g.moveTo(sx, sy)
+        started = true
+      }
+      if (depth >= NEAR) {
+        const k = c.zoom / depth
+        if (started) g.lineTo(c.cx + right * k, c.cy + low * k)
+        else g.moveTo(c.cx + right * k, c.cy + low * k)
+        started = true
+      }
     }
+    pr = right
+    pl = low
+    pd = depth
   }
-  return out
+  if (started) g.closePath()
 }

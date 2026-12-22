@@ -1,6 +1,6 @@
 import { PALETTE as P } from "@/components/world/palette"
 import { EDGE_WHITE, GOLD, PAD, type Sprite, type SpriteName, cutOut } from "./art"
-import { type Camera, type Dot, chase, horizon, lay, project, whole } from "./camera"
+import { type Camera, type Dot, chase, horizon, project, trace, whole } from "./camera"
 import { TAU, type Vec, clamp, ease, lerp, random, wrap } from "./math"
 import { GHOST, KART, type Pose, drawKart } from "./model"
 import { DRIFT_AT, type Thumb } from "./input"
@@ -64,18 +64,25 @@ export function createScene(canvas: HTMLCanvasElement, still: boolean) {
       else c.moveTo(dots[i][0], dots[i][1])
     c.closePath()
   }
-  const fill = (colour: string, ...outlines: (readonly Vec[])[]) => {
+  /** Fills a flat shape lying on the ground. */
+  const flat = (cam: Camera, colour: string, points: readonly Vec[], dx = 0, dy = 0) => {
     c.beginPath()
-    outlines.forEach(shape)
+    trace(c, cam, points, dx, dy)
     c.fillStyle = colour
-    c.fill("evenodd")
+    c.fill()
   }
   /** One flat sheet: its shadow, its colour and its cut edge. */
   const sheet = (cam: Camera, colour: string, lift: number, ...outlines: Vec[][]) => {
     c.globalAlpha = 0.16
-    fill(P.shade, ...outlines.map((o) => lay(cam, o, SUN[0] * lift, SUN[1] * lift)))
+    c.beginPath()
+    for (const o of outlines) trace(c, cam, o, SUN[0] * lift, SUN[1] * lift)
+    c.fillStyle = P.shade
+    c.fill("evenodd")
     c.globalAlpha = 1
-    fill(colour, ...outlines.map((o) => lay(cam, o)))
+    c.beginPath()
+    for (const o of outlines) trace(c, cam, o)
+    c.fillStyle = colour
+    c.fill("evenodd")
     c.strokeStyle = EDGE_WHITE
     c.lineWidth = fixed ? 1 : 2
     c.stroke()
@@ -96,22 +103,30 @@ export function createScene(canvas: HTMLCanvasElement, still: boolean) {
     pops = []
     lastWheels = null
     refit()
+    repaint()
   }
 
   function refit() {
     if (!track) return
     fixed = wantWhole ? whole(w, h, track) : null
+  }
+
+  /** Paints the cutouts. Slow, so it's done for a new track or a new size, never during a race. */
+  function repaint() {
+    if (!track) return
     const scale = Math.min(56, (Math.min(w, h) / 15) * ratio * 1.2)
     sprites = cutOut([...new Set(island.props.map((p) => p.kind)), "cloud", "sun"], Math.max(18, fixed ? 24 : scale))
   }
 
   function resize(width: number, height: number, pixels: number) {
+    const moved = Math.max(1, width) !== w || Math.max(1, height) !== h
     w = Math.max(1, width)
     h = Math.max(1, height)
     ratio = pixels
     canvas.width = Math.round(w * ratio)
     canvas.height = Math.round(h * ratio)
     refit()
+    if (moved) repaint()
   }
 
   function sky(cam: Camera) {
@@ -137,7 +152,7 @@ export function createScene(canvas: HTMLCanvasElement, still: boolean) {
     const mid = track.line2d[0]
     for (const f of flecks) {
       const d = project(cam, mid[0] + f[1][0], mid[1] + f[1][1])
-      if (d[3] > 4) fill(P.skyMid, lay(cam, f, mid[0], mid[1]))
+      if (d[3] > 4) flat(cam, P.skyMid, f, mid[0], mid[1])
     }
     c.globalAlpha = 1
   }
@@ -148,11 +163,14 @@ export function createScene(canvas: HTMLCanvasElement, still: boolean) {
     sheet(cam, P.sand, 1.6, island.beach)
     sheet(cam, look.ground, 1.4, island.ground)
     c.globalAlpha = 0.35
-    for (const p of island.patches) fill(look.patch, lay(cam, p))
+    for (const p of island.patches) flat(cam, look.patch, p)
     c.globalAlpha = 1
     sheet(cam, look.verge, 0.9, ...island.verge)
     sheet(cam, look.road, 0.7, ...island.road)
-    for (const d of island.dashes) fill(look.dash, lay(cam, d))
+    c.beginPath()
+    for (const d of island.dashes) trace(c, cam, d)
+    c.fillStyle = look.dash
+    c.fill()
     if (island.gap) {
       sheet(cam, P.seaShallow, 0, island.gap)
       ramp(cam)
@@ -166,7 +184,7 @@ export function createScene(canvas: HTMLCanvasElement, still: boolean) {
     for (let row = 0; row < 2; row++)
       for (let k = 0; k < squares; k++) {
         const [a, b] = [-ROAD + (k * ROAD * 2) / squares, -ROAD + ((k + 1) * ROAD * 2) / squares]
-        fill((row + k) % 2 ? P.white : P.visor, lay(cam, [beside(track, row, a), beside(track, row, b), beside(track, row + 1, b), beside(track, row + 1, a)]))
+        flat(cam, (row + k) % 2 ? P.white : P.visor, [beside(track, row, a), beside(track, row, b), beside(track, row + 1, b), beside(track, row + 1, a)])
       }
   }
 
@@ -211,8 +229,9 @@ export function createScene(canvas: HTMLCanvasElement, still: boolean) {
     return {
       depth: (a[3] + b[3]) / 2,
       draw() {
+        // Far away the shadow is thinner than a pixel.
         c.globalAlpha = 0.16
-        fill(P.shade, lay(cam, [k.from, k.to, [k.to[0] + SUN[0] * k.height, k.to[1] + SUN[1] * k.height], [k.from[0] + SUN[0] * k.height, k.from[1] + SUN[1] * k.height]]))
+        if (a[2] >= 8) flat(cam, P.shade, [k.from, k.to, [k.to[0] + SUN[0] * k.height, k.to[1] + SUN[1] * k.height], [k.from[0] + SUN[0] * k.height, k.from[1] + SUN[1] * k.height]])
         c.globalAlpha = 1
         c.beginPath()
         shape([a, b, put(1, 1), put(0, 1)])
@@ -299,6 +318,8 @@ export function createScene(canvas: HTMLCanvasElement, still: boolean) {
     const base = project(cam, x, y)
     const tip = project(cam, x + SUN[0] * tall, y + SUN[1] * tall)
     if (base[3] < 4 || tip[3] < 4 || base[0] < -300 || base[0] > w + 300 || base[1] < 0) return
+    // Too far away to tell a shadow from the ground.
+    if (base[2] < 5 && !fixed) return
     const s = base[2] * size
     const [iw, ih] = [sprite.shadow.width, sprite.shadow.height]
     c.save()
@@ -310,7 +331,7 @@ export function createScene(canvas: HTMLCanvasElement, still: boolean) {
   function kartShadow(cam: Camera, p: Pose, size: number) {
     const [cos, sin] = [Math.cos(p.nose), Math.sin(p.nose)]
     const [ox, oy] = [p.x + SUN[0] * (p.z + 0.5), p.y + SUN[1] * (p.z + 0.5)]
-    fill(P.shade, lay(cam, [[1.4, -0.7], [1.4, 0.7], [-1.35, 1], [-1.35, -1]].map(([f, r]): Vec => [ox + (f * cos - r * sin) * size, oy + (f * sin + r * cos) * size])))
+    flat(cam, P.shade, [[1.4, -0.7], [1.4, 0.7], [-1.35, 1], [-1.35, -1]].map(([f, r]): Vec => [ox + (f * cos - r * sin) * size, oy + (f * sin + r * cos) * size]))
   }
 
   /**
@@ -330,11 +351,11 @@ export function createScene(canvas: HTMLCanvasElement, still: boolean) {
     const [g0, g1] = [GOLD_FROM / CRUMPLE, GOLD_TO / CRUMPLE]
     const now = clamp(k.held / CRUMPLE, 0, 1)
     c.globalAlpha = 0.55
-    fill(P.white, lay(cam, band(0, 1, 2.1, 2.65)))
+    flat(cam, P.white, band(0, 1, 2.1, 2.65))
     c.globalAlpha = 1
-    fill(GOLD, lay(cam, band(g0, g1, 2, 2.8)))
+    flat(cam, GOLD, band(g0, g1, 2, 2.8))
     const state = foldAt(k.held)
-    fill(state === "crisp" ? P.accent : P.visor, lay(cam, band(0, now, 2.2, 2.55)))
+    flat(cam, state === "crisp" ? P.accent : P.visor, band(0, now, 2.2, 2.55))
   }
 
   function burst(me: Shown, count: number, colours: string[], power: number, back = 0) {
@@ -434,7 +455,7 @@ export function createScene(canvas: HTMLCanvasElement, still: boolean) {
     ground(cam)
     for (const q of creases) {
       c.globalAlpha = clamp(1.4 - q.age / 3.4, 0, 1) * (q.gold ? 1 : 0.55)
-      fill(q.gold ? GOLD : P.shade, lay(cam, q.quad))
+      flat(cam, q.gold ? GOLD : P.shade, q.quad)
     }
     c.globalAlpha = 0.2
     for (const p of island.props) if (p.kind !== "boat") propShadow(cam, p.kind, p.x, p.y, p.size)
@@ -522,6 +543,7 @@ export function createScene(canvas: HTMLCanvasElement, still: boolean) {
       if (on === wantWhole) return
       wantWhole = on
       refit()
+      repaint()
     },
     setFont(family: string) {
       font = family
