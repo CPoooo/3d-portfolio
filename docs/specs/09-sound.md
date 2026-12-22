@@ -42,7 +42,9 @@ Built early on `build/09-sound`, in new files only. The island doesn't use any o
 
 **Proven.** Unit tests cover every rule above and measure every sound: length, clicks, rumble, hiss, and loops with no seam. In Chromium's real audio, a busy walk stays under -14 dB. Every sound fired at once, far past what the island can do, stays at -12.1 dB.
 
-**Not proven.** Safari's engine, any real phone, and whether it's nice. Nobody but Cameron can judge that. No fresh-eyes review of the diff yet.
+**Heard by Cameron, Dec 22.** He listened on a separate page, asked for the waves and birds to sit further behind the footsteps, and then said "They're right". A unit test holds that balance. He asked for no other changes.
+
+**Not proven.** The ring switch both ways, how it sounds inside the island, and the browser checks on Safari's engine. No fresh-eyes review of the diff yet.
 
 **Row 9 connects:**
 
