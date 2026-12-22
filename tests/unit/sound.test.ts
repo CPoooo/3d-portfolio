@@ -74,6 +74,12 @@ describe("how loud", () => {
     expect(WAVES_DB).toBeLessThan(CEILING_DB - 10)
     expect(LEVER_DB).toBeLessThan(CEILING_DB - 10)
   })
+  it("keeps the waves and the birds well behind the footsteps (Cameron, Dec 22)", () => {
+    for (const ground of ["grass", "sand", "rock"] as const) {
+      expect(WAVES_DB).toBeLessThanOrEqual(SOUNDS[`step:${ground}`].db - 9)
+      expect(SOUNDS.bird.db).toBeLessThanOrEqual(SOUNDS[`step:${ground}`].db - 15)
+    }
+  })
   it("leaves quiet sounds alone, and holds any pile-up under -12 dB", () => {
     const top = gainOf(CEILING_DB)
     expect(softCeiling(0.1)).toBe(0.1)
