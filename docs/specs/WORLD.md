@@ -108,11 +108,13 @@ Landmarks are handed to projects in order: house, cactus, tree, windmill, lighth
 ## 6 · Camera
 
 ```lisp
-(camera follow :view low-third-person :horizon in-shot :portrait higher)   ; live. a game, not a map
-(camera establish :wide-to-close 2.6s)                                      ; live. plays during the drop
-(camera lean-in :when (or beat-pending card-open) :amount 0.8)              ; live
-(camera frame-place :ease-toward approaching-landmark :max half-way)       ; live. frameAim in walk.ts
-(camera zoom :pinch :wheel :range 0.7..1.45)                                ; live
+(camera follow :attached no-spring :back 15% :horizon in-shot :portrait higher)  ; live. locked to the explorer, never trails
+(camera establish :wide-to-close 2.6s)                                      ; live. plays once, during the drop
+(camera look :drag anywhere-off-the-stick :150px 60deg :pitch 20..65)       ; live
+(camera zoom :pinch :wheel :range 0.6..3)                                   ; live
+(camera lift :over tall-things :when at-the-lens)                           ; live
+(camera frame-place :only when-asked-or-card-open)                          ; live
+(label :declutter nearest-wins)                                             ; live
 (camera keep-clear :fade-tall-props)                                        ; spec 07
 ```
 
@@ -120,11 +122,11 @@ Landmarks are handed to projects in order: house, cactus, tree, windmill, lighth
 
 ```lisp
 (ease always-visible (places-rail website-mode-button))      ; live
-(ease thumbstick :rest bottom-right :float anywhere :knob flat-slide :edge run :dead 14%)  ; live. phones only, spec 17
+(ease thumbstick :rest bottom-right :fixed t :flip left :up away-from-camera :edge run)  ; live. phones only, spec 17
 (ease one-tap (walk) (open-place) (leave-to-website))         ; live
 (arrive :from "/" :before-paint t :screen (bob cloud) (lines funny honest) (bar real-steps)
         :exits (website resume github email) :slow 6s -> (grow website))   ; live. spec 11
-(ease hint :until first-move "Drag to move, or tap a place to open it.")  ; live. desktop says click / WASD
+(ease hint :until first-move "Move with the stick. Drag to look around. Tap a place to open it.")  ; live. desktop has its own line
 (ease fallback :reduced-motion :no-webgl :slow-device -> still-world)  ; live
 (map :corner top-right :north-up t :coast real :ground biome-blend    ; live. spec 18
      :pins accent :you arrow-heading :tap -> big-map)
@@ -157,6 +159,8 @@ Cut things, one line each, so nobody brings them back by accident.
 - **The printer's looping paper.** The sheet slid in and out forever on a sine, which read as a jam. Now it rests with a peek and prints only for you.
 - **The telescope on the mesa.** Waited three sessions for a reason to exist; the minimap now does the "see everything" job.
 - **The always-spinning cactus flower.** Spun at full size all the time; now it's a closed bud that opens when you come near.
+- **The floating stick.** It fought the camera for the same touch. The stick now has a fixed home, and every other touch moves the camera.
+- **The chasing camera.** It trailed the explorer by 2 to 3 units and slid on after every stop.
 
 ---
 

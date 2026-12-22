@@ -33,7 +33,7 @@ Each line is true or false, and names what proves it. **[x]** is proven on main.
 | [x] F3 | "Website mode" is on screen at every moment in the world, and it is one paragraph, the résumé, then project after project. | `play.spec.ts`, `website.spec.ts` |
 | [x] F4 | Search engines, link previews, reduced motion and phones with no 3D get the full website. | `arrival.test.ts`, `website.spec.ts` |
 | [x] F5 | The minimap shows where you are and takes you to any place. | `minimap.spec.ts` |
-| [ ] F6 | The camera is attached to the character, sits back, zooms by pinch, and turns with the hand that isn't on the joystick. The joystick can switch sides. | specs 07 and 17 |
+| [ ] F6 | The camera is attached to the character, sits back, zooms by pinch, and turns with the hand that isn't on the joystick. The joystick can switch sides. | `camera.test.ts`, `touch-gestures.test.ts`, `controls.spec.ts`. Open: the opening shot can replay (row 0) |
 | [ ] F18 | **Website mode is the same island, cut from paper:** completely flat pieces standing in real depth, laid out by the real map. The space background and its planet are gone, nothing moves with the scroll, and the name, role and Résumé button are on the first screen of a phone. | `website.spec.ts`, contrast check, spec 31 |
 | [ ] F7 | The website loads no 3D code. The world stays inside the download, draw and set-up limits in RULES, which are set from measurements in spec 20. | `npm run budget`, specs 31 and 20 |
 | [ ] F8 | The arcade holds tic-tac-toe with settings, playable to the end by touch, mouse and keyboard. None of it loads before it is opened. | spec 21 |
