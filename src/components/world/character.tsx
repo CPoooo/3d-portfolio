@@ -114,7 +114,8 @@ export function Character({ places, pads, reduced }: { places: Place[]; pads: Pa
     if (!g) return
 
     // Arrival: a drop from the sky with a squash and a dust ring on landing.
-    if (!s.landed) {
+    // It waits for the arrival screen to clear, so nobody misses it (spec 11).
+    if (!s.landed && worldStore.get().stage === "ready") {
       s.vy -= GRAVITY * dt
       s.y += s.vy * dt
       if (s.y <= 0) {

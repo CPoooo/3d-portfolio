@@ -6,6 +6,11 @@ import { site } from "../../src/content/site"
 
 /** Spec 16: website mode is a paragraph, the résumé, then project after project. */
 
+// A visitor who chose the website; a first-time player would land in the world (spec 11).
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("cp-mode", "lame"))
+})
+
 test("the sections come in order: intro, résumé, projects, contact", async ({ page }) => {
   await page.goto("/")
   const tops = await page.evaluate(() =>

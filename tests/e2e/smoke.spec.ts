@@ -1,5 +1,10 @@
 import { expect, test } from "@playwright/test"
 
+// These check the website's own pages; spec 11 would send a first-time player from "/" to the world.
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("cp-mode", "lame"))
+})
+
 for (const path of ["/", "/projects", "/projects/rabbit-holes", "/play"]) {
   test(`${path} fits the screen with no sideways scroll`, async ({ page }) => {
     await page.goto(path)
