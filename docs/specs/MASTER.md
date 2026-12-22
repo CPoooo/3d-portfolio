@@ -73,7 +73,7 @@ tests/e2e/                 Playwright (iPhone 13 WebKit, Pixel 7 Chromium, deskt
 | 08 | [Place interactions: printer prints, note flutters, doors open](08-place-interactions.md) | done (sound for each beat waits for 09) |
 | 09 | [Sound design, muted by default](09-sound.md) | todo |
 | 10 | [Loading experience and adaptive quality](10-loading-and-quality.md) | todo |
-| 11 | Land in the world: instant arrival screen, funny honest lines, quick links (see Vision) | todo, **next**, spec not written |
+| 11 | [Land in the world: instant arrival screen, funny honest lines, quick links](11-land-in-the-world.md) | done |
 | 12 | Sand sandbox page (falling sand) | todo, spec not written |
 | 13 | Drop sand onto the home page text (toggle, off by default) | todo, spec not written |
 | 14 | Easter-egg games playable in the world (e.g. the real Tic-Tac-Toe minimax at a table) | todo, spec not written |
@@ -83,8 +83,10 @@ tests/e2e/                 Playwright (iPhone 13 WebKit, Pixel 7 Chromium, deskt
 | 18 | [Minimap](18-minimap.md) | done |
 | 19 | [Engineering review](19-engineering-review.md) | in progress (every session adds to it) |
 | 20 | Load speed: measure first load on a phone profile, set a budget, warm the world chunk from the website, compile shaders behind the arrival screen | todo, spec not written |
-| 21 | The arcade: a building on the island with cabinets for original mini games (a flappy flyer, a kart racer, an invaders shooter) | todo, spec not written |
-| 22 | The boat: a dock, free sailing around the island, a fishing mini game | todo, spec not written |
+| 21 | The arcade: original mini games (a flappy flyer, a kart racer, an invaders shooter), each lazy-loaded; first big build after spec 20 | todo, spec not written |
+| 22 | The boat: free sailing round the islands with a sea camera, and a fishing game (after Version 1) | todo, spec not written |
+| 23 | Camera and controls: tighter follow, pulled back, pinch zoom out further, joystick on one side and the other hand looks around | todo, spec not written |
+| 24 | Islands: the themed islands and fast travel between them (after Version 1) | todo, spec not written |
 
 ## Vision, from Cameron (session 5 live review, Dec 22, 2026)
 
@@ -102,7 +104,28 @@ Session 5 walked through the world with Cameron while he played `/play` on his i
 - **Mini games and an arcade.** "we need to add some goofy mini games into it, like one of them is Flappy Bird, one of them is Mario Kart. one of them is like space invaders. We need to have an arcade." Built as our own original games in those genres, with our own names, art and sound, never copies (spec 21).
 - **A boat.** "go off the island and get inside of a boat and then you get into a fishing mini game, but you can also just free search around the island inside of the boat." (spec 22)
 - **Engineering standard.** "treating this like we're not fucking around." Spec 19 holds the standard and the running list of findings.
-- **Still open (asked, no answer yet):** arcade or boat first (session 5's pick: arcade, since each game loads on its own and costs nothing until opened); one richer island or several islands (session 5's pick: one island done properly first).
+- **Islands.** "Several but one main island." The main island holds almost everything: the biggest, best project and the résumé. Other islands each have their own theme and "nothing to do with like professional work": an arcade island with the games, a GitHub island ("a huge repository of my GitHub"), a blogging island, and an island of fun things to play with on a phone. Decide the themes now; build them after Version 1. Travel between islands starts as fast travel ("it'll just literally just drop you off at the next island"), so no boat is needed for it (spec 24).
+- **Arcade first.** "Arcade." It is the first big build after load speed (spec 21).
+- **The boat later.** "Free roaming with the point" meant the boat. It comes later, with "the whole boating system with the cameras", so it feels like a classic GameCube-era adventure game at sea (spec 22).
+- **Sky.** Daytime for now. Later idea: a sunrise, or the sky matching the visitor's local time.
+- **Camera.** "a little not floaty. I want it attached on the character well. I want it back a little bit from where it's at now. You should be able to zoom out via pinching." Free look is a maybe for later (spec 23).
+- **Controls.** "I'm feeling a little good on the joystick in the right hand and then just allowing users to flip it to the left maybe if you'd like, and having the camera just be the other hand if you're just not touching the joystick, it'll use the camera." So the joystick lives on one side (right by default, flippable to the left), and a drag with the other hand turns the camera. This changes spec 17's "touch anywhere to move the joystick there" (spec 23).
+
+### Version 1 is done when (draft, shown to Cameron on Dec 22; not yet agreed)
+
+1. Opening the site on a phone drops you straight into the world, with no website flash first.
+2. A loading screen shows within a second, with funny honest lines and a progress bar that tracks real loading.
+3. Website, Résumé, GitHub and Email are tappable from the first second; past 6 seconds the website button grows.
+4. "Take me to website mode" is visible at all times, and website mode is one paragraph, the résumé, then project after project.
+5. Every project, the résumé printer, the About note and the mailbox are places you can walk to and open, with only real facts.
+6. On phones you move with the joystick or by tapping, the minimap shows where you are, and tapping it takes you anywhere.
+7. An arcade holds at least one original mini game that works on touch and loads only when opened.
+8. Sound is off by default and turns on with one tap.
+9. It runs smoothly on a real iPhone and a real Android phone, and the world is ready within a measured load budget.
+10. Search engines, link previews, reduced motion and phones with no 3D all get the full website.
+11. Lint, build and every test pass, and no "Needs Cameron" item is open.
+
+The order to get there: spec 11 (done), spec 20 load speed, spec 19 fixes, spec 23 camera and controls, spec 09 sound, spec 21 arcade, spec 07 and 06 finishing touches, Cameron's real-phone check. After Version 1: spec 24 islands with fast travel, spec 22 the boat. Since the camera answers came in this session, spec 23 sits before the arcade; Cameron can swap them.
 
 ## Arrival and website mode (Cameron, Dec 22, 2026)
 
@@ -114,18 +137,18 @@ Session 5 walked through the world with Cameron while he played `/play` on his i
 
 ## Next session starts here
 
-Session 5 (Dec 22, 2026) was a live review with Cameron on his phone. Read "Vision, from Cameron" above first. Shipped, live on main:
+Session 5 (Dec 22, 2026) was a live review with Cameron on his phone. Read "Vision, from Cameron" above first, including the Version 1 draft. Shipped, live on main:
 
-- **Spec 18, minimap.** A round map top right (real coastline, blended biome colours, every place, the explorer's arrow), and a big map behind it where you tap a pin, tap the ground, or pick from a list (`src/lib/minimap.ts`, `src/components/play/minimap.tsx`).
-- **Spec 19, engineering review, first fixes.** One waterline finder (`shoreRadius`), one `placeName`, no more shadow-type warning. The findings table lists what's left.
+- **Spec 11, land in the world.** A first-time player who opens `/` goes straight to `/play` before anything paints, and sees an instant arrival screen with funny honest lines, a real progress bar and the way out (website, résumé, GitHub, email) from the first second. Crawlers, reduced motion, no WebGL, `#section` links and a stored website choice stay on the website.
+- **Spec 18, minimap.** Corner map and a big map to travel by.
+- **Spec 19, engineering review.** First fixes in; the findings table lists what's left.
 
-Do these, in order:
+Do these, in order. Per the budget in PROMPT.md, take one item, finish it, hand off and stop.
 
 1. Read this file (Vision first), `WORLD.md` and the newest entry in `docs/polish-log.md`. `npm ci && npm test && npm run build`.
-2. **Spec 11, land in the world** exactly as the Vision section describes: instant HTML arrival screen, funny honest lines, quick links from the first second, the website button growing after about 6 s, no flash, `/` still server-rendered for crawlers and previews.
-3. **Spec 20, load speed.** Measure first load on a phone profile (Playwright with CPU and network throttling: time to arrival screen, to world chunk, to first world frame). Write the budget into the spec. Then: preload the world chunk, compile shaders behind the arrival screen (`gl.compile`), and see whether building the island (terrain, coast, scatter) is worth precomputing at build time.
-4. Spec 19 findings 4 to 7.
-5. Spec 21, the arcade, unless Cameron picks the boat first.
-6. Spec 09 sound, spec 07 finish, spec 06 finish, as before.
-7. Keep the `WORLD.md` ritual: add one form, polish one, cut one.
-8. Testing: WebKit still can't download here. Chromium: `npm i @sparticuz/chromium` in a folder outside the repo, run `node -e "require('@sparticuz/chromium').default.executablePath().then(console.log)"` there once to unpack `/tmp/chromium`, then `PW_CHROMIUM_PATH=/tmp/chromium npm run test:e2e -- --project=android --project=desktop`. After a rebuild, stop the old server on port 3100 (`fuser -k 3100/tcp`) or the tests load stale chunks. On this software GPU the explorer takes about 13 s to land at phone size, so world tests wait up to 40 s.
+2. **Spec 20, load speed.** Measure first load on a phone profile (Playwright with CPU and network throttling: time to the arrival screen, to `engine`, to `ready`). Write the budget into the spec, then make it faster: warm the world chunk from the website, look at what blocks `ready` (the environment map, shadow maps, physical materials, building the island), and precompute what can be. Keep the look exactly.
+3. Spec 19 findings 4 to 7 (finding 4, the website's old WebGL hero, is now only seen by website visitors: remove it).
+4. **Spec 23, camera and controls,** from Cameron's answers in Vision: tighter follow, pulled back a little, pinch zoom out further; joystick fixed on the right (a setting flips it left), the other hand drags to turn the camera, pinch still zooms. Write testable values (distance, height, follow stiffness, zoom range) into the spec first.
+5. Spec 09 sound, then spec 21 the arcade.
+6. Keep the `WORLD.md` ritual: add one form, polish one, cut one.
+7. Testing: WebKit still can't download here. Chromium: `npm i @sparticuz/chromium` in a folder outside the repo, run `node -e "require('@sparticuz/chromium').default.executablePath().then(console.log)"` there once to unpack `/tmp/chromium`, then `PW_CHROMIUM_PATH=/tmp/chromium npm run test:e2e -- --project=android --project=desktop`. After a rebuild, stop the old server on port 3100 (`fuser -k 3100/tcp`) or the tests load stale chunks. Tests that visit `/` for the website must store the website choice first (`localStorage cp-mode = lame`), or spec 11 sends them to the world. Pushing needs the repo attached to the session with push access.

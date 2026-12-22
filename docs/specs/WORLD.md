@@ -126,6 +126,8 @@ Landmarks are handed to projects in order: house, cactus, tree, windmill, lighth
 (ease always-visible (places-rail website-mode-button))      ; live
 (ease thumbstick :rest bottom-right :float anywhere :knob flat-slide :edge run :dead 14%)  ; live. phones only, spec 17
 (ease one-tap (walk) (open-place) (leave-to-website))         ; live
+(arrive :from "/" :before-paint t :screen (bob cloud) (lines funny honest) (bar real-steps)
+        :exits (website resume github email) :slow 6s -> (grow website))   ; live. spec 11
 (ease hint :until first-move "Drag to move, or tap a place to open it.")  ; live. desktop says click / WASD
 (ease fallback :reduced-motion :no-webgl :slow-device -> still-world)  ; live
 (map :corner top-right :north-up t :coast real :ground biome-blend    ; live. spec 18
@@ -172,7 +174,7 @@ Cut things, one line each, so nobody brings them back by accident.
 
 ## Changelog
 
-- **Dec 22, 2026 · session 5.** Added: `map` (corner and big), `shore :radius-at`; ideas `(place arcade)` and `(dock :boat)` from Cameron's live review. Polished: `surf` now finds the shore with the shared `shoreRadius` instead of its own copy. Cut: the telescope idea (see Graveyard).
+- **Dec 22, 2026 · session 5.** Added: `arrive` (spec 11), `map` (corner and big), `shore :radius-at`; the explorer's drop now waits for the arrival screen to clear; ideas `(place arcade)` and `(dock :boat)` from Cameron's live review. Polished: `surf` now finds the shore with the shared `shoreRadius` instead of its own copy. Cut: the telescope idea (see Graveyard).
 
 - **Dec 22, 2026 · session 4.** Added: `notice`, `beat`, `hump`, and a notice + beat for every place (spec 08); `(ease thumbstick)` and the explorer's `:run` (spec 17). Ideas: `(trail :next-unvisited)`, `(beat :sound)`. Polished: the printer (prints like toast, holds the sheet while you're there), the explorer's wave (starts with the beat), the camera lean-in (during the beat too). Cut: the printer's looping paper, the always-spinning cactus flower (see Graveyard).
 - **Dec 22, 2026 · session 3.** Added: `wind`, `shade :blob`, `finish`, `grade`, `surf`, the explorer's speed, start, stop, idle and arrival forms, camera `frame-place` and `zoom`. Polished: palette, light (rim, sun front-right), sky, mesas, camera. Cut: the map camera, small clouds, flat mesas (see Graveyard).
