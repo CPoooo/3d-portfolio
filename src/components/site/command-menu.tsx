@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
-import { ArrowUpRight, Copy, CornerDownLeft, FileText, Hash, Layers } from "lucide-react"
+import { ArrowUpRight, Copy, CornerDownLeft, FileText, Hash, Layers, Rocket } from "lucide-react"
 
 import {
   Command,
@@ -18,7 +18,6 @@ import { projects } from "@/content/projects"
 import { site } from "@/content/site"
 import { useCopy } from "@/hooks/use-copy"
 import { sections, socialLinks } from "@/lib/links"
-import { BallIcon } from "@/components/play/ball-icon"
 import { storeMode } from "@/lib/mode"
 import { SocialIcon } from "./social-icon"
 
@@ -76,7 +75,7 @@ export function CommandMenu() {
 
           <CommandGroup heading="Play">
             <CommandItem
-              value="play night game ballpark baseball"
+              value="play world 3d explore game"
               onSelect={() =>
                 run(() => {
                   storeMode("play")
@@ -84,9 +83,9 @@ export function CommandMenu() {
                 })
               }
             >
-              <BallIcon />
-              Night game
-              <span className="truncate text-muted-foreground">The portfolio as a lineup</span>
+              <Rocket />
+              Explore the world
+              <span className="truncate text-muted-foreground">The work as places in 3D</span>
             </CommandItem>
           </CommandGroup>
 

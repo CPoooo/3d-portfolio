@@ -36,7 +36,7 @@ npm test         # unit tests (Vitest)
 npm run test:e2e # end-to-end tests (Playwright: iPhone, Android, desktop)
 ```
 
-`/play` is the Night Game version of the site. Plans and specs live in [`docs/specs/MASTER.md`](docs/specs/MASTER.md).
+`/play` is the 3D world version of the site: walk an explorer to the places that hold each project, the résumé and contact details. Plans and specs live in [`docs/specs/MASTER.md`](docs/specs/MASTER.md).
 
 ## Editing
 

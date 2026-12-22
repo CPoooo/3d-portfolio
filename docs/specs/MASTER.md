@@ -1,102 +1,100 @@
-# Master spec: Night Game
+# Master spec: The World
 
-The portfolio becomes a ballpark at night. You stand in the batter's box. Every part of Cameron's work comes at you as a pitch, and one tap hits it out to where that part of the site opens. Underneath sits the regular site, called **Lame mode**, one tap away and always complete.
+The portfolio is a small, bright 3D world in a clean, friendly sports-game look: soft rounded shapes, a cheerful palette, soft sunlight and shadows. The visitor has a character and walks it to simple places. Each GitHub project lives at a place (a house, a tree, a cactus, a windmill, a lighthouse). A résumé printer prints the real résumé. An "about me" note is nailed to a wooden pole. A mailbox holds the contact details. **Website mode** (called Lame mode in code) is the regular site, one tap away and always complete.
 
-This file is the source of truth for every polish session. Read it first. Update "Next session starts here" last.
+This file is the source of truth for every session. Read it first. Update "Next session starts here" last.
 
 ## Concept
 
-### Why this one
+Decided by Cameron on Dec 22, 2026, replacing session 1's baseball concept ("Night Game"), which he rejected:
 
-Cameron pitches, so the visitor is the batter and Cameron is on the mound. The site itself makes no claims about his baseball history (that copy was cut on purpose); the theme carries it.
+> "I do NOT like the baseball game sub game. Do not add any customizations about me at all in there please. The game to get to see my work should just go to simple location likes a houses or a tree or cactus in the different 3d world environment their character is in (make it look polished like Wii sports style) and then interact with the world to see what I've built on GitHub, one is a resume printer, the other an "about me" note that's hammered on a pole"
 
-- **The pitches are real physics.** Each ball is simulated with gravity, air drag and the Magnus force from its spin, the same model pitching analysts use. A curveball really curves because of its topspin. That is the "this person thinks in systems" moment, shown rather than claimed.
-- **The lineup card is the menu.** A batting order lists every destination in plain buttons, so nothing is hidden and nothing needs skill. Tap a name and that pitch is thrown and hit for you.
-- **One input.** Tap anywhere to swing. Contact is generous, and a miss still lands the ball in the catcher's mitt with the section open. You cannot fail.
-- **The scoreboard tells the truth.** It shows only numbers that already exist in `src/content` (48 tests, 120 Hz, 14 E2E suites, 20 upgrades, 0 audio files).
-- **Lame mode is the box score.** The current site, tidy and fast, for recruiters in a hurry, reduced motion and low-end phones.
+Then: "There should be a dedicated whole agent and effort to building the 3-D world and keep making it until it's really like AAA game ... I wanted to be absolutely fucking nuts." Sessions now run back to back with the world as the main effort.
 
-### Shortlist (Dec 22, 2026)
+What that means here:
 
-Searched the web for each before picking. Dropped what has clearly been done.
-
-| # | Concept | Verdict |
-| --- | --- | --- |
-| 1 | Mario-style overworld map with a walking character | Done many times (game-map and "playable world" portfolios on the three.js forum and Awwwards). Its best idea, a visible path of destinations, lives on as the lineup card. |
-| 2 | Drivable car through a 3D world | Bruno Simon's, famous. Dropped. |
-| 3 | Terminal or fake OS desktop | Done to death (macOS clones, terminal sites). Dropped. |
-| 4 | Tiny rotating planet | Common on the three.js forum. Dropped. |
-| 5 | Retro TV channels or a printed receipt résumé | Both exist as known portfolio tropes. Dropped. |
-| 6 | Whole site made of falling sand that settles into words | Rare, but sand alone gets old in a minute. Kept as a feature (spec 10 and 11), not the concept. |
-| 7 | Scroll down through the stack, UI to API to database to silicon | Close to the "elevator" scroll trope, and it would need facts about hardware work that the repo doesn't hold. Dropped. |
-| 8 | The site compiles itself: the résumé as source code, lexed and parsed into the page | Original-ish, but reads as a terminal site to most visitors. Parked as a possible Easter egg. |
-| 9 | Unbeatable minimax opponent guarding the résumé | Honest (it is his real Tic-Tac-Toe Minimax project) and fun, but too thin to carry a site. Kept as an Easter egg (spec 13). |
-| 10 | Speedrun the portfolio against a timer with splits | Fits "hand me a hard problem and a timer", but it makes reading a race. Parked as an Easter egg idea. |
-| 11 | Physics pinball table where sections are bumpers | Pinball portfolios exist, and pinball is hard on a phone. Dropped. |
-| 12 | **Night Game: you bat, Cameron pitches, the lineup card is the menu** | No batting or ballpark portfolio found in searches. Personal, physical, one tap. **Picked.** |
+- **No personal theming.** No baseball, no pitching, no hobbies, nothing about Cameron the person in the world. The world is a neutral, charming place. The only words in it are project facts, the résumé and the one-line about.
+- **The look.** "Polished like Wii Sports" is the brief for feel, not for copying: original art only, no Nintendo characters, Miis, logos, music or UI. Think bright saturated sky, rounded toy-like shapes, glossy plastic materials, soft shadows, gentle bounce in every animation.
+- **AAA on the web.** Art direction, lighting, animation, character feel, camera, sound (muted by default), loading and buttery phone performance, built up stage by stage.
 
 ## Principles
 
-1. **Every word is true.** All facts come from `src/content`, the README or the résumé PDF. No new jobs, titles, dates, metrics, testimonials or outcomes. Simulated numbers (pitch speed, spin) are labelled as simulation and never presented as Cameron's own velocity. Anything that needs a fact we don't have goes under "Needs Cameron" in `docs/polish-log.md`.
-2. **Stupid easy.** One tap to swing. The lineup card is always visible. Every destination is a real button or link with a 44px tap target. Nothing a visitor needs is hidden in the game.
-3. **Gorgeous on every screen.** No ugly view, ever. iPhone Safari is the main target, then Android Chrome (Samsung included), then desktop. Respect safe areas, use `100dvh`/`svh`, no hover-only UI, smooth 60fps.
-4. **Lame mode always works.** A clear toggle switches between Play and Lame, remembered in `localStorage`. Lame is the default for `prefers-reduced-motion`, no WebGL, Save-Data and very low-end devices. Lame mode is a fully polished site, not a fallback.
-5. **Fast.** 3D code is lazy-loaded and costs nothing in Lame mode. Cap device pixel ratio on phones. Pause rendering when hidden.
-6. **Accessible.** Keyboard: arrows or WASD to move through the lineup, Enter or Space to swing, Esc to close a card. Screen readers get the lineup card and the section cards as real DOM, never canvas-only text.
-7. **Specs and tests first.** Each feature gets a sub-spec with checkable acceptance criteria, then tests, then code. Lint, build and tests pass before every push.
-8. **Original art only.** The pitcher and batter are original, faceless low-poly figures. No real teams, players, logos, uniforms or stadiums.
+1. **Every word is true.** All facts come from `src/content`, the README or the résumé PDF. No new jobs, titles, dates, metrics, testimonials or outcomes. Anything that needs a fact we don't have goes under "Needs Cameron" in `docs/polish-log.md`.
+2. **Stupid easy.** Tap the ground to walk, tap a place to go there and open it. A list of every place is always on screen, and each entry walks you there for you. Every destination is a real button or link with a 44px tap target. Nothing a visitor needs is hidden behind skill.
+3. **Gorgeous on every screen.** iPhone Safari first, then Android Chrome and Samsung Internet, tablets, desktop. Safe areas, `100dvh`, no hover-only UI, 60fps.
+4. **Lame mode always works.** A clear, always-visible "Take me to website mode" button switches from Play to website mode (code still calls it Lame), remembered in `localStorage` (`cp-mode`). Lame is the default for reduced motion, no WebGL, Save-Data and very low-end devices. Lame mode is the fully polished regular site.
+5. **Fast.** The 3D code is lazy-loaded and costs nothing in Lame mode. Device pixel ratio is capped and drops under load. Rendering pauses when the tab is hidden. Repeated scenery is instanced.
+6. **Accessible.** Arrow keys or WASD walk, Enter or E opens the place you're standing at, Esc closes a card. Place names and cards are real DOM, never canvas-only text.
+7. **Specs and tests first.** Sub-spec with checkable criteria, then tests, then code. Lint, build and tests pass before every push.
+8. **Original art only.** Everything is built from code and primitives or our own models. No third-party characters, logos, brands, music or models we didn't make.
 
 ## Architecture
 
 ```
-src/content/*            facts (unchanged source of truth)
-src/lib/lineup.ts        content -> batting order (pure, unit tested)
-src/lib/pitch-physics.ts ball flight: gravity + drag + Magnus (pure, unit tested)
-src/lib/mode.ts          Play/Lame preference and default rules (pure, unit tested)
-src/app/play/            the ballpark route
-src/components/play/     lineup card, at-bat card, mode toggle (DOM)
-src/components/ballpark/ R3F scene: field, lights, figures, ball (lazy, client only)
-tests/unit/              Vitest
-tests/e2e/               Playwright (iPhone 13 WebKit, Pixel 7 Chromium, desktop Chromium)
+src/content/*              facts (unchanged source of truth)
+src/lib/world.ts           content -> places with landmark, position, card content (pure, unit tested)
+src/lib/walk.ts            movement, collisions, proximity, input (pure, unit tested)
+src/lib/mode.ts            Play/Lame preference and default rules (pure, unit tested)
+src/app/play/              the world route
+src/components/play/       DOM: places rail, place card, proximity prompt, mode toggle
+src/components/world/      R3F scene: island, sky, water, landmarks, character, camera (lazy, client only)
+src/components/world/store.ts  tiny store shared by DOM and scene (no three.js imports)
+tests/unit/                Vitest
+tests/e2e/                 Playwright (iPhone 13 WebKit, Pixel 7 Chromium, desktop Chromium)
 ```
 
 - `/` stays the regular site (Lame mode) so search engines and link previews always get full content.
-- `/play` is the ballpark. It renders the lineup card and section cards as plain DOM first, then mounts the 3D field on top when WebGL and the mode rules allow it.
-- A small pre-paint script on `/` sends returning Play-mode visitors to `/play` (spec 08). First-visit default is decided in spec 08 after Cameron has seen the field.
-- The 3D scene never owns content. It reads the batting order from `lineup.ts` and tells the DOM which at-bat is open.
+- `/play` renders the places rail and place cards as DOM first, then mounts the 3D world behind them when WebGL and the mode rules allow it. If the scene fails, an error boundary removes it and the DOM still works.
+- The scene never owns content. It reads places from `world.ts`, and it tells the DOM which place the character is standing at and which card to open.
 
 ## Test plan (every feature)
 
-- **Unit (Vitest):** pure logic in `src/lib` and content mapping. `npm test`.
-- **E2E (Playwright):** `npm run test:e2e`. Projects: `iphone` (iPhone 13, WebKit), `android` (Pixel 7, Chromium), `desktop` (1440x900, Chromium). Every user flow runs in Play and Lame mode.
-- **Screenshots:** before pushing, capture each touched view at all three viewports in both modes and review them by eye. Store nothing generated in the repo.
-- **Gate:** `npm run lint && npm run build && npm test` must pass before a push. E2E must pass wherever browsers can be installed (see the log for environment notes).
+- **Unit (Vitest):** pure logic in `src/lib`. `npm test`.
+- **E2E (Playwright):** `npm run test:e2e`, projects `iphone`, `android`, `desktop`. Every flow in Play and Lame mode.
+- **Screenshots:** before pushing, capture each touched view at the three viewports and review by eye. Nothing generated is committed.
+- **Gate:** `npm run lint && npm run build && npm test` pass before a push, plus e2e wherever browsers can run (see the log for environment notes).
 
 ## Sub-specs
 
 | # | Spec | Status |
 | --- | --- | --- |
 | 00 | [Test harness](00-test-harness.md) | done |
-| 01 | [Batting order from content](01-lineup.md) | done |
-| 02 | [Pitch physics](02-pitch-physics.md) | done |
+| 01 | [Places from content](01-places.md) | done |
+| 02 | [Walking, collisions and proximity](02-walk.md) | done |
 | 03 | [Play/Lame mode and the /play shell](03-mode-and-play-shell.md) | done |
 | 04 | [Lame mode mobile polish](04-lame-mobile-polish.md) | done |
-| 05 | [Ballpark scene: field, lights, camera, figures](05-ballpark-scene.md) | todo |
-| 06 | [The at-bat: pitch, tap to swing, hit to section](06-at-bat.md) | todo |
-| 07 | Ball unspools into the section card (transition) | todo, spec not written |
-| 08 | Play by default and the pre-paint redirect | todo, spec not written |
-| 09 | Scoreboard with real numbers, plus an iOS/Android performance pass | todo, spec not written |
-| 10 | Infield dirt sandbox page (falling sand) | todo, spec not written |
-| 11 | Kick dirt onto the home page text (toggle, off by default) | todo, spec not written |
-| 12 | Easter egg: Home Run Derby, playable | todo, spec not written |
-| 13 | Easter egg: the unbeatable minimax on the scoreboard | todo, spec not written |
-| 14 | Easter egg discovery: command menu entries and a secret sequence | todo, spec not written |
+| 05 | [World stage 1: island, landmarks, character, tap to walk](05-world-stage-1.md) | done |
+| 06 | [Art pass: lighting, materials, water, foliage, clouds](06-art-pass.md) | todo |
+| 07 | [Character feel and camera](07-character-and-camera.md) | todo |
+| 08 | [Place interactions: printer prints, note flutters, doors open](08-place-interactions.md) | todo |
+| 09 | [Sound design, muted by default](09-sound.md) | todo |
+| 10 | [Loading experience and adaptive quality](10-loading-and-quality.md) | todo |
+| 11 | Play by default and the pre-paint redirect | todo, spec not written |
+| 12 | Sand sandbox page (falling sand) | todo, spec not written |
+| 13 | Drop sand onto the home page text (toggle, off by default) | todo, spec not written |
+| 14 | Easter-egg games playable in the world (e.g. the real Tic-Tac-Toe minimax at a table) | todo, spec not written |
+| 15 | Easter-egg discovery: command menu entries and a secret sequence | todo, spec not written |
+| 16 | Website mode: a paragraph, the résumé, then project after project | todo, spec not written |
+
+## Arrival and website mode (Cameron, Dec 22, 2026)
+
+> "Drop them off in the middle of nowhere in this 3-D world that's got different environments and looks like a game almost ... it should still be super simple so that an employer can easily hire me ... there should be a blatantly obvious, hey, please take me back to website mode and it'll be stupid simple, just like a paragraph. Here I am. here's my resume, and then what I built, what I built, what I built."
+
+- **Arrival:** visitors land straight in the world (spec 11 moves `/` there), dropped from the sky into the middle of the island like arriving on another planet. The red mesa biome is the "Mars" corner. Short text guides them; sound is off until they turn it on (spec 09).
+- **Website mode** (the old "Lame mode"): an always-visible "Take me to website mode" button. Website mode becomes one short paragraph, the résumé, then project after project (spec 16). It is also the fallback for reduced motion, no WebGL, slow devices and crawlers, and stays server-rendered.
+- **The growing language:** [`WORLD.md`](WORLD.md) names every building block (biomes, places, motions, materials, camera moves). Every session adds or sharpens one form, polishes one, and cuts one into its Graveyard, then keeps this file in step.
 
 ## Next session starts here
 
-1. Read this file, `docs/polish-log.md` (newest entry) and `PROMPT.md` if you have it. Run `npm ci`, `npm test` and `npm run build` for a baseline.
-2. Work on **spec 05, the ballpark scene**. Its acceptance criteria and test plan are written. Write its e2e tests first (canvas present in Play, absent with reduced motion, lineup still opens a card), then build `src/components/ballpark/` with React Three Fiber, mounted from `src/components/play/play-page.tsx` behind `resolveMode()`.
-3. The SVG field in `play-page.tsx` is the fallback and the loading state. Match its composition (camera behind home plate, foul lines, mound, wall) so the swap from SVG to 3D is seamless.
-4. Keep `/play` working at every commit: the DOM lineup card must still open every section if the scene fails to load. Nothing half-built goes live: keep the scene behind a flag until it meets every criterion in spec 05.
-5. If Playwright's browser download is blocked, use `PW_CHROMIUM_PATH` (see the polish log). The `iphone` WebKit project needs a machine with `npx playwright install`.
-6. Before finishing, mark 05's status here, refine spec 06, and rewrite this section for the next session.
+Session 2 (Dec 22, 2026) shipped stage 1 of the world on `/play`: an island with a meadow, a red mesa and a coast, eight landmarks (about pole, résumé printer, mailbox, and one per project), an original astronaut-style explorer that drops in from the sky, tap/click/WASD walking with steering around props, place cards, a places rail and an always-visible website-mode button. `/` is unchanged.
+
+Do these, in order:
+
+1. Read this file, `WORLD.md` and the newest entry in `docs/polish-log.md`. `npm ci && npm test && npm run build`.
+2. **Spec 06, the art pass**, is next and is the biggest visible win. Write `src/components/world/palette.ts` first (pull the colours out of `terrain.ts` and the landmark materials), then: shoreline foam that hugs the actual coastline shape, wind-swayed grass tufts (vertex shader), a sun disc and fewer, bigger clouds, wet-sand band, blob AO under every prop. Compare screenshots at 390px and 1440px against `docs/polish-log.md`'s session 2 notes.
+3. Then **spec 07** (character feel: accel/decel, squash on stop, dust puffs, idle look-around, camera framing the place you're walking to). Put the curves in `src/lib/walk.ts` with unit tests.
+4. Write **spec 16, website mode**: `/` becomes "a paragraph, the résumé, then project after project", server-rendered. Then **spec 11**: send first-time visitors to the world, keep website mode one tap away, and keep crawlers on the HTML.
+5. Keep the `WORLD.md` ritual: add one form, polish one, cut one.
+6. Known gaps: labels can overlap the top bar on phones when a place is far up the screen (hide labels within ~70px of the header); the plaza looks a little empty; nothing in the world plays sound yet.
+7. Testing notes: Playwright's WebKit and Chromium downloads are blocked in this cloud sandbox (`PLAYWRIGHT_DOWNLOAD_HOST` points nowhere). Chromium comes from the `@sparticuz/chromium` npm package installed outside the repo: `npm i @sparticuz/chromium` in a folder outside the repo (it unpacks to `/tmp/chromium`), then `PW_CHROMIUM_PATH=/tmp/chromium npm run test:e2e -- --project=android --project=desktop`. Its software GPU renders the world at about 1 fps at 1440px, so the two walking tests skip on `desktop` there and run on `android`. Run all three projects, including `iphone` (WebKit), on a normal machine.

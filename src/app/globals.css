@@ -223,22 +223,35 @@ html.lenis body {
   }
 }
 
-/* Night Game (/play) */
-.lineup-paper {
+/* The world (/play) */
+.world-sky {
   background:
-    repeating-linear-gradient(180deg, transparent 0 55px, oklch(0.55 0.1 240 / 0.07) 55px 56px),
-    linear-gradient(180deg, oklch(0.97 0.02 90), oklch(0.93 0.025 85));
+    radial-gradient(60% 40% at 70% 12%, oklch(0.99 0.03 95 / 0.9), transparent 70%),
+    linear-gradient(180deg, oklch(0.68 0.14 245) 0%, oklch(0.8 0.09 230) 48%, oklch(0.93 0.04 210) 72%, oklch(0.72 0.12 225) 100%);
 }
-.night-stars {
-  background-image:
-    radial-gradient(1px 1px at 12% 18%, oklch(0.98 0.01 90 / 0.9), transparent),
-    radial-gradient(1px 1px at 27% 42%, oklch(0.98 0.01 90 / 0.6), transparent),
-    radial-gradient(1.5px 1.5px at 44% 12%, oklch(0.98 0.01 90 / 0.8), transparent),
-    radial-gradient(1px 1px at 58% 33%, oklch(0.98 0.01 90 / 0.5), transparent),
-    radial-gradient(1px 1px at 71% 9%, oklch(0.98 0.01 90 / 0.7), transparent),
-    radial-gradient(1.5px 1.5px at 86% 27%, oklch(0.98 0.01 90 / 0.8), transparent),
-    radial-gradient(1px 1px at 93% 51%, oklch(0.98 0.01 90 / 0.5), transparent),
-    radial-gradient(1px 1px at 6% 58%, oklch(0.98 0.01 90 / 0.5), transparent),
-    radial-gradient(1px 1px at 36% 66%, oklch(0.98 0.01 90 / 0.4), transparent),
-    radial-gradient(1px 1px at 64% 61%, oklch(0.98 0.01 90 / 0.4), transparent);
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.world-label {
+  user-select: none;
+  white-space: nowrap;
+  will-change: transform;
+}
+/* Light, toy-bright surfaces for everything that sits on the world. */
+.world-light {
+  color-scheme: light;
+  --background: oklch(0.985 0.006 240);
+  --foreground: oklch(0.24 0.035 255);
+  --card: oklch(0.995 0.004 240);
+  --card-foreground: oklch(0.24 0.035 255);
+  --primary: oklch(0.58 0.17 252);
+  --primary-foreground: oklch(0.99 0 0);
+  --muted: oklch(0.95 0.012 240);
+  --muted-foreground: oklch(0.45 0.035 255);
+  --faint: oklch(0.52 0.03 255);
+  --border: oklch(0.24 0.035 255 / 10%);
+  --ring: oklch(0.58 0.17 252 / 60%);
 }

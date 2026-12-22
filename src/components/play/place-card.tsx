@@ -4,38 +4,38 @@ import Link from "next/link"
 import { ArrowRight, ArrowUpRight, Download, XIcon } from "lucide-react"
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog"
 
-import { pitchLabel, type AtBat } from "@/lib/lineup"
+import { placeKindLabel, type Place } from "@/lib/world"
 import { cn } from "@/lib/utils"
 
 /**
- * One at-bat's content. A bottom sheet on phones, a centered card on larger screens.
- * Everything shown comes from the at-bat, which comes from src/content.
+ * One place's content. A bottom sheet on phones, a centered card on larger screens.
+ * Everything shown comes from the place, which comes from src/content.
  */
-export function AtBatCard({ atBat, onClose }: { atBat: AtBat | null; onClose: () => void }) {
+export function PlaceCard({ place, onClose }: { place: Place | null; onClose: () => void }) {
   return (
-    <DialogPrimitive.Root open={!!atBat} onOpenChange={(open) => !open && onClose()}>
+    <DialogPrimitive.Root open={!!place} onOpenChange={(open) => !open && onClose()}>
       <DialogPrimitive.Portal>
-        <DialogPrimitive.Backdrop className="fixed inset-0 z-[80] bg-[oklch(0.12_0.02_250/0.6)] backdrop-blur-sm duration-200 data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0" />
+        <DialogPrimitive.Backdrop className="fixed inset-0 z-[80] bg-[oklch(0.3_0.06_250/0.35)] backdrop-blur-[3px] duration-200 data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0" />
         <DialogPrimitive.Popup
-          data-testid="at-bat-card"
+          data-testid="place-card"
           className={cn(
-            "fixed z-[90] flex flex-col overflow-hidden bg-card text-card-foreground ring-1 ring-foreground/10 outline-none",
+            "world-light fixed z-[90] flex flex-col overflow-hidden bg-card text-card-foreground shadow-[0_30px_80px_-20px_rgb(20_40_80/0.5)] ring-1 ring-foreground/10 outline-none",
             // Phone: bottom sheet that respects the home indicator.
             "inset-x-0 bottom-0 max-h-[88dvh] rounded-t-[1.75rem] pb-[env(safe-area-inset-bottom)]",
             "duration-300 data-open:animate-in data-open:slide-in-from-bottom-10 data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0 data-closed:slide-out-to-bottom-10",
             // Larger screens: a centered card.
             "sm:inset-x-auto sm:bottom-auto sm:top-1/2 sm:left-1/2 sm:w-[min(36rem,calc(100%-3rem))] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-[1.75rem] sm:pb-0 sm:data-open:slide-in-from-bottom-4"
           )}
-          style={atBat ? ({ "--p": atBat.accent } as React.CSSProperties) : undefined}
+          style={place ? ({ "--p": place.accent } as React.CSSProperties) : undefined}
         >
-          {atBat && <CardBody atBat={atBat} />}
+          {place && <CardBody place={place} />}
         </DialogPrimitive.Popup>
       </DialogPrimitive.Portal>
     </DialogPrimitive.Root>
   )
 }
 
-function CardBody({ atBat }: { atBat: AtBat }) {
+function CardBody({ place }: { place: Place }) {
   return (
     <>
       <div className="pointer-events-none absolute -top-32 -right-24 size-80 rounded-full bg-[radial-gradient(closest-side,color-mix(in_oklch,var(--p)_22%,transparent),transparent)]" />
@@ -44,16 +44,15 @@ function CardBody({ atBat }: { atBat: AtBat }) {
       <header className="relative flex items-start justify-between gap-4 px-6 pt-5 sm:px-8 sm:pt-7">
         <div className="min-w-0">
           <p className="flex items-center gap-2 font-mono text-[11px] tracking-[0.16em] text-muted-foreground uppercase">
-            <span className="text-[var(--p)]">#{atBat.order}</span>
-            <span aria-hidden>·</span>
-            {pitchLabel(atBat.pitch)}
+            <span className="size-2 rounded-full bg-[var(--p)]" aria-hidden />
+            {placeKindLabel(place)}
           </p>
           <DialogPrimitive.Title className="mt-3 text-[1.75rem] leading-tight font-semibold tracking-[-0.03em] text-balance sm:text-4xl">
-            {atBat.title}
+            {place.title}
           </DialogPrimitive.Title>
-          {atBat.eyebrow && (
+          {place.eyebrow && (
             <DialogPrimitive.Description className="mt-1.5 text-base leading-snug text-pretty text-muted-foreground">
-              {atBat.eyebrow}
+              {place.eyebrow}
             </DialogPrimitive.Description>
           )}
         </div>
@@ -66,11 +65,11 @@ function CardBody({ atBat }: { atBat: AtBat }) {
       </header>
 
       <div className="relative min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 pt-5 pb-6 sm:px-8 sm:pb-8" data-lenis-prevent>
-        {atBat.summary && <p className="text-[15px] leading-relaxed text-pretty text-foreground/90">{atBat.summary}</p>}
+        {place.summary && <p className="text-[15px] leading-relaxed text-pretty text-foreground/90">{place.summary}</p>}
 
-        {atBat.facts.length > 0 && (
+        {place.facts.length > 0 && (
           <dl className="mt-6 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-border bg-border">
-            {atBat.facts.map((f) => (
+            {place.facts.map((f) => (
               <div key={`${f.label}-${f.value}`} className={cn("bg-card p-3.5", f.value.length > 28 && "col-span-2")}>
                 <dt className="font-mono text-[10px] tracking-[0.16em] text-faint uppercase">{f.label}</dt>
                 <dd className="mt-1 text-sm leading-snug">{f.value}</dd>
@@ -79,9 +78,27 @@ function CardBody({ atBat }: { atBat: AtBat }) {
           </dl>
         )}
 
-        {atBat.bullets.length > 0 && (
+        {place.sections.map((sec) => (
+          <section key={sec.title + sec.eyebrow} className="mt-6 first:mt-0">
+            <h3 className="text-lg font-semibold tracking-[-0.02em]">{sec.title}</h3>
+            <p className="mt-0.5 font-mono text-[11px] tracking-[0.08em] text-muted-foreground">{sec.eyebrow}</p>
+            {sec.summary && <p className="mt-3 text-[15px] leading-relaxed text-pretty text-foreground/90">{sec.summary}</p>}
+            {sec.bullets.length > 0 && (
+              <ul className="mt-4 space-y-2.5 text-sm leading-relaxed">
+                {sec.bullets.map((b) => (
+                  <li key={b} className="flex gap-3">
+                    <span className="mt-2.5 h-px w-3 shrink-0 bg-[var(--p)]" aria-hidden />
+                    <span className="text-foreground/85">{b}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        ))}
+
+        {place.bullets.length > 0 && (
           <ul className="mt-6 space-y-3 text-sm leading-relaxed">
-            {atBat.bullets.map((b) => (
+            {place.bullets.map((b) => (
               <li key={b} className="flex gap-3">
                 <span className="mt-2.5 h-px w-3 shrink-0 bg-[var(--p)]" aria-hidden />
                 <span className="text-foreground/85">{b}</span>
@@ -90,9 +107,9 @@ function CardBody({ atBat }: { atBat: AtBat }) {
           </ul>
         )}
 
-        {atBat.links.length > 0 && (
+        {place.links.length > 0 && (
           <div className="mt-7 flex flex-wrap gap-2">
-            {atBat.links.map((l, i) => {
+            {place.links.map((l, i) => {
               const cls = cn(
                 "inline-flex min-h-11 items-center gap-2 rounded-xl px-4 text-sm font-medium transition-colors",
                 i === 0
@@ -124,10 +141,10 @@ function CardBody({ atBat }: { atBat: AtBat }) {
         )}
 
         <Link
-          href={atBat.lameHref}
+          href={place.lameHref}
           className="mt-8 inline-flex min-h-11 items-center gap-2 font-mono text-xs text-muted-foreground transition-colors hover:text-foreground"
         >
-          Same thing on the regular site
+          Same thing on the website
           <ArrowRight className="size-3.5" />
         </Link>
       </div>
