@@ -1,0 +1,10 @@
+{
+  "repo": "CPoooo/typesafe-todo-api",
+  "commit": "9dc6d80f3a67af6d8fa5d8c47dcd6b8150ca1df1",
+  "copied": {
+    "CreateTodoPayload": "src/handlers/todoHandlers.ts, lines 7 to 9",
+    "UpdateTodoPayload": "src/handlers/todoHandlers.ts, lines 11 to 16",
+    "LoginPayload": "src/handlers/authHandlers.ts, lines 9 to 12",
+    "RegisterPayload": "src/handlers/authHandlers.ts, lines 14 to 18"
+  }
+}

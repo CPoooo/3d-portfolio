@@ -1,0 +1,437 @@
+{
+ "create: a title": {
+  "status": 201,
+  "type": "application/json",
+  "body": {
+   "todo": {
+    "id": 3,
+    "userId": 1,
+    "title": "Buy milk",
+    "description": null,
+    "completed": false,
+    "createdAt": "2026-12-22T12:00:00.000Z",
+    "updatedAt": "2026-12-22T12:00:00.000Z"
+   }
+  }
+ },
+ "create: missing title": {
+  "status": 400,
+  "type": "application/json",
+  "body": {
+   "error": "Invalid request body"
+  }
+ },
+ "create: empty title": {
+  "status": 400,
+  "type": "application/json",
+  "body": {
+   "error": "Invalid request body"
+  }
+ },
+ "create: title is only spaces": {
+  "status": 400,
+  "type": "application/json",
+  "body": {
+   "error": "Invalid request body"
+  }
+ },
+ "update: title": {
+  "status": 200,
+  "type": "application/json",
+  "body": {
+   "todo": {
+    "id": 1,
+    "userId": 1,
+    "title": "Updated title",
+    "description": null,
+    "completed": false,
+    "createdAt": "2026-12-01T09:00:00.000Z",
+    "updatedAt": "2026-12-22T12:00:00.000Z"
+   }
+  }
+ },
+ "update: completed": {
+  "status": 200,
+  "type": "application/json",
+  "body": {
+   "todo": {
+    "id": 1,
+    "userId": 1,
+    "title": "Buy milk",
+    "description": null,
+    "completed": true,
+    "createdAt": "2026-12-01T09:00:00.000Z",
+    "updatedAt": "2026-12-22T12:00:00.000Z"
+   }
+  }
+ },
+ "update: both": {
+  "status": 200,
+  "type": "application/json",
+  "body": {
+   "todo": {
+    "id": 1,
+    "userId": 1,
+    "title": "New title",
+    "description": null,
+    "completed": true,
+    "createdAt": "2026-12-01T09:00:00.000Z",
+    "updatedAt": "2026-12-22T12:00:00.000Z"
+   }
+  }
+ },
+ "update: id is a word": {
+  "status": 400,
+  "type": "application/json",
+  "body": {
+   "error": "Invalid todo id"
+  }
+ },
+ "update: nothing in it": {
+  "status": 400,
+  "type": "application/json",
+  "body": {
+   "error": "[\n  {\n    \"code\": \"custom\",\n    \"path\": [],\n    \"message\": \"At least one field (title or completed) must be provided\"\n  }\n]"
+  }
+ },
+ "update: empty title": {
+  "status": 400,
+  "type": "application/json",
+  "body": {
+   "error": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"title\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  }\n]"
+  }
+ },
+ "update: no such todo": {
+  "status": 404,
+  "type": "application/json",
+  "body": {
+   "error": "Todo not found"
+  }
+ },
+ "read: one": {
+  "status": 200,
+  "type": "application/json",
+  "body": {
+   "todo": {
+    "id": 1,
+    "userId": 1,
+    "title": "Buy milk",
+    "description": null,
+    "completed": false,
+    "createdAt": "2026-12-01T09:00:00.000Z",
+    "updatedAt": "2026-12-01T09:00:00.000Z"
+   }
+  }
+ },
+ "read: id is a word": {
+  "status": 400,
+  "type": "application/json",
+  "body": {
+   "error": "Invalid todo id"
+  }
+ },
+ "read: no such todo": {
+  "status": 404,
+  "type": "application/json",
+  "body": {
+   "error": "Todo not found"
+  }
+ },
+ "read: all of yours": {
+  "status": 200,
+  "type": "application/json",
+  "body": {
+   "todos": [
+    {
+     "id": 1,
+     "userId": 1,
+     "title": "Buy milk",
+     "description": null,
+     "completed": false,
+     "createdAt": "2026-12-01T09:00:00.000Z",
+     "updatedAt": "2026-12-01T09:00:00.000Z"
+    }
+   ]
+  }
+ },
+ "delete: yours": {
+  "status": 200,
+  "type": "application/json",
+  "body": {
+   "message": "Todo deleted successfully"
+  }
+ },
+ "delete: id is a word": {
+  "status": 400,
+  "type": "application/json",
+  "body": {
+   "error": "Invalid todo id"
+  }
+ },
+ "delete: no such todo": {
+  "status": 404,
+  "type": "application/json",
+  "body": {
+   "error": "Todo not found"
+  }
+ },
+ "register: good": {
+  "status": 201,
+  "type": "application/json",
+  "body": {
+   "token": "pretend-token"
+  }
+ },
+ "register: missing email": {
+  "status": 400,
+  "type": "application/json",
+  "body": {
+   "error": "Invalid request body"
+  }
+ },
+ "register: bad email": {
+  "status": 400,
+  "type": "application/json",
+  "body": {
+   "error": "Invalid request body"
+  }
+ },
+ "register: missing name": {
+  "status": 400,
+  "type": "application/json",
+  "body": {
+   "error": "Invalid request body"
+  }
+ },
+ "register: missing password": {
+  "status": 400,
+  "type": "application/json",
+  "body": {
+   "error": "Invalid request body"
+  }
+ },
+ "register: empty body": {
+  "status": 400,
+  "type": "application/json",
+  "body": {
+   "error": "Invalid request body"
+  }
+ },
+ "register: email taken": {
+  "status": 409,
+  "type": "application/json",
+  "body": {
+   "error": "An account with that email already exists"
+  }
+ },
+ "login: missing email": {
+  "status": 400,
+  "type": "application/json",
+  "body": {
+   "error": "Invalid request body"
+  }
+ },
+ "login: missing password": {
+  "status": 400,
+  "type": "application/json",
+  "body": {
+   "error": "Invalid request body"
+  }
+ },
+ "login: empty body": {
+  "status": 400,
+  "type": "application/json",
+  "body": {
+   "error": "Invalid request body"
+  }
+ },
+ "login: user not found": {
+  "status": 401,
+  "type": "application/json",
+  "body": {
+   "error": "Invalid credentials"
+  }
+ },
+ "create: spaces around the title": {
+  "status": 201,
+  "type": "application/json",
+  "body": {
+   "todo": {
+    "id": 3,
+    "userId": 1,
+    "title": "Buy milk",
+    "description": null,
+    "completed": false,
+    "createdAt": "2026-12-22T12:00:00.000Z",
+    "updatedAt": "2026-12-22T12:00:00.000Z"
+   }
+  }
+ },
+ "create: title is a number": {
+  "status": 400,
+  "type": "application/json",
+  "body": {
+   "error": "Invalid request body"
+  }
+ },
+ "create: title is null": {
+  "status": 400,
+  "type": "application/json",
+  "body": {
+   "error": "Invalid request body"
+  }
+ },
+ "create: extra fields": {
+  "status": 201,
+  "type": "application/json",
+  "body": {
+   "todo": {
+    "id": 3,
+    "userId": 1,
+    "title": "Buy milk",
+    "description": null,
+    "completed": false,
+    "createdAt": "2026-12-22T12:00:00.000Z",
+    "updatedAt": "2026-12-22T12:00:00.000Z"
+   }
+  }
+ },
+ "create: a list": {
+  "status": 400,
+  "type": "application/json",
+  "body": {
+   "error": "Invalid request body"
+  }
+ },
+ "create: markup in the title": {
+  "status": 201,
+  "type": "application/json",
+  "body": {
+   "todo": {
+    "id": 3,
+    "userId": 1,
+    "title": "<img src=x onerror=alert(1)>",
+    "description": null,
+    "completed": false,
+    "createdAt": "2026-12-22T12:00:00.000Z",
+    "updatedAt": "2026-12-22T12:00:00.000Z"
+   }
+  }
+ },
+ "create: no body": {
+  "status": 400,
+  "type": "application/json",
+  "body": {
+   "error": "Invalid request body"
+  }
+ },
+ "create: broken JSON": {
+  "status": 400,
+  "type": "text/html"
+ },
+ "create: a bare string": {
+  "status": 400,
+  "type": "text/html"
+ },
+ "create: null": {
+  "status": 400,
+  "type": "text/html"
+ },
+ "create: only whitespace": {
+  "status": 400,
+  "type": "text/html"
+ },
+ "update: someone else's": {
+  "status": 404,
+  "type": "application/json",
+  "body": {
+   "error": "Todo not found"
+  }
+ },
+ "update: someone else's, bad body": {
+  "status": 400,
+  "type": "application/json",
+  "body": {
+   "error": "[\n  {\n    \"expected\": \"boolean\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"completed\"\n    ],\n    \"message\": \"Invalid input: expected boolean, received string\"\n  }\n]"
+  }
+ },
+ "update: completed is a word": {
+  "status": 400,
+  "type": "application/json",
+  "body": {
+   "error": "[\n  {\n    \"expected\": \"boolean\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"completed\"\n    ],\n    \"message\": \"Invalid input: expected boolean, received string\"\n  }\n]"
+  }
+ },
+ "update: both wrong": {
+  "status": 400,
+  "type": "application/json",
+  "body": {
+   "error": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"title\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  },\n  {\n    \"expected\": \"boolean\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"completed\"\n    ],\n    \"message\": \"Invalid input: expected boolean, received number\"\n  }\n]"
+  }
+ },
+ "update: only unknown fields": {
+  "status": 400,
+  "type": "application/json",
+  "body": {
+   "error": "[\n  {\n    \"code\": \"custom\",\n    \"path\": [],\n    \"message\": \"At least one field (title or completed) must be provided\"\n  }\n]"
+  }
+ },
+ "update: a list": {
+  "status": 400,
+  "type": "application/json",
+  "body": {
+   "error": "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received array\"\n  }\n]"
+  }
+ },
+ "update: id is a word, bad body": {
+  "status": 400,
+  "type": "application/json",
+  "body": {
+   "error": "Invalid todo id"
+  }
+ },
+ "update: id is a word, broken JSON": {
+  "status": 400,
+  "type": "text/html"
+ },
+ "update: id in another notation": {
+  "status": 200,
+  "type": "application/json",
+  "body": {
+   "todo": {
+    "id": 1,
+    "userId": 1,
+    "title": "Buy milk",
+    "description": null,
+    "completed": true,
+    "createdAt": "2026-12-01T09:00:00.000Z",
+    "updatedAt": "2026-12-22T12:00:00.000Z"
+   }
+  }
+ },
+ "update: no id": {
+  "status": 404,
+  "type": "text/html"
+ },
+ "read: someone else's": {
+  "status": 404,
+  "type": "application/json",
+  "body": {
+   "error": "Todo not found"
+  }
+ },
+ "delete: someone else's": {
+  "status": 404,
+  "type": "application/json",
+  "body": {
+   "error": "Todo not found"
+  }
+ },
+ "register: spaces around the email": {
+  "status": 400,
+  "type": "application/json",
+  "body": {
+   "error": "Invalid request body"
+  }
+ }
+}

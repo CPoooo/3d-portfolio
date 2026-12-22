@@ -1,0 +1,99 @@
+// How answers.json was made: the original project's own code, run on cases.json.
+//
+//   In a checkout of CPoooo/typesafe-todo-api at the commit in src/playable/todo-api/SOURCE.json:
+//   npm ci, copy this file to __tests__/record.test.ts, then
+//   CASES=<path to cases.json> OUT=<path to answers.json> npx vitest run __tests__/record.test.ts
+//
+// Express, the routes, the token check, the handlers and Zod are all real. Only the database is
+// not: like the project's own tests, this replaces it, here with an array that answers the same calls.
+import { readFileSync, writeFileSync } from "node:fs";
+import { beforeEach, expect, it, vi } from "vitest";
+import supertest from "supertest";
+import jwt from "jsonwebtoken";
+
+const AT = "2026-12-22T12:00:00.000Z";
+type Row = Record<string, unknown>;
+type Test = (row: Row) => boolean;
+const store = vi.hoisted(() => ({ users: [] as Record<string, unknown>[], todos: [] as Record<string, unknown>[] }));
+
+vi.mock("drizzle-orm", async (original) => {
+  const real = await original<typeof import("drizzle-orm")>();
+  return {
+    ...real,
+    eq: (column: { name: string; keyAsName?: boolean }, value: unknown): Test => {
+      const key = { user_id: "userId" }[column.name] ?? column.name;
+      return (row) => row[key] === value;
+    },
+    and: (...tests: Test[]): Test => (row) => tests.every((t) => t(row)),
+    asc: () => 1,
+    desc: () => -1,
+  };
+});
+
+vi.mock("../src/db/db", async () => {
+  const { usersTable } = await import("../src/db/schema");
+  const rows = (table: unknown) => (table === usersTable ? store.users : store.todos);
+  const list = (found: Row[]) => Object.assign(Promise.resolve(found), { orderBy: async () => found });
+  return {
+    db: {
+      select: () => ({ from: (table: unknown) => ({ where: (test: Test) => list(rows(table).filter(test)) }) }),
+      insert: (table: unknown) => ({
+        values: (values: Row) => ({
+          returning: async () => {
+            const row =
+              table === usersTable
+                ? { id: rows(table).length + 1, ...values }
+                : { id: rows(table).length + 1, userId: values.userId, title: values.title, description: null, completed: values.completed, createdAt: AT, updatedAt: AT };
+            rows(table).push(row);
+            return [row];
+          },
+        }),
+      }),
+      update: (table: unknown) => ({
+        set: (values: Row) => ({
+          where: (test: Test) => ({
+            returning: async () => rows(table).filter(test).map((row) => Object.assign(row, values, { updatedAt: AT })),
+          }),
+        }),
+      }),
+      delete: (table: unknown) => ({
+        where: async (test: Test) => {
+          if (table !== usersTable) store.todos = store.todos.filter((row) => !test(row));
+        },
+      }),
+    },
+  };
+});
+
+const { app } = await import("../src/app");
+
+const seed = (id: number, userId: number, title: string) => ({
+  id, userId, title, description: null, completed: false,
+  createdAt: "2026-12-01T09:00:00.000Z", updatedAt: "2026-12-01T09:00:00.000Z",
+});
+
+beforeEach(() => {
+  store.users = [];
+  store.todos = [seed(1, 1, "Buy milk"), seed(2, 2, "Not yours")];
+});
+
+type Case = { name: string; method: string; path: string; body?: string; after?: string };
+const cases: Case[] = JSON.parse(readFileSync(process.env.CASES!, "utf8"));
+const answers: Record<string, unknown> = {};
+
+it.each(cases)("$name", async ({ name, method, path, body, after }) => {
+  const send = (text?: string) => {
+    const req = supertest(app)
+      [method.toLowerCase() as "get"](path)
+      .set("Authorization", `Bearer ${jwt.sign({ userId: 1 }, process.env.SECRET_KEY!)}`);
+    // A string goes out as it is, so broken JSON stays broken.
+    return text === undefined ? req : req.set("Content-Type", "application/json").send(text);
+  };
+  if (after !== undefined) await send(after);
+  const res = await send(body);
+  const json = res.type === "application/json";
+  if (json && res.body.token) res.body.token = "pretend-token";
+  answers[name] = { status: res.status, type: res.type, ...(json && { body: res.body }) };
+  expect(res.status).toBeLessThan(500);
+  writeFileSync(process.env.OUT!, JSON.stringify(answers, null, 1) + "\n");
+});

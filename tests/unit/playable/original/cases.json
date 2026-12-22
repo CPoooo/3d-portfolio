@@ -1,0 +1,312 @@
+[
+ {
+  "name": "create: a title",
+  "method": "POST",
+  "path": "/todos",
+  "body": "{\"title\": \"Buy milk\"}"
+ },
+ {
+  "name": "create: missing title",
+  "method": "POST",
+  "path": "/todos",
+  "body": "{}"
+ },
+ {
+  "name": "create: empty title",
+  "method": "POST",
+  "path": "/todos",
+  "body": "{\"title\": \"\"}"
+ },
+ {
+  "name": "create: title is only spaces",
+  "method": "POST",
+  "path": "/todos",
+  "body": "{\"title\": \"   \"}"
+ },
+ {
+  "name": "update: title",
+  "method": "PATCH",
+  "path": "/todos/1",
+  "body": "{\"title\": \"Updated title\"}"
+ },
+ {
+  "name": "update: completed",
+  "method": "PATCH",
+  "path": "/todos/1",
+  "body": "{\"completed\": true}"
+ },
+ {
+  "name": "update: both",
+  "method": "PATCH",
+  "path": "/todos/1",
+  "body": "{\"title\": \"New title\", \"completed\": true}"
+ },
+ {
+  "name": "update: id is a word",
+  "method": "PATCH",
+  "path": "/todos/abc",
+  "body": "{\"title\": \"x\"}"
+ },
+ {
+  "name": "update: nothing in it",
+  "method": "PATCH",
+  "path": "/todos/1",
+  "body": "{}"
+ },
+ {
+  "name": "update: empty title",
+  "method": "PATCH",
+  "path": "/todos/1",
+  "body": "{\"title\": \"\"}"
+ },
+ {
+  "name": "update: no such todo",
+  "method": "PATCH",
+  "path": "/todos/999",
+  "body": "{\"title\": \"x\"}"
+ },
+ {
+  "name": "read: one",
+  "method": "GET",
+  "path": "/todos/1"
+ },
+ {
+  "name": "read: id is a word",
+  "method": "GET",
+  "path": "/todos/abc"
+ },
+ {
+  "name": "read: no such todo",
+  "method": "GET",
+  "path": "/todos/999"
+ },
+ {
+  "name": "read: all of yours",
+  "method": "GET",
+  "path": "/todos"
+ },
+ {
+  "name": "delete: yours",
+  "method": "DELETE",
+  "path": "/todos/1"
+ },
+ {
+  "name": "delete: id is a word",
+  "method": "DELETE",
+  "path": "/todos/abc"
+ },
+ {
+  "name": "delete: no such todo",
+  "method": "DELETE",
+  "path": "/todos/999"
+ },
+ {
+  "name": "register: good",
+  "method": "POST",
+  "path": "/auth/register",
+  "body": "{\"email\": \"visitor@example.com\", \"name\": \"Visitor\", \"password\": \"not-a-real-password\"}"
+ },
+ {
+  "name": "register: missing email",
+  "method": "POST",
+  "path": "/auth/register",
+  "body": "{\"name\": \"Visitor\", \"password\": \"not-a-real-password\"}"
+ },
+ {
+  "name": "register: bad email",
+  "method": "POST",
+  "path": "/auth/register",
+  "body": "{\"email\": \"notanemail\", \"name\": \"Visitor\", \"password\": \"not-a-real-password\"}"
+ },
+ {
+  "name": "register: missing name",
+  "method": "POST",
+  "path": "/auth/register",
+  "body": "{\"email\": \"visitor@example.com\", \"password\": \"not-a-real-password\"}"
+ },
+ {
+  "name": "register: missing password",
+  "method": "POST",
+  "path": "/auth/register",
+  "body": "{\"email\": \"visitor@example.com\", \"name\": \"Visitor\"}"
+ },
+ {
+  "name": "register: empty body",
+  "method": "POST",
+  "path": "/auth/register",
+  "body": "{}"
+ },
+ {
+  "name": "register: email taken",
+  "method": "POST",
+  "path": "/auth/register",
+  "body": "{\"email\": \"visitor@example.com\", \"name\": \"Visitor\", \"password\": \"not-a-real-password\"}",
+  "after": "{\"email\": \"visitor@example.com\", \"name\": \"Visitor\", \"password\": \"not-a-real-password\"}"
+ },
+ {
+  "name": "login: missing email",
+  "method": "POST",
+  "path": "/auth/login",
+  "body": "{\"password\": \"not-a-real-password\"}"
+ },
+ {
+  "name": "login: missing password",
+  "method": "POST",
+  "path": "/auth/login",
+  "body": "{\"email\": \"visitor@example.com\"}"
+ },
+ {
+  "name": "login: empty body",
+  "method": "POST",
+  "path": "/auth/login",
+  "body": "{}"
+ },
+ {
+  "name": "login: user not found",
+  "method": "POST",
+  "path": "/auth/login",
+  "body": "{\"email\": \"ghost@example.com\", \"password\": \"not-a-real-password\"}"
+ },
+ {
+  "name": "create: spaces around the title",
+  "method": "POST",
+  "path": "/todos",
+  "body": "{\"title\": \"  Buy milk  \"}"
+ },
+ {
+  "name": "create: title is a number",
+  "method": "POST",
+  "path": "/todos",
+  "body": "{\"title\": 42}"
+ },
+ {
+  "name": "create: title is null",
+  "method": "POST",
+  "path": "/todos",
+  "body": "{\"title\": null}"
+ },
+ {
+  "name": "create: extra fields",
+  "method": "POST",
+  "path": "/todos",
+  "body": "{\"title\": \"Buy milk\", \"userId\": 2, \"id\": 9}"
+ },
+ {
+  "name": "create: a list",
+  "method": "POST",
+  "path": "/todos",
+  "body": "[]"
+ },
+ {
+  "name": "create: markup in the title",
+  "method": "POST",
+  "path": "/todos",
+  "body": "{\"title\": \"<img src=x onerror=alert(1)>\"}"
+ },
+ {
+  "name": "create: no body",
+  "method": "POST",
+  "path": "/todos",
+  "body": ""
+ },
+ {
+  "name": "create: broken JSON",
+  "method": "POST",
+  "path": "/todos",
+  "body": "{ \"title\": \"Buy milk\" "
+ },
+ {
+  "name": "create: a bare string",
+  "method": "POST",
+  "path": "/todos",
+  "body": "\"Buy milk\""
+ },
+ {
+  "name": "create: null",
+  "method": "POST",
+  "path": "/todos",
+  "body": "null"
+ },
+ {
+  "name": "create: only whitespace",
+  "method": "POST",
+  "path": "/todos",
+  "body": "  "
+ },
+ {
+  "name": "update: someone else's",
+  "method": "PATCH",
+  "path": "/todos/2",
+  "body": "{\"completed\": true}"
+ },
+ {
+  "name": "update: someone else's, bad body",
+  "method": "PATCH",
+  "path": "/todos/2",
+  "body": "{\"completed\": \"yes\"}"
+ },
+ {
+  "name": "update: completed is a word",
+  "method": "PATCH",
+  "path": "/todos/1",
+  "body": "{\"completed\": \"yes\"}"
+ },
+ {
+  "name": "update: both wrong",
+  "method": "PATCH",
+  "path": "/todos/1",
+  "body": "{\"title\": \"\", \"completed\": 1}"
+ },
+ {
+  "name": "update: only unknown fields",
+  "method": "PATCH",
+  "path": "/todos/1",
+  "body": "{\"done\": true}"
+ },
+ {
+  "name": "update: a list",
+  "method": "PATCH",
+  "path": "/todos/1",
+  "body": "[]"
+ },
+ {
+  "name": "update: id is a word, bad body",
+  "method": "PATCH",
+  "path": "/todos/abc",
+  "body": "{}"
+ },
+ {
+  "name": "update: id is a word, broken JSON",
+  "method": "PATCH",
+  "path": "/todos/abc",
+  "body": "{"
+ },
+ {
+  "name": "update: id in another notation",
+  "method": "PATCH",
+  "path": "/todos/1e0",
+  "body": "{\"completed\": true}"
+ },
+ {
+  "name": "update: no id",
+  "method": "PATCH",
+  "path": "/todos/",
+  "body": "{\"completed\": true}"
+ },
+ {
+  "name": "read: someone else's",
+  "method": "GET",
+  "path": "/todos/2"
+ },
+ {
+  "name": "delete: someone else's",
+  "method": "DELETE",
+  "path": "/todos/2"
+ },
+ {
+  "name": "register: spaces around the email",
+  "method": "POST",
+  "path": "/auth/register",
+  "body": "{\"email\": \" visitor@example.com \", \"name\": \"Visitor\", \"password\": \"not-a-real-password\"}"
+ }
+]

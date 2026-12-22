@@ -1,0 +1,21 @@
+const CreateTodoPayload = z.object({
+  title: z.string().trim().min(1),
+});
+
+const UpdateTodoPayload = z.object({
+  title: z.string().trim().min(1).optional(),
+  completed: z.boolean().optional(),
+}).refine((data) => data.title !== undefined || data.completed !== undefined, {
+  message: "At least one field (title or completed) must be provided",
+});
+
+const LoginPayload = z.object({
+  email: z.email().trim(),
+  password: z.string().trim(),
+});
+
+const RegisterPayload = z.object({
+  email: z.email().trim(),
+  name: z.string().trim(),
+  password: z.string().trim(),
+});
