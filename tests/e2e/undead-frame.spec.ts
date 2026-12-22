@@ -25,6 +25,7 @@ const say = (project: string, what: string, value: unknown) =>
   console.log(`UH ${project} | ${what} | ${typeof value === "string" ? value : JSON.stringify(value)}`)
 
 async function picture(page: Page, name: string) {
+  await page.waitForTimeout(700) // The game's screens fade in.
   const jpeg = await page.screenshot({ type: "jpeg", quality: 45, scale: "css" })
   console.log(`UHPIC ${name} ${jpeg.toString("base64")}`)
 }
@@ -116,8 +117,9 @@ async function drag(page: Page, frame: Frame, from: [number, number], to: [numbe
     async ([a, b, hold]) => {
       const canvas = document.getElementById("game")!
       const fire = (type: string, [x, y]: number[]) => {
-        const touch = new Touch({ identifier: 7, target: canvas, clientX: x, clientY: y })
-        canvas.dispatchEvent(new TouchEvent(type, { bubbles: true, cancelable: true, touches: type === "touchend" ? [] : [touch], changedTouches: [touch] }))
+        // Safari won't let a page build a Touch, so hand the game an event with the three fields it reads.
+        const touch = { identifier: 7, clientX: x, clientY: y }
+        canvas.dispatchEvent(Object.assign(new Event(type, { bubbles: true, cancelable: true }), { changedTouches: { length: 1, item: () => touch } }))
       }
       fire("touchstart", a as number[])
       fire("touchmove", b as number[])
