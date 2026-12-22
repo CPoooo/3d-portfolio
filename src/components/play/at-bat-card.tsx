@@ -1,0 +1,136 @@
+"use client"
+
+import Link from "next/link"
+import { ArrowRight, ArrowUpRight, Download, XIcon } from "lucide-react"
+import { Dialog as DialogPrimitive } from "@base-ui/react/dialog"
+
+import { pitchLabel, type AtBat } from "@/lib/lineup"
+import { cn } from "@/lib/utils"
+
+/**
+ * One at-bat's content. A bottom sheet on phones, a centered card on larger screens.
+ * Everything shown comes from the at-bat, which comes from src/content.
+ */
+export function AtBatCard({ atBat, onClose }: { atBat: AtBat | null; onClose: () => void }) {
+  return (
+    <DialogPrimitive.Root open={!!atBat} onOpenChange={(open) => !open && onClose()}>
+      <DialogPrimitive.Portal>
+        <DialogPrimitive.Backdrop className="fixed inset-0 z-[80] bg-[oklch(0.12_0.02_250/0.6)] backdrop-blur-sm duration-200 data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0" />
+        <DialogPrimitive.Popup
+          data-testid="at-bat-card"
+          className={cn(
+            "fixed z-[90] flex flex-col overflow-hidden bg-card text-card-foreground ring-1 ring-foreground/10 outline-none",
+            // Phone: bottom sheet that respects the home indicator.
+            "inset-x-0 bottom-0 max-h-[88dvh] rounded-t-[1.75rem] pb-[env(safe-area-inset-bottom)]",
+            "duration-300 data-open:animate-in data-open:slide-in-from-bottom-10 data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0 data-closed:slide-out-to-bottom-10",
+            // Larger screens: a centered card.
+            "sm:inset-x-auto sm:bottom-auto sm:top-1/2 sm:left-1/2 sm:w-[min(36rem,calc(100%-3rem))] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-[1.75rem] sm:pb-0 sm:data-open:slide-in-from-bottom-4"
+          )}
+          style={atBat ? ({ "--p": atBat.accent } as React.CSSProperties) : undefined}
+        >
+          {atBat && <CardBody atBat={atBat} />}
+        </DialogPrimitive.Popup>
+      </DialogPrimitive.Portal>
+    </DialogPrimitive.Root>
+  )
+}
+
+function CardBody({ atBat }: { atBat: AtBat }) {
+  return (
+    <>
+      <div className="pointer-events-none absolute -top-32 -right-24 size-80 rounded-full bg-[radial-gradient(closest-side,color-mix(in_oklch,var(--p)_22%,transparent),transparent)]" />
+      <div className="mx-auto mt-2.5 h-1.5 w-10 shrink-0 rounded-full bg-foreground/15 sm:hidden" aria-hidden />
+
+      <header className="relative flex items-start justify-between gap-4 px-6 pt-5 sm:px-8 sm:pt-7">
+        <div className="min-w-0">
+          <p className="flex items-center gap-2 font-mono text-[11px] tracking-[0.16em] text-muted-foreground uppercase">
+            <span className="text-[var(--p)]">#{atBat.order}</span>
+            <span aria-hidden>·</span>
+            {pitchLabel(atBat.pitch)}
+          </p>
+          <DialogPrimitive.Title className="mt-3 text-[1.75rem] leading-tight font-semibold tracking-[-0.03em] text-balance sm:text-4xl">
+            {atBat.title}
+          </DialogPrimitive.Title>
+          {atBat.eyebrow && (
+            <DialogPrimitive.Description className="mt-1.5 text-base leading-snug text-pretty text-muted-foreground">
+              {atBat.eyebrow}
+            </DialogPrimitive.Description>
+          )}
+        </div>
+        <DialogPrimitive.Close
+          className="-mr-2 grid size-11 shrink-0 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+          aria-label="Close"
+        >
+          <XIcon className="size-5" />
+        </DialogPrimitive.Close>
+      </header>
+
+      <div className="relative min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 pt-5 pb-6 sm:px-8 sm:pb-8" data-lenis-prevent>
+        {atBat.summary && <p className="text-[15px] leading-relaxed text-pretty text-foreground/90">{atBat.summary}</p>}
+
+        {atBat.facts.length > 0 && (
+          <dl className="mt-6 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-border bg-border">
+            {atBat.facts.map((f) => (
+              <div key={`${f.label}-${f.value}`} className={cn("bg-card p-3.5", f.value.length > 28 && "col-span-2")}>
+                <dt className="font-mono text-[10px] tracking-[0.16em] text-faint uppercase">{f.label}</dt>
+                <dd className="mt-1 text-sm leading-snug">{f.value}</dd>
+              </div>
+            ))}
+          </dl>
+        )}
+
+        {atBat.bullets.length > 0 && (
+          <ul className="mt-6 space-y-3 text-sm leading-relaxed">
+            {atBat.bullets.map((b) => (
+              <li key={b} className="flex gap-3">
+                <span className="mt-2.5 h-px w-3 shrink-0 bg-[var(--p)]" aria-hidden />
+                <span className="text-foreground/85">{b}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+
+        {atBat.links.length > 0 && (
+          <div className="mt-7 flex flex-wrap gap-2">
+            {atBat.links.map((l, i) => {
+              const cls = cn(
+                "inline-flex min-h-11 items-center gap-2 rounded-xl px-4 text-sm font-medium transition-colors",
+                i === 0
+                  ? "bg-primary text-primary-foreground hover:bg-primary/85"
+                  : "border border-border bg-background/40 hover:bg-muted"
+              )
+              if (l.external)
+                return (
+                  <a key={l.href} href={l.href} target="_blank" rel="noopener noreferrer" className={cls}>
+                    {l.label}
+                    <ArrowUpRight className="size-4 opacity-70" />
+                  </a>
+                )
+              if (l.download || l.href.startsWith("mailto:"))
+                return (
+                  <a key={l.href} href={l.href} download={l.download || undefined} className={cls}>
+                    {l.download && <Download className="size-4" />}
+                    {l.label}
+                  </a>
+                )
+              return (
+                <Link key={l.href} href={l.href} className={cls}>
+                  {l.label}
+                  <ArrowRight className="size-4" />
+                </Link>
+              )
+            })}
+          </div>
+        )}
+
+        <Link
+          href={atBat.lameHref}
+          className="mt-8 inline-flex min-h-11 items-center gap-2 font-mono text-xs text-muted-foreground transition-colors hover:text-foreground"
+        >
+          Same thing on the regular site
+          <ArrowRight className="size-3.5" />
+        </Link>
+      </div>
+    </>
+  )
+}

@@ -18,6 +18,8 @@ import { projects } from "@/content/projects"
 import { site } from "@/content/site"
 import { useCopy } from "@/hooks/use-copy"
 import { sections, socialLinks } from "@/lib/links"
+import { BallIcon } from "@/components/play/ball-icon"
+import { storeMode } from "@/lib/mode"
 import { SocialIcon } from "./social-icon"
 
 export const OPEN_COMMAND_MENU = "open-command-menu"
@@ -71,6 +73,22 @@ export function CommandMenu() {
         <CommandInput placeholder="Search projects, sections, links…" />
         <CommandList className="max-h-[min(60vh,420px)]">
           <CommandEmpty>No results.</CommandEmpty>
+
+          <CommandGroup heading="Play">
+            <CommandItem
+              value="play night game ballpark baseball"
+              onSelect={() =>
+                run(() => {
+                  storeMode("play")
+                  router.push("/play")
+                })
+              }
+            >
+              <BallIcon />
+              Night game
+              <span className="truncate text-muted-foreground">The portfolio as a lineup</span>
+            </CommandItem>
+          </CommandGroup>
 
           <CommandGroup heading="Sections">
             {sections.map((s) => (

@@ -11,6 +11,8 @@ import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/s
 import { site } from "@/content/site"
 import { sections, socialLinks } from "@/lib/links"
 import { cn } from "@/lib/utils"
+import { BallIcon } from "@/components/play/ball-icon"
+import { ModeLink } from "@/components/play/mode-link"
 import { openCommandMenu } from "./command-menu"
 import { SocialIcon } from "./social-icon"
 
@@ -48,6 +50,9 @@ export function Nav() {
   }, [])
 
   const href = (id: string) => (home ? `#${id}` : `/#${id}`)
+
+  // The ballpark has its own header.
+  if (pathname.startsWith("/play")) return null
 
   return (
     <header className="fixed inset-x-0 top-0 z-50 flex justify-center px-4 pt-4">
@@ -114,6 +119,15 @@ export function Nav() {
               <SocialIcon name={l.key} />
             </a>
           ))}
+          <ModeLink
+            mode="play"
+            href="/play"
+            aria-label="Play: the portfolio as a night game"
+            className="group inline-flex h-9 items-center gap-1.5 rounded-full border border-[color-mix(in_oklch,var(--ember)_40%,transparent)] bg-[color-mix(in_oklch,var(--ember)_10%,transparent)] px-3 font-mono text-[11px] font-medium tracking-[0.12em] text-primary uppercase transition-colors hover:bg-[color-mix(in_oklch,var(--ember)_18%,transparent)]"
+          >
+            <BallIcon className="size-4 transition-transform duration-500 group-hover:rotate-[200deg]" />
+            Play
+          </ModeLink>
           {site.email && (
             <a
               href={`mailto:${site.email}`}
