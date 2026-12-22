@@ -28,7 +28,7 @@ export function SceneBackground() {
     () => false
   )
 
-  // The ballpark paints its own night.
+  // The world paints its own sky.
   if (pathname.startsWith("/play")) return null
 
   return (

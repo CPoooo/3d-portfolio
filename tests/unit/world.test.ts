@@ -1,0 +1,85 @@
+import { describe, expect, it } from "vitest"
+
+import { experience } from "@/content/experience"
+import { projects } from "@/content/projects"
+import { site } from "@/content/site"
+import { biomeAt, buildPlaces, ISLAND_RADIUS, LANDMARK_BIOME, PROJECT_LANDMARKS } from "@/lib/world"
+
+const places = buildPlaces()
+
+function contentStrings() {
+  const out = new Set<string>()
+  const walk = (v: unknown) => {
+    if (typeof v === "string") out.add(v)
+    else if (Array.isArray(v)) v.forEach(walk)
+    else if (v && typeof v === "object") Object.values(v).forEach(walk)
+  }
+  walk([site, experience, projects])
+  return out
+}
+
+describe("buildPlaces", () => {
+  it("lists the pole, the printer, every project in order, then the mailbox", () => {
+    expect(places.map((p) => p.id)).toEqual(["about", "resume", ...projects.map((p) => `project-${p.slug}`), "contact"])
+    expect(places.map((p) => p.landmark).slice(0, 2)).toEqual(["pole", "printer"])
+    expect(places.at(-1)!.landmark).toBe("mailbox")
+  })
+
+  it("hands projects landmarks so neighbours never match", () => {
+    const lm = places.filter((p) => p.kind === "project").map((p) => p.landmark)
+    for (const l of lm) expect(PROJECT_LANDMARKS).toContain(l)
+    for (let i = 1; i < lm.length; i++) expect(lm[i]).not.toBe(lm[i - 1])
+  })
+
+  it("only says things the content already says", () => {
+    const known = contentStrings()
+    const ok = (s: string) => known.has(s) || ["Résumé", "Contact", "Résumé (PDF)", "Code on GitHub", "Live", "Case study", "GitHub", "LinkedIn", "X"].includes(s)
+    const derived = (s: string) => ok(s) || s.split(" · ").every((part) => ok(part) || part.split(" – ").every(ok))
+    for (const p of places) {
+      for (const s of [p.title, p.eyebrow, p.summary, ...p.bullets].filter(Boolean)) expect(derived(s), s).toBe(true)
+      for (const f of p.facts) expect(derived(f.value), f.value).toBe(true)
+      for (const sec of p.sections)
+        for (const s of [sec.title, sec.eyebrow, sec.summary, ...sec.bullets]) expect(derived(s), s).toBe(true)
+      for (const l of p.links) expect(ok(l.label) || l.label === site.email, l.label).toBe(true)
+    }
+  })
+
+  it("keeps the about note to name, role and the about line", () => {
+    const about = places.find((p) => p.kind === "about")!
+    expect(about.title).toBe(site.name)
+    expect(about.eyebrow).toBe(site.role)
+    expect([about.summary, ...about.bullets]).toEqual(site.about)
+    expect(about.sections).toEqual([])
+  })
+
+  it("puts every job on the résumé and links the real PDF", () => {
+    const resume = places.find((p) => p.kind === "resume")!
+    expect(resume.sections.map((s) => s.title)).toEqual(experience.map((e) => e.role))
+    expect(resume.links.some((l) => l.href === site.resume && l.download)).toBe(true)
+  })
+
+  it("spaces places out on the island, away from the landing spot", () => {
+    for (const p of places) {
+      const [x, z] = p.position
+      expect(Math.hypot(x, z)).toBeLessThan(ISLAND_RADIUS - 4)
+      expect(Math.hypot(x, z)).toBeGreaterThanOrEqual(3)
+      for (const q of places) {
+        if (q === p) continue
+        expect(Math.hypot(x - q.position[0], z - q.position[1]), `${p.id} vs ${q.id}`).toBeGreaterThanOrEqual(4.5)
+      }
+    }
+    const byDistance = [...places].sort((a, b) => Math.hypot(...a.position) - Math.hypot(...b.position))
+    expect(byDistance.slice(0, 2).map((p) => p.landmark).sort()).toEqual(["pole", "printer"])
+  })
+
+  it("places each landmark inside its own biome", () => {
+    for (const p of places) {
+      if (p.landmark === "pole" || p.landmark === "printer") continue
+      expect(biomeAt(...p.position), p.id).toBe(LANDMARK_BIOME[p.landmark])
+    }
+  })
+
+  it("points every place at the same content on the website", () => {
+    for (const p of places) expect(p.lameHref).toMatch(/^\/(#|projects\/)/)
+  })
+})

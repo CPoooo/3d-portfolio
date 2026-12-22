@@ -1,5 +1,5 @@
 /**
- * Play (the ballpark) or Lame (the regular site).
+ * Play (the 3D world) or Lame (website mode, the regular site).
  * Pure rules plus two storage helpers that never throw.
  */
 
@@ -16,7 +16,7 @@ export type ModeEnv = {
   hardwareConcurrency?: number
 }
 
-/** Can this device run the 3D field well? */
+/** Can this device run the 3D world well? */
 export function canPlay(env: Omit<ModeEnv, "stored">) {
   if (env.reducedMotion || !env.webgl || env.saveData) return false
   if (env.deviceMemory !== undefined && env.deviceMemory <= 2) return false

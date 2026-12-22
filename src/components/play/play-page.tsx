@@ -1,149 +1,194 @@
 "use client"
 
-import { useState } from "react"
+import { Component, useCallback, useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from "react"
+import dynamic from "next/dynamic"
 import Link from "next/link"
+import { ArrowRight, Hand, MousePointerClick } from "lucide-react"
 
-import { buildLineup, type AtBat } from "@/lib/lineup"
 import { site } from "@/content/site"
-import { AtBatCard } from "./at-bat-card"
-import { LineupCard } from "./lineup-card"
+import { resolveMode, type Mode } from "@/lib/mode"
+import { approachPoint } from "@/lib/walk"
+import { buildPlaces, type Place } from "@/lib/world"
+import { WorldLabels } from "@/components/world/labels"
+import { walkTo, world, worldStore } from "@/components/world/store"
 import { ModeLink } from "./mode-link"
+import { PlaceCard } from "./place-card"
+import { PlacesRail } from "./places-rail"
 
-const lineup = buildLineup()
+const WorldScene = dynamic(() => import("@/components/world/world-scene"), { ssr: false })
+
+const places = buildPlaces()
+
+function detectMode(): Mode {
+  let webgl = false
+  try {
+    const c = document.createElement("canvas")
+    webgl = !!(c.getContext("webgl2") || c.getContext("webgl"))
+  } catch {}
+  const nav = navigator as Navigator & { deviceMemory?: number; connection?: { saveData?: boolean } }
+  return resolveMode({
+    // Being on /play is the choice; the stored value only decides where "/" sends you (spec 11).
+    stored: null,
+    reducedMotion: window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+    webgl,
+    saveData: nav.connection?.saveData,
+    deviceMemory: nav.deviceMemory,
+    hardwareConcurrency: navigator.hardwareConcurrency,
+  })
+}
+
+let cachedMode: Mode | undefined
+const getMode = () => (cachedMode ??= detectMode())
+const noop = () => () => {}
 
 export function PlayPage() {
-  const [open, setOpen] = useState<AtBat | null>(null)
+  const mode = useSyncExternalStore<Mode | null>(noop, getMode, () => null)
+  const coarse = useSyncExternalStore(noop, () => window.matchMedia("(pointer: coarse)").matches, () => true)
+  const snap = useSyncExternalStore(worldStore.subscribe, worldStore.get, worldStore.get)
+  const [sceneFailed, setSceneFailed] = useState(false)
+
+  const live = mode === "play" && !sceneFailed
+  const open = useMemo(() => places.find((p) => p.id === snap.open) ?? null, [snap.open])
+  const near = places.find((p) => p.id === snap.near) ?? null
+
+  const pick = useCallback(
+    (p: Place) => {
+      if (!live) return worldStore.open(p.id)
+      walkTo(p.id, approachPoint(p.position, p.landmark, world.pos))
+    },
+    [live]
+  )
+
+  // Enter or E opens the place you're standing at.
+  useEffect(() => {
+    if (!live) return
+    const onKey = (e: KeyboardEvent) => {
+      if (worldStore.get().open || e.target !== document.body) return
+      const id = worldStore.get().near
+      if (id && (e.key === "Enter" || e.key.toLowerCase() === "e")) {
+        e.preventDefault()
+        worldStore.open(id)
+      }
+    }
+    window.addEventListener("keydown", onKey)
+    return () => window.removeEventListener("keydown", onKey)
+  }, [live])
 
   return (
-    <div className="ballpark relative min-h-dvh overflow-hidden">
-      <Field />
+    <div className="world-page relative h-dvh overflow-hidden text-[oklch(0.25_0.04_250)]">
+      {/* Sky backdrop: the loading state, and the whole view when the 3D world can't run. */}
+      <div aria-hidden className="world-sky pointer-events-none absolute inset-0" />
 
-      <header className="fixed inset-x-0 top-0 z-50 flex items-center justify-between px-4 pt-[max(0.75rem,env(safe-area-inset-top))] sm:px-8 sm:pt-5">
+      {live && (
+        <SceneBoundary onError={() => setSceneFailed(true)}>
+          <div className="absolute inset-0 isolate z-0 animate-in fade-in-0 duration-700" data-testid="world-canvas">
+            <WorldScene places={places} />
+            {snap.landed && <WorldLabels places={places} />}
+          </div>
+        </SceneBoundary>
+      )}
+
+      <header className="pointer-events-none absolute inset-x-0 top-0 z-40 flex items-start justify-between gap-3 px-3 pt-[max(0.75rem,env(safe-area-inset-top))] sm:px-6 sm:pt-5">
         <Link
           href="/"
-          aria-label={`${site.name}, regular site`}
-          className="grid size-11 place-items-center rounded-2xl bg-foreground/10 font-mono text-xs font-semibold backdrop-blur-xl transition-colors hover:bg-foreground/15"
+          className="pointer-events-auto flex h-12 min-w-0 items-center gap-2.5 rounded-full bg-white/85 py-1.5 pr-4 pl-1.5 shadow-[0_8px_24px_-10px_rgb(20_40_80/0.45)] ring-1 ring-black/5 backdrop-blur-xl"
         >
-          {site.initials}
+          <span className="grid size-9 shrink-0 place-items-center rounded-full bg-[oklch(0.62_0.17_250)] font-mono text-[11px] font-bold text-white">
+            {site.initials}
+          </span>
+          <span className="truncate text-sm leading-tight font-semibold">
+            {site.name}
+            <span className="block truncate text-[11px] font-medium text-[oklch(0.45_0.04_250)]">{site.role}</span>
+          </span>
         </Link>
-        <ModeToggle />
+
+        <ModeLink
+          mode="lame"
+          href="/"
+          className="pointer-events-auto flex h-12 shrink-0 items-center gap-2 rounded-full bg-[oklch(0.25_0.04_250)] px-5 text-sm font-semibold text-white shadow-[0_10px_28px_-10px_rgb(20_40_80/0.6)] transition-transform active:scale-95"
+        >
+          <span className="hidden sm:inline">Take me to website mode</span>
+          <span className="sm:hidden">Website mode</span>
+          <ArrowRight className="size-4" />
+        </ModeLink>
       </header>
 
-      <main
-        id="main"
-        className="relative z-10 mx-auto flex min-h-dvh w-full max-w-xl flex-col justify-end gap-8 px-4 pt-28 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:px-6 sm:pb-12 lg:max-w-5xl lg:flex-row lg:items-end lg:justify-between lg:gap-16"
-      >
-        <div className="animate-rise lg:mb-6 lg:max-w-md">
-          <p className="font-mono text-[11px] tracking-[0.2em] text-[oklch(0.86_0.08_150)] uppercase">Tonight</p>
-          <h1 className="mt-3 text-[clamp(2.4rem,9vw,4.25rem)] leading-[0.95] font-semibold tracking-[-0.045em] text-balance">
-            {site.name} is <em className="font-serif font-normal tracking-normal text-primary">on the mound.</em>
-          </h1>
-          <p className="mt-4 max-w-sm text-base leading-relaxed text-pretty text-foreground/75">
-            Every part of my work comes at you as a pitch. Pick a spot in the order and it&apos;s yours.
-          </p>
-          <p className="mt-3 max-w-sm font-mono text-[11px] leading-relaxed text-foreground/50">
-            The 3D field is being built in the open. The lineup works today.
-          </p>
-        </div>
+      {live ? (
+        <>
+          <Hint visible={snap.landed && !snap.moved} coarse={coarse} />
+          <main
+            id="main"
+            className="pointer-events-none absolute inset-x-0 bottom-0 z-30 flex flex-col items-center gap-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
+          >
+            <h1 className="sr-only">{site.name}&apos;s work, as places in a small 3D world</h1>
+            {near && !open && (
+              <button
+                type="button"
+                onClick={() => worldStore.open(near.id)}
+                className="pointer-events-auto mx-3 flex min-h-14 max-w-[calc(100%-1.5rem)] animate-in items-center gap-3 rounded-full bg-white py-2 pr-6 pl-2 text-base font-semibold shadow-[0_14px_40px_-12px_rgb(20_40_80/0.55)] ring-1 ring-black/5 duration-200 zoom-in-95 fade-in-0 active:scale-95"
+                style={{ "--p": near.accent } as React.CSSProperties}
+              >
+                <span className="grid size-10 shrink-0 place-items-center rounded-full bg-[var(--p)] text-white">
+                  <ArrowRight className="size-5" />
+                </span>
+                <span className="truncate">Open {near.title}</span>
+                <kbd className="ml-1 hidden rounded-md bg-black/5 px-1.5 py-0.5 font-mono text-[11px] font-medium text-black/50 sm:inline">
+                  E
+                </kbd>
+              </button>
+            )}
+            <PlacesRail places={places} current={near?.id ?? null} onPick={pick} />
+          </main>
+        </>
+      ) : (
+        <StillWorld onPick={pick} ready={mode !== null} />
+      )}
 
-        <div className="animate-rise w-full lg:max-w-md" style={{ animationDelay: "120ms" }}>
-          <LineupCard lineup={lineup} onPick={setOpen} />
-        </div>
-      </main>
-
-      <AtBatCard atBat={open} onClose={() => setOpen(null)} />
+      <PlaceCard place={open} onClose={() => worldStore.open(null)} />
     </div>
   )
 }
 
-function ModeToggle() {
+function Hint({ visible, coarse }: { visible: boolean; coarse: boolean }) {
+  const Icon = coarse ? Hand : MousePointerClick
   return (
     <div
-      role="group"
-      aria-label="Site mode"
-      className="flex h-11 items-center rounded-full bg-foreground/10 p-1 font-mono text-[11px] font-medium tracking-[0.12em] uppercase backdrop-blur-xl"
+      aria-live="polite"
+      className={`pointer-events-none absolute inset-x-0 top-[calc(max(0.75rem,env(safe-area-inset-top))+4.25rem)] z-30 flex justify-center px-4 transition-all duration-500 ${visible ? "translate-y-0 opacity-100" : "-translate-y-2 opacity-0"}`}
     >
-      <span aria-current="page" className="grid h-9 place-items-center rounded-full bg-primary px-4 text-primary-foreground">
-        Play
-      </span>
-      <ModeLink
-        mode="lame"
-        href="/"
-        className="grid h-9 place-items-center rounded-full px-4 text-foreground/70 transition-colors hover:text-foreground"
-      >
-        Lame mode
-      </ModeLink>
+      <p className="flex items-center gap-2 rounded-full bg-white px-4 py-2.5 text-sm font-medium whitespace-nowrap shadow-[0_8px_24px_-12px_rgb(20_40_80/0.5)] backdrop-blur-xl">
+        <Icon className="size-4 shrink-0 text-[oklch(0.62_0.17_250)]" />
+        {coarse ? "Tap to walk. Tap a place to open it." : "Click to walk, or use WASD. Click a place to open it."}
+      </p>
     </div>
   )
 }
 
-/**
- * The night ballpark from behind home plate, drawn as one SVG so it costs
- * nothing, scales to any screen and never fails to load.
- */
-function Field() {
-  // Mow stripes: bands that get thinner toward the wall, like real perspective.
-  const stripes = Array.from({ length: 9 }, (_, i) => {
-    const y0 = 262 + 340 * Math.pow(i / 9, 1.6)
-    const y1 = 262 + 340 * Math.pow((i + 1) / 9, 1.6)
-    return { y: y0, h: y1 - y0, dark: i % 2 === 1 }
-  })
-
+/** No 3D on this device (reduced motion, no WebGL, slow): the same places as a simple list over the sky. */
+function StillWorld({ onPick, ready }: { onPick: (p: Place) => void; ready: boolean }) {
   return (
-    <div aria-hidden className="pointer-events-none fixed inset-0">
-      <div className="absolute inset-0 bg-[linear-gradient(180deg,oklch(0.15_0.035_265)_0%,oklch(0.19_0.045_255)_55%,oklch(0.22_0.05_240)_100%)]" />
-      <div className="night-stars absolute inset-x-0 top-0 h-1/2 opacity-70" />
-      {/* Light towers wash the sky */}
-      <div className="absolute -top-40 left-[-10%] size-[34rem] rounded-full bg-[radial-gradient(closest-side,oklch(0.96_0.04_90/0.28),transparent)] blur-2xl" />
-      <div className="absolute -top-40 right-[-10%] size-[34rem] rounded-full bg-[radial-gradient(closest-side,oklch(0.96_0.04_90/0.24),transparent)] blur-2xl" />
-
-      <svg
-        viewBox="0 0 1000 600"
-        preserveAspectRatio="xMidYMax slice"
-        className="absolute inset-x-0 bottom-0 h-[62%] w-full sm:h-[70%]"
-      >
-        <defs>
-          <clipPath id="fair">
-            <path d="M500 700 L-420 262 Q500 205 1420 262 Z" />
-          </clipPath>
-          <radialGradient id="lights" cx="50%" cy="10%" r="90%">
-            <stop offset="0%" stopColor="oklch(0.98 0.03 95)" stopOpacity="0.22" />
-            <stop offset="100%" stopColor="oklch(0.98 0.03 95)" stopOpacity="0" />
-          </radialGradient>
-        </defs>
-
-        {/* Stands and the outfield wall */}
-        <path d="M-420 262 Q500 160 1420 262 L1420 230 Q500 120 -420 230 Z" fill="oklch(0.17 0.03 260)" />
-        <path d="M-420 262 Q500 205 1420 262" fill="none" stroke="oklch(0.86 0.15 95)" strokeWidth="2" opacity="0.7" />
-
-        {/* Grass with mow stripes */}
-        <g clipPath="url(#fair)">
-          <rect x="-500" y="200" width="2000" height="500" fill="oklch(0.43 0.1 148)" />
-          {stripes.map((s) =>
-            s.dark ? <rect key={s.y} x="-500" y={s.y} width="2000" height={s.h} fill="oklch(0.39 0.095 150)" /> : null
-          )}
-          {/* Infield dirt arc and the diamond of grass inside it */}
-          <path d="M500 690 L60 440 Q500 300 940 440 Z" fill="oklch(0.56 0.085 52)" />
-          <path d="M500 640 L770 488 L500 418 L230 488 Z" fill="oklch(0.45 0.1 148)" />
-          {/* Mound */}
-          <ellipse cx="500" cy="478" rx="52" ry="13" fill="oklch(0.6 0.09 52)" />
-          <rect x="489" y="474" width="22" height="3" rx="1" fill="oklch(0.97 0.01 90)" />
-          {/* Bases */}
-          {[
-            [770, 488],
-            [500, 418],
-            [230, 488],
-          ].map(([x, y]) => (
-            <path key={x} d={`M${x} ${y - 5} l12 5 l-12 5 l-12 -5 Z`} fill="oklch(0.97 0.01 90)" />
-          ))}
-          {/* Foul lines */}
-          <path d="M500 700 L-420 262 M500 700 L1420 262" stroke="oklch(0.97 0.01 90)" strokeWidth="3" opacity="0.85" />
-          <rect x="-500" y="200" width="2000" height="500" fill="url(#lights)" />
-        </g>
-      </svg>
-
-      {/* Haze keeps the text readable */}
-      <div className="absolute inset-0 bg-[linear-gradient(180deg,oklch(0.14_0.03_265/0.2)_0%,transparent_40%,oklch(0.14_0.03_265/0.55)_100%)] lg:bg-[radial-gradient(60%_55%_at_25%_80%,oklch(0.14_0.03_265/0.6),transparent_70%)]" />
-    </div>
+    <main
+      id="main"
+      className="relative z-10 mx-auto flex h-dvh max-w-xl flex-col justify-end overflow-y-auto px-4 pt-24 pb-[max(1.25rem,env(safe-area-inset-bottom))]"
+    >
+      <h1 className="text-[clamp(2rem,8vw,3rem)] leading-tight font-semibold tracking-[-0.04em] text-balance">{site.name}</h1>
+      <p className="mt-1 text-lg text-[oklch(0.4_0.04_250)]">{site.role}</p>
+      <div className={`mt-6 transition-opacity duration-300 ${ready ? "opacity-100" : "opacity-0"}`}>
+        <PlacesRail places={places} current={null} onPick={onPick} layout="grid" />
+      </div>
+    </main>
   )
+}
+
+class SceneBoundary extends Component<{ children: ReactNode; onError: () => void }, { failed: boolean }> {
+  state = { failed: false }
+  static getDerivedStateFromError() {
+    return { failed: true }
+  }
+  componentDidCatch() {
+    this.props.onError()
+  }
+  render() {
+    return this.state.failed ? null : this.props.children
+  }
 }

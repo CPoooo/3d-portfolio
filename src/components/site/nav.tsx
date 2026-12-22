@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { Command, Download, Mail, Menu } from "lucide-react"
+import { Command, Download, Mail, Menu, Rocket } from "lucide-react"
 
 import { Button, buttonVariants } from "@/components/ui/button"
 import { Kbd } from "@/components/ui/kbd"
@@ -11,7 +11,6 @@ import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/s
 import { site } from "@/content/site"
 import { sections, socialLinks } from "@/lib/links"
 import { cn } from "@/lib/utils"
-import { BallIcon } from "@/components/play/ball-icon"
 import { ModeLink } from "@/components/play/mode-link"
 import { openCommandMenu } from "./command-menu"
 import { SocialIcon } from "./social-icon"
@@ -51,7 +50,7 @@ export function Nav() {
 
   const href = (id: string) => (home ? `#${id}` : `/#${id}`)
 
-  // The ballpark has its own header.
+  // The world has its own header.
   if (pathname.startsWith("/play")) return null
 
   return (
@@ -122,10 +121,10 @@ export function Nav() {
           <ModeLink
             mode="play"
             href="/play"
-            aria-label="Play: the portfolio as a night game"
+            aria-label="Play: explore the work as a small 3D world"
             className="group inline-flex h-9 items-center gap-1.5 rounded-full border border-[color-mix(in_oklch,var(--ember)_40%,transparent)] bg-[color-mix(in_oklch,var(--ember)_10%,transparent)] px-3 font-mono text-[11px] font-medium tracking-[0.12em] text-primary uppercase transition-colors hover:bg-[color-mix(in_oklch,var(--ember)_18%,transparent)]"
           >
-            <BallIcon className="size-4 transition-transform duration-500 group-hover:rotate-[200deg]" />
+            <Rocket className="size-4 transition-transform duration-500 group-hover:-translate-y-0.5 group-hover:rotate-12" />
             Play
           </ModeLink>
           {site.email && (

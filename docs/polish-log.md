@@ -4,7 +4,9 @@ A dated diary of each polish session. The plan lives in [`docs/specs/MASTER.md`]
 
 ## Concept
 
-**Picked: Night Game.** The portfolio is a ballpark at night. The visitor bats, Cameron pitches, and every part of the work comes in as a pitch. The lineup card is the menu, the pitches fly with real physics (gravity, drag, Magnus), one tap swings, and Lame mode is the regular site. Full shortlist of 12 concepts, what was dropped and why, is in MASTER.md. Searches on Dec 22, 2026 found plenty of overworld, car, terminal, OS-desktop, planet, TV and receipt portfolios, and no batting or ballpark one.
+**Now: the World** (Cameron, Dec 22, 2026). A bright, polished 3D island in a clean sports-party-game style. The visitor's explorer walks to simple places: a house, a tree, a cactus, a windmill and a lighthouse hold the GitHub projects, a printer prints the résumé, a note nailed to a pole holds the one-line about, and a mailbox holds contact details. No baseball and nothing personal in the world. Website mode is one obvious tap away. Full spec: [`docs/specs/MASTER.md`](specs/MASTER.md); living design language: [`docs/specs/WORLD.md`](specs/WORLD.md).
+
+**Session 1's pick, now rejected: Night Game.** The portfolio is a ballpark at night. The visitor bats, Cameron pitches, and every part of the work comes in as a pitch. The lineup card is the menu, the pitches fly with real physics (gravity, drag, Magnus), one tap swings, and Lame mode is the regular site. Full shortlist of 12 concepts, what was dropped and why, is in MASTER.md. Searches on Dec 22, 2026 found plenty of overworld, car, terminal, OS-desktop, planet, TV and receipt portfolios, and no batting or ballpark one.
 
 Why: it is personal without any "about me" copy, it shows engineering (the physics is real and tested) instead of claiming it, and it needs one tap, which suits a phone.
 
@@ -46,3 +48,46 @@ Why: it is personal without any "about me" copy, it shows engineering (the physi
 ### Needs Cameron
 - **Next.js security update.** `next build` warns that Next.js 16.4.0 has known vulnerabilities, and `npm audit` lists critical advisories for it. Upgrading the framework is your call; nothing was changed. The build's own suggestion is `next upgrade --agent=security`.
 - The site doesn't say you pitched in college, so the ballpark never claims it. If you want one true line about that (for example on the scoreboard in spec 09), give me the exact words.
+
+## 2026-12-22 · Session 2 · Next.js upgrade, the pivot, and world stage 1
+
+**Theme:** Cameron rejected the baseball concept mid-session and asked for a polished 3D world instead, built to AAA standard over back-to-back sessions. This session ships its first stage.
+
+### Shipped
+- **Next.js 16.4.0 → 16.5.3** (Cameron said yes), with `eslint-config-next` to match and `npm audit fix` inside existing ranges. Production dependencies audit clean. Its own commit, pushed to main first.
+- **Specs rewritten for the world.** `MASTER.md` (concept in Cameron's words, arrival and website mode, new sub-spec list 06 to 16), new specs 01, 02, 05 to 10, and `WORLD.md`, the growing design language with its add/polish/cut ritual. Baseball specs deleted.
+- **`src/lib/world.ts`:** content becomes places (pole, printer, each project, mailbox) with a landmark, a biome and a position. A test checks every string against `src/content`, that places are spaced out and in their biome, and that the about note is only name, role and the about line.
+- **`src/lib/walk.ts`:** movement, collisions, reach, approach points and steering around props, all pure and tested (31 unit tests in total).
+- **The world on `/play`** (`src/components/world/`): island with meadow, red mesa and coast blended by vertex colour; animated sea with sparkles and rolling foam; gradient sky with sun glow; drifting clouds; far islands; instanced trees, palms, cacti, rocks, mesas, flowers and grass; stepping-stone trails from a landing plaza; a signpost with an arm per biome; eight landmarks built from primitives (house with glowing windows, tree with fruit in the project's accent, cactus with a spinning bloom, desert wind pump, lighthouse with a sweeping beam, printer feeding paper, a note fluttering on a pole, mailbox whose flag pops up when you're close).
+- **The explorer:** an original, faceless astronaut-style figure that drops from the sky with a squash and a dust ring, then walks with a procedural cycle. Tap or click to walk, WASD/arrows, Enter or E to open. Tapping a landmark, its label or a rail button walks there and opens the card on arrival.
+- **DOM layer:** places rail (every place a 48px button), "Open <place>" prompt when you're close, first-move hint, light place cards (bottom sheet on phones), and a dark "Take me to website mode" button top right ("Website mode" on phones). Reduced motion, no WebGL or a weak device gets the same places as a grid over the sky with no 3D.
+- **Performance basics:** DPR capped (1.75 touch, 2 desktop) and lowered by a performance monitor, shadow map 1024 on touch, sun shadow follows the explorer, rendering pauses in hidden tabs, repeated scenery instanced.
+- Nav "Play" pill and ⌘K entry now point at the world (rocket icon, no ball).
+
+### Before / after
+- Before: `/play` was a night ballpark drawn in SVG with a lineup card.
+- After: a sunny island at 390x844, 412x915 and 1440x900. The explorer lands in the plaza with the about pole and résumé printer either side, the cactus and red mesas to the right, the meadow and house to the left. Labels, rail and website button all readable at 390px with no sideways scroll.
+
+### Reverted or fixed along the way
+- drei's `Html` dropped the first label (the About note) in this React version; replaced with a lighter DOM label layer the scene moves each frame.
+- A straight walk could stall against another landmark and give up; added steering around footprints and made scenery solid.
+- Signpost text was unreadable at every distance; the arms are now painted in each biome's colour instead.
+- Meadow hills dipped below the sea and made accidental ponds on the trails; inland ground is clamped above water.
+
+### Verification
+- `npm run lint`, `npm run build`, `npm test` (31): pass.
+- `npm run test:e2e` on `android` and `desktop`: 21 passed, 3 skipped (two walking tests skip on desktop in this sandbox, see below; one phone-only check). The `iphone` WebKit project can't run here: this sandbox points Playwright's browser download at a dead host. Chromium comes from `@sparticuz/chromium` via `PW_CHROMIUM_PATH`, with a software GPU that renders the world at about 1.4 fps at 1440px.
+- Screenshots reviewed by eye at iPhone 13, Pixel 7 and 1440x900, before and after walking to a project and to the printer.
+- Not measured yet: real-device frame rate and the 3D chunk size (spec 10).
+
+### Next, ranked by impact
+1. Spec 06, art pass (lighting, materials, foam, wind, sun, AO).
+2. Spec 07, character feel and camera framing.
+3. Spec 16 then 11: website mode as "paragraph, résumé, project after project", and landing in the world by default.
+4. Spec 08, place interactions (printer prints, doors open, note lifts).
+5. Spec 09, synthesized sound, muted by default.
+6. Spec 10, loading moment and quality tiers.
+
+### Needs Cameron
+- Look at `/play` on your iPhone and say what feels off first. The test browser here can't show real frame rate or Safari.
+- The world puts five projects at five landmarks in content order (house, cactus, tree, windmill, lighthouse). If you'd rather pick which project lives where, tell me the pairs.

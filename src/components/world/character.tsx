@@ -1,0 +1,277 @@
+"use client"
+
+import { useEffect, useMemo, useRef } from "react"
+import { useFrame } from "@react-three/fiber"
+import * as THREE from "three"
+
+import {
+  angleDelta,
+  clampToIsland,
+  damp,
+  dist,
+  FOOTPRINT,
+  inputVector,
+  isMoveKey,
+  nearestPlace,
+  reach,
+  resolveCollisions,
+  steerStep,
+  WALK_SPEED,
+  type Vec2,
+} from "@/lib/walk"
+import { WALK_RADIUS, type Place } from "@/lib/world"
+import { world, worldStore } from "./store"
+import { heightAt, PALETTE, type Pad } from "./terrain"
+
+const DROP_HEIGHT = 16
+const GRAVITY = 30
+
+/**
+ * The visitor's explorer: a small, faceless astronaut-ish figure, built from
+ * primitives. Movement, collisions, arrival and the walk cycle all live here.
+ */
+export function Character({ places, pads, reduced }: { places: Place[]; pads: Pad[]; reduced: boolean }) {
+  const root = useRef<THREE.Group>(null)
+  const body = useRef<THREE.Group>(null)
+  const footL = useRef<THREE.Group>(null)
+  const footR = useRef<THREE.Group>(null)
+  const handL = useRef<THREE.Group>(null)
+  const handR = useRef<THREE.Group>(null)
+  const shadow = useRef<THREE.Mesh>(null)
+  const marker = useRef<THREE.Mesh>(null)
+  const puff = useRef<THREE.Mesh>(null)
+
+  const state = useRef({
+    y: reduced ? 0 : DROP_HEIGHT,
+    vy: 0,
+    landed: reduced,
+    squash: 0,
+    phase: 0,
+    stuck: 0,
+    lastPos: [0, 0] as Vec2,
+    puffT: reduced ? 1 : 0,
+  })
+
+  const obstacles = useMemo(
+    () => places.map((p) => ({ position: p.position, radius: FOOTPRINT[p.landmark] ?? 0.6 })).concat([{ position: [0, -1.9] as Vec2, radius: 0.2 }]),
+    [places]
+  )
+
+  const mats = useMemo(
+    () => ({
+      suit: new THREE.MeshPhysicalMaterial({ color: PALETTE.suit, roughness: 0.35, clearcoat: 0.8, clearcoatRoughness: 0.25 }),
+      accent: new THREE.MeshPhysicalMaterial({ color: PALETTE.accent, roughness: 0.35, clearcoat: 0.7 }),
+      visor: new THREE.MeshPhysicalMaterial({ color: PALETTE.visor, roughness: 0.05, metalness: 0.4, clearcoat: 1, clearcoatRoughness: 0.02 }),
+      boot: new THREE.MeshPhysicalMaterial({ color: "#3a4760", roughness: 0.5, clearcoat: 0.4 }),
+    }),
+    []
+  )
+
+  // Keyboard: held keys go into the store; the frame loop reads them.
+  useEffect(() => {
+    const down = (e: KeyboardEvent) => {
+      if (worldStore.get().open || e.target !== document.body || e.metaKey || e.ctrlKey || e.altKey) return
+      if (!isMoveKey(e.key)) return
+      e.preventDefault()
+      world.held.add(e.key.toLowerCase())
+    }
+    const up = (e: KeyboardEvent) => world.held.delete(e.key.toLowerCase())
+    const clear = () => world.held.clear()
+    window.addEventListener("keydown", down)
+    window.addEventListener("keyup", up)
+    window.addEventListener("blur", clear)
+    return () => {
+      window.removeEventListener("keydown", down)
+      window.removeEventListener("keyup", up)
+      window.removeEventListener("blur", clear)
+    }
+  }, [])
+
+  useFrame((_, delta) => {
+    const dt = Math.min(delta, 1 / 12)
+    const s = state.current
+    const g = root.current
+    if (!g) return
+
+    // Arrival: a drop from the sky with a squash and a dust ring on landing.
+    if (!s.landed) {
+      s.vy -= GRAVITY * dt
+      s.y += s.vy * dt
+      if (s.y <= 0) {
+        s.y = 0
+        s.vy = 0
+        s.landed = true
+        s.squash = 1
+        s.puffT = 0
+        worldStore.markLanded()
+      }
+    }
+
+    let moving = false
+    if (s.landed && !worldStore.get().open) {
+      const input = inputVector(world.held)
+      let next: Vec2 = world.pos
+      if (input[0] || input[1]) {
+        world.target = null
+        world.goal = null
+        worldStore.markMoved()
+        next = [world.pos[0] + input[0] * WALK_SPEED * dt, world.pos[1] + input[1] * WALK_SPEED * dt]
+        moving = true
+      } else if (world.target) {
+        const step = steerStep(world.pos, world.target, obstacles.concat(world.props), WALK_SPEED, dt)
+        next = step.pos
+        moving = !step.arrived
+        if (step.arrived) world.target = null
+      }
+
+      if (moving || next !== world.pos) {
+        next = clampToIsland(resolveCollisions(next, obstacles.concat(world.props)), WALK_RADIUS)
+        const dx = next[0] - world.pos[0]
+        const dz = next[1] - world.pos[1]
+        if (Math.hypot(dx, dz) > 1e-4) world.heading += angleDelta(world.heading, Math.atan2(dx, dz)) * damp(14, dt)
+        world.pos = next
+      }
+
+      // Blocked by a footprint: count it as arrived if the goal is in reach, else give up.
+      if (world.target) {
+        s.stuck = dist(world.pos, s.lastPos) < WALK_SPEED * dt * 0.2 ? s.stuck + dt : 0
+        if (s.stuck > 0.35) {
+          world.target = null
+          moving = false
+        }
+      }
+      s.lastPos = world.pos
+
+      const near = nearestPlace(world.pos, places)
+      worldStore.setNear(near?.id ?? null)
+
+      if (world.goal && !world.target) {
+        const goal = places.find((p) => p.id === world.goal)
+        world.goal = null
+        // Forgiving on purpose: if a prop stopped the explorer a step short, still open the place.
+        if (goal && dist(world.pos, goal.position) <= reach(goal.landmark) + 1.5) {
+          world.heading = Math.atan2(goal.position[0] - world.pos[0], goal.position[1] - world.pos[1])
+          worldStore.open(goal.id)
+        }
+      }
+    }
+
+    world.speed += ((moving ? WALK_SPEED : 0) - world.speed) * damp(12, dt)
+    const speed01 = world.speed / WALK_SPEED
+
+    // Walk cycle.
+    s.phase += dt * (4 + speed01 * 7)
+    const swing = Math.sin(s.phase) * speed01
+    const bob = Math.abs(Math.sin(s.phase)) * 0.12 * speed01
+    const idle = Math.sin(s.phase * 0.35) * 0.02 * (1 - speed01)
+    s.squash = Math.max(0, s.squash - dt * 3.5)
+    const sq = Math.sin(s.squash * Math.PI) * 0.28
+
+    const ground = heightAt(world.pos[0], world.pos[1], pads)
+    g.position.set(world.pos[0], ground + s.y, world.pos[1])
+    g.rotation.y = world.heading
+    if (body.current) {
+      body.current.position.y = bob + idle
+      body.current.rotation.x = speed01 * 0.16
+      body.current.scale.set(1 + sq * 0.6, 1 - sq, 1 + sq * 0.6)
+    }
+    if (footL.current) footL.current.position.z = swing * 0.28
+    if (footR.current) footR.current.position.z = -swing * 0.28
+    if (footL.current) footL.current.position.y = Math.max(0, Math.sin(s.phase)) * 0.12 * speed01
+    if (footR.current) footR.current.position.y = Math.max(0, -Math.sin(s.phase)) * 0.12 * speed01
+    if (handL.current) handL.current.position.z = -swing * 0.25
+    if (handR.current) handR.current.position.z = swing * 0.25
+
+    if (shadow.current) {
+      shadow.current.position.set(world.pos[0], ground + 0.03, world.pos[1])
+      const k = 1 / (1 + s.y * 0.12)
+      shadow.current.scale.setScalar(k)
+      ;(shadow.current.material as THREE.MeshBasicMaterial).opacity = 0.32 * k
+    }
+
+    if (marker.current) {
+      const t = world.target
+      marker.current.visible = !!t
+      if (t) {
+        marker.current.position.set(t[0], heightAt(t[0], t[1], pads) + 0.05, t[1])
+        marker.current.scale.setScalar(0.85 + Math.sin(s.phase * 1.4) * 0.1)
+      }
+    }
+
+    if (puff.current) {
+      s.puffT = Math.min(1, s.puffT + dt * 1.6)
+      puff.current.visible = s.puffT < 1
+      puff.current.position.set(world.pos[0], ground + 0.06, world.pos[1])
+      puff.current.scale.setScalar(0.5 + s.puffT * 2.6)
+      ;(puff.current.material as THREE.MeshBasicMaterial).opacity = (1 - s.puffT) * 0.7
+    }
+  })
+
+  return (
+    <>
+      <group ref={root} scale={1.18}>
+        <group ref={body}>
+          {/* Suit */}
+          <mesh position-y={0.78} material={mats.suit} castShadow>
+            <capsuleGeometry args={[0.34, 0.38, 10, 24]} />
+          </mesh>
+          <mesh position-y={0.74} material={mats.accent}>
+            <torusGeometry args={[0.345, 0.05, 10, 32]} />
+          </mesh>
+          {/* Backpack */}
+          <mesh position={[0, 0.88, -0.32]} material={mats.suit} castShadow>
+            <boxGeometry args={[0.46, 0.5, 0.2]} />
+          </mesh>
+          <mesh position={[0, 1.04, -0.43]} material={mats.accent}>
+            <boxGeometry args={[0.3, 0.08, 0.04]} />
+          </mesh>
+          {/* Helmet and visor */}
+          <mesh position-y={1.45} material={mats.suit} castShadow>
+            <sphereGeometry args={[0.36, 32, 24]} />
+          </mesh>
+          <mesh position={[0, 1.44, 0.12]} rotation-x={Math.PI / 2 - 0.08} scale={[1, 0.85, 0.78]} material={mats.visor}>
+            <sphereGeometry args={[0.31, 32, 24, 0, Math.PI * 2, 0, Math.PI / 2]} />
+          </mesh>
+          <mesh position={[0.29, 1.62, 0]} material={mats.accent}>
+            <sphereGeometry args={[0.06, 12, 10]} />
+          </mesh>
+          {/* Hands */}
+          <group ref={handL} position={[0.44, 0.78, 0]}>
+            <mesh material={mats.suit} castShadow>
+              <sphereGeometry args={[0.11, 16, 12]} />
+            </mesh>
+          </group>
+          <group ref={handR} position={[-0.44, 0.78, 0]}>
+            <mesh material={mats.suit} castShadow>
+              <sphereGeometry args={[0.11, 16, 12]} />
+            </mesh>
+          </group>
+        </group>
+        {/* Boots */}
+        <group ref={footL} position-x={0.16}>
+          <mesh position={[0, 0.1, 0.04]} scale={[1, 0.75, 1.35]} material={mats.boot} castShadow>
+            <sphereGeometry args={[0.13, 16, 12]} />
+          </mesh>
+        </group>
+        <group ref={footR} position-x={-0.16}>
+          <mesh position={[0, 0.1, 0.04]} scale={[1, 0.75, 1.35]} material={mats.boot} castShadow>
+            <sphereGeometry args={[0.13, 16, 12]} />
+          </mesh>
+        </group>
+      </group>
+
+      <mesh ref={shadow} rotation-x={-Math.PI / 2} renderOrder={3}>
+        <circleGeometry args={[0.55, 32]} />
+        <meshBasicMaterial color="#1b2a44" transparent opacity={0.32} depthWrite={false} />
+      </mesh>
+      <mesh ref={marker} rotation-x={-Math.PI / 2} visible={false} renderOrder={3}>
+        <ringGeometry args={[0.32, 0.46, 40]} />
+        <meshBasicMaterial color="#ffffff" transparent opacity={0.9} depthWrite={false} toneMapped={false} />
+      </mesh>
+      <mesh ref={puff} rotation-x={-Math.PI / 2} visible={false} renderOrder={3}>
+        <ringGeometry args={[0.5, 0.75, 48]} />
+        <meshBasicMaterial color="#fff6e6" transparent opacity={0} depthWrite={false} toneMapped={false} />
+      </mesh>
+    </>
+  )
+}

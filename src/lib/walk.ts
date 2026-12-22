@@ -1,0 +1,174 @@
+/**
+ * Movement rules for the world, as small pure functions on the ground plane.
+ * A point is [x, z]. Nothing here imports three.js.
+ */
+
+export type Vec2 = [number, number]
+
+export const WALK_SPEED = 6.2
+/** Landmark footprint radius the character can't walk through. */
+export const FOOTPRINT: Record<string, number> = {
+  pole: 0.45,
+  printer: 0.9,
+  mailbox: 0.5,
+  house: 2.3,
+  tree: 1.1,
+  cactus: 0.8,
+  windmill: 1.4,
+  lighthouse: 1.5,
+}
+export const CHARACTER_RADIUS = 0.45
+
+export function len([x, z]: Vec2) {
+  return Math.hypot(x, z)
+}
+
+export function dist(a: Vec2, b: Vec2) {
+  return Math.hypot(a[0] - b[0], a[1] - b[1])
+}
+
+/** Move toward a target at `speed`, never overshooting. */
+export function stepToward(pos: Vec2, target: Vec2, speed: number, dt: number): { pos: Vec2; arrived: boolean } {
+  const dx = target[0] - pos[0]
+  const dz = target[1] - pos[1]
+  const d = Math.hypot(dx, dz)
+  const step = speed * dt
+  if (d <= step || d < 1e-6) return { pos: [target[0], target[1]], arrived: true }
+  return { pos: [pos[0] + (dx / d) * step, pos[1] + (dz / d) * step], arrived: false }
+}
+
+const KEYMAP: Record<string, Vec2> = {
+  arrowup: [0, -1],
+  w: [0, -1],
+  arrowdown: [0, 1],
+  s: [0, 1],
+  arrowleft: [-1, 0],
+  a: [-1, 0],
+  arrowright: [1, 0],
+  d: [1, 0],
+}
+
+export function isMoveKey(key: string) {
+  return key.toLowerCase() in KEYMAP
+}
+
+/** Held keys to a unit direction. Opposite keys cancel. */
+export function inputVector(held: Iterable<string>): Vec2 {
+  let x = 0
+  let z = 0
+  const seen = new Set<string>()
+  for (const k of held) {
+    const v = KEYMAP[k.toLowerCase()]
+    const id = v?.join()
+    if (!v || seen.has(id!)) continue
+    seen.add(id!)
+    x += v[0]
+    z += v[1]
+  }
+  const l = Math.hypot(x, z)
+  return l ? [x / l, z / l] : [0, 0]
+}
+
+/** Keep a point within `radius` of the centre. */
+export function clampToIsland(p: Vec2, radius: number): Vec2 {
+  const l = len(p)
+  return l <= radius ? p : [(p[0] / l) * radius, (p[1] / l) * radius]
+}
+
+/** Push a point out of every circular footprint it overlaps. */
+export function resolveCollisions(p: Vec2, obstacles: { position: Vec2; radius: number }[], self = CHARACTER_RADIUS): Vec2 {
+  let [x, z] = p
+  for (const o of obstacles) {
+    const min = o.radius + self
+    const dx = x - o.position[0]
+    const dz = z - o.position[1]
+    const d = Math.hypot(dx, dz)
+    if (d >= min) continue
+    if (d < 1e-6) {
+      x = o.position[0]
+      z = o.position[1] + min
+    } else {
+      x = o.position[0] + (dx / d) * min
+      z = o.position[1] + (dz / d) * min
+    }
+  }
+  return [x, z]
+}
+
+/** How close the character must be to a landmark to open it: its footprint plus a step or two. */
+export function reach(landmark: string) {
+  return (FOOTPRINT[landmark] ?? 0.6) + CHARACTER_RADIUS + 1.4
+}
+
+/** Closest place within reach (measured from each footprint's edge), or null. */
+export function nearestPlace<T extends { position: Vec2; landmark: string }>(p: Vec2, places: T[]): T | null {
+  let best: T | null = null
+  let bestD = Infinity
+  for (const pl of places) {
+    const d = dist(p, pl.position) - (FOOTPRINT[pl.landmark] ?? 0.6)
+    if (d <= reach(pl.landmark) - (FOOTPRINT[pl.landmark] ?? 0.6) && d < bestD) {
+      best = pl
+      bestD = d
+    }
+  }
+  return best
+}
+
+/** Where to stop in front of a place: on the line from the place toward `from`, a little outside its footprint. */
+export function approachPoint(place: Vec2, landmark: string, from: Vec2): Vec2 {
+  const dx = from[0] - place[0]
+  const dz = from[1] - place[1]
+  const d = Math.hypot(dx, dz)
+  const r = (FOOTPRINT[landmark] ?? 0.6) + CHARACTER_RADIUS + 0.5
+  if (d < 1e-6) return [place[0], place[1] + r]
+  return [place[0] + (dx / d) * r, place[1] + (dz / d) * r]
+}
+
+/** Shortest signed difference between two angles. */
+export function angleDelta(from: number, to: number) {
+  return Math.atan2(Math.sin(to - from), Math.cos(to - from))
+}
+
+/** Frame-rate independent exponential smoothing factor. */
+export function damp(lambda: number, dt: number) {
+  return 1 - Math.exp(-lambda * dt)
+}
+
+export type Obstacle = { position: Vec2; radius: number }
+
+/**
+ * Step toward a target, curving around any footprint in the way instead of
+ * walking into it. Obstacles that hold the target itself are ignored, so you
+ * can still walk right up to the place you picked.
+ */
+export function steerStep(pos: Vec2, target: Vec2, obstacles: Obstacle[], speed: number, dt: number) {
+  const dx = target[0] - pos[0]
+  const dz = target[1] - pos[1]
+  const d = Math.hypot(dx, dz)
+  const step = speed * dt
+  if (d <= step || d < 1e-6) return { pos: [target[0], target[1]] as Vec2, arrived: true }
+  let ux = dx / d
+  let uz = dz / d
+  for (const o of obstacles) {
+    const clear = o.radius + CHARACTER_RADIUS + 0.25
+    if (dist(target, o.position) < clear + 0.4) continue
+    const ox = o.position[0] - pos[0]
+    const oz = o.position[1] - pos[1]
+    const along = ox * ux + oz * uz
+    if (along <= 0 || along > Math.min(d, clear + 2.2)) continue
+    // p is the heading turned a quarter left; s says which side of the path the obstacle is on.
+    const px = -uz
+    const pz = ux
+    const side = ox * px + oz * pz
+    const lateral = Math.abs(side)
+    if (lateral >= clear) continue
+    // Turn away from the obstacle, harder the more head-on it is.
+    const push = (1 - lateral / clear) * 1.6 * (side >= 0 ? -1 : 1)
+    ux += px * push
+    uz += pz * push
+    const l = Math.hypot(ux, uz)
+    ux /= l
+    uz /= l
+  }
+  return { pos: [pos[0] + ux * step, pos[1] + uz * step] as Vec2, arrived: false }
+}
