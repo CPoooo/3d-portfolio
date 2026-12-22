@@ -1,0 +1,3 @@
+@import "../../../../src/app/globals.css";
+/* This page is its own small app, so Tailwind has to be told that the frame's classes are in the site. */
+@source "../../../../src";
