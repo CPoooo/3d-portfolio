@@ -13,11 +13,8 @@ export const socialLinks: SocialLink[] = (
 
 /** Home page sections, used by the nav and the command menu. */
 export const sections = [
-  { id: "work", label: "Work" },
+  { id: "experience", label: "Résumé" },
   { id: "projects", label: "Projects" },
-  { id: "experience", label: "Experience" },
-  { id: "stack", label: "Stack" },
-  { id: "about", label: "About" },
   { id: "contact", label: "Contact" },
 ] as const
 

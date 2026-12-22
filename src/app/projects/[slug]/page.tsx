@@ -73,7 +73,7 @@ async function Project({ params }: { params: PageProps<"/projects/[slug]">["para
       >
         <div className="mx-auto max-w-6xl">
           <Link
-            href="/#work"
+            href="/#projects"
             className="group mb-12 inline-flex items-center gap-2 font-mono text-xs text-muted-foreground transition-colors hover:text-foreground"
           >
             <ArrowLeft className="size-3.5 transition-transform group-hover:-translate-x-0.5" />

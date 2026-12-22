@@ -228,7 +228,8 @@ type Pose = { x: number; y: number; scale: number; opacity: number }
 const POSES: Record<SceneMode, { desktop: Pose; mobile: Pose }> = {
   hero: {
     desktop: { x: 1.75, y: 0, scale: 1, opacity: 1 },
-    mobile: { x: 0, y: 0.75, scale: 0.78, opacity: 0.9 },
+    // Website mode puts the paragraph at the top on phones, so the orb stays a quiet backdrop behind it.
+    mobile: { x: 0, y: 0.85, scale: 0.72, opacity: 0.32 },
   },
   work: {
     desktop: { x: 3.1, y: -0.2, scale: 0.9, opacity: 0.55 },
