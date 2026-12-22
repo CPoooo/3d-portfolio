@@ -21,6 +21,8 @@ Cameron, after playing on his iPhone:
 
 The old camera chased the explorer with an exponential lerp (rate 3 per second). That kind of follow trails by `speed / rate`, so it sat 2.1 units behind at a walk and 2.8 at a run, and slid for about a second after every stop. The aim chased separately at 2.6, so the explorer also wandered around the screen. No stiffness value fixes that; only smaller lag. So the follow has no spring at all: the camera's position is computed from the explorer's position each frame. The explorer's own speed already eases in and out, which is all the softness the camera needs.
 
+There was a second cause, found by the planning session. The wide opening shot was timed from the scene's clock, and React Three Fiber sets that clock back to 0 on every `setFrameloop` call, which the page made whenever anything changed: landing, setting off, nearing a place, opening a card. Each time, the camera swung out and settled again. The opening now counts its own time (`openingShot`), and `setFrameloop` is called only when the world really pauses or resumes.
+
 ### Design
 
 One pure function, `cameraPose` in `src/lib/camera.ts`, turns (explorer position, yaw, tilt, zoom, framing) into (camera position, aim point). The scene only copies the answer onto the camera.
@@ -56,6 +58,7 @@ One pure function, `cameraPose` in `src/lib/camera.ts`, turns (explorer position
 - [x] The lens never ends up inside a landmark, tree or mesa, at any position, yaw, pitch or zoom. (Checked against the real landmarks, and against made-up scenery of the scatter's own sizes.)
 - [x] Yaw 0 with no input looks along -z, as before; the mouse never turns the camera.
 - [x] Walking with keys or stick is relative to the view: up is always away from the camera (spec 17).
+- [x] The wide opening shot plays once per visit. Landing, setting off, nearing a place, opening a card or closing the map never replays it.
 - [x] Lean-in on an open card, the wide opening shot, labels, minimap, taps and website mode still work.
 
 ### Cost, measured before and after on the same machine
@@ -64,7 +67,7 @@ Script for `/play` +1.8 KB, draw calls and triangles at the landing spot unchang
 
 ### Test plan
 - Unit, `tests/unit/camera.test.ts`: each value above; a simulated run at 20, 60 and 120 fps with zero lag; the explorer's place on screen through a real `PerspectiveCamera`; a sweep of positions, yaws, pitches and zooms against the real places for the lift.
-- E2E, `tests/e2e/controls.spec.ts`: turning and pinching move the DOM place labels, read off the page.
+- E2E, `tests/e2e/controls.spec.ts`: turning and pinching move the DOM place labels, read off the page; the labels never draw together when setting off or closing the map (this failed before the fix).
 - By eye: phone portrait, phone landscape and desktop, at rest, turned to all four sides, zoomed fully out.
 
 ### Out of scope

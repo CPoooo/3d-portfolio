@@ -104,6 +104,13 @@ const AIM_HEIGHT = 1.5
 /** The opening shot starts this much further out and higher, then settles as the explorer lands. */
 const INTRO_FAR = 1.3
 const INTRO_LIFT = 5 * DEG
+/** Seconds the opening shot takes to settle. */
+export const INTRO_SECONDS = 2.6
+
+/** How settled the opening shot is after this many seconds: 0 wide, 1 at rest for good, easing out. */
+export function openingShot(seconds: number) {
+  return 1 - Math.pow(1 - Math.min(1, Math.max(0, seconds / INTRO_SECONDS)), 3)
+}
 
 /**
  * How far to shift the aim toward a place you asked to go to, so it slides into
