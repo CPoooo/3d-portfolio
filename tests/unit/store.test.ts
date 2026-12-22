@@ -59,3 +59,17 @@ describe("taps during a beat", () => {
     expect(skipBeat()).toBe(false)
   })
 })
+
+describe("map open flag", () => {
+  it("is off by default and notifies when it changes", () => {
+    let calls = 0
+    const off = worldStore.subscribe(() => calls++)
+    expect(worldStore.get().mapOpen).toBe(false)
+    worldStore.setMapOpen(true)
+    worldStore.setMapOpen(true)
+    expect(worldStore.get().mapOpen).toBe(true)
+    worldStore.setMapOpen(false)
+    expect(calls).toBe(2)
+    off()
+  })
+})

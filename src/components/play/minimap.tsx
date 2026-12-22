@@ -6,10 +6,10 @@ import { Dialog as DialogPrimitive } from "@base-ui/react/dialog"
 
 import { coastline, fromMap, GROUND_CELLS, groundPixels, headingToDegrees, MAP_SIZE, mixColours, pathFrom, pickAt, toMap } from "@/lib/minimap"
 import { clampToIsland, type Vec2 } from "@/lib/walk"
-import { WALK_RADIUS, type Biome, type Place } from "@/lib/world"
+import { placeName, WALK_RADIUS, type Biome, type Place } from "@/lib/world"
 import { PALETTE } from "@/components/world/palette"
 import { beachAt, biomeWeights, heightAt, SEA_LEVEL, shoreRadius } from "@/components/world/terrain"
-import { walkToPoint, world } from "@/components/world/store"
+import { walkToPoint, world, worldStore } from "@/components/world/store"
 import { LANDMARK_ICON } from "./places-rail"
 
 /** Ground colour for each biome on the map, from the world's own palette. */
@@ -126,7 +126,13 @@ function MapArt({ places, detail }: { places: Place[]; detail: boolean }) {
  * the ground walks you to that spot.
  */
 export function Minimap({ places, onPick, hidden }: { places: Place[]; onPick: (p: Place) => void; hidden: boolean }) {
-  const [open, setOpen] = useState(false)
+  const [open, setOpenState] = useState(false)
+  const setOpen = (next: boolean) => {
+    setOpenState(next)
+    worldStore.setMapOpen(next)
+  }
+  // Never leave the world paused if the map unmounts while open.
+  useEffect(() => () => worldStore.setMapOpen(false), [])
 
   return (
     <DialogPrimitive.Root open={open} onOpenChange={setOpen}>
@@ -174,9 +180,6 @@ export function Minimap({ places, onPick, hidden }: { places: Place[]; onPick: (
     </DialogPrimitive.Root>
   )
 }
-
-/** Display name for a place in lists and buttons. */
-const placeName = (p: Place) => (p.kind === "about" ? "About me" : p.title)
 
 /**
  * The opened map. Places are pins on the island (a tap near one walks there, a

@@ -23,7 +23,8 @@ export default function WorldScene({ places }: { places: Place[] }) {
 
   return (
     <Canvas
-      shadows="soft"
+      // three r186 dropped soft PCF and fell back to PCF with a warning on every load; ask for PCF directly.
+      shadows={{ type: THREE.PCFShadowMap }}
       dpr={dpr}
       gl={{ antialias: true, powerPreference: "high-performance" }}
       camera={{ fov: 42, near: 0.5, far: 900, position: [0, 30, 30] }}
@@ -220,13 +221,17 @@ function ZoomInput() {
   return null
 }
 
-/** Stop rendering while the tab is hidden, so a background tab costs nothing. */
+/** Stop rendering while the tab is hidden or the big map covers the world, so neither costs a frame. */
 function PauseWhenHidden() {
   const setFrameloop = useThree((s) => s.setFrameloop)
   useEffect(() => {
-    const on = () => setFrameloop(document.hidden ? "never" : "always")
+    const on = () => setFrameloop(document.hidden || worldStore.get().mapOpen ? "never" : "always")
     document.addEventListener("visibilitychange", on)
-    return () => document.removeEventListener("visibilitychange", on)
+    const unsubscribe = worldStore.subscribe(on)
+    return () => {
+      document.removeEventListener("visibilitychange", on)
+      unsubscribe()
+    }
   }, [setFrameloop])
   return null
 }

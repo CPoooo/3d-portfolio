@@ -6,10 +6,17 @@
  */
 import type { Vec2 } from "@/lib/walk"
 
-type Snapshot = { near: string | null; open: string | null; moved: boolean; landed: boolean }
+type Snapshot = {
+  near: string | null
+  open: string | null
+  moved: boolean
+  landed: boolean
+  /** The big map covers the world, so the scene stops rendering while it's open. */
+  mapOpen: boolean
+}
 
 const listeners = new Set<() => void>()
-let snapshot: Snapshot = { near: null, open: null, moved: false, landed: false }
+let snapshot: Snapshot = { near: null, open: null, moved: false, landed: false, mapOpen: false }
 
 export const world = {
   /** Character position on the ground. */
@@ -54,6 +61,7 @@ export const worldStore = {
   open: (id: string | null) => set({ open: id }),
   markMoved: () => set({ moved: true }),
   markLanded: () => set({ landed: true }),
+  setMapOpen: (mapOpen: boolean) => set({ mapOpen }),
 }
 
 /**
