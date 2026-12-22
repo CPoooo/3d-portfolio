@@ -131,3 +131,43 @@ Why: it is personal without any "about me" copy, it shows engineering (the physi
 
 ### Needs Cameron
 - Open `/play` on your iPhone and say what feels off first. Safari can't run in this sandbox, so a real phone is the only check on frame rate and feel.
+
+## 2026-12-22 · Session 4 · Places that react, and a stupid-simple website mode
+
+**Theme:** make arriving at a place feel like a game (spec 08), and make website mode exactly what Cameron asked for: "a paragraph. Here I am. here's my resume, and then what I built, what I built, what I built" (spec 16).
+
+### Shipped
+- **Notice and beat for every place** (`src/lib/beats.ts`, 19 unit tests; store logic, 6 unit tests). Places ease into a "noticed" state while you stand near them, and play a beat of at most 1.1 s when you arrive, then the card opens. Tapping anything during the beat opens the card at once; walking off with the keys cancels it. The Open button and Enter open at once and play the beat behind the card.
+  - Résumé printer: the sheet rests with a peek; near, the print head shuttles and the light blinks fast; on arrival a printed sheet (title bar in the printer's accent, ink lines) rises out of the top like toast, pops and tips toward you. It stays out while you're there and slides back in after.
+  - House: the door is hinged and swings open as you approach, showing a warm lit room; the beat flings it wider with a small squash.
+  - About note: lifts toward you near, peels right up in the beat.
+  - Mailbox: flag up near; the beat drops the round lid and a letter with an accent stamp hops out and spins.
+  - Tree drops seven leaves, cactus bud opens and pops, windmill winds up and bursts (eased), lighthouse beam brightens and the lamp flashes.
+  - The explorer's wave and the camera lean-in start with the beat.
+  - The Open button says "Open About me" at the pole instead of the note's title.
+- **Website mode (`/`).** Intro (name, role, one paragraph built from `site.headline` and `site.subline`, Résumé (PDF), Play the world, GitHub, LinkedIn), then the résumé (`ExperienceSection` with the PDF button), then every project in content order (year, status, tagline, summary, stack, Live / Code / Write-up as 44px buttons), then contact. Nav and ⌘K list Résumé, Projects, Contact. Deleted the unused hero, aside, snapshot, work stack, gallery, stack, about and contact sections. Case-study "back" links point at `/#projects`. The background orb is dimmer on phones so it doesn't fight the paragraph.
+
+### Before / after
+- Before: arriving at the printer opened the card instantly while a sheet wobbled in and out on a loop; doors never opened. After (Pixel 7 size): walking to the printer, the sheet stands up out of the slot and the card follows; walking to Rabbit Holes, the door is open as you arrive; the About note tilts up toward you.
+- Before: `/` was a long showcase (hero, snapshot, featured stack, filterable gallery, experience, stack, about, contact). After: one screen of intro with the résumé button first, then the résumé, then project after project. Checked at 390 and 1440.
+
+### Verification
+- `npm run lint`, `npm run build`, `npm test` (68): pass.
+- `npm run test:e2e` on `android` and `desktop`: 32 passed, 4 skipped (walking tests on software-GPU desktop, phone-only checks on desktop). New `tests/e2e/website.spec.ts`: section order, intro from `site.ts`, every job, every project in order with a write-up link, tap sizes, server-rendered HTML.
+- WebKit (`iphone`) still can't install here. Real-phone frame rate still unmeasured; the beats add a few small meshes per place and no new materials per frame.
+
+### Reverted or adjusted
+- The first printed sheet looked grey from behind; gave the paper a little self-light, ink on both sides, and widened it.
+- The phone hero orb sat right behind the paragraph at full strength; dimmed it to a backdrop.
+- The intro's Play link first used a plain link and didn't remember the choice; switched to `ModeLink`.
+
+### Next, ranked by impact
+1. Spec 11: first-time visitors land in the world, website mode one tap away, no flash.
+2. Spec 09: synthesized sound per beat, footsteps, ambience; muted by default.
+3. Spec 07 finish: footprints, fade props that block the camera.
+4. Spec 06 finish: raised pads for places, a less empty plaza, `(trail :next-unvisited)`.
+5. Spec 10: loading moment and quality tiers.
+
+### Needs Cameron
+- Open `/play` on your iPhone and say what feels off first. Safari still can't run here.
+- Website mode shows every project in content order. If you want a different order or fewer projects, say which.

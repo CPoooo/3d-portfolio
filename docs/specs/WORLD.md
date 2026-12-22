@@ -66,17 +66,30 @@ Rule: a place's own colour comes from its `accent` in `src/content`. The world n
 
 ## 4 · Places
 
-A place = a landmark + a card + a ring + a label. Content comes only from `src/content`.
+A place = a landmark + a card + a ring + a label + a **notice** + a **beat**. Content comes only from `src/content`.
 
 ```lisp
-(place pole       :card about    :motion (flutter note))              ; live
-(place printer    :card resume   :motion (blink led) (feed paper))    ; live. spec 08: prints a sheet on arrival
-(place mailbox    :card contact  :motion (flag-up when-near))         ; live
-(place house      :card project  :motion (glow windows))              ; live. spec 08: door swings open
-(place tree       :card project  :motion (breathe crown))             ; live. fruit in the project's accent
-(place cactus     :card project  :motion (spin bloom))                ; live
-(place windmill   :card project  :motion (spin rotor))                ; live. a desert wind pump
-(place lighthouse :card project  :motion (sweep beam))                ; live
+(notice :attention 0..1 :up fast :down slow)            ; live. eases up while you're near or its card is open
+(beat   :t 0..1 :envelope hump :max 1.2s :then card     ; live. plays on arrival; a tap skips straight to the card
+        :skip (tap ground place label open-button)
+        :cancel (walk-away keys))
+(hump   :rise quick :settle slow)                       ; live. the one envelope every beat shares (beats.ts)
+```
+
+```lisp
+(place pole       :card about    :rest (flutter note)
+                  :notice (lift note toward-you) :beat (peel note up) (flutter big))   ; live
+(place printer    :card resume   :rest (peek sheet) (blink led)
+                  :notice (blink fast) (shuttle head)
+                  :beat (feed sheet up-like-toast) (pop) (tip toward-you) :hold while-near) ; live
+(place mailbox    :card contact  :notice (flag-up)
+                  :beat (drop lid) (hop letter spin))                                   ; live
+(place house      :card project  :notice (swing door) (glow windows room-light)
+                  :beat (fling door) (squash house))                                    ; live
+(place tree       :card project  :notice (sway more) :beat (shake crown) (drop leaves 7))  ; live. fruit in the project's accent
+(place cactus     :card project  :rest (bud) :notice (open bloom) :beat (pop twirl))    ; live
+(place windmill   :card project  :notice (wind-up rotor) :beat (burst rotor))           ; live. a desert wind pump, eased speed
+(place lighthouse :card project  :notice (brighten beam) :beat (flash lamp))            ; live
 ```
 
 Landmarks are handed to projects in order: house, cactus, tree, windmill, lighthouse. A sixth project starts the cycle again.
@@ -90,7 +103,7 @@ Landmarks are handed to projects in order: house, cactus, tree, windmill, lighth
   :speed  (ease-in ease-out coast)                                     ; live. approachSpeed/arrivalSpeed in walk.ts
   :start  (stretch)  :stop (squash)                                    ; live
   :idle   (breathe look-around hop)                                    ; live. after 3 s still
-  :arrive-at-place (face wave)                                         ; live
+  :arrive-at-place (face wave :with beat)                             ; live. the wave starts with the beat, not the card
   :next   (footprints))                                                ; spec 07
 ```
 
@@ -99,7 +112,7 @@ Landmarks are handed to projects in order: house, cactus, tree, windmill, lighth
 ```lisp
 (camera follow :view low-third-person :horizon in-shot :portrait higher)   ; live. a game, not a map
 (camera establish :wide-to-close 2.6s)                                      ; live. plays during the drop
-(camera lean-in :when card-open :amount 0.8)                                ; live
+(camera lean-in :when (or beat-pending card-open) :amount 0.8)              ; live
 (camera frame-place :ease-toward approaching-landmark :max half-way)       ; live. frameAim in walk.ts
 (camera zoom :pinch :wheel :range 0.7..1.45)                                ; live
 (camera keep-clear :fade-tall-props)                                        ; spec 07
@@ -130,6 +143,8 @@ Landmarks are handed to projects in order: house, cactus, tree, windmill, lighth
 - Weather: a soft rain shower that drifts across the island now and then.
 - A hidden arcade cabinet that runs the real Tic-Tac-Toe minimax (spec 14).
 - `(wind :gust visible)`: once in a while a gust you can *see* crosses the meadow, a bright ripple travelling through the grass ahead of a few blown petals. The wind clock already exists; the gust just needs a moving front.
+- `(trail :next-unvisited)`: after you close a card, a line of soft glowing stones lights up the path to the nearest place you haven't opened yet, then fades. A gentle "go here next" that never blocks anything. Needs a `visited` set in the store (session-only, no storage).
+- `(beat :sound)`: spec 09 gives each beat its own synth sound by name (printer whirr, door creak, letter flap, leaf rustle).
 - `(sky :weather-by-hour)`: the sun disc and palette shift with the visitor's own clock, so a 6 p.m. visit is golden hour.
 
 ## 10 · Graveyard
@@ -142,10 +157,13 @@ Cut things, one line each, so nobody brings them back by accident.
 - **Map camera.** The steep three-quarter view looked down at the island like a map and hid the sky. Replaced by a low third-person camera.
 - **Eleven small cloud clusters.** Read as noise; replaced by eight big flat-bottomed ones.
 - **Flat-shaded mesa cylinders.** Looked like stock primitives; replaced by smooth strata columns.
+- **The printer's looping paper.** The sheet slid in and out forever on a sine, which read as a jam. Now it rests with a peek and prints only for you.
+- **The always-spinning cactus flower.** Spun at full size all the time; now it's a closed bud that opens when you come near.
 
 ---
 
 ## Changelog
 
+- **Dec 22, 2026 · session 4.** Added: `notice`, `beat`, `hump`, and a notice + beat for every place (spec 08). Ideas: `(trail :next-unvisited)`, `(beat :sound)`. Polished: the printer (prints like toast, holds the sheet while you're there), the explorer's wave (starts with the beat), the camera lean-in (during the beat too). Cut: the printer's looping paper, the always-spinning cactus flower (see Graveyard).
 - **Dec 22, 2026 · session 3.** Added: `wind`, `shade :blob`, `finish`, `grade`, `surf`, the explorer's speed, start, stop, idle and arrival forms, camera `frame-place` and `zoom`. Polished: palette, light (rim, sun front-right), sky, mesas, camera. Cut: the map camera, small clouds, flat mesas (see Graveyard).
 - **Dec 22, 2026 · session 2.** Language founded. Added the primitives, palette, three biomes plus the landing, eight places, the explorer and camera forms. Polished: path stones shrunk and a round landing plaza added so trails start from one place. Cut: signpost text (see Graveyard).
