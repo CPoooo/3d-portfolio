@@ -1,6 +1,6 @@
 "use client"
 
-import { Component, useCallback, useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from "react"
+import { Component, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react"
 import dynamic from "next/dynamic"
 import Link from "next/link"
 import { ArrowRight, Hand, MousePointerClick } from "lucide-react"
@@ -16,7 +16,7 @@ import { Minimap } from "./minimap"
 import { ModeLink } from "./mode-link"
 import { PlaceCard } from "./place-card"
 import { PlacesRail } from "./places-rail"
-import { TouchStick } from "./touch-stick"
+import { TouchControls } from "./touch-controls"
 
 const WorldScene = dynamic(() => import("@/components/world/world-scene"), { ssr: false })
 
@@ -49,6 +49,7 @@ export function PlayPage() {
   const coarse = useSyncExternalStore(noop, () => window.matchMedia("(pointer: coarse)").matches, () => true)
   const snap = useSyncExternalStore(worldStore.subscribe, worldStore.get, worldStore.get)
   const [sceneFailed, setSceneFailed] = useState(false)
+  const surface = useRef<HTMLDivElement>(null)
 
   const live = mode === "play" && !sceneFailed
   const open = useMemo(() => places.find((p) => p.id === snap.open) ?? null, [snap.open])
@@ -84,7 +85,7 @@ export function PlayPage() {
 
       {live && (
         <SceneBoundary onError={() => setSceneFailed(true)}>
-          <div className="absolute inset-0 isolate z-0 touch-none animate-in fade-in-0 duration-700" data-testid="world-canvas">
+          <div ref={surface} className="absolute inset-0 isolate z-0 touch-none select-none [-webkit-touch-callout:none] animate-in fade-in-0 duration-700" data-testid="world-canvas">
             <WorldScene places={places} />
             {snap.landed && <WorldLabels places={places} />}
           </div>
@@ -119,7 +120,7 @@ export function PlayPage() {
       {live ? (
         <>
           <Hint visible={snap.landed && !snap.moved} coarse={coarse} />
-          <TouchStick enabled={coarse && snap.landed && !open} />
+          <TouchControls surface={surface} stick={coarse && snap.landed && !open} />
           {snap.landed && <Minimap places={places} onPick={pick} hidden={!!open} />}
           <main
             id="main"
@@ -164,9 +165,9 @@ function Hint({ visible, coarse }: { visible: boolean; coarse: boolean }) {
       data-testid="hint"
       className={`pointer-events-none absolute inset-x-0 top-[calc(max(0.75rem,env(safe-area-inset-top))+10rem)] z-30 flex justify-center sm:top-[calc(max(0.75rem,env(safe-area-inset-top))+4.25rem)] px-4 transition-all duration-500 ${visible ? "translate-y-0 opacity-100" : "-translate-y-2 opacity-0"}`}
     >
-      <p className="flex items-center gap-2 rounded-full bg-white px-4 py-2.5 text-sm font-medium whitespace-nowrap shadow-[0_8px_24px_-12px_rgb(20_40_80/0.5)] backdrop-blur-xl">
+      <p className="flex items-center gap-2.5 rounded-3xl max-sm:max-w-xs bg-white px-4 py-2.5 text-sm font-medium text-balance shadow-[0_8px_24px_-12px_rgb(20_40_80/0.5)] backdrop-blur-xl">
         <Icon className="size-4 shrink-0 text-[oklch(0.62_0.17_250)]" />
-        {coarse ? "Drag to move, or tap a place to open it." : "Click to walk, or use WASD. Click a place to open it."}
+        {coarse ? "Move with the stick. Drag to look around. Tap a place to open it." : "Click to walk, or use WASD. Click a place to open it."}
       </p>
     </div>
   )

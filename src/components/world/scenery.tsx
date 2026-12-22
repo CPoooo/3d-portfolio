@@ -10,7 +10,7 @@ import * as THREE from "three"
 
 import { approachPoint, clampToIsland, FOOTPRINT, type Vec2 } from "@/lib/walk"
 import { ISLAND_RADIUS, WALK_RADIUS, type Place } from "@/lib/world"
-import { walkToPoint, world } from "./store"
+import { tapAllowed, walkToPoint, world } from "./store"
 import { FINISH, LIGHT } from "./palette"
 import { beachAt, biomeWeights, heightAt, PALETTE, rng, SEA_LEVEL, shoreRadius, type Pad } from "./terrain"
 import { blobTexture, breathe, sway, wind } from "./wind"
@@ -102,8 +102,7 @@ function useTap() {
       const d = down.current
       down.current = null
       if (!d || Math.hypot(e.clientX - d.x, e.clientY - d.y) > 12 || performance.now() - d.t > 600) return
-      if (performance.now() - world.pinchAt < 350) return
-      if (performance.now() - world.stickAt < 300) return
+      if (!tapAllowed()) return
       e.stopPropagation()
       walkToPoint(clampToIsland([e.point.x, e.point.z], WALK_RADIUS))
     },
@@ -645,7 +644,16 @@ export function Scatter({ places, pads }: { places: Place[]; pads: Pad[] }) {
       ...data.mesas.map((t) => ({ position: [t.p[0], t.p[2]] as Vec2, radius: t.s[0] * 0.95 })),
       ...data.rocks.filter((t) => t.s[0] > 0.45).map((t) => ({ position: [t.p[0], t.p[2]] as Vec2, radius: t.s[0] * 0.8 })),
     ]
-    return () => void (world.props = [])
+    // Only what's as tall as a tree can reach the lens; rocks and small cacti never do.
+    world.tall = [
+      ...data.trunks.map((t) => ({ position: [t.p[0], t.p[2]] as Vec2, radius: 1.3 * t.s[0], height: 3.2 * t.s[0] })),
+      ...data.palms.map((t) => ({ position: [t.p[0], t.p[2]] as Vec2, radius: 1.8 * t.s[0], height: 3 * t.s[0] })),
+      ...data.mesas.map((t) => ({ position: [t.p[0], t.p[2]] as Vec2, radius: Math.max(t.s[0], t.s[2]) * 1.1, height: t.s[1] })),
+    ]
+    return () => {
+      world.props = []
+      world.tall = []
+    }
   }, [data])
 
   return (

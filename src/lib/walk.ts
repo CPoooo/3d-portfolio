@@ -69,6 +69,16 @@ export function inputVector(held: Iterable<string>): Vec2 {
   return l ? [x / l, z / l] : [0, 0]
 }
 
+/**
+ * A direction as seen on screen (x right, z down, the way keys and the stick
+ * give it) to one on the ground, for a camera turned by `yaw`.
+ */
+export function viewToGround([x, z]: Vec2, yaw: number): Vec2 {
+  const s = Math.sin(yaw)
+  const c = Math.cos(yaw)
+  return [x * c + z * s, z * c - x * s]
+}
+
 /** Keep a point within `radius` of the centre. */
 export function clampToIsland(p: Vec2, radius: number): Vec2 {
   const l = len(p)
@@ -192,11 +202,12 @@ export function arrivalSpeed(distance: number, max = WALK_SPEED, decel = WALK_DE
 
 /**
  * Where the camera should look: a point `ahead` units up the screen from the
- * explorer, eased toward a place being approached (at most halfway there) so
+ * explorer (for a camera turned by `yaw`), eased toward a place being approached (at most halfway there) so
  * the place slides into frame. Places beyond 14 units don't pull at all.
  */
-export function frameAim(pos: Vec2, focus: Vec2 | null, ahead: number): Vec2 {
-  const base: Vec2 = [pos[0], pos[1] - ahead]
+export function frameAim(pos: Vec2, focus: Vec2 | null, ahead: number, yaw = 0): Vec2 {
+  const [ax, az] = viewToGround([0, -ahead], yaw)
+  const base: Vec2 = [pos[0] + ax, pos[1] + az]
   if (!focus) return base
   const d = dist(pos, focus)
   const pull = Math.max(0, 1 - Math.max(0, d - 4) / 10)
@@ -206,8 +217,9 @@ export function frameAim(pos: Vec2, focus: Vec2 | null, ahead: number): Vec2 {
   return [base[0] + (mid[0] - base[0]) * w, base[1] + (mid[1] - base[1]) * w]
 }
 
-export const ZOOM_MIN = 0.7
-export const ZOOM_MAX = 1.45
+/** Camera distance as a multiple of the resting shot (camera.ts): close enough to read a place, far enough to see the whole island. */
+export const ZOOM_MIN = 0.6
+export const ZOOM_MAX = 3
 export function clampZoom(z: number) {
   if (!Number.isFinite(z)) return 1
   return Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, z))

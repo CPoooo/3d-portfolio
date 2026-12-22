@@ -19,6 +19,7 @@ import {
   reach,
   resolveCollisions,
   steerStep,
+  viewToGround,
   WALK_SPEED,
   type Vec2,
 } from "@/lib/walk"
@@ -141,7 +142,8 @@ export function Character({ places, pads, reduced }: { places: Place[]; pads: Pa
         // Walking off cancels a card that was waiting for its beat.
         world.pendingOpen = null
         worldStore.markMoved()
-        s.dir = input
+        // Up is always away from the camera, also while the other hand is turning it.
+        s.dir = viewToGround(input, world.view.yaw)
         want = useKeys ? WALK_SPEED : WALK_SPEED * world.stick.speed
       } else if (world.target) {
         want = arrivalSpeed(dist(world.pos, world.target))
