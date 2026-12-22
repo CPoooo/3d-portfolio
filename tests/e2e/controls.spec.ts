@@ -60,6 +60,25 @@ test.describe("two-handed controls", () => {
     await expect(page.getByTestId("touch-stick")).toHaveAttribute("data-active", "false")
   })
 
+  test("the wide opening shot plays once: setting off or closing the map never replays it", async ({ page }) => {
+    const rest = await narrowestGap(page, 2)
+    // Setting off tells the page the explorer has moved, which used to restart the shot.
+    const f = fingers(page)
+    const [x, y] = await stickCentre(page)
+    const settingOff = narrowestGap(page, 10)
+    await f.down(0, [x, y - 20])
+    expect(await settingOff).toBeGreaterThan(rest * 0.8)
+    await f.up(0)
+    await settled(page)
+    // The big map really does pause the world, and coming back must not restart it either.
+    const before = await narrowestGap(page, 2)
+    await page.getByRole("button", { name: "Open the map" }).tap()
+    await expect(page.getByTestId("world-map")).toBeVisible()
+    await page.getByRole("button", { name: "Close the map" }).tap()
+    await expect(page.getByTestId("world-map")).toBeHidden()
+    expect(await narrowestGap(page, 10)).toBeGreaterThan(before * 0.95)
+  })
+
   test("a pinch zooms out and back in", async ({ page }) => {
     // Two places on screen at rest: how far apart their names sit is the zoom.
     const gap = async () =>
@@ -147,6 +166,27 @@ const centreY = (l: ReturnType<Page["locator"]>) => l.evaluate((el) => el.getBou
 async function stickCentre(page: Page): Promise<Point> {
   const b = (await page.getByTestId("touch-stick").boundingBox())!
   return [b.x + b.width / 2, b.y + b.height / 2]
+}
+
+/** The closest together two fixed names get over some drawn frames. The camera swinging out pulls them together. */
+function narrowestGap(page: Page, frames: number) {
+  return page.evaluate(
+    ([frames, a, b]) =>
+      new Promise<number>((resolve) => {
+        const names = Array.from(document.querySelectorAll<HTMLElement>(".world-label"))
+        const [first, second] = [a, b].map((name) => names.find((el) => el.textContent === name)!)
+        const middle = (el: HTMLElement) => el.getBoundingClientRect().left + el.offsetWidth / 2
+        let least = Infinity
+        let left = frames as number
+        const look = () => {
+          least = Math.min(least, Math.abs(middle(first) - middle(second)))
+          if (left-- > 0) requestAnimationFrame(look)
+          else resolve(least)
+        }
+        requestAnimationFrame(look)
+      }),
+    [frames, "About me", "Résumé"] as const
+  )
 }
 
 /** Drawn frames the names must hold still for before the view counts as settled. */

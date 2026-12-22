@@ -5,7 +5,7 @@ import { Canvas, useFrame, useThree } from "@react-three/fiber"
 import { Environment, Lightformer, PerformanceMonitor } from "@react-three/drei"
 import * as THREE from "three"
 
-import { cameraPose, clampTilt, frameShift, shotFor } from "@/lib/camera"
+import { cameraPose, clampTilt, frameShift, openingShot, shotFor } from "@/lib/camera"
 import { declutter, type LabelBox } from "@/lib/declutter"
 import { clampZoom, damp, dist, type Vec2 } from "@/lib/walk"
 import { BIOMES, type Place } from "@/lib/world"
@@ -127,8 +127,8 @@ function Sun({ touch }: { touch: boolean }) {
   )
 }
 
-/** Seconds the opening shot takes to settle as the explorer lands. */
-const INTRO_SECONDS = 2.6
+/** Longest step the opening shot takes in one frame, so the stall while shaders compile can't skip it. */
+const OPENING_MAX_STEP = 1 / 4
 /** How much closer the camera leans while a card is open or about to open. */
 const CARD_LEAN = 0.8
 /** Easing rates (per second) for the deliberate moves. The follow itself has none: see camera.ts. */
@@ -143,7 +143,7 @@ const MAX_STEP = 1 / 20
  */
 function CameraRig({ places }: { places: Place[] }) {
   const landmarks = useMemo(() => landmarkBlockers(places), [places])
-  const eased = useRef({ zoom: 1, lean: 1, frame: [0, 0] as Vec2, start: null as number | null })
+  const eased = useRef({ zoom: 1, lean: 1, frame: [0, 0] as Vec2, opening: 0 })
 
   useFrame((state, delta) => {
     const dt = Math.min(delta, MAX_STEP)
@@ -154,8 +154,8 @@ function CameraRig({ places }: { places: Place[] }) {
     // Turning the phone changes the resting pitch, and with it how far the view can tilt.
     view.tilt = clampTilt(view.tilt, shot)
 
-    e.start ??= state.clock.elapsedTime
-    const settling = Math.min(1, (state.clock.elapsedTime - e.start) / INTRO_SECONDS)
+    // Its own time, not the scene clock's: that one goes back to 0 whenever rendering pauses.
+    e.opening += Math.min(delta, OPENING_MAX_STEP)
 
     const { open } = worldStore.get()
     const card = open ?? world.pendingOpen?.id ?? null
@@ -172,7 +172,7 @@ function CameraRig({ places }: { places: Place[] }) {
       tilt: view.tilt,
       zoom: e.zoom,
       lean: e.lean,
-      intro: 1 - Math.pow(1 - settling, 3),
+      intro: openingShot(e.opening),
       shot,
       frame: e.frame,
       blockers: world.tall.length ? landmarks.concat(world.tall) : landmarks,
@@ -232,7 +232,15 @@ function Warmup() {
 function PauseWhenHidden() {
   const setFrameloop = useThree((s) => s.setFrameloop)
   useEffect(() => {
-    const on = () => setFrameloop(document.hidden || worldStore.get().mapOpen ? "never" : "always")
+    let paused = false // how the canvas starts
+    const on = () => {
+      const next = document.hidden || worldStore.get().mapOpen
+      // Only on a real change: every call also sets the scene clock back to 0, which jolts whatever reads it.
+      if (next === paused) return
+      paused = next
+      setFrameloop(next ? "never" : "always")
+    }
+    on()
     document.addEventListener("visibilitychange", on)
     const unsubscribe = worldStore.subscribe(on)
     return () => {

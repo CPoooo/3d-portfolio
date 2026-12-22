@@ -5,8 +5,10 @@ import {
   cameraPose,
   clampTilt,
   frameShift,
+  INTRO_SECONDS,
   liftOver,
   LOOK,
+  openingShot,
   PITCH_MAX,
   PITCH_MIN,
   restingPitch,
@@ -224,6 +226,16 @@ describe("shots", () => {
       expect(armOf(start)).toBeGreaterThan(armOf(end) * 1.8)
       expect(start.position[1]).toBeGreaterThan(end.position[1] * 1.8)
     }
+  })
+  it("only ever settles: it never swings back out, and it stays at rest", () => {
+    let last = openingShot(0)
+    expect(last).toBe(0)
+    for (let t = 0; t <= INTRO_SECONDS * 3; t += 0.05) {
+      expect(openingShot(t)).toBeGreaterThanOrEqual(last)
+      last = openingShot(t)
+    }
+    expect(openingShot(INTRO_SECONDS)).toBe(1)
+    expect(last).toBe(1)
   })
   it("leans in for a card", () => {
     expect(armOf(pose({ lean: 0.8 }))).toBeCloseTo(armOf(pose()) * 0.8)

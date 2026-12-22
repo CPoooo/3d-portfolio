@@ -235,6 +235,7 @@ A dated diary of each session. Newest entry at the bottom. The plan lives in [`d
 **Theme:** Cameron's own notes from playing on a phone (specs 07 and 17): not floaty, attached, pulled back, pinch to zoom out, the stick in one hand and the camera in the other.
 
 - **Why it felt floaty.** The camera chased the explorer on a spring, so it trailed 2 to 3 units and slid after every stop. Now it has no spring: its position is computed from the explorer's each frame (`camera.ts`). It also stopped leaning toward every place you walk past.
+- **And a second cause:** the wide opening shot replayed whenever you landed, set off or neared a place, because React Three Fiber resets its clock on every `setFrameloop` call. The planning session's cold reviewer found it; a browser test now fails if it comes back.
 - **Two hands.** A finger's job is settled where it lands: the stick steers, anywhere else looks, two pinch (`touch-gestures.ts`). Up on the stick is always away from the camera, also mid-turn. The stick stays put; a button by the minimap flips it and remembers.
 - **Also new because the camera turns:** it rises over a mesa or tower in front of the lens (`liftOver`), and names that would pile up when zoomed out give way to the nearest place (`declutter.ts`).
 - **Decided:** "touching anywhere moves the stick there" (1:25 PM) and "if you're just not touching the joystick, it'll use the camera" (2:18 PM) can't both hold. The newer words win; spec 17 keeps both.
