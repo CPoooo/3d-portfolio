@@ -34,9 +34,9 @@ test.describe("two-handed controls", () => {
     expect(await explorer(page)).toEqual(before)
     await expect(page.getByTestId("place-card")).toHaveCount(0)
     await expect(page.getByTestId("hint")).toHaveCSS("opacity", "1") // nobody walked anywhere
-    // A still tap on the ground walks there, turned view and all.
+    // Turning again and tapping the ground straight after, with no pause, still walks there.
     const { width, height } = page.viewportSize()!
-    await page.touchscreen.tap(width * 0.3, height * 0.7)
+    await f.quickTapAfterDrag([[80, 420], [120, 420]], [width * 0.3, height * 0.7])
     await expect.poll(() => explorer(page), SLOW).not.toEqual(before)
   })
 
@@ -233,12 +233,27 @@ function fingers(page: Page) {
   const send = (events: { type: string; id: number; at: Point }[]) =>
     page.evaluate((events) => {
       for (const { type, id, at } of events) {
-        const init = { pointerId: id + 10, pointerType: "touch", isPrimary: id === 0, clientX: at[0], clientY: at[1], bubbles: true, cancelable: true }
-        const target = (type === "pointerdown" && document.elementFromPoint(at[0], at[1])) || document.body
-        target.dispatchEvent(new PointerEvent(type, init))
+        // As on a real phone, a finger's events all go to whatever it landed on, and it lifts where it last was.
+        const page = window as unknown as { fingers?: Map<number, { target: Element; at: Point }> }
+        const held = (page.fingers ??= new Map())
+        const finger = held.get(id) ?? { target: document.elementFromPoint(at[0], at[1]) ?? document.body, at }
+        if (type !== "pointerup") finger.at = at
+        held.set(id, finger)
+        const init = { pointerId: id + 10, pointerType: "touch", isPrimary: id === 0, clientX: finger.at[0], clientY: finger.at[1], bubbles: true, cancelable: true }
+        finger.target.dispatchEvent(new PointerEvent(type, init))
+        if (type === "pointerup") held.delete(id)
       }
     }, events)
   return {
+    /** A drag and then a tap in the same instant, as fast as any hand could be. */
+    quickTapAfterDrag: ([from, to]: [Point, Point], tap: Point) =>
+      send([
+        { type: "pointerdown", id: 0, at: from },
+        { type: "pointermove", id: 0, at: to },
+        { type: "pointerup", id: 0, at: to },
+        { type: "pointerdown", id: 1, at: tap },
+        { type: "pointerup", id: 1, at: tap },
+      ]),
     down: (id: number, at: Point) => send([{ type: "pointerdown", id, at }]),
     up: (...ids: number[]) => send(ids.map((id) => ({ type: "pointerup", id, at: [0, 0] as Point }))),
     /** Slides every listed finger along together. */

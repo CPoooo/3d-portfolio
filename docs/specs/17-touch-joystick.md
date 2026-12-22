@@ -40,7 +40,7 @@ So a thumb on the stick plus one finger is move and look; a thumb on the stick p
 - [x] Steering is relative to the view, every frame: pushing up walks away from the camera, also while the other hand is turning it.
 - [x] Moving and looking at once: each finger does its own job, and lifting one doesn't disturb the other.
 - [x] A button by the minimap flips the stick to the other side; the choice is remembered (`localStorage` `cp-stick-side`). 44px, named for screen readers, away from both thumbs.
-- [x] A drag that starts on a place's name turns the camera and doesn't open the place.
+- [x] A drag that starts on a place's name turns the camera and doesn't open the place. A tap right after a drag, however quick, still counts.
 - [x] Every finger is let go when the tab hides, the app switches or a card opens, so the explorer never runs on alone.
 - [x] The stick clears the minimap on a phone held sideways.
 - [x] The first-visit hint teaches all three: "Move with the stick. Drag to look around. Tap a place to open it."

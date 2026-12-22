@@ -70,8 +70,10 @@ export function TouchControls({ surface, stick }: { surface: RefObject<HTMLEleme
         letGoOfStick(knob.current)
         setSteering(false)
       }
-      // Stamped here, before the world sees the same event, so a finger that turned the view is never a tap.
+      // Set here, before the world sees the same event: a finger that turned the view is never a tap,
+      // and one that held still always is, however soon after a drag it comes.
       if (lifted?.was === "drag") world.dragAt = performance.now()
+      if (lifted?.was === "tap") world.dragAt = -Infinity
     }
     // A finger lifted while the page was away is never reported, so assume they all were.
     const away = () => {
