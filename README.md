@@ -32,7 +32,11 @@ The portfolio of **Cameron Pool**, a full-stack software engineer. Built with Ne
 npm install
 npm run dev      # http://localhost:3000
 npm run build    # production build
+npm test         # unit tests (Vitest)
+npm run test:e2e # end-to-end tests (Playwright: iPhone, Android, desktop)
 ```
+
+`/play` is the Night Game version of the site. Plans and specs live in [`docs/specs/MASTER.md`](docs/specs/MASTER.md).
 
 ## Editing
 
