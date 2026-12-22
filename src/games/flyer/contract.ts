@@ -1,9 +1,8 @@
 /**
  * The arcade contract, version 1 (docs/specs/21-arcade.md, part A).
  *
- * These copy the shapes in src/arcade/contract.ts so this folder has no import
- * from outside itself. TypeScript checks that they match where the game is
- * registered.
+ * These copy the shapes in src/arcade/contract.ts until both are on
+ * main. TypeScript checks that they match where the game is registered.
  */
 export type ArcadeHost = {
   /** Sound state when the game opens. */

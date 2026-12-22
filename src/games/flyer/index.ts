@@ -1,5 +1,6 @@
 import type { ArcadeHandle, ArcadeHost } from "./contract"
 import { drawScene, stageFor, type Bit, type Scene, type Stage } from "./draw"
+import { randomFrom } from "./course"
 import { speedAt, STEP, type Wind } from "./flight"
 import { metres, newRun, press, STARS_PER_SHEET, stepRun, type Happening } from "./game"
 import { hourIndex, hourName, nextPaper, paperFor, type Paper } from "./paper"
@@ -78,6 +79,8 @@ export function mount(el: HTMLElement, host: ArcadeHost): ArcadeHandle {
   }
 
   let flights = 0
+  /** Confetti and paper fibres. Repeatable when a test asks for a seed. */
+  const chance = host.seed === undefined ? Math.random : randomFrom(host.seed)
   const seed = () => (host.seed === undefined ? Math.floor(Math.random() * 2 ** 31) : host.seed + flights)
 
   let state: State = "ready"
@@ -110,6 +113,7 @@ export function mount(el: HTMLElement, host: ArcadeHost): ArcadeHandle {
     if (state === "flying") press(run, holding.size > 0)
   }
   function pressDown(id: string) {
+    if (paused) return
     holding.add(id)
     air.classList.remove("ring")
     sound.wake()
@@ -122,7 +126,10 @@ export function mount(el: HTMLElement, host: ArcadeHost): ArcadeHandle {
     wings()
   }
   function letGo(id: string) {
-    if (holding.delete(id)) wings()
+    if (!holding.delete(id)) return
+    // Phones count a finger lifting, not landing, as leave to play sound.
+    sound.wake()
+    wings()
   }
   function letGoAll() {
     holding.clear()
@@ -130,7 +137,7 @@ export function mount(el: HTMLElement, host: ArcadeHost): ArcadeHandle {
   }
 
   function showNote(text: string, seconds: number) {
-    note.textContent = text
+    note.textContent = say.textContent = text
     note.classList.add("show")
     noteLeft = seconds
   }
@@ -192,9 +199,12 @@ export function mount(el: HTMLElement, host: ArcadeHost): ArcadeHandle {
     put(".best", isBest ? "New best!" : `Best ${best} m`)
     card.querySelector(".best")!.classList.toggle("new", isBest)
     put(".goal", won ? `New paper: ${won.name}.` : next ? `${next.name} paper at ${next.at} m.` : "Every paper is yours. Now show off.")
-    card.querySelector("button")!.addEventListener("click", () => {
+    const button = card.querySelector("button")!
+    button.disabled = true
+    button.addEventListener("click", () => {
       again()
       takeOff()
+      wings()
       focusAir()
     })
     say.textContent = `Down after ${flown} metres. ${isBest ? "New best." : `Best ${best} metres.`} Press to fly again.`
@@ -209,13 +219,13 @@ export function mount(el: HTMLElement, host: ArcadeHost): ArcadeHandle {
   function burst(x: number, y: number, count: number, colours: string[], force: number) {
     if (still) count = Math.ceil(count / 3)
     for (let i = 0; i < count; i++) {
-      const a = (i / count) * Math.PI * 2 + Math.random()
+      const a = (i / count) * Math.PI * 2 + chance()
       bits.push({
         x, y,
-        vx: Math.cos(a) * force * (0.5 + Math.random()) + speedAt(run.body.x) * 0.55,
-        vy: Math.sin(a) * force * (0.5 + Math.random()) + 1,
-        spin: (Math.random() - 0.5) * 16, age: 0, life: 0.5 + Math.random() * 0.4,
-        colour: colours[i % colours.length], size: 0.07 + Math.random() * 0.07,
+        vx: Math.cos(a) * force * (0.5 + chance()) + speedAt(run.body.x) * 0.55,
+        vy: Math.sin(a) * force * (0.5 + chance()) + 1,
+        spin: (chance() - 0.5) * 16, age: 0, life: 0.5 + chance() * 0.4,
+        colour: colours[i % colours.length], size: 0.07 + chance() * 0.07,
       })
     }
   }
@@ -320,7 +330,10 @@ export function mount(el: HTMLElement, host: ArcadeHost): ArcadeHandle {
     const dt = Math.min(gap, 0.1)
     clock += dt
     if (noteLeft > 0 && state !== "waiting" && (noteLeft -= dt) <= 0) note.classList.remove("show")
-    if (state === "down") sinceDown += dt
+    if (state === "down") {
+      sinceDown += dt
+      if (sinceDown > CRASH_REST) card.querySelector("button")!.disabled = false
+    }
     if (state !== "down") crumple = still ? 0 : Math.max(0, crumple - dt * 3.4)
 
     if (hold > 0) hold -= dt
@@ -373,7 +386,7 @@ export function mount(el: HTMLElement, host: ArcadeHost): ArcadeHandle {
     if (!c) return
     for (let i = 0; i < 900; i++) {
       c.fillStyle = i % 2 ? "rgba(255,255,255,.13)" : "rgba(31,51,80,.09)"
-      c.fillRect(Math.random() * 160, Math.random() * 160, 1 + Math.random() * 3, 1)
+      c.fillRect(chance() * 160, chance() * 160, 1 + chance() * 3, 1)
     }
     find<HTMLElement>(".grain").style.backgroundImage = `url(${tile.toDataURL()})`
   }
@@ -403,7 +416,11 @@ export function mount(el: HTMLElement, host: ArcadeHost): ArcadeHandle {
     air.addEventListener(type, (e) => letGo(`p${e.pointerId}`), listen)
   }
   air.addEventListener("contextmenu", (e) => e.preventDefault(), listen)
-  air.addEventListener("blur", letGoAll, listen)
+  // With the focus gone, the keys are too. Wait, rather than fly on with nobody at the wings.
+  air.addEventListener("blur", () => {
+    if (state === "flying") waitForPress()
+    letGoAll()
+  }, listen)
   const KEYS = new Set(["Space", "Enter", "ArrowDown", "KeyS"])
   air.addEventListener("keydown", (e) => {
     if (!KEYS.has(e.code) || e.ctrlKey || e.metaKey || e.altKey) return

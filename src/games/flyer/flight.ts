@@ -8,7 +8,7 @@
 /** Every step of the simulation is this long, whatever the screen does. */
 export const STEP = 1 / 120
 
-/** The sky is this many units tall. The ground is 0. The glider is about 1.5 long. */
+/** The sky is this many units tall. The ground is 0. The glider is drawn about 2 long. */
 export const FIELD = 12
 
 /** Radius used for collisions. Smaller than the drawing, so a scrape is a scrape. */

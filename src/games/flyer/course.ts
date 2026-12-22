@@ -16,6 +16,9 @@ export type Star = { x: number; y: number; taken: boolean }
 /** Clear sky at the start, long enough to find out what a press does. */
 export const RUNWAY = 18
 const FIRST_GUST = 30
+/** Small clouds tied close to the valance, so climbing and waiting is never a plan. */
+const CEILING_FROM = 22
+const CEILING_Y = 11.3
 
 export function randomFrom(seed: number): () => number {
   let a = seed >>> 0
@@ -64,19 +67,15 @@ export type Course = {
   /** Forget everything behind this distance. */
   dropBefore(x: number): void
   windAt(x: number): Wind | null
-  /** The pathfinder's height at a laid distance, if it is still remembered. */
-  lineAt(x: number): number | null
-  /** Tests only: the steps at which the pathfinder pressed or let go. */
-  presses: number[]
 }
 
-export function layCourse(seed: number): Course {
+/** `onPress` hears the step at which the pathfinder presses or lets go. */
+export function layCourse(seed: number, onPress?: (step: number) => void): Course {
   const random = randomFrom(seed)
   const obstacles: Obstacle[] = []
   const gusts: Gust[] = []
   const stars: Star[] = []
-  const presses: number[] = []
-  /** The pathfinder's line, one point per step. */
+  /** The pathfinder's recent line, one point per step. */
   let line: { x: number; y: number }[] = []
 
   const scout: Body = newBody()
@@ -89,6 +88,7 @@ export function layCourse(seed: number): Course {
   let gustCount = 0
   let approach: Wind | null = null
   let nextObstacle = RUNWAY
+  let nextCeiling = CEILING_FROM
   let lastKind: Obstacle["kind"] = "cloud"
   let starFrom = 0
   let starTo = 0
@@ -172,6 +172,13 @@ export function layCourse(seed: number): Course {
       obstacles.push({ kind: "cloud", x, y, rx, ry, look })
       lastKind = "cloud"
     }
+    if (x >= nextCeiling && lastKind === "pine" && !pair) {
+      const small = { rx: 1.35, ry: 0.8 }
+      if (near.high + GLIDER_R + 0.8 < CEILING_Y - small.ry) {
+        obstacles.push({ kind: "cloud", x, y: CEILING_Y, ...small, look: look + 1 })
+        nextCeiling = x + mix(9, 16, random())
+      }
+    }
     nextObstacle = x + (mix(7, 3.3, hard) - steep * 0.5) * mix(0.85, 1.25, random())
   }
 
@@ -187,7 +194,7 @@ export function layCourse(seed: number): Course {
     if (want !== held && dwell > 0.13) {
       held = want
       dwell = 0
-      presses.push(step)
+      onPress?.(step)
     }
     fly(scout, held, wind)
     step++
@@ -203,7 +210,6 @@ export function layCourse(seed: number): Course {
     obstacles,
     gusts,
     stars,
-    presses,
     windAt,
     layTo(x) {
       // Obstacles are placed a little behind the pathfinder, so it flies further on.
@@ -214,17 +220,6 @@ export function layCourse(seed: number): Course {
       while (gusts.length && gusts[0].to < x) gusts.shift()
       while (stars.length && stars[0].x < x) stars.shift()
       if (line.length > 4000 && line[2000].x < x) line = line.slice(2000)
-    },
-    lineAt(x) {
-      if (!line.length || x < line[0].x) return null
-      let a = 0
-      let b = line.length - 1
-      while (a < b) {
-        const m = (a + b) >> 1
-        if (line[m].x < x) a = m + 1
-        else b = m
-      }
-      return line[a].y
     },
   }
 }

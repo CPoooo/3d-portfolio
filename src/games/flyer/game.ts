@@ -11,6 +11,8 @@ export const RIDE_STARS = 3
 /** Below this the glider is in the treetops. */
 export const TREETOPS = 0.55
 const SAFE_TIME = 1.5
+/** The shortest fold. A press that starts and ends between two steps still counts. */
+const CREASE = 0.09
 /** Until here the treetops bounce you, so holding on too long at the start costs nothing. */
 export const SOFT_START = 12
 const LOOK_AHEAD = 30
@@ -20,7 +22,6 @@ export type Happening =
   | { type: "open"; swoop: number }
   | { type: "star"; streak: number; x: number; y: number }
   | { type: "sheet" }
-  | { type: "wind"; wind: Wind }
   | { type: "ride"; wind: Wind }
   | { type: "saved" }
   | { type: "crash"; into: "pine" | "cloud" | "treetops" }
@@ -37,7 +38,8 @@ export type Run = {
   /** Seconds left of being untouchable after a spare sheet unfolds. */
   safe: number
   wind: Wind | null
-  time: number
+  /** Seconds the wings stay folded even if the press is already over. */
+  creased: number
   happenings: Happening[]
 }
 
@@ -56,7 +58,7 @@ export function newRun(seed: number): Run {
     streak: 0,
     safe: 0,
     wind: null,
-    time: 0,
+    creased: 0,
     happenings: [],
   }
 }
@@ -64,6 +66,7 @@ export function newRun(seed: number): Run {
 export function press(run: Run, held: boolean): void {
   if (run.over || run.held === held) return
   run.held = held
+  if (held) run.creased = CREASE
   run.happenings.push(held ? { type: "fold" } : { type: "open", swoop: run.body.swoop })
 }
 
@@ -112,9 +115,7 @@ function collect(run: Run) {
 
 function feelWind(run: Run) {
   const { x, fold } = run.body
-  const wind = run.course.windAt(x)
-  if (wind && wind !== run.wind) run.happenings.push({ type: "wind", wind })
-  run.wind = wind
+  run.wind = run.course.windAt(x)
   for (const g of run.course.gusts) {
     if (x < g.from) break
     if (g.closed) continue
@@ -133,10 +134,10 @@ function feelWind(run: Run) {
 export function stepRun(run: Run): void {
   if (run.over) return
   const { body, course } = run
-  run.time += STEP
   run.before.x = body.x
   run.before.y = body.y
-  fly(body, run.held, course.windAt(body.x))
+  run.creased = Math.max(0, run.creased - STEP)
+  fly(body, run.held || run.creased > 0, course.windAt(body.x))
   course.layTo(body.x + LOOK_AHEAD)
   course.dropBefore(body.x - 12)
   feelWind(run)
