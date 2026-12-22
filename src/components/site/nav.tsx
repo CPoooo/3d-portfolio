@@ -109,7 +109,7 @@ export function Nav() {
               target="_blank"
               rel="noopener noreferrer"
               aria-label={l.label}
-              className={buttonVariants({ variant: "ghost", size: "icon-sm", className: "hidden text-muted-foreground sm:inline-flex" })}
+              className={cn(buttonVariants({ variant: "ghost", size: "icon-sm" }), "hidden text-muted-foreground sm:inline-flex")}
             >
               <SocialIcon name={l.key} />
             </a>
@@ -128,7 +128,7 @@ export function Nav() {
             <a
               href={site.resume}
               download
-              className={buttonVariants({ size: "sm", className: "hidden gap-1.5 px-3 sm:inline-flex" })}
+              className={cn(buttonVariants({ size: "sm" }), "hidden gap-1.5 px-3 sm:inline-flex")}
             >
               <Download />
               Résumé
