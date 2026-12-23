@@ -13,7 +13,8 @@ export default defineConfig({
   webServer: {
     command: `npm run start -- -p ${port}`,
     port,
-    reuseExistingServer: true,
+    // In CI and `npm run check`, a server left over from an older build is an error, not a shortcut.
+    reuseExistingServer: !process.env.CI,
     timeout: 60_000,
   },
   projects: [
