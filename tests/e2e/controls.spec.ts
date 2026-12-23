@@ -41,7 +41,8 @@ test.describe("two-handed controls", () => {
     const up: Point = [stick[0], stick[1] - 50]
     const f = fingers(page)
     await f.down(0, up)
-    await step(page, 1)
+    // Not for long: the signpost stands just north of the landing spot, and walking into it turns the explorer.
+    await step(page, 0.3)
     // With the view untouched, up walks north on the map.
     expect(Math.abs((await explorer(page)).heading)).toBeLessThan(8)
     const start = await explorer(page)

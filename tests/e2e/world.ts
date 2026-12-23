@@ -29,7 +29,7 @@ export const step = (page: Page, seconds: number) =>
     for (let i = 0; i < 2; i++) await new Promise(requestAnimationFrame)
   }, seconds)
 
-export const read = (page: Page): Promise<ReturnType<Probe["read"]>> => page.evaluate(() => window.__world!.read())
+const read = (page: Page): Promise<ReturnType<Probe["read"]>> => page.evaluate(() => window.__world!.read())
 
 /** Step until this place's card opens, for up to 15 seconds of the world's own time. */
 export async function stepUntilOpen(page: Page, id: string) {
