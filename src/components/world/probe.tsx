@@ -27,6 +27,8 @@ export type Probe = {
   walkTo(target: Vec2): void
   /** The same path a tap on the place takes. */
   openPlace(id: string): void
+  /** Every place's id. */
+  places(): string[]
   /** Everything the explorer walks around. */
   obstacles(): Obstacle[]
   /** What the last drawn step cost. */
@@ -95,6 +97,7 @@ export default function WorldProbe({ places }: { places: Place[] }) {
         if (!place) throw new Error(`No place called ${id}`)
         walkTo(id, approachPoint(place.position, place.landmark, world.pos))
       },
+      places: () => places.map((p) => p.id),
       obstacles: () => footprints(places).concat(world.props).map((o) => ({ position: [...o.position], radius: o.radius })),
       draws() {
         const { calls, triangles } = get().gl.info.render
