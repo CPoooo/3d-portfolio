@@ -6,6 +6,8 @@ on:
   push:
     branches: [main]
   pull_request:
+  # The resume job starts this itself after it publishes, because a workflow's own push starts nothing (spec 32).
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -30,8 +32,10 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils # pdftotext, for the resume's tests (spec 32)
       - run: npm run lint
       - run: npm run typecheck
+      - run: npm run unused
       - run: npm test
       - name: Known vulnerabilities in what ships
         run: npm audit --omit=dev --audit-level=high
@@ -56,6 +60,9 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps ${{ matrix.engine }}
       - run: npm run build
+      # Sizes and drawing counts are the same on every machine, so one of the three is enough.
+      - if: matrix.project == 'desktop'
+        run: npm run budget
       - run: npm run test:e2e -- --project=${{ matrix.project }} --reporter=list
       - if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
