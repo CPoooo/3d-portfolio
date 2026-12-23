@@ -37,7 +37,15 @@ for (const [width, height] of [[390, 844], [390, 664], [1440, 900]]) {
     const about = page.locator("#about")
     for (const part of [about.getByRole("heading", { name: site.name }), about.getByText(site.role), about.getByText(site.subline), about.getByRole("link", { name: "Resume (PDF)" })])
       await expect(part).toBeInViewport({ ratio: 1 })
-    await expect(page.locator('a[data-piece="resume"]')).toBeInViewport()
+    // Not `toBeInViewport()`: Safari's engine reports 0 for anything standing in a 3D scene. So press-test it instead.
+    await expect
+      .poll(() =>
+        page.locator('a[data-piece="resume"]').evaluate((piece) => {
+          const { x, y, width, height } = piece.getBoundingClientRect()
+          return document.elementFromPoint(x + width / 2, y + height / 2)?.closest("a") === piece
+        })
+      )
+      .toBe(true)
   })
 }
 
