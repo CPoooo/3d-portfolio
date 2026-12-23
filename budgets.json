@@ -1,0 +1,5 @@
+{
+  "play": { "scriptKB": 560, "drawCalls": 201, "triangles": 331000 },
+  "website": { "scriptKB": 521, "threeJs": true },
+  "biggestChunkKB": 245
+}

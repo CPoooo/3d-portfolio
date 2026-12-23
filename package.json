@@ -11,7 +11,11 @@
     "live": "node scripts/live.mjs",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "budget": "node scripts/budget.mts",
+    "unused": "knip",
+    "look": "node scripts/look.mts",
+    "check": "node scripts/check.mts"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
@@ -39,6 +43,7 @@
     "@types/three": "^0.186.0",
     "eslint": "^9",
     "eslint-config-next": "^16.5.3",
+    "knip": "^6.57.0",
     "tailwindcss": "^4",
     "typescript": "^5",
     "vitest": "^3.2.7"
