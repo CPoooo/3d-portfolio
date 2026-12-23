@@ -4,35 +4,34 @@ import { site } from "@/content/site"
 import { socialLinks } from "@/lib/links"
 import { CurrentYear, LocalTime } from "./local-time"
 
+const link = "inline-flex min-h-11 items-center gap-1 underline-offset-4 hover:underline"
+
 export function Footer() {
   return (
-    <footer className="border-t border-border px-4 py-10 md:px-8">
-      <div className="mx-auto flex max-w-6xl flex-col gap-6 font-mono text-xs text-muted-foreground md:flex-row md:items-center md:justify-between">
-        <p>
-          © <CurrentYear /> {site.name}
-          {site.timezone && (
-            <span className="ml-3 text-faint">
-              Local time <LocalTime timeZone={site.timezone} />
-            </span>
-          )}
-        </p>
-        <p className="flex flex-wrap items-center gap-x-5 gap-y-2">
-          {socialLinks.map((l) => (
-            <a key={l.key} href={l.href} target="_blank" rel="noopener noreferrer" className="hover:text-foreground">
-              {l.label}
-            </a>
-          ))}
-          {site.source && (
-            <a href={site.source} target="_blank" rel="noopener noreferrer" className="hover:text-foreground">
-              Source
-            </a>
-          )}
-          <span className="text-faint">Next.js · Three.js · Tailwind</span>
-          <a href="#top" className="inline-flex items-center gap-1 hover:text-foreground">
-            Top <ArrowUp className="size-3" />
+    <footer className="mx-auto mt-14 flex max-w-4xl flex-col gap-x-8 px-4 pb-8 text-[15px] md:mt-20 md:flex-row md:items-center md:justify-between md:px-8">
+      <p>
+        © <CurrentYear /> {site.name}
+        {site.timezone && (
+          <span className="ml-3">
+            Local time <LocalTime timeZone={site.timezone} />
+          </span>
+        )}
+      </p>
+      <p className="flex flex-wrap items-center gap-x-5">
+        {socialLinks.map((l) => (
+          <a key={l.key} href={l.href} target="_blank" rel="noopener noreferrer" className={link}>
+            {l.label}
           </a>
-        </p>
-      </div>
+        ))}
+        {site.source && (
+          <a href={site.source} target="_blank" rel="noopener noreferrer" className={link}>
+            Source
+          </a>
+        )}
+        <a href="#top" className={link}>
+          Top <ArrowUp aria-hidden className="size-4" />
+        </a>
+      </p>
     </footer>
   )
 }

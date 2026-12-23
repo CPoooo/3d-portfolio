@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next"
 
+import { PALETTE } from "@/components/world/palette"
 import { site } from "@/content/site"
 
 export default function manifest(): MetadataRoute.Manifest {
@@ -8,8 +9,8 @@ export default function manifest(): MetadataRoute.Manifest {
     short_name: site.name,
     start_url: "/",
     display: "standalone",
-    background_color: "#0b0d14",
-    theme_color: "#0b0d14",
+    background_color: PALETTE.skyHorizon,
+    theme_color: PALETTE.skyHorizon,
     icons: [{ src: "/icon.svg", sizes: "any", type: "image/svg+xml" }],
   }
 }

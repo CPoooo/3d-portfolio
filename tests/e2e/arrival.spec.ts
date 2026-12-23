@@ -30,7 +30,7 @@ test("the arrival screen shows at once, with the way out and the quick links", a
   await expect(arrival.getByText("No, you're not being hacked. This is a portfolio.")).toBeAttached()
   await expect(arrival.getByRole("progressbar", { name: "Loading the world" })).toBeVisible()
   await expect(arrival.getByRole("link", { name: /Take me to the website/ })).toHaveAttribute("href", "/")
-  await expect(arrival.getByRole("link", { name: "Résumé (PDF)" })).toHaveAttribute("href", site.resume)
+  await expect(arrival.getByRole("link", { name: "Resume (PDF)" })).toHaveAttribute("href", site.resume)
   await expect(arrival.getByRole("link", { name: "GitHub" })).toHaveAttribute("href", site.socials.github)
   await expect(arrival.getByRole("link", { name: "Email" })).toHaveAttribute("href", `mailto:${site.email}`)
   for (const link of await arrival.getByRole("link").all()) expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(44)

@@ -89,6 +89,14 @@ A place = a landmark + a card + a ring + a label + a **notice** + a **beat**. Co
 (place lighthouse :card project  :notice (brighten beam) :beat (flash lamp))            ; live
 ```
 
+The website is the same map in cut paper (spec 31, `components/site/paper/`), so a new landmark needs its paper cutout too: `cutouts.tsx`, and a type error says so.
+
+```lisp
+(paper  :sheets (sea sand grass mesa) :stands-up landmark :edge card-white :shadow flat)    ; live. CSS perspective, server-drawn SVG, no 3D engine
+(turn   :once t :edge-on halfway)                                                           ; live. a flat piece when pointed at or pressed
+(lean   :max 5deg :with mouse)                                                              ; live. the paper stage only
+```
+
 Landmarks are handed to projects in order: house, cactus, tree, windmill, lighthouse. A sixth project starts the cycle again.
 
 ## 5 · The explorer

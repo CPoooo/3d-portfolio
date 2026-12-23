@@ -244,3 +244,18 @@ A dated diary of each session. Newest entry at the bottom. The plan lives in [`d
 
 ### Needs Cameron
 - On a real iPhone: is the look speed right, and does swiping right to look right feel natural? Each is one number in `LOOK` (`camera.ts`).
+
+## 2026-12-23 · Session 7 · The website, cut from paper
+
+**Theme:** what employers read now looks like the island (spec 31, F18). The space background, its planet and its 3D code are gone.
+
+- **Three real versions** of the top of the page, judged by someone who had seen none of it: the low "stage" shipped. The other two are pictures in `docs/looks/`.
+- **Lighter:** 216 KB of script on the home page, was 508. `/play` loads 478 KB, was 545, because it no longer downloads the website.
+- **True words (D29, D32 to D34):** Axum is off, every project fact is checked against its public code, and "Resume" has no accents.
+- **What surprised us:** a turning piece is edge-on twice, and a press then fell through it. A plain `#section` link gives Next a history entry it ignores, so Back got stuck. Both have tests.
+- **A fresh reviewer** found 12 things. Left for others: `lenis` and `motion` are unused in `package.json` (1a), six files in `components/ui` are unused (row 7), and only ⌘K leads to `/projects`.
+- **Known red:** the world's tests time out on GitHub's Android runner, before and after this. Row 1a has them.
+- The Rust Todo API is finished and live since. Bringing it back means changing D29, and it already has a landmark waiting, the lighthouse.
+
+### Needs Cameron
+- Typesafe Todo API is private, so it has no Code button until a public copy exists.

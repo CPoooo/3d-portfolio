@@ -109,6 +109,7 @@ export function PlayPage() {
       <header className="pointer-events-none absolute inset-x-0 top-0 z-40 flex items-start justify-between gap-3 px-3 pt-[max(0.75rem,env(safe-area-inset-top))] sm:px-6 sm:pt-5">
         <Link
           href="/"
+          prefetch={false}
           className="pointer-events-auto flex h-12 min-w-0 items-center gap-2.5 rounded-full bg-white/85 py-1.5 pr-4 pl-1.5 shadow-[0_8px_24px_-10px_rgb(20_40_80/0.45)] ring-1 ring-black/5 backdrop-blur-xl"
         >
           <span className="grid size-9 shrink-0 place-items-center rounded-full bg-[oklch(0.62_0.17_250)] font-mono text-[11px] font-bold text-white">

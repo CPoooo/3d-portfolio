@@ -53,14 +53,14 @@ test("picking a place walks there and opens its card with real content", async (
   await expect(card).toBeHidden()
 })
 
-test("the résumé printer links the real PDF", async ({ page }, info) => {
+test("the resume printer links the real PDF", async ({ page }, info) => {
   test.skip(softwareDesktop(info.project.name), "software GPU at desktop size; covered on the phone projects")
   test.slow()
   await page.goto("/play")
-  await page.getByRole("navigation", { name: "Places" }).getByRole("button", { name: "Résumé", exact: true }).click()
+  await page.getByRole("navigation", { name: "Places" }).getByRole("button", { name: "Resume", exact: true }).click()
   const card = page.getByTestId("place-card")
   await expect(card).toBeVisible({ timeout: 40_000 })
-  await expect(card.getByRole("link", { name: "Résumé (PDF)" })).toHaveAttribute("href", "/Cameron-Pool-Resume.pdf")
+  await expect(card.getByRole("link", { name: "Resume (PDF)" })).toHaveAttribute("href", "/Cameron-Pool-Resume.pdf")
 })
 
 test("website mode is always one obvious tap away and is remembered", async ({ page }) => {
