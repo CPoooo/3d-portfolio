@@ -34,7 +34,7 @@ Each line is true or false, and names what proves it. **[x]** is proven on main.
 | [x] F4 | Search engines, link previews, reduced motion and phones with no 3D get the full website. | `arrival.test.ts`, `website.spec.ts` |
 | [x] F5 | The minimap shows where you are and takes you to any place. | `minimap.spec.ts` |
 | [x] F6 | The camera is attached to the character, sits back, zooms by pinch, and turns with the hand that isn't on the joystick. The joystick can switch sides. | `camera.test.ts`, `touch-gestures.test.ts`, `controls.spec.ts`, including "the wide opening shot plays once" |
-| [ ] F18 | **Website mode is the same island, cut from paper:** completely flat pieces standing in real depth, laid out by the real map. The space background and its planet are gone, nothing moves with the scroll, and the name, role and Résumé button are on the first screen of a phone. | `website.spec.ts`, contrast check, spec 31 |
+| [x] F18 | **Website mode is the same island, cut from paper:** completely flat pieces standing in real depth, laid out by the real map. The space background and its planet are gone, nothing moves with the scroll, and the name, role and Resume button are on the first screen of a phone. | `paper.spec.ts`, `paper.test.ts`, `website.spec.ts` |
 | [ ] F7 | The website loads no 3D code. The world stays inside the download, draw and set-up limits in RULES, which are set from measurements in spec 20. | `npm run budget`, specs 31 and 20 |
 | [ ] F8 | The arcade holds tic-tac-toe with settings, playable to the end by touch, mouse and keyboard. None of it loads before it is opened. | spec 21 |
 | [ ] F9 | **Pulling the lever un-builds the island through its real commits to bare ground, and builds it back.** Every stop's hash, date, author and message match git. | spec 26 |
@@ -62,7 +62,7 @@ This table is the only place that holds status: `running`, `next`, `waiting`, `d
 | --- | --- | --- | --- | --- | --- |
 | 0 | done | build | [07](07-character-and-camera.md), [17](17-touch-joystick.md) Camera and controls | | F6. The framing everything else is judged in is settled |
 | 1a | next | [build](../roles/build.md) | [25](25-safety-net.md) Safety net | 0 is on main | GitHub is green on all three kinds of device. Damage to behaviour, looks or size is caught before a visitor sees it |
-| 1b | running | [build](../roles/build.md) | [31](31-paper-website.md) **The website, cut from paper** | nothing. It can start now | F18. What employers read looks like the island, and the old 3D background is gone |
+| 1b | done | [build](../roles/build.md) | [31](archive/31-paper-website.md) **The website, cut from paper** | nothing. It can start now | F18. What employers read looks like the island, and the old 3D background is gone |
 | 2a | waiting | [build](../roles/build.md) | [20](20-load-speed.md) The world starts faster | 1a: size and looks are measured by a script. 1b: the old website 3D is gone | F7. Later features have a budget to stay inside |
 | 2b | waiting | [build](../roles/build.md) | [32](32-living-resume.md) A résumé that keeps itself current | 1a | F19, once Cameron has done its three steps |
 | 3 | waiting | [build](../roles/build.md) | [26](26-rewind-lever.md) part A: the island in named parts, the map pinned | 1a: pictures prove the split changed nothing | A new building is one new file, and adding it moves nothing else |
@@ -75,7 +75,7 @@ This table is the only place that holds status: `running`, `next`, `waiting`, `d
 | 8a | waiting | [build](../roles/build.md) | [21](21-arcade.md) part C: Undead Horizon inside the arcade | 7 | F11 at its best |
 | 8b | waiting | [build](../roles/build.md) | [30](30-gardener.md) The gardener | 7: there is a real entry to show | F16 |
 | 9 | waiting, prepared on `build/09-sound` | [build](../roles/build.md) | [09](09-sound.md) Sound | 8a and 8b are merged, so everything that makes a sound exists | F12 |
-| 10 | waiting | [build](../roles/build.md) | [28](28-true-words.md) True words | 1b is on main | F13, and Cameron's line on the pole |
+| 10 | next | [build](../roles/build.md) | [28](28-true-words.md) True words | 1b is on main | F13, and Cameron's line on the pole |
 | 11 | waiting | [director](../roles/director.md) | Second look, with everything in | 9 | The whole is judged by someone who didn't build it |
 | 12 | waiting | [security](../roles/security.md) | The audit before Version 1 | 11 | Known exposure, fixed or listed |
 | 13 | waiting | [build](../roles/build.md) | [29](29-finish.md) Finishing touches | 11 and 12 | No rule is broken. Ready for people |

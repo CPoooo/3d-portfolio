@@ -23,7 +23,7 @@ test.describe("two-handed controls", () => {
 
   test("a drag off the stick turns the view, and only a still tap walks", async ({ page }) => {
     const before = await explorer(page)
-    const label = page.locator(".world-label", { hasText: "Résumé" })
+    const label = page.locator(".world-label", { hasText: "Resume" })
     const x0 = await centreX(label)
     const f = fingers(page)
     await f.down(0, [80, 420])
@@ -82,7 +82,7 @@ test.describe("two-handed controls", () => {
   test("a pinch zooms out and back in", async ({ page }) => {
     // Two places on screen at rest: how far apart their names sit is the zoom.
     const gap = async () =>
-      Math.abs((await centreX(page.locator(".world-label", { hasText: "Résumé" }))) - (await centreX(page.locator(".world-label", { hasText: "About me" }))))
+      Math.abs((await centreX(page.locator(".world-label", { hasText: "Resume" }))) - (await centreX(page.locator(".world-label", { hasText: "About me" }))))
     const rest = await gap()
     const f = fingers(page)
     const wide: Point[] = [[60, 250], [200, 400]]
@@ -103,9 +103,9 @@ test.describe("two-handed controls", () => {
     await f.slide({ 0: [[80, 420], [130, 420]] })
     await f.up(0)
     await settled(page)
-    const label = page.locator(".world-label", { hasText: "Résumé" })
+    const label = page.locator(".world-label", { hasText: "Resume" })
     await page.touchscreen.tap(await centreX(label), await centreY(label))
-    await expect(page.getByTestId("place-card").getByRole("heading", { name: "Résumé" })).toBeVisible({ timeout: 40_000 })
+    await expect(page.getByTestId("place-card").getByRole("heading", { name: "Resume" })).toBeVisible({ timeout: 40_000 })
   })
 
   test("a drag that starts on a place's name turns the view and doesn't open it", async ({ page }) => {
@@ -209,7 +209,7 @@ function narrowestGap(page: Page, frames: number) {
         }
         requestAnimationFrame(look)
       }),
-    [frames, "About me", "Résumé"] as const
+    [frames, "About me", "Resume"] as const
   )
 }
 

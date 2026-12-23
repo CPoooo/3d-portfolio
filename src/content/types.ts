@@ -26,11 +26,9 @@ export type Project = {
   category: ProjectCategory
   role: string
   stack: string[]
-  /** Featured projects appear in the stacked showcase on the home page. */
-  featured?: boolean
-  /** Hex color. Tints the card, cover and the 3D scene when in view. */
+  /** Hex color of its place on the island. */
   accent: string
-  /** Cover image shown inside the browser frame. Falls back to a generated cover. */
+  /** A screenshot, shown first on the project's own page. */
   cover?: string
   gallery?: ProjectImage[]
   links: {
@@ -58,9 +56,4 @@ export type Experience = {
   progression?: { role: string; date: string }[]
   points?: string[]
   stack?: string[]
-}
-
-export type SkillGroup = {
-  label: string
-  skills: string[]
 }

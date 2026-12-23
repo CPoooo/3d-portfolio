@@ -64,7 +64,7 @@ function CardBody({ place }: { place: Place }) {
         </DialogPrimitive.Close>
       </header>
 
-      <div className="relative min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 pt-5 pb-6 sm:px-8 sm:pb-8" data-lenis-prevent>
+      <div className="relative min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 pt-5 pb-6 sm:px-8 sm:pb-8">
         {place.summary && <p className="text-[15px] leading-relaxed text-pretty text-foreground/90">{place.summary}</p>}
 
         {place.facts.length > 0 && (
@@ -96,7 +96,15 @@ function CardBody({ place }: { place: Place }) {
           </section>
         ))}
 
-        {place.bullets.length > 0 && (
+        {/* The about note is a few short paragraphs, not a list of points. */}
+        {place.kind === "about" &&
+          place.bullets.map((b) => (
+            <p key={b} className="mt-4 text-[15px] leading-relaxed text-pretty text-foreground/90">
+              {b}
+            </p>
+          ))}
+
+        {place.kind !== "about" && place.bullets.length > 0 && (
           <ul className="mt-6 space-y-3 text-sm leading-relaxed">
             {place.bullets.map((b) => (
               <li key={b} className="flex gap-3">
@@ -131,7 +139,7 @@ function CardBody({ place }: { place: Place }) {
                   </a>
                 )
               return (
-                <Link key={l.href} href={l.href} className={cls}>
+                <Link key={l.href} href={l.href} prefetch={false} className={cls}>
                   {l.label}
                   <ArrowRight className="size-4" />
                 </Link>
@@ -142,6 +150,7 @@ function CardBody({ place }: { place: Place }) {
 
         <Link
           href={place.lameHref}
+          prefetch={false}
           className="mt-8 inline-flex min-h-11 items-center gap-2 font-mono text-xs text-muted-foreground transition-colors hover:text-foreground"
         >
           Same thing on the website

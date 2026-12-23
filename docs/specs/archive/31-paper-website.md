@@ -17,9 +17,9 @@ This is what employers read. **If beauty and quick reading ever pull apart, read
 ## The paper island
 
 - **Same map.** Places come from `buildPlaces()`, the coast from `coastline(shoreRadius)` (`src/lib/minimap.ts` and `components/world/terrain.ts`), colours from `components/world/palette.ts`. None of those import three.js. If a place moves on the island, it moves on the paper.
-- **How it's made:** one element with CSS `perspective`. The ground is three or four stacked sheets (sea, sand, grass, red rock), tilted back. Each place is a flat SVG cutout that stands up on the ground at its own depth: house, cactus, tree, lighthouse, printer, note on a pole, mailbox, and the explorer.
+- **How it's made:** one element with CSS `perspective`. The ground is three or four stacked sheets (sea, sand, grass, red rock), tilted back. Each place is a flat SVG cutout that stands up on the ground at its own depth: every landmark in `lib/world.ts`, so house, cactus, tree, windmill, lighthouse, printer, note on a pole and mailbox, and the explorer. With four projects the lighthouse isn't on the island.
 - **Paper you can believe in:** a thin lighter edge along each cut, a slightly uneven outline, and a soft shadow drawn as a second flat shape. No blur filters, because they're slow on phones.
-- **Flat is the magic.** When you tap or point at a piece, it turns once on its own axis. For a moment you see it edge-on, as thin as a line, and it's back. Then it takes you to its section. With a mouse, the whole stage tilts by up to 5 degrees. On a phone it settles once when the page opens, and then holds still.
+- **Flat is the magic.** (With a mouse, pointing turns it and a click goes at once. A tap or the Enter key turns it, then goes.) When you tap or point at a piece, it turns once on its own axis. For a moment you see it edge-on, as thin as a line, and it's back. Then it takes you to its section. With a mouse, the whole stage tilts by up to 5 degrees. On a phone it settles once when the page opens, and then holds still.
 - **Nothing moves with the scroll.** That is the thing he disliked.
 - **Drawn on the server.** The scene is plain HTML, SVG and CSS. Script is only for the turn and the tilt: 3 KB or less.
 - Each piece is a real link with a name, at least 44 px, in a sensible keyboard order. The scene is decoration to a screen reader apart from those links.
@@ -40,13 +40,15 @@ The feeling is flat paper in a deep space, which nobody owns. The pieces are our
 
 ## Three takes, then choose
 
-Build three real versions of the top of the page, not mock-ups, behind `?paper=a`, `b` and `c`:
+**Done, A shipped.** Three real versions of the top of the page, not mock-ups, each built with `PAPER_TAKE=a`, `b` or `c` (a `?paper=` switch would have made the page wait for the server):
 
 - **A, the stage:** you look across the island from low down, like a toy theatre.
 - **B, the map table:** you look down at about 50 degrees, and the pieces stand up from the map.
 - **C, the pop-up book:** a smaller island on top, and each section opens with its own stand-up piece.
 
-Take pictures of each at 390 × 844 and 1440 × 900. Ask a fresh subagent, who knows only "this is an engineer's portfolio", which one it would trust with a job, which it would remember, and what the person does. Ship the best. Keep the other two pictures in `docs/looks/`, name them in the report so Cameron can swap, and delete the code of the other two once he has seen them.
+Take pictures of each at 390 × 844 and 1440 × 900. Ask a fresh subagent, who knows only "this is an engineer's portfolio", which one it would trust with a job, which it would remember, and what the person does. Ship the best. Keep the other two pictures in `docs/looks/`, and name them in the report so Cameron can swap.
+
+The subagent put A first and called it the most memorable, B second, C third. Their pictures are `docs/looks/website-take-*.webp`. Only A's code is on main.
 
 ## Must stay true
 
@@ -57,15 +59,17 @@ Look changes: every website view. World views: none.
 
 ## Checks
 
-- [ ] No page of the website loads three.js, and `/play` loads no `cmdk`, `lenis` or website navigation.
-- [ ] The website's script is under 280 KB (518 KB today, less the 242 KB engine), and the paper scene's own script is 3 KB or less.
-- [ ] Unit: every place from `buildPlaces()` has a cutout, and a cutout's left-to-right and front-to-back order matches the real map.
-- [ ] Browser: name, role, paragraph and Résumé button are inside the first screen at 390 × 844 and 1440 × 900.
-- [ ] Browser: tap the printer and you're at the résumé. Same by keyboard. With reduced motion, nothing moves at all.
-- [ ] Browser: scroll from top to bottom, and no piece changes its position on the page.
-- [ ] Contrast: body text 7 to 1 or better, everything else 4.5 to 1 or better, measured by an accessibility checker on every website page. None of its serious findings are left.
-- [ ] With script off, the page is complete and the scene is still there.
-- [ ] The existing `website.spec.ts` passes unchanged. If a test names the old look, change it in its own commit and give D28 as the reason.
+- [x] No page of the website loads three.js, and `/play` loads no `cmdk`, `lenis` or website navigation.
+- [x] The website's script is under 280 KB (518 KB today, less the 242 KB engine), and the paper scene's own script is 3 KB or less.
+- [x] Unit: every place from `buildPlaces()` has a cutout, and a cutout's left-to-right and front-to-back order matches the real map.
+- [x] Browser: name, role, paragraph and Résumé button are inside the first screen at 390 × 844 and 1440 × 900.
+- [x] Browser: tap the printer and you're at the résumé. Same by keyboard. With reduced motion, nothing moves at all.
+- [x] Browser: scroll from top to bottom, and no piece changes its position on the page.
+- [x] Contrast: body text 7 to 1 or better, everything else 4.5 to 1 or better, measured by an accessibility checker on every website page. None of its serious findings are left.
+- [x] With script off, the page is complete and the scene is still there.
+- [x] The existing `website.spec.ts` passes, changed only in how it spells "Resume" (D33).
+
+Proof: `paper.spec.ts`, `paper.test.ts`, `website.spec.ts`. The home page loads 216 KB of script, and the scene's own is about 1 KB. The accessibility checker (axe, by hand, phone and desktop size) found nothing on any page.
 
 ## Risks
 

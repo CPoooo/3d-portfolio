@@ -32,6 +32,12 @@ These work today. The test in the right column fails if one stops working. Never
 | The map lists every place as a 44 px button, and the world stops drawing behind it | `minimap.spec.ts` |
 | Reduced motion, no WebGL and weak devices get every place with no 3D | `mode.test.ts`, `play.spec.ts` |
 | The website is server-rendered with every project in order, and never scrolls sideways at 390 px | `website.spec.ts`, `smoke.spec.ts` |
+| Name, role and the Resume button are on the first screen, phone and desktop | `paper.spec.ts` |
+| Every place on the real island is a flat piece on the paper one, in the same spot, and pressing it leads to its section. Back works afterwards | `paper.test.ts`, `paper.spec.ts` |
+| Nothing on the website moves with the scroll. With reduced motion, the island doesn't move at all. With script off, the page is complete | `paper.spec.ts` |
+| The website loads no 3D engine, and the world doesn't load the website | `paper.spec.ts` |
+| Body text on the website has 7 to 1 contrast or better, everything else 4.5 to 1 | `paper.test.ts` |
+| Every page shows a picture and its own address when it is shared | `paper.spec.ts` |
 
 ## What checks it
 
@@ -49,9 +55,9 @@ Conditions: production build, Chromium, 1440 × 900, nothing cached. Sizes are w
 
 | What | Measured Dec 22, 2026 | Limit |
 | --- | --- | --- |
-| Script for `/play` until it is ready | 557 KB, then about 559 KB with the new camera | 560 KB now. Specs 31 and 20 lower it, then spec 20 sets the limit to its result plus 5% |
-| Biggest chunk (three.js) | 242 KB | 245 KB |
-| Script for the website | 518 KB, of which 242 KB is three.js | 520 KB now. Spec 31 takes it under 280 KB with no three.js |
+| Script for `/play` until it is ready | 557 KB, then 478 KB after spec 31 | 560 KB now. Spec 20 sets the limit to its result plus 5% |
+| Biggest chunk (three.js) | 242 KB, then 276 KB after spec 31: only the world uses it now, so the bundler put its React layer in the same file | 245 KB, over since spec 31. The total fell by 81 KB. Spec 20 splits it or sets a new limit |
+| Script for the website | 216 KB, no three.js | 280 KB (`paper.spec.ts`) |
 | Draw calls at the landing spot | 152 | 170, with every Version 1 feature in |
 | Triangles at the landing spot | 184,000 | 200,000 |
 | A game or playable before it is opened | none yet | 0 KB |

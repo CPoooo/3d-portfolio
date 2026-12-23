@@ -13,15 +13,7 @@ export const socialLinks: SocialLink[] = (
 
 /** Home page sections, used by the nav and the command menu. */
 export const sections = [
-  { id: "experience", label: "Résumé" },
+  { id: "experience", label: "Resume" },
   { id: "projects", label: "Projects" },
   { id: "contact", label: "Contact" },
 ] as const
-
-export function hostname(url: string) {
-  try {
-    return new URL(url).hostname.replace(/^www\./, "")
-  } catch {
-    return url
-  }
-}

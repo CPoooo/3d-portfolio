@@ -33,7 +33,7 @@ describe("buildPlaces", () => {
 
   it("only says things the content already says", () => {
     const known = contentStrings()
-    const ok = (s: string) => known.has(s) || ["Résumé", "Contact", "Résumé (PDF)", "Code on GitHub", "Live", "Case study", "GitHub", "LinkedIn", "X"].includes(s)
+    const ok = (s: string) => known.has(s) || ["Resume", "Contact", "Resume (PDF)", "Code on GitHub", "Live", "Case study", "GitHub", "LinkedIn", "X"].includes(s)
     const derived = (s: string) => ok(s) || s.split(" · ").every((part) => ok(part) || part.split(" – ").every(ok))
     for (const p of places) {
       for (const s of [p.title, p.eyebrow, p.summary, ...p.bullets].filter(Boolean)) expect(derived(s), s).toBe(true)
@@ -52,7 +52,7 @@ describe("buildPlaces", () => {
     expect(about.sections).toEqual([])
   })
 
-  it("puts every job on the résumé and links the real PDF", () => {
+  it("puts every job on the resume and links the real PDF", () => {
     const resume = places.find((p) => p.kind === "resume")!
     expect(resume.sections.map((s) => s.title)).toEqual(experience.map((e) => e.role))
     expect(resume.links.some((l) => l.href === site.resume && l.download)).toBe(true)
@@ -88,6 +88,6 @@ describe("placeName", () => {
   it("calls the note on the pole About me and everything else by its title", () => {
     expect(placeName({ kind: "about", title: "Cameron Pool" })).toBe("About me")
     expect(placeName({ kind: "project", title: "Rabbit Holes" })).toBe("Rabbit Holes")
-    expect(placeName({ kind: "resume", title: "Résumé" })).toBe("Résumé")
+    expect(placeName({ kind: "resume", title: "Resume" })).toBe("Resume")
   })
 })

@@ -82,7 +82,7 @@ export function arrivalLines(firstName: string) {
     `Yes, this really is ${firstName}'s portfolio. It's an island now.`,
     "Inflating the island…",
     "Teaching the explorer to walk…",
-    "Warming up the résumé printer…",
+    "Warming up the resume printer…",
     "Don't worry, it's loading in the background.",
   ]
 }

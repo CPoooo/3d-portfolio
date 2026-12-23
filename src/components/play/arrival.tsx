@@ -20,7 +20,7 @@ const github = socialLinks.find((l) => l.key === "github")
 /**
  * Spec 11: the screen you see while the world loads. It is server-rendered
  * and animated with CSS only, so it shows before any JavaScript arrives. The
- * way out (the website, the résumé, GitHub, email) works from the first
+ * way out (the website, the resume, GitHub, email) works from the first
  * second; after ARRIVAL_SLOW_MS the website button speaks up.
  */
 export function Arrival({ stage }: { stage: ArrivalStage }) {
@@ -97,7 +97,7 @@ export function Arrival({ stage }: { stage: ArrivalStage }) {
           {site.resume && (
             <a href={site.resume} download className={pill}>
               <Download className="size-4" />
-              Résumé (PDF)
+              Resume (PDF)
             </a>
           )}
           {github && (

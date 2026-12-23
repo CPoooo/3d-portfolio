@@ -8,6 +8,8 @@ Rules for this file: quote Cameron exactly when his words are the source (a "…
 
 | # | Date | Decision | Source |
 | --- | --- | --- | --- |
+| D34 | Dec 22 | The About me text, on the website and on the island's note: three short paragraphs, word for word as Cameron approved them (`about` in `site.ts`). | "Put it in" |
+| D33 | Dec 22 | It is spelled "Resume", without accents, everywhere a visitor sees it. | "Everywhere on the site" and "It has the extra line above the e's" |
 | D32 | Dec 22 | Nothing about Cameron's work is written anywhere beyond Knowledge Based Systems, Inc., RAG, and the technologies and frameworks he uses. Work projects are never named or described. It covers the site, the resume PDF, READMEs and commit messages. | "Only mention the fact that we're at knowledge basis, incorporated, and you can leave it at RAG. Do not mention anything about any names." |
 | D31 | Dec 22 | Four lines of Cameron's own go on the site, and no other quotes. Bare ground: "Minecraft survival island, day 1". Island rebuilt: "Kinda cool, isn't it?". Note on the pole: "Text-driven development, by Cameron and Claude." By the link to the specs: "It's not vibe coding if it's cool enough." | "Just 'kinda cool isn't it?'", "'It's not vibe coding if its cool enough'", "Other than that I'm in" |
 | D30 | Dec 22 | The résumé PDF updates itself from one Google Doc of Cameron's. The words on the page still need his yes. | "every time I update my résumé and automatically that is the new one to have in there. So it's never stale?" and "Add it" |

@@ -30,7 +30,7 @@ export type Place = {
   accent: string
   summary: string
   facts: { label: string; value: string }[]
-  /** Extra sections, e.g. each job on the résumé. */
+  /** Extra sections, e.g. each job on the resume. */
   sections: { title: string; eyebrow: string; summary: string; bullets: string[] }[]
   bullets: string[]
   links: PlaceLink[]
@@ -111,7 +111,7 @@ export function buildPlaces(
     sections: [],
     bullets: site.about.slice(1),
     links: [],
-    lameHref: "/#about",
+    lameHref: "/#about-me",
   })
 
   if (site.resume || experience.length) {
@@ -119,7 +119,7 @@ export function buildPlaces(
       id: "resume",
       kind: "resume",
       landmark: "printer",
-      title: "Résumé",
+      title: "Resume",
       eyebrow: site.name,
       accent: "#7cc4d8",
       summary: "",
@@ -131,7 +131,7 @@ export function buildPlaces(
         bullets: job.points ?? [],
       })),
       bullets: [],
-      links: site.resume ? [{ label: "Résumé (PDF)", href: site.resume, download: true }] : [],
+      links: site.resume ? [{ label: "Resume (PDF)", href: site.resume, download: true }] : [],
       lameHref: "/#experience",
     })
   }
@@ -166,7 +166,7 @@ export function buildPlaces(
   const contactLinks: PlaceLink[] = [
     ...(site.email ? [{ label: site.email, href: `mailto:${site.email}` }] : []),
     ...socials.map(([key, href]) => ({ label: SOCIAL_LABEL[key] ?? key, href, external: true })),
-    ...(site.resume ? [{ label: "Résumé (PDF)", href: site.resume, download: true }] : []),
+    ...(site.resume ? [{ label: "Resume (PDF)", href: site.resume, download: true }] : []),
   ]
   if (contactLinks.length) {
     drafts.push({
@@ -234,7 +234,7 @@ export function placeKindLabel(p: Place) {
     case "about":
       return "About · the note on the pole"
     case "resume":
-      return "Résumé · the printer"
+      return "Resume · the printer"
     case "contact":
       return "Contact · the mailbox"
     default:
