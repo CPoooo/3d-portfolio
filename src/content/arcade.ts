@@ -21,7 +21,7 @@ export const arcade = {
     undeadHorizon: {
       title: "Undead Horizon",
       line: "Infinite 2.5D zombie wave survival in Rust and WebAssembly.",
-      note: "Your saves here are separate from the full game's. Sign in there, not here.",
+      note: "To sign in and keep your saves, open the full game.",
       project: "undead-horizon",
       page: "https://cpoooo.github.io/undead-horizon/",
     },

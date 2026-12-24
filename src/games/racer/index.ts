@@ -112,7 +112,7 @@ export function mount(el: HTMLElement, host: ArcadeHost): ArcadeHandle {
 
   const openingHint = () => ui.hint(usesKeys ? "<b>Arrows</b> steer. Hold <b>Space</b> to drift." : "<b>Slide</b> to steer. Slide <b>further</b> to drift.")
 
-  function openMenu(focus: boolean) {
+  function openMenu() {
     // The menu sits over a kart that drives itself.
     screen = "menu"
     sound.hush(false)
@@ -121,7 +121,7 @@ export function mount(el: HTMLElement, host: ArcadeHost): ArcadeHandle {
     shown = earlier = pose(race)
     scene.settle(race.kart.dir)
     ghost = null
-    ui.menu(how(), focus)
+    ui.menu(how())
   }
 
   function openPause(focus = true) {
@@ -136,7 +136,7 @@ export function mount(el: HTMLElement, host: ArcadeHost): ArcadeHandle {
   const ui = createUi(tracks, saves, camera, {
     start,
     again: () => start(track),
-    menu: () => openMenu(true),
+    menu: openMenu,
     pause: () => openPause(),
     next: () => start(tracks[(tracks.indexOf(track) + 1) % tracks.length]),
     resume() {
@@ -150,7 +150,7 @@ export function mount(el: HTMLElement, host: ArcadeHost): ArcadeHandle {
     swapCamera() {
       saves.setCamera(camera() === "whole" ? "follow" : "whole")
       applyCamera()
-      if (screen === "menu") ui.menu(how(), false)
+      if (screen === "menu") ui.menu(how())
       else ui.paused(false)
       const buttons = root.querySelectorAll<HTMLButtonElement>(".wrap button")
       buttons[buttons.length - 1]?.focus({ preventScroll: true })
@@ -353,7 +353,7 @@ export function mount(el: HTMLElement, host: ArcadeHost): ArcadeHandle {
   scene.setTrack(track)
   applyCamera()
   fit()
-  openMenu(true)
+  openMenu()
   watcher.observe(el)
   run()
 

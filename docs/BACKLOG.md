@@ -5,9 +5,9 @@ Ideas that are not in Version 1, and bets about what would lift the site. Being 
 ## Asked for by Cameron, after Version 1
 
 1. The themed islands and fast travel between them (D16): an arcade island, a GitHub island, a blog island, and an island of things that are fun on a phone. Nothing on them is about work.
-2. The boat: free sailing round the islands with its own sea camera, then a fishing game (D16, D22).
-3. More arcade games in the style of a flappy flyer, a kart racer and an invaders shooter, all original (D11, D22).
-4. A falling-sand page, and sand you can drop on the website's text.
+2. The boat: free sailing round the islands with its own sea camera, then the arcade's fishing game from its deck: `mount(el, host, { from: "boat" })` (D16, D35).
+3. More arcade games, all original (D11, D35).
+4. Sand you can drop on the website's text.
 5. The sky matching the visitor's local time, or a sunrise.
 
 ## Bets

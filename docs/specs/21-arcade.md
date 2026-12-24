@@ -16,10 +16,12 @@ src/arcade/registry.ts     the cabinets, one entry each. No game code
 src/arcade/cabinets.tsx    the list of cabinets, and a project's "Play it" button
 src/arcade/game-frame.tsx  the dialog: title, close, sound button, safe areas, loading, error
 src/arcade/framed-site.ts  a game that is a site of its own, in an iframe
+src/arcade/game-sign.tsx   the small paper sign beside each game's name
 src/arcade/games/tic-tac-toe/   arcade.js, arcade.d.ts, SOURCE.json
+src/games/<name>/          a game written in this repo: tide, sand, fishing, racer
 ```
 
-The types are in `contract.ts`, and the comments there are the contract. **To add a game:** its built file and `SOURCE.json` in `games/`, its words in `src/content/arcade.ts`, one entry in `registry.ts`. The tests find it by themselves.
+The types are in `contract.ts`, and the comments there are the contract. **To add a game:** its built file and `SOURCE.json` in `games/`, its words in `src/content/arcade.ts`, one entry in `registry.ts`. The tests find it by themselves. A game written in this repo lives in `src/games/` instead, imports its types from the contract, and gets a sign in `game-sign.tsx` and one line in `arcade-games.spec.ts` that starts it by keyboard.
 
 How the frame behaves:
 
@@ -27,8 +29,9 @@ How the frame behaves:
 - `mount` puts the game in its own shadow root, so neither side's styles leak.
 - The frame pauses the game when the tab is hidden. Closing calls `destroy` and puts focus back where it was.
 - Escape and the close button close it. A game may stop Escape only to close a panel of its own.
+- A game that takes the keyboard while it mounts keeps it, so its keys work at once.
 - Using the sound button hands the keyboard back to the game. A cabinet marked `silent` has no sound button, and one marked `fullGame` always links to its own page.
-- If loading or mounting fails, say "This cabinet is out of order", with a link to the game's own page, and log the error. The island carries on.
+- If loading or mounting fails, say "This cabinet is out of order", with a link to the game's own page if it has one, and log the error. The island carries on.
 
 **The building.** One new part in `src/components/world/parts/` (spec 26 part A made that folder) and one new place of kind `arcade`, at `[2, -17.5]`, straight ahead of the landing spot and 7.5 units or more from every place, with a notice (the sign lights up) and a beat (the door slides, 1 s at most). Its card lists the cabinets from the registry as 44 px buttons. Titles and lines come from `src/content/arcade.ts`, so the rule that the world says nothing of its own still holds. With no 3D, the same card opens from the list. The website has an Arcade section with the same cabinets, because every place on the island has its part there. (The first idea for the spot, `[-13, -8]`, is outside a phone's first view.)
 
@@ -82,4 +85,4 @@ Look changes: landing spot, and the new building's own view.
 
 ## Out of scope
 
-New games, scores shared between visitors, and walking around inside the arcade.
+Scores shared between visitors, and walking around inside the arcade.

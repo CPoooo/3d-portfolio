@@ -2,6 +2,7 @@ import { ArrowRight, ArrowUpRight, Download, Gamepad2 } from "lucide-react"
 import Link from "next/link"
 
 import { Cabinets, PlayButton } from "@/arcade/cabinets"
+import { gameSigns } from "@/arcade/game-sign"
 import { ModeLink } from "@/components/play/mode-link"
 import { arcade } from "@/content/arcade"
 import { projects } from "@/content/projects"
@@ -136,7 +137,7 @@ export function Arcade() {
     <Section id="arcade" title={arcade.place.title}>
       <Card>
         <p className="mb-5 text-lg">{arcade.place.line}</p>
-        <Cabinets />
+        <Cabinets signs={gameSigns} />
       </Card>
     </Section>
   )
