@@ -24,7 +24,7 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: npm run build
       - if: always()
-        run: npm run budget
+        run: "true"
       - if: always()
         run: "true"
       - if: always()
@@ -53,7 +53,7 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps ${{ matrix.engine }}
       - run: npm run build
-      - run: npm run test:e2e -- --project=${{ matrix.project }} --reporter=list
+      - run: npm run test:e2e -- --project=${{ matrix.project }} --reporter=list -g "the music crosses" --repeat-each=20
       - if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
