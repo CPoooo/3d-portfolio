@@ -38,7 +38,7 @@ test("a whole game by touch or mouse, and back to where you were", async ({ page
     await press(empty(page).first(), hasTouch)
     await expect.poll(() => empty(page).count()).toBeLessThan(left)
   }
-  await press(frame(page).getByRole("button", { name: words.close }), hasTouch)
+  await press(frame(page).getByRole("button", { name: words.backToGames }), hasTouch)
   await expect(frame(page)).toHaveCount(0)
   await expect(cabinet(page)).toBeFocused()
 })
@@ -261,7 +261,7 @@ test("Undead Horizon opens in the frame, with a way to the full game and no soun
   await expect(frame(page).getByRole("button", { name: words.sound })).toHaveCount(0)
   const cut = await frame(page).getByRole("heading").evaluate((el) => el.scrollWidth - el.clientWidth)
   expect(cut, "the title fits beside the buttons").toBeLessThanOrEqual(0)
-  await frame(page).getByRole("button", { name: words.close }).click()
+  await frame(page).getByRole("button", { name: words.backToGames }).click()
   await expect(frame(page)).toHaveCount(0)
   await expect(page.locator("iframe")).toHaveCount(0)
 })
@@ -271,6 +271,9 @@ test("a project with a cabinet offers to play it from its own card", async ({ pa
   const slug = cabinets.find((c) => c.id === "tic-tac-toe")!.project!
   await page.locator(`#project-${slug}`).getByRole("button", { name: arcade.play }).click()
   await expect(cells(page)).toHaveCount(9)
+  // Opened from a project, the arrow goes back to that project, so it doesn't promise the list of games.
+  await frame(page).getByRole("button", { name: words.back, exact: true }).click()
+  await expect(page.locator(`#project-${slug}`).getByRole("button", { name: arcade.play })).toBeFocused()
   const without = projects.find((p) => !cabinets.some((c) => c.project === p.slug))!
   await expect(page.locator(`#project-${without.slug}`).getByRole("button", { name: arcade.play })).toHaveCount(0)
 })
@@ -289,8 +292,9 @@ test("on the island: walk to the arcade, play, and come back to where you stood"
       await press(cells(page).nth(4), hasTouch)
       await expect(empty(page)).toHaveCount(7, REPLY)
     }
-    // The game goes first and the card second: one press closes one thing.
-    await page.keyboard.press("Escape")
+    // The game goes first and the card second: one press closes one thing. The arrow and Escape do the same.
+    if (i === 0) await press(frame(page).getByRole("button", { name: words.backToGames }), hasTouch)
+    else await page.keyboard.press("Escape")
     await expect(frame(page)).toHaveCount(0)
     await expect(page.getByTestId("place-card")).toBeVisible()
     await expect(cabinet(page)).toBeFocused()

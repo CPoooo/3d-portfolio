@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useEffectEvent, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from "react"
-import { ArrowUpRight, Volume2, VolumeX, XIcon } from "lucide-react"
+import { ArrowLeft, ArrowUpRight, Volume2, VolumeX } from "lucide-react"
 import { Dialog } from "@base-ui/react/dialog"
 
 import { PALETTE } from "@/components/world/palette"
@@ -26,7 +26,7 @@ const ROUND_BUTTON =
   "grid size-11 shrink-0 place-items-center rounded-full bg-white/90 text-[var(--arcade-ink)] shadow-[0_2px_0_rgb(20_40_80/0.25)] transition-transform hover:bg-white active:translate-y-px focus-visible:outline-[var(--arcade-ink)]"
 
 /**
- * The cabinet around anything playable: a title, a way out, and one box of a known size.
+ * The cabinet around anything playable: a title, a way back, and one box of a known size.
  * Fills a phone, and stands in the middle of a bigger screen. Escape closes it unless
  * something inside stops that key first.
  */
@@ -35,6 +35,7 @@ export function ArcadeFrame({
   title,
   about,
   onClose,
+  back,
   controls,
   lit = false,
   children,
@@ -44,7 +45,9 @@ export function ArcadeFrame({
   /** One line for screen readers, and for sighted visitors where there is room. */
   about: string
   onClose: () => void
-  /** Extra buttons, left of the close button. */
+  /** What the back arrow is called: it goes to whatever this was opened from. */
+  back: string
+  /** Buttons at the right end of the sign. */
   controls?: ReactNode
   /** Run the lights along the sign, for example while loading. */
   lit?: boolean
@@ -72,15 +75,15 @@ export function ArcadeFrame({
             "duration-200 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95"
           )}
         >
-          <header className="flex shrink-0 items-center gap-2 pt-[max(0.5rem,env(safe-area-inset-top))] pr-[max(0.75rem,env(safe-area-inset-right))] pb-2 pl-[max(1rem,env(safe-area-inset-left))] short:pt-1 short:pb-1">
-            <div className="min-w-0 flex-1">
+          <header className="flex shrink-0 items-center gap-2 pt-[max(0.5rem,env(safe-area-inset-top))] pr-[max(0.75rem,env(safe-area-inset-right))] pb-2 pl-[max(0.75rem,env(safe-area-inset-left))] short:pt-1 short:pb-1">
+            <Dialog.Close aria-label={back} className={ROUND_BUTTON}>
+              <ArrowLeft className="size-6" strokeWidth={2.5} />
+            </Dialog.Close>
+            <div className="min-w-0 flex-1 pl-1">
               <Dialog.Title className="truncate text-xl leading-tight font-bold tracking-[-0.02em]">{title}</Dialog.Title>
               <Dialog.Description className="truncate text-sm leading-tight font-medium max-sm:sr-only short:sr-only">{about}</Dialog.Description>
             </div>
             {controls}
-            <Dialog.Close aria-label={words.close} className={ROUND_BUTTON}>
-              <XIcon className="size-5" />
-            </Dialog.Close>
           </header>
           <Bulbs lit={lit} />
           <div className="flex min-h-0 flex-1 bg-[var(--arcade-bg)] pr-[env(safe-area-inset-right)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)]">
@@ -110,11 +113,13 @@ function Bulbs({ lit }: { lit: boolean }) {
 /** A game in its cabinet. Pass null to close it. */
 export function GameFrame({
   cabinet,
+  back,
   sound,
   onSound,
   onClose,
 }: {
   cabinet: Cabinet | null
+  back: string
   sound: boolean
   onSound: (on: boolean) => void
   onClose: () => void
@@ -132,6 +137,7 @@ export function GameFrame({
       title={shown.title}
       about={shown.line}
       onClose={onClose}
+      back={back}
       lit={stage === "loading"}
       controls={
         <>

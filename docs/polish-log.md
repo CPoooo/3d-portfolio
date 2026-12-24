@@ -304,3 +304,7 @@ A dated diary of each session. Newest entry at the bottom. The plan lives in [`d
 
 ### Needs Cameron
 - Play each one on a real phone. How hard they are was tuned with scripted players, and nobody has heard their sounds.
+
+## 2026-12-24 · The arrow back to the games
+
+Cameron asked for a back arrow in place of the X inside a game, so it's plain that the rest of the games are behind it. The list keeps its own X, back to the island.
