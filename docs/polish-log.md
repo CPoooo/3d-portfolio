@@ -328,3 +328,16 @@ Cameron asked for a back arrow in place of the X inside a game, so it's plain th
 ## 2026-12-24 · Quieter sand
 
 Cameron, on dropping sand in Paper Sandbox: "might be a little too loud". It measured -30 LUFS, louder than anything else in the box by 8 dB, at a pitch the ear is sharpest at. It's -44 now, lower and softer, and it sinks further while you hold. The other materials came down with it. `tests/unit/games/sand/sound.test.ts` keeps them there.
+
+## 2026-12-24 · Session 12 · A welcome for first visits
+
+**Theme:** the first thing a new visitor learns is how to move and how to leave (spec 39, D37). Not a row in MASTER: Cameron asked for it on Dec 23 and picked the look from drawings.
+
+- **One card over the sea,** so the island, the explorer and both thumbs stay free. The paper explorer stands on it and points a looping arrow at the website button.
+- **The arrow is worked out, not drawn:** from the hand and the button, wherever they are on that screen.
+- **The explorer's cutout moved** to its own file, `paper/cutout.tsx`, so the world can use it without the rest of the website's pieces.
+- **Browser tests now visit as someone who has closed the welcome,** except its own.
+- **Next:** 2a and 4b.
+
+### Needs Cameron
+- On a real iPhone: is anything tight around the card with Safari's bars showing?
