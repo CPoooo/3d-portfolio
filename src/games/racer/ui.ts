@@ -84,7 +84,7 @@ export function createUi(tracks: readonly Track[], saves: Saves, camera: () => C
   return {
     nodes: [hud, big, hint, panel, live],
 
-    menu(how: string, focus: boolean) {
+    menu(how: string) {
       hud.hidden = true
       const list = tracks.map((track) => {
         const best = saves.best(track)?.time ?? null
@@ -98,7 +98,7 @@ export function createUi(tracks: readonly Track[], saves: Saves, camera: () => C
         )
       })
       show(el("div", "menu", el("h2", "", "Cornerfold"), el("p", "paper sub", how), el("div", "tracks", ...list), el("div", "row", cameraButton())))
-      if (focus) (list.find((_, i) => tracks[i].id === saves.lastTrack()) ?? list[0]).focus({ preventScroll: true })
+      ;(list.find((_, i) => tracks[i].id === saves.lastTrack()) ?? list[0]).focus({ preventScroll: true })
     },
 
     paused(focus: boolean) {
@@ -171,4 +171,3 @@ export function createUi(tracks: readonly Track[], saves: Saves, camera: () => C
     },
   }
 }
-type Ui = ReturnType<typeof createUi>
