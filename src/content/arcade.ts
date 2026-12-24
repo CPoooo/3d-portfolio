@@ -1,15 +1,8 @@
-import { projects } from "./projects"
-
-function project(slug: string) {
-  const found = projects.find((p) => p.slug === slug)
-  if (!found) throw new Error(`The arcade needs the project "${slug}"`)
-  return found
-}
-
-const ticTacToe = project("tic-tac-toe-minimax")
-const undeadHorizon = project("undead-horizon")
-
-/** Every word the arcade says. The games bring their own words for what happens inside them. */
+/**
+ * Every word the arcade says. The games bring their own words for what happens inside them.
+ * What it says about a project is copied from projects.ts and held to it by a test: importing that
+ * file here would send every project's whole write-up along with the "Play it" button.
+ */
 export const arcade = {
   /** The building on the island, and the part of the website that says the same. */
   place: {
@@ -22,15 +15,15 @@ export const arcade = {
     ticTacToe: {
       title: "Tic-tac-toe",
       line: "Four opponents who talk back, and a look at how they think.",
-      project: ticTacToe.slug,
-      page: ticTacToe.links.live ?? `/projects/${ticTacToe.slug}`,
+      project: "tic-tac-toe-minimax",
+      page: "/projects/tic-tac-toe-minimax",
     },
     undeadHorizon: {
-      title: undeadHorizon.title,
-      line: undeadHorizon.tagline,
+      title: "Undead Horizon",
+      line: "Infinite 2.5D zombie wave survival in Rust and WebAssembly.",
       note: "Your saves here are separate from the full game's. Sign in there, not here.",
-      project: undeadHorizon.slug,
-      page: undeadHorizon.links.live ?? `/projects/${undeadHorizon.slug}`,
+      project: "undead-horizon",
+      page: "https://cpoooo.github.io/undead-horizon/",
     },
   },
   frame: {
