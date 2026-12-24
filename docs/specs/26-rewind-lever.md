@@ -33,7 +33,7 @@ The caption under every photo keeps it honest: "The island shows today's parts, 
 ```ts
 // src/content/parts.ts
 export type Part = {
-  id: PartId                       // "ground" | "sea" | "surf" | "clouds" | "trees" | "house" | …
+  id: PartId                       // the name of its file in parts/: "ground" | "sea" | "surf" | "clouds" | "trees" | "house" | …
   /** What proves when it arrived: the first commit in which this text appears in this file. The script finds the commit. */
   proof: { path: string; text: string }
   /** Order inside one commit, for the folding only. Not history, and the page never says it is. */
@@ -43,12 +43,10 @@ export type Part = {
 
 - Nobody types a commit hash for a part. A commit can't contain its own hash, and a rebase changes hashes, so `scripts/history.mjs` looks the commit up from the proof (`git log -S`). The proof's `path` is the file as it was **then**, such as the old `scenery.tsx`, not the new one in `parts/`.
 - **Pin the map.** Adding or removing one project today re-spreads its whole biome (`layout()` in `world.ts`). And all the scenery shares one row of random numbers with the paths, so one new place moves nearly every tree: in a test, only 5 of 82 solid props stayed put. So:
-  - Save what today's code produces as data: each place's position and landmark in `src/content/map.ts`, and the scenery in one data file. The picture stays the same and the phone has less to work out.
-  - A new place gets a position by hand and clears only the scenery in its own circle. Test that nothing else moves.
-- **Shadows and path stones** are each one shared draw for everything. Give each instance an owner, and let it follow its owner's presence. Don't split them into more draws.
-
-- Each part is wrapped in a group whose height scale follows `presence`, from 0 to 1. At 1 it costs nothing. At 0 it isn't drawn and can't be bumped into or tapped.
-- `presence` lives in the world's store, moves in the frame loop, and never causes a React render.
+  - Each place's position and landmark is written by hand in `src/content/map.ts`. The first seven places are the ones the scenery was planted around, so that list never changes, and the scenery is always worked out from it. A later place goes in a second list.
+  - The scenery is not saved as data. Working it out from the first places gives the same island to the last digit, costs a phone a few hundredths of a second, and downloads nothing. The saved list was the first idea; it would add about 900 items to every visit.
+  - A new place gets a position by hand and clears only the scenery in its own circle and on its own trail. Test that nothing else moves.
+- **Shadows and path stones** are each one shared draw for everything. Each instance that belongs to a place names it as its owner, so a place that goes takes its trail and shadow with it. Don't split them into more draws.
 
 ## Part B · The history, from git
 
@@ -82,6 +80,8 @@ type History = {
 
 **Outcome:** the thing people show each other.
 
+- **Presence, first.** Each part is wrapped in a group whose height scale follows `presence`, from 0 to 1. At 1 it costs nothing. At 0 it isn't drawn and can't be bumped into or tapped. Stones and shadows follow their owner's. `presence` lives in the world's store, moves in the frame loop, and never causes a React render. (Moved here from part A: before the lever, nothing would use it and no check could prove it.)
+
 - **The place:** a lever about as tall as the explorer, at `[0, -6.5]`, straight ahead of where visitors land. It is a real place of kind `lever`, in the list and on the map, with its own part. It opens its own panel, not the shared card. `world.test.ts` lists every place and only allows website links to `/#` and `/projects/`. Add the lever and `/history` there in a commit that names D23. Walk up and it hums forward a little. Its label says "Rewind". Tapping it plays the beat, and then rewind mode starts.
 - **Rewind mode:** the camera rises to see the whole island. The rail gives way to a slider with one notch per stop, previous and next buttons, and a card with the facts. The website button stays where it is. Walking, the joystick and the map rest until you leave.
 - **Going back:** parts fold down into the ground, highest layer first, about 60 ms apart, 1.5 s at most for one stop. The explorer, the plaza and the lever always stay, so there's somewhere to stand.
@@ -103,7 +103,7 @@ Look changes, part A: none. Part B: none. Part C: landing spot, and the lever's 
 ## Checks
 
 - [ ] A: `npm run look` shows no change. Every part has a proof, and a test finds its commit in git. No file in `parts/` is over 200 lines.
-- [ ] A: adding a pretend place, or removing a project, moves no other place, and no scenery outside its own circle.
+- [ ] A: adding a pretend place, or removing a project, moves no other place, and no scenery outside its own circle and trail.
 - [ ] B: running the script twice gives the same file. Changing one letter of a message in it fails the test. Every photo is 40 KB or less.
 - [ ] C: unit tests for the four rules, including the first and last stop.
 - [ ] C: with the probe, go to the first stop and count what is drawn: sea, sky, plaza, explorer, lever. Come back, and `read()` gives the same answer as before.
