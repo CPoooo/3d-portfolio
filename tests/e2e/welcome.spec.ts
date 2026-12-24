@@ -77,6 +77,20 @@ for (const key of ["Escape", "Enter"])
     expect(await page.evaluate(() => localStorage.getItem("cp-welcome"))).toBe("seen")
   })
 
+test("a key pressed the very moment it appears still closes it", async ({ page }) => {
+  await page.addInitScript(() => {
+    // Runs straight after the card joins the page, before the browser has painted it: sooner than any hand.
+    new MutationObserver((_, watch) => {
+      if (!document.querySelector("[data-testid=welcome]")) return
+      watch.disconnect()
+      document.body.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }))
+    }).observe(document, { childList: true, subtree: true })
+  })
+  await openWorld(page)
+  await expect.poll(() => page.evaluate(() => localStorage.getItem("cp-welcome"))).toBe("seen")
+  await expect(page.getByTestId("welcome")).toHaveCount(0)
+})
+
 test("the world works underneath it, and opening a place closes it", async ({ page }) => {
   await openWorld(page)
   await expect(card(page)).toBeVisible()
