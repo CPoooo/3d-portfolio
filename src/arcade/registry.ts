@@ -17,6 +17,7 @@ export const cabinets: Cabinet[] = [
   { id: "tide", ...arcade.games.tide, load: () => import("@/games/tide") },
   { id: "sand", ...arcade.games.sand, load: () => import("@/games/sand") },
   { id: "fishing", ...arcade.games.fishing, load: () => import("@/games/fishing") },
+  { id: "cornerfold", ...arcade.games.cornerfold, load: () => import("@/games/racer") },
 ]
 
 /** The cabinet that plays a project, if one does. */
