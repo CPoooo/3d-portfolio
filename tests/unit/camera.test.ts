@@ -4,16 +4,16 @@ import { describe, expect, it } from "vitest"
 import {
   cameraPose,
   clampTilt,
+  dragGround,
   frameShift,
+  grabGround,
   INTRO_SECONDS,
   liftOver,
-  LOOK,
   openingShot,
   PITCH_MAX,
   PITCH_MIN,
   restingPitch,
   SHOTS,
-  turnView,
   type Blocker,
   type PoseInput,
 } from "@/lib/camera"
@@ -88,26 +88,117 @@ describe("attached to the explorer", () => {
   })
 })
 
-describe("turning the view", () => {
-  it("a 150 px swipe turns 60 degrees, and the world follows the finger: dragging right looks left", () => {
-    const v = turnView({ yaw: 0, tilt: 0 }, 150, 0, "portrait")
-    expect(Math.abs(v.yaw) / DEG).toBeCloseTo(60, 5)
-    const p = pose({ yaw: v.yaw })
-    expect(p.aim[0]).toBeLessThan(0) // the camera now looks toward -x, the left
+describe("dragging the island", () => {
+  const PHONE = { width: 390, height: 844 }
+  const SIDEWAYS = { width: 844, height: 390 }
+  const start = { yaw: 0.7, tilt: 0 }
+  const at: Vec2 = [5, -7]
+  type Size = typeof PHONE
+
+  /** three.js's own camera for a view, so these don't check the maths with itself. */
+  function lens(view: { yaw: number; tilt: number }, size: Size, zoom = 1) {
+    const shot = size.width < size.height ? "portrait" : "landscape"
+    const p = pose({ pos: at, shot, zoom, ...view })
+    const cam = new THREE.PerspectiveCamera(p.fov, size.width / size.height)
+    cam.position.set(...p.position)
+    cam.lookAt(...p.aim)
+    cam.updateMatrixWorld()
+    cam.updateProjectionMatrix()
+    return { cam, lens: p.lens }
+  }
+  /** The ground under a screen point. */
+  function ground(view: typeof start, size: Size, x: number, y: number, zoom = 1) {
+    const ray = new THREE.Raycaster()
+    ray.setFromCamera(new THREE.Vector2((x / size.width) * 2 - 1, 1 - (y / size.height) * 2), lens(view, size, zoom).cam)
+    return ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0)), new THREE.Vector3())
+  }
+  /** Where a world point is on screen. */
+  function onScreen(view: typeof start, size: Size, spot: THREE.Vector3, zoom = 1): Vec2 {
+    const p = spot.clone().project(lens(view, size, zoom).cam)
+    return [((p.x + 1) / 2) * size.width, ((1 - p.y) / 2) * size.height]
+  }
+  /** Drag in small steps, as a finger does. */
+  function drag(size: Size, from: Vec2, to: Vec2, view = start, zoom = 1) {
+    let grab = grabGround(...from, view, lens(view, size, zoom).lens, size)
+    const views = [view]
+    for (let i = 1; i <= 40; i++) {
+      grab = dragGround(grab, from[0] + ((to[0] - from[0]) * i) / 40, from[1] + ((to[1] - from[1]) * i) / 40)
+      views.push(grab.view)
+    }
+    return { views, end: views[40] }
+  }
+  const row = (size: Size) => onScreen(start, size, new THREE.Vector3(at[0], 0, at[1]))[1]
+
+  it.each([
+    ["far, on a phone", PHONE, -190, 1],
+    ["near, on a phone", PHONE, 130, 1],
+    ["far, zoomed out", PHONE, -150, 1.4],
+    ["near, zoomed in", PHONE, 170, 0.7],
+    ["far, held sideways", SIDEWAYS, -90, 1],
+    ["near, held sideways", SIDEWAYS, 70, 1],
+  ] as const)("the ground under the finger goes across with it: %s", (_, size, below, zoom) => {
+    const y = row(size) + below
+    const mid = size.width / 2
+    for (const [x0, x1] of [[mid - 45, mid + 65], [mid + 65, mid - 45], [mid, mid + 45]]) {
+      const spot = ground(start, size, x0, y, zoom)!
+      const { end } = drag(size, [x0, y], [x1, y], start, zoom)
+      expect(Math.abs(onScreen(end, size, spot, zoom)[0] - x1)).toBeLessThan(2)
+      expect(end.tilt).toBe(0)
+    }
   })
 
-  it("dragging down looks up: the camera drops lower", () => {
-    const v = turnView({ yaw: 0, tilt: 0 }, 0, 40, "portrait")
-    expect(pose({ tilt: v.tilt }).position[1]).toBeLessThan(pose().position[1])
+  it.each([["far", -190], ["near", 130]] as const)("the ground under the finger goes up and down with it: %s", (_, below) => {
+    const y = row(PHONE) + below
+    for (const dy of [-30, 30]) {
+      const spot = ground(start, PHONE, 230, y)!
+      const { end } = drag(PHONE, [230, y], [230, y + dy])
+      const [x1, y1] = onScreen(end, PHONE, spot)
+      expect(Math.abs(y1 - (y + dy))).toBeLessThan(2)
+      expect(Math.abs(x1 - 230)).toBeLessThan(6)
+      expect(end.yaw).toBe(start.yaw)
+    }
   })
 
-  it("stops at the pitch limits and answers at once when you swipe back", () => {
-    for (const shot of ["portrait", "landscape"] as const) {
-      const low = turnView({ yaw: 0, tilt: 0 }, 0, 5000, shot)
-      expect(restingPitch(shot) + low.tilt).toBeCloseTo(PITCH_MIN)
-      const back = turnView(low, 0, -10, shot)
-      expect(back.tilt - low.tilt).toBeCloseTo(10 * Math.abs(LOOK.pitchPerPx))
-      expect(restingPitch(shot) + turnView({ yaw: 0, tilt: 0 }, 0, -5000, shot).tilt).toBeCloseTo(PITCH_MAX)
+  it("so the two halves turn opposite ways for the same swipe", () => {
+    const far = drag(PHONE, [150, row(PHONE) - 190], [250, row(PHONE) - 190]).end.yaw - start.yaw
+    const near = drag(PHONE, [150, row(PHONE) + 130], [250, row(PHONE) + 130]).end.yaw - start.yaw
+    expect(far).toBeGreaterThan(0)
+    expect(near).toBeLessThan(0)
+  })
+
+  it("anywhere on screen, one sweep never changes direction, spins or stalls", () => {
+    for (const size of [PHONE, SIDEWAYS])
+      for (let y = 5; y < size.height; y += 15)
+        for (const [x0, x1] of [[10, size.width - 10], [size.width - 10, 10], [size.width / 2, 20]]) {
+          const { views, end } = drag(size, [x0, y], [x1, y])
+          const steps = views.slice(1).map((v, i) => v.yaw - views[i].yaw)
+          expect(new Set(steps.map(Math.sign)).size, `y ${y}`).toBe(1)
+          const perPx = Math.abs(end.yaw - start.yaw) / DEG / Math.abs(x1 - x0)
+          expect(perPx).toBeGreaterThan(0.119)
+          expect(perPx).toBeLessThan(0.601)
+        }
+  })
+
+  it("keeps its direction when the finger crosses the explorer's row", () => {
+    const { views } = drag(PHONE, [100, row(PHONE) - 120], [300, row(PHONE) + 120])
+    for (let i = 1; i < views.length; i++) expect(views[i].yaw).toBeGreaterThan(views[i - 1].yaw)
+  })
+
+  it("a finger on the sky drags the far side", () => {
+    const low = { yaw: 0, tilt: clampTilt(-Infinity, "landscape") }
+    expect(ground(low, SIDEWAYS, 400, 2)).toBeNull()
+    const { end } = drag(SIDEWAYS, [400, 2], [500, 2], low)
+    expect(end.yaw).toBeGreaterThan(0)
+  })
+
+  it("stops at the pitch limits and answers at once when you drag back", () => {
+    for (const [size, shot] of [[PHONE, "portrait"], [SIDEWAYS, "landscape"]] as const) {
+      const [x, y] = [size.width / 2, row(size) - size.height * 0.2]
+      const grab = grabGround(x, y, start, lens(start, size).lens, size)
+      const low = dragGround(grab, x, y + 2000)
+      expect(restingPitch(shot) + low.view.tilt).toBeCloseTo(PITCH_MIN)
+      expect(dragGround(low, x, y + 1990).view.tilt).toBeGreaterThan(low.view.tilt + 0.9 * DEG)
+      expect(restingPitch(shot) + dragGround(grab, x, y - 2000).view.tilt).toBeCloseTo(PITCH_MAX)
     }
   })
 
