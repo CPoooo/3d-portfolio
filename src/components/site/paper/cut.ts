@@ -2,7 +2,7 @@
  * Scissors, as pure functions: every outline on the paper island is a path from here, with the
  * small unevenness of a hand cut. Seeded, so the server draws the same cut every time.
  */
-import { rng } from "@/components/world/terrain"
+import { seeded } from "@/lib/random"
 
 export type Point = [number, number]
 
@@ -18,7 +18,7 @@ const RUN = 16
 
 /** Cut along straight edges: corners stay put, long edges waver by up to `wobble`. */
 export function snip(corners: Point[], seed = 1, wobble = 0.7) {
-  const r = rng(seed)
+  const r = seeded(seed)
   const out: Point[] = []
   corners.forEach(([x0, y0], i) => {
     const [x1, y1] = corners[(i + 1) % corners.length]
@@ -36,7 +36,7 @@ export function snip(corners: Point[], seed = 1, wobble = 0.7) {
 
 /** Cut around a curve: short snips, so a circle is never quite a circle. */
 export function round(cx: number, cy: number, rx: number, ry = rx, seed = 1, cuts = 20) {
-  const r = rng(seed)
+  const r = seeded(seed)
   return path(
     Array.from({ length: cuts }, (_, i) => {
       const a = ((i + (r() - 0.5) * 0.35) / cuts) * Math.PI * 2
@@ -50,7 +50,7 @@ export function round(cx: number, cy: number, rx: number, ry = rx, seed = 1, cut
 export function strip(x0: number, y0: number, x1: number, y1: number, width: number, seed = 1) {
   const a = Math.atan2(y1 - y0, x1 - x0)
   const h = width / 2
-  const r = rng(seed)
+  const r = seeded(seed)
   const cap = (cx: number, cy: number, from: number) =>
     Array.from({ length: 6 }, (_, i) => {
       const t = from + (i / 5) * Math.PI
@@ -62,7 +62,7 @@ export function strip(x0: number, y0: number, x1: number, y1: number, width: num
 
 /** A long strip with a scalloped top, from x = 0 to `width`: the sheet itself, and its cut edge alone. */
 export function scallops(width: number, height: number, bump: number, rise: number, seed = 1) {
-  const r = rng(seed)
+  const r = seeded(seed)
   const n = Math.round(width / bump)
   let edge = `M0 ${f(rise)}`
   for (let i = 0; i < n; i++) {

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 import { HIGH_WATER, KINDS, LANES, LOW_WATER, MAX_SAND, STEP, UPGRADES, WALL, pearlsNeeded, type Kind } from "@/games/tide/rules"
 import { aim, choose, multiplier, newGame, startWave, step, undertow, type Creature, type Game } from "@/games/tide/sim"
-import { seeded } from "@/games/tide/random"
+import { seeded } from "@/lib/random"
 import { lowWater, stepWater, tideTimes } from "@/games/tide/water"
 import { buildWave, isWhaleWave } from "@/games/tide/waves"
 
@@ -56,6 +56,16 @@ describe("the tide", () => {
     expect(seen.slice(0, 5)).toEqual(["flood", "high", "ebb", "low", "flood"])
     expect(top).toBeCloseTo(HIGH_WATER, 1)
     expect(HIGH_WATER).toBeGreaterThan(WALL)
+  })
+
+  it("comes quicker with every wave, but never too quick to read, and slack water buys time on the sand", () => {
+    const flood = (wave: number) => tideTimes(wave, 0).flood
+    expect(flood(1)).toBeCloseTo(4.6)
+    for (let wave = 1; wave < 10; wave++) expect(flood(wave + 1)).toBeLessThan(flood(wave))
+    expect(flood(50)).toBeGreaterThan(3)
+    expect(flood(500)).toBe(flood(50))
+    expect(tideTimes(4, 1.5)).toEqual({ ...tideTimes(4, 0), low: tideTimes(4, 0).low + 1.5 })
+    expect(tideTimes(4, 0).low).toBeLessThan(tideTimes(1, 0).low)
   })
 
   it("carries a creature in faster than it can swim, and strands it on the way out", () => {
@@ -124,6 +134,73 @@ describe("creatures", () => {
     run(g, 1)
     expect(crab.y).toBeGreaterThan(64)
     expect(dart.y).toBe(60)
+  })
+})
+
+describe("sidling", () => {
+  it.each([["crab", 0], ["whale", 1]] as const)("a %s changes lane now and then, and never hangs off the beach", (kind, edge) => {
+    const g = quietWave()
+    holdWater(g, 90)
+    const c = put(g, kind, 2, 30)
+    c.sidleIn = 0
+    const seen = new Set<number>()
+    run(g, 120, () => {
+      c.y = 30
+      seen.add(c.lane)
+      expect(Math.abs(c.x - c.lane)).toBeLessThanOrEqual(1)
+    })
+    const allowed = Array.from({ length: LANES }, (_, i) => i).slice(edge, LANES - edge)
+    expect([...seen].sort()).toEqual(allowed)
+  })
+
+  it("a dart keeps to its lane", () => {
+    const g = quietWave()
+    holdWater(g, 90)
+    const dart = put(g, "dart", 2, 30)
+    dart.sidleIn = 0
+    run(g, 3, () => (dart.y = 30))
+    expect(dart.lane).toBe(2)
+  })
+})
+
+describe("pebbles", () => {
+  /** The lanes pebbles left from, throw by throw. */
+  const throws = (fan: number, lane: number) => {
+    const g = quietWave()
+    g.levels.fan = fan
+    aim(g, lane)
+    g.x = lane
+    const lanes: number[][] = []
+    for (let i = 0; i < 6; i++) {
+      g.reload = 0
+      g.pebbles = []
+      step(g, STEP)
+      lanes.push(g.pebbles.map((p) => p.x).sort())
+    }
+    return lanes
+  }
+
+  it("fly in one lane, until side pockets send every third one next door too", () => {
+    expect(throws(0, 2)).toEqual([[2], [2], [2], [2], [2], [2]])
+    expect(throws(1, 2)).toEqual([[2], [2], [1, 2, 3], [2], [2], [1, 2, 3]])
+  })
+
+  it("never leave the beach", () => {
+    expect(throws(2, 0)[2]).toEqual([0, 1])
+    expect(throws(2, LANES - 1)[2]).toEqual([LANES - 2, LANES - 1])
+  })
+
+  it("hurt a whale twice as much once it's stranded", () => {
+    const hurt = (line: number) => {
+      const g = quietWave()
+      holdWater(g, line)
+      const whale = put(g, "whale", 2, 60)
+      g.reload = 0
+      run(g, 0.6, () => (g.reload = g.throws ? 1e9 : g.reload))
+      return KINDS.whale.hp - whale.hp
+    }
+    expect(hurt(90)).toBeGreaterThan(0)
+    expect(hurt(40)).toBe(hurt(90) * 2)
   })
 })
 

@@ -1,43 +1,46 @@
+import { gameAudio, type Speaker } from "../audio"
 import { clamp } from "./math"
 import type { Fold } from "./sim"
+
+/** The engine and the wind of a drift. Both run all the time, at no volume, until `run` turns them up. */
+function startHum({ ctx, out, noise }: Speaker) {
+  const flap = ctx.createOscillator()
+  flap.type = "sawtooth"
+  const soft = ctx.createBiquadFilter()
+  soft.type = "lowpass"
+  soft.frequency.value = 520
+  const flapGain = ctx.createGain()
+  flapGain.gain.value = 0
+  flap.connect(soft).connect(flapGain).connect(out)
+  const src = ctx.createBufferSource()
+  src.buffer = noise
+  src.loop = true
+  const wind = ctx.createBiquadFilter()
+  wind.type = "bandpass"
+  wind.Q.value = 2.4
+  const windGain = ctx.createGain()
+  windGain.gain.value = 0
+  src.connect(wind).connect(windGain).connect(out)
+  flap.start()
+  src.start()
+  return { flap, flapGain, wind, windGain }
+}
 
 /**
  * Every sound is made here from tones and noise, after the first tap, and
  * only while sound is on. The engine is a bit of card flapping in spokes.
  */
 export function createSound(on: boolean) {
-  let audio: AudioContext | null = null
-  let out: GainNode
-  let hum: { flap: OscillatorNode; flapGain: GainNode; wind: BiquadFilterNode; windGain: GainNode } | null = null
-  let noise: AudioBuffer
-  let enabled = on
-  /** True while the game is paused: nothing may sound, whatever is switched on. */
-  let hushed = false
-
-  /** Call from a tap or key press: browsers allow sound only then. */
-  function wake() {
-    if (!enabled || hushed) return
-    if (!audio) {
-      try {
-        audio = new AudioContext()
-      } catch {
-        return
-      }
-      out = audio.createGain()
-      out.gain.value = 0.5
-      out.connect(audio.destination)
-      noise = audio.createBuffer(1, audio.sampleRate, audio.sampleRate)
-      const data = noise.getChannelData(0)
-      for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1
-    }
-    if (audio.state === "suspended") void audio.resume().catch(() => {})
-  }
+  const audio = gameAudio({ on, volume: 0.5 })
+  let hum: ReturnType<typeof startHum> | null = null
 
   function tone(freq: number, start: number, length: number, volume: number, type: OscillatorType = "triangle", to = freq) {
-    if (!audio || !enabled) return
-    const t = audio.currentTime + start
-    const osc = audio.createOscillator()
-    const gain = audio.createGain()
+    const s = audio.live()
+    if (!s) return
+    const { ctx, out } = s
+    const t = ctx.currentTime + start
+    const osc = ctx.createOscillator()
+    const gain = ctx.createGain()
     osc.type = type
     osc.frequency.setValueAtTime(freq, t)
     osc.frequency.exponentialRampToValueAtTime(to, t + length)
@@ -50,16 +53,18 @@ export function createSound(on: boolean) {
   }
 
   function rustle(freq: number, length: number, volume: number, start = 0, to = freq) {
-    if (!audio || !enabled) return
-    const t = audio.currentTime + start
-    const src = audio.createBufferSource()
+    const s = audio.live()
+    if (!s) return
+    const { ctx, out, noise } = s
+    const t = ctx.currentTime + start
+    const src = ctx.createBufferSource()
     src.buffer = noise
-    const band = audio.createBiquadFilter()
+    const band = ctx.createBiquadFilter()
     band.type = "bandpass"
     band.Q.value = 1.1
     band.frequency.setValueAtTime(freq, t)
     band.frequency.exponentialRampToValueAtTime(to, t + length)
-    const gain = audio.createGain()
+    const gain = ctx.createGain()
     gain.gain.setValueAtTime(volume, t)
     gain.gain.exponentialRampToValueAtTime(0.0008, t + length)
     src.connect(band).connect(gain).connect(out)
@@ -67,51 +72,27 @@ export function createSound(on: boolean) {
     src.stop(t + length)
   }
 
-  function startHum() {
-    if (!audio || hum) return
-    const flap = audio.createOscillator()
-    flap.type = "sawtooth"
-    const soft = audio.createBiquadFilter()
-    soft.type = "lowpass"
-    soft.frequency.value = 520
-    const flapGain = audio.createGain()
-    flapGain.gain.value = 0
-    flap.connect(soft).connect(flapGain).connect(out)
-    const src = audio.createBufferSource()
-    src.buffer = noise
-    src.loop = true
-    const wind = audio.createBiquadFilter()
-    wind.type = "bandpass"
-    wind.Q.value = 2.4
-    const windGain = audio.createGain()
-    windGain.gain.value = 0
-    src.connect(wind).connect(windGain).connect(out)
-    flap.start()
-    src.start()
-    hum = { flap, flapGain, wind, windGain }
-  }
-
   return {
-    wake,
+    wake: audio.wake,
     set(value: boolean) {
-      enabled = value
-      if (value) wake()
-      else if (audio) void audio.suspend().catch(() => {})
+      audio.setOn(value)
+      audio.wake()
     },
     /** The running sounds, set once a frame. They fade by themselves if the frames stop. */
     run(speed: number, drift: number, boost: boolean) {
-      if (!audio || !enabled) return
-      startHum()
-      const t = audio.currentTime
+      const s = audio.live()
+      if (!s) return
+      hum ??= startHum(s)
+      const t = s.ctx.currentTime
       const live = (param: AudioParam, value: number) => {
         param.cancelScheduledValues(t)
         param.setTargetAtTime(value, t, 0.04)
         param.setTargetAtTime(0, t + 0.3, 0.06)
       }
-      hum!.flap.frequency.setTargetAtTime(26 + speed * 3.2 + (boost ? 24 : 0), t, 0.05)
-      live(hum!.flapGain.gain, speed > 0.5 ? 0.05 + clamp(speed / 25, 0, 1) * 0.05 : 0)
-      hum!.wind.frequency.setTargetAtTime(700 + drift * 1500, t, 0.04)
-      live(hum!.windGain.gain, drift > 0 ? 0.16 : 0)
+      hum.flap.frequency.setTargetAtTime(26 + speed * 3.2 + (boost ? 24 : 0), t, 0.05)
+      live(hum.flapGain.gain, speed > 0.5 ? 0.05 + clamp(speed / 25, 0, 1) * 0.05 : 0)
+      hum.wind.frequency.setTargetAtTime(700 + drift * 1500, t, 0.04)
+      live(hum.windGain.gain, drift > 0 ? 0.16 : 0)
     },
     tick: () => tone(392, 0, 0.12, 0.25),
     go: () => tone(784, 0, 0.32, 0.3),
@@ -133,17 +114,7 @@ export function createSound(on: boolean) {
     land: () => rustle(260, 0.16, 0.7),
     lap: (best: boolean) => (best ? [659, 831, 988, 1319] : [659, 831]).forEach((f, i) => tone(f, i * 0.08, 0.22, 0.2)),
     finish: () => [523, 659, 784, 1047, 784, 1047].forEach((f, i) => tone(f, i * 0.11, 0.3, 0.22)),
-    hush(value: boolean) {
-      hushed = value
-      // Never makes the first sound: that waits for a tap or a key.
-      if (audio && !value) wake()
-      else if (audio) void audio.suspend().catch(() => {})
-    },
-    close() {
-      if (audio) void audio.close().catch(() => {})
-      audio = hum = null
-      enabled = false
-      hushed = true
-    },
+    hush: audio.setPaused,
+    close: audio.close,
   }
 }

@@ -1,3 +1,4 @@
+import { gameAudio } from "../audio"
 import type { TideEvent } from "./sim"
 
 /**
@@ -17,28 +18,11 @@ export type Sound = {
 const LADDER = [392, 440, 523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.66, 1318.5]
 
 export function createSound(): Sound {
-  let on = false
-  let paused = false
-  let ctx: AudioContext | null = null
-  let out: GainNode
-  let hush: GainNode
-  let noise: AudioBuffer
-
-  function wake(): AudioContext | null {
-    if (!on || paused) return null
-    if (!ctx) {
-      try {
-        ctx = new AudioContext()
-      } catch {
-        on = false
-        return null
-      }
-      out = ctx.createGain()
-      out.gain.value = 0.5
-      out.connect(ctx.destination)
-      noise = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate)
-      const data = noise.getChannelData(0)
-      for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1
+  let hush: GainNode | null = null
+  const audio = gameAudio({
+    on: false,
+    volume: 0.5,
+    onOpen({ ctx, out, noise }) {
       const loop = ctx.createBufferSource()
       loop.buffer = noise
       loop.loop = true
@@ -49,16 +33,16 @@ export function createSound(): Sound {
       hush.gain.value = 0
       loop.connect(soft).connect(hush).connect(out)
       loop.start()
-    }
-    // An iPhone calls it "interrupted" after a call or a locked screen, so ask for anything but running.
-    if (ctx.state !== "running") void ctx.resume().catch(() => {})
-    return ctx
-  }
+    },
+  })
 
   function tone(from: number, to: number, length: number, volume: number, type: OscillatorType = "triangle", delay = 0) {
-    const t = ctx!.currentTime + delay
-    const osc = ctx!.createOscillator()
-    const gain = ctx!.createGain()
+    const s = audio.live()
+    if (!s) return
+    const { ctx, out } = s
+    const t = ctx.currentTime + delay
+    const osc = ctx.createOscillator()
+    const gain = ctx.createGain()
     osc.type = type
     osc.frequency.setValueAtTime(from, t)
     osc.frequency.exponentialRampToValueAtTime(to, t + length)
@@ -71,15 +55,18 @@ export function createSound(): Sound {
   }
 
   function rustle(from: number, to: number, length: number, volume: number, q = 1) {
-    const t = ctx!.currentTime
-    const source = ctx!.createBufferSource()
+    const s = audio.live()
+    if (!s) return
+    const { ctx, out, noise } = s
+    const t = ctx.currentTime
+    const source = ctx.createBufferSource()
     source.buffer = noise
-    const band = ctx!.createBiquadFilter()
+    const band = ctx.createBiquadFilter()
     band.type = "bandpass"
     band.Q.value = q
     band.frequency.setValueAtTime(from, t)
     band.frequency.exponentialRampToValueAtTime(to, t + length)
-    const gain = ctx!.createGain()
+    const gain = ctx.createGain()
     gain.gain.setValueAtTime(volume, t)
     gain.gain.exponentialRampToValueAtTime(0.0001, t + length)
     source.connect(band).connect(gain).connect(out)
@@ -89,20 +76,19 @@ export function createSound(): Sound {
 
   return {
     set(next) {
-      on = next
-      if (on) wake()
-      else void ctx?.suspend().catch(() => {})
+      audio.setOn(next)
+      audio.wake()
     },
     hold(next) {
-      paused = next
-      if (paused) void ctx?.suspend().catch(() => {})
-      else wake()
+      audio.setPaused(next)
+      audio.wake()
     },
     sea(level) {
-      if (ctx && on && !paused) hush.gain.setTargetAtTime(0.03 + level * 0.16, ctx.currentTime, 0.25)
+      const s = audio.live()
+      if (s) hush?.gain.setTargetAtTime(0.03 + level * 0.16, s.ctx.currentTime, 0.25)
     },
     play(e) {
-      if (!wake()) return
+      audio.wake()
       if (e.type === "throw") tone(240, 150, 0.06, 0.05, "sine")
       else if (e.type === "hit") rustle(2400, 1400, 0.05, 0.14)
       else if (e.type === "tink") tone(1900, 1750, 0.07, 0.06, "sine")
@@ -126,10 +112,6 @@ export function createSound(): Sound {
       else if (e.type === "wave") [523, 659].forEach((n, i) => tone(n, n, 0.2, 0.1, "triangle", i * 0.1))
       else if (e.type === "clear") [523, 659, 784, 1047].forEach((n, i) => tone(n, n, 0.28, 0.13, "triangle", i * 0.09))
     },
-    stop() {
-      on = false
-      void ctx?.close().catch(() => {})
-      ctx = null
-    },
+    stop: audio.close,
   }
 }

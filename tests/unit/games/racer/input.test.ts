@@ -16,6 +16,19 @@ describe("one thumb", () => {
     expect(thumbInput(at(30, 30 - FULL_STEER))).toEqual({ steer: -1, drift: false })
   })
 
+  it("ignores the little a resting thumb moves", () => {
+    expect(thumbInput(at(200, 202)).steer).toBe(0)
+    expect(thumbInput(at(200, 198)).steer).toBe(0)
+    expect(thumbInput(at(200, 204)).steer).toBeGreaterThan(0)
+  })
+
+  it("keeps a drift to the left as steady as one to the right", () => {
+    const left = at(200, 200 - DRIFT_AT)
+    slide(left, 200 - DRIFT_END - 5)
+    expect(thumbInput(left).drift).toBe(true)
+    expect(thumbInput(at(200, 200 - REACH)).steer).toBe(-1)
+  })
+
   it("drifts on a long slide, and further is tighter", () => {
     const near = thumbInput(at(100, 100 + DRIFT_AT))
     const far = thumbInput(at(100, 100 + REACH))

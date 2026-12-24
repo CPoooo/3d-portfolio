@@ -1,3 +1,4 @@
+import { seeded } from "@/lib/random"
 import { FIELD, GLIDER_R, STEP, fly, levelAt, newBody, speedAt, type Body, type Wind } from "./flight"
 
 /**
@@ -19,17 +20,6 @@ const FIRST_GUST = 30
 /** Small clouds tied close to the valance, so climbing and waiting is never a plan. */
 const CEILING_FROM = 22
 const CEILING_Y = 11.3
-
-export function randomFrom(seed: number): () => number {
-  let a = seed >>> 0
-  return () => {
-    a = (a + 0x6d2b79f5) >>> 0
-    let t = a
-    t = Math.imul(t ^ (t >>> 15), t | 1)
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61)
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
-  }
-}
 
 /** 0 at the start, near 1 from about 700 units on. */
 export function hardness(x: number): number {
@@ -75,7 +65,7 @@ export type Course = {
 
 /** `onPress` hears the step at which the pathfinder presses or lets go. */
 export function layCourse(seed: number, onPress?: (step: number) => void): Course {
-  const random = randomFrom(seed)
+  const random = seeded(seed)
   const obstacles: Obstacle[] = []
   const gusts: Gust[] = []
   const stars: Star[] = []

@@ -44,6 +44,7 @@ These work today. The test in the right column fails if one stops working. Never
 | Nothing of a game downloads before its cabinet opens. Closing one returns you to where you were, with nothing left running | `arcade.spec.ts` |
 | A game that won't start says so, and everything around it carries on | `arcade.spec.ts`, `arcade.test.ts` |
 | Every game starts with the keyboard alone, fits 320 × 568 and 844 × 390, and closes with no errors | `arcade-games.spec.ts` |
+| A game of this repo is silent while it's paused or switched off, and heard again after a phone call | `games/sound-switch.test.ts` |
 | A copied game is exactly the file its own repo builds | `arcade.test.ts` |
 | No sound, and nothing of it downloaded, before a tap. The choice is remembered, and a hidden tab is silent | `sound.spec.ts` |
 | Every page shows a picture and its own address when it is shared | `paper.spec.ts` |

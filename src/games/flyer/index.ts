@@ -1,6 +1,6 @@
 import type { ArcadeHandle, ArcadeHost } from "@/arcade/contract"
 import { drawScene, stageFor, type Bit, type Scene, type Stage } from "./draw"
-import { randomFrom } from "./course"
+import { seeded } from "@/lib/random"
 import { LEVEL_LENGTH, levelAt, speedAt, STEP, type Wind } from "./flight"
 import { metres, newRun, press, STARS_PER_SHEET, stepRun, type Happening } from "./game"
 import { makeHands } from "./hands"
@@ -81,7 +81,7 @@ export function mount(el: HTMLElement, host: ArcadeHost): ArcadeHandle {
 
   let flights = 0
   /** Confetti and paper fibres. Repeatable when a test asks for a seed. */
-  const chance = host.seed === undefined ? Math.random : randomFrom(host.seed)
+  const chance = host.seed === undefined ? Math.random : seeded(host.seed)
   const seed = () => (host.seed === undefined ? Math.floor(Math.random() * 2 ** 31) : host.seed + flights)
 
   let state: State = "ready"
