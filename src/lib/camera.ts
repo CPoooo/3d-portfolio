@@ -46,10 +46,11 @@ export const PITCH_MAX = 65 * DEG
 
 /**
  * Radians of turn per pixel of swipe. A swipe always turns the view by the same amount, wherever the finger lands,
- * as phone games do: swipe right looks right, swipe up looks up. Flip both signs to invert. The speeds are the ones
+ * as phone games do. The direction is the inverted one, Cameron's pick after trying both: the world goes with the
+ * finger, so swipe right looks left and swipe down looks up. Flip both signs to change it. The speeds are the ones
  * Roblox's own touch camera uses, which also circles the player.
  */
-export const LOOK = { yawPerPx: -0.36 * DEG, pitchPerPx: 0.27 * DEG } as const
+export const LOOK = { yawPerPx: 0.36 * DEG, pitchPerPx: -0.27 * DEG } as const
 
 /** Where the visitor has turned the camera: yaw around the explorer, tilt up or down from the resting pitch. */
 export type View = { yaw: number; tilt: number }
