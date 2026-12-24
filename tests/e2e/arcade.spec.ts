@@ -56,6 +56,8 @@ test("a whole game by keyboard only", async ({ page }) => {
   await cabinet(page).focus()
   await page.keyboard.press("Enter")
   await expect(cells(page)).toHaveCount(9)
+  // The dialog takes the keyboard a moment after it opens. A Tab before that would start from the page behind.
+  await expect(frame(page)).toBeFocused()
 
   const focused = () => page.evaluate(() => document.activeElement?.shadowRoot?.activeElement?.getAttribute("aria-label") ?? "")
   for (let i = 0; i < 12 && !/^Row/i.test(await focused()); i++) await page.keyboard.press("Tab")
@@ -142,7 +144,8 @@ test("nothing of the game downloads before its cabinet opens, and it stays small
 
   await openGame(page)
   await page.waitForLoadState("networkidle")
-  const opened = (await Promise.all(arriving)).slice(before.length)
+  // Safari's engine also fetches the pages that links lead to about now, so pick out the arcade's own two files.
+  const opened = (await Promise.all(arriving)).slice(before.length).filter((s) => s.includes("Biscuit") || s.includes('"arcade-frame"'))
   expect(game(opened)).toHaveLength(1)
   // Squeezed here and not read off the network, because Safari's engine reports sizes its own way.
   const size = opened.reduce((sum, s) => sum + gzipSync(s).length, 0)
