@@ -42,6 +42,7 @@ These work today. The test in the right column fails if one stops working. Never
 | A new place moves no other place, and no scenery outside its own spot and trail | `parts.test.ts` |
 | Nothing of a game downloads before its cabinet opens. Closing one returns you to where you were, with nothing left running | `arcade.spec.ts` |
 | A game that won't start says so, and everything around it carries on | `arcade.spec.ts`, `arcade.test.ts` |
+| Every game starts with the keyboard alone, fits 320 × 568 and 844 × 390, and closes with no errors | `arcade-games.spec.ts` |
 | A copied game is exactly the file its own repo builds | `arcade.test.ts` |
 | Every page shows a picture and its own address when it is shared | `paper.spec.ts` |
 
@@ -67,7 +68,7 @@ These work today. The test in the right column fails if one stops working. Never
 | Draw calls at the landing spot | 174 | 201, with every Version 1 feature in |
 | Triangles at the landing spot | 296,400 | 331,000 |
 | A game or playable before it is opened | 0 KB | 0 KB (`arcade.spec.ts`) |
-| A game or playable once opened | tic-tac-toe 27 KB | 40 KB (`arcade.test.ts`). Undead Horizon is its own page and isn't counted |
+| A game or playable once opened | tic-tac-toe 27 KB, the others less | 40 KB (`arcade.test.ts`, `arcade-games.spec.ts`). Undead Horizon is its own page and isn't counted |
 | Touch targets | met | 44 × 44 px or more |
 
 The first drawing numbers here (152 and 184,000) missed most of a frame: three.js draws in several passes and reports only the last. Counted properly, the same frame was 194 and 301,000 before the new camera too, so nothing got heavier. The limits keep the same 10% of room.

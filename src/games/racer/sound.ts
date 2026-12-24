@@ -147,4 +147,3 @@ export function createSound(on: boolean) {
     },
   }
 }
-type Sound = ReturnType<typeof createSound>
