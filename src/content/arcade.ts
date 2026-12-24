@@ -29,6 +29,10 @@ export const arcade = {
       title: "Hold the Tide",
       line: "Keep the paper sea creatures off your sandcastles.",
     },
+    sand: {
+      title: "Paper Sandbox",
+      line: "Pour sand, water, seeds and fire, and see what they do.",
+    },
   },
   frame: {
     close: "Close",

@@ -15,6 +15,7 @@ export const cabinets: Cabinet[] = [
     load: () => import("./framed-site").then((m) => m.framedSite({ id: "undead-horizon", url: arcade.games.undeadHorizon.page, title: arcade.games.undeadHorizon.title })),
   },
   { id: "tide", ...arcade.games.tide, load: () => import("@/games/tide") },
+  { id: "sand", ...arcade.games.sand, load: () => import("@/games/sand") },
 ]
 
 /** The cabinet that plays a project, if one does. */
