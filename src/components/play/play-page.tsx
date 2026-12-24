@@ -7,6 +7,7 @@ import { ArrowRight, Hand, MousePointerClick } from "lucide-react"
 
 import { site } from "@/content/site"
 import { resolveMode, type Mode } from "@/lib/mode"
+import { beatEvent, say } from "@/lib/sound"
 import { otherSide, readStickSide, storeStickSide, type StickSide } from "@/lib/stick-side"
 import { approachPoint } from "@/lib/walk"
 import { buildPlaces, placeName, type Place } from "@/lib/world"
@@ -19,6 +20,7 @@ import { Minimap } from "./minimap"
 import { ModeLink } from "./mode-link"
 import { PlaceCard } from "./place-card"
 import { PlacesRail } from "./places-rail"
+import { SoundButton } from "./sound-button"
 import { TouchControls } from "./touch-controls"
 
 const WorldScene = dynamic(() => import("@/components/world/world-scene"), { ssr: false })
@@ -66,6 +68,12 @@ export function PlayPage() {
   const open = useMemo(() => places.find((p) => p.id === snap.open) ?? null, [snap.open])
   const near = places.find((p) => p.id === snap.near) ?? null
 
+  /** Open the place the explorer is standing at. */
+  const enter = useCallback((p: Place) => {
+    say(beatEvent(p.landmark))
+    arrive(p.id, 0)
+  }, [])
+
   const pick = useCallback(
     (p: Place) => {
       if (!live) return worldStore.open(p.id)
@@ -88,12 +96,13 @@ export function PlayPage() {
       const id = worldStore.get().near
       if (id && (e.key === "Enter" || e.key.toLowerCase() === "e")) {
         e.preventDefault()
-        arrive(id, 0)
+        const place = places.find((p) => p.id === id)
+        if (place) enter(place)
       }
     }
     window.addEventListener("keydown", onKey)
     return () => window.removeEventListener("keydown", onKey)
-  }, [live])
+  }, [live, enter])
 
   return (
     <div className="world-page relative h-dvh overflow-hidden text-[oklch(0.25_0.04_250)]">
@@ -142,6 +151,12 @@ export function PlayPage() {
           <TouchControls surface={surface} stick={coarse && snap.landed && !open} side={side} onFlip={flipStick} />
           <DayClock touch={coarse} side={side} hidden={!snap.landed || !!open} raised={!!near} />
           {snap.landed && <Minimap places={places} onPick={pick} hidden={!!open} />}
+          {/* Under the button that moves the stick, beside the map. */}
+          {snap.landed && (
+            <SoundButton
+              className={`pointer-events-auto absolute top-[calc(max(0.75rem,env(safe-area-inset-top))+6.75rem)] right-[6.75rem] z-40 grid size-11 animate-in place-items-center rounded-full bg-white/90 text-[oklch(0.35_0.05_250)] shadow-[0_8px_22px_-12px_rgb(20_40_80/0.55)] ring-1 ring-black/5 backdrop-blur-xl transition-opacity duration-500 fade-in-0 active:scale-95 sm:right-36 short:sm:right-[7.5rem] ${open ? "pointer-events-none opacity-0" : "opacity-100"}`}
+            />
+          )}
           <main
             id="main"
             className="pointer-events-none absolute inset-x-0 bottom-0 z-30 flex flex-col items-center gap-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
@@ -150,7 +165,7 @@ export function PlayPage() {
             {near && !open && (
               <button
                 type="button"
-                onClick={() => arrive(near.id, 0)}
+                onClick={() => enter(near)}
                 className={`pointer-events-auto mx-3 flex min-h-14 max-w-[calc(100%-1.5rem)] animate-in items-center gap-3 rounded-full bg-white py-2 pr-6 pl-2 text-left text-base font-semibold shadow-[0_14px_40px_-12px_rgb(20_40_80/0.55)] ring-1 ring-black/5 duration-200 zoom-in-95 fade-in-0 active:scale-95 ${coarse ? BESIDE_STICK[side] : ""}`}
                 style={{ "--p": near.accent } as React.CSSProperties}
               >

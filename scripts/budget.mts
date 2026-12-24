@@ -24,6 +24,8 @@ const THREE_JS = /WebGLRenderer/
 /** Wider than any phone, so the most of the island is in view. See the conditions in RULES. */
 const VIEWPORT = { width: 1440, height: 900 }
 
+const kb = (bytes: number) => Math.round(bytes / 100) / 10
+
 /** Every script a fresh visitor downloads before the page is ready and quiet. */
 async function scripts(browser: Browser, address: string) {
   const context = await browser.newContext({ viewport: VIEWPORT })
@@ -40,10 +42,10 @@ async function scripts(browser: Browser, address: string) {
   await page.waitForLoadState("networkidle")
   const found = await page.evaluate(async () => {
     const files = (performance.getEntriesByType("resource") as PerformanceResourceTiming[]).filter((e) => /\.js(\?|$)/.test(e.name))
-    return Promise.all(files.map(async (e) => ({ size: e.encodedBodySize, text: await (await fetch(e.name)).text() })))
+    return Promise.all(files.map(async (e) => ({ name: e.name, size: e.encodedBodySize, text: await (await fetch(e.name)).text() })))
   })
   await context.close()
-  return { size: found.reduce((sum, f) => sum + f.size, 0), biggest: Math.max(...found.map((f) => f.size)), threeJs: found.some((f) => THREE_JS.test(f.text)) }
+  return { files: found.map((f) => `${kb(f.size)} ${f.name.split("/").at(-1)}`), size: found.reduce((sum, f) => sum + f.size, 0), biggest: Math.max(...found.map((f) => f.size)), threeJs: found.some((f) => THREE_JS.test(f.text)) }
 }
 
 /** What one frame costs at the landing spot. */
@@ -68,7 +70,6 @@ const [play, website, draws] = await Promise.all([scripts(browser, `${url}/play`
 await browser.close()
 stop()
 
-const kb = (bytes: number) => Math.round(bytes / 100) / 10
 const results = [
   { what: "Script for /play, KB", is: kb(play.size), limit: limits.play.scriptKB },
   { what: "Script for the website, KB", is: kb(website.size), limit: limits.website.scriptKB },
@@ -82,4 +83,6 @@ for (const { what, is, limit } of results) {
   if (is > limit) over = true
   console.log(`${is > limit ? "OVER" : "ok  "} ${what.padEnd(32)} ${String(is).padStart(8)}  limit ${limit}`)
 }
+// Which files, when there are too many of them.
+if (website.size > limits.website.scriptKB * 1000) console.log(`     the website's: ${website.files.join(", ")}`)
 process.exit(over ? 1 : 0)

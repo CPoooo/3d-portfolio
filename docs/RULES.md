@@ -33,6 +33,7 @@ These work today. The test in the right column fails if one stops working. Never
 | The joystick can switch sides, and the side is remembered | `stick-side.test.ts`, `controls.spec.ts` |
 | The sky starts at the visitor's own hour, and never asks where they are | `sky-time.test.ts`, `sky.spec.ts` |
 | One whole turn of the clock is one whole day. Both clocks show the same time, and turning one never turns the view or walks the explorer | `clock.test.ts`, `clock.spec.ts` |
+| The music follows the clock as it turns | `island-sound.test.ts`, `music.test.ts` |
 | However fast the clock is spun, the light never flashes: at most 1.5 days pass in a second | `time-of-day.test.ts`, `clock.test.ts` |
 | The map lists every place as a 44 px button, and the world stops drawing behind it | `minimap.spec.ts` |
 | Reduced motion, no WebGL and weak devices get every place with no 3D | `mode.test.ts`, `play.spec.ts` |
@@ -47,6 +48,7 @@ These work today. The test in the right column fails if one stops working. Never
 | A game that won't start says so, and everything around it carries on | `arcade.spec.ts`, `arcade.test.ts` |
 | Every game starts with the keyboard alone, fits 320 × 568 and 844 × 390, and closes with no errors | `arcade-games.spec.ts` |
 | A copied game is exactly the file its own repo builds | `arcade.test.ts` |
+| No sound, and nothing of it downloaded, before a tap. The choice is remembered, and a hidden tab is silent | `sound.spec.ts` |
 | Every page shows a picture and its own address when it is shared | `paper.spec.ts` |
 
 ## What checks it

@@ -305,13 +305,29 @@ A dated diary of each session. Newest entry at the bottom. The plan lives in [`d
 ### Needs Cameron
 - Play each one on a real phone. How hard they are was tuned with scripted players, and nobody has heard their sounds.
 
-## 2026-12-24 · The clock that turns the day
+## 2026-12-24 · Session 11 · The island gets its voice
 
-**Theme:** one turn of a wheel takes the island through noon, sunset, midnight and sunrise, live (D36).
+**Theme:** music and sound on the island, and transitions that move and sound together (row 9, with spec 33).
+
+- **Low Tide**, picked by Cameron from three pieces, plays quietly with the effects. It changes on the beach, under the trees, on the rocks and at the arcade, and it can already follow a time of day.
+- **One speaker button** beside the map. Silent until it is pressed, then remembered.
+- **Crossing** between the world and the website is three sheets of cut paper. The music comes along to the website, at its thinnest, with a button to stop it.
+- **Cards** unfold like a sheet of paper and fold away again.
+- **Found on the way:** the page you came from stays in the document, hidden, so a test that looks for a button by name can find two. Only the one in sight counts.
+- **Moved up:** row 9 waited for the gardener and the lever. It doesn't need them: each says its event when it arrives, and the sound is already there.
+- **Not proven:** real ears on a phone. Nobody has reviewed this one with fresh eyes.
+- **Next:** 2a and 4b. The website's script is 0.1 KB under its limit, so whoever adds to its nav has to take something away.
+
+### Needs Cameron
+- Listen on a phone, ring switch both ways. Is anything too loud or too quiet?
+
+## 2026-12-24 · Session 12 · The clock that turns the day
+
+**Theme:** one turn of a wheel takes the island through noon, sunset, midnight and sunrise, live (D37).
 
 - **The sky** starts at the visitor's own hour. From 8 in the morning to 5 in the afternoon it is exactly the look it always had.
 - **Two clocks, one time.** The one in the square is a real toy you turn with a finger, and a tap walks the explorer up to it. The one in the corner is always there on a computer, and opens from the sun button on a phone. Both are cut from the same drawing.
 - **It never flashes.** However hard the wheel is flicked, the light takes at least two thirds of a second to go round a day.
 - **Lamps** come up at dusk: the house's windows and the arcade's sign.
-- **Not there yet:** the music. It reads the same time of day when it joins.
+- **The music** follows the wheel too: bright at noon, and down to the pads and the night tune at midnight.
 - **No clock** where there is no 3D (reduced motion, weak devices): their still sky follows the visitor's own hour.

@@ -129,6 +129,42 @@
   }
 }
 
+/* A place's card is a sheet of paper (spec 33). It unfolds from the edge it stands on, and folds away again. */
+.paper-card {
+  transform-origin: 50% 100%;
+}
+@media (width >= 40rem) {
+  .paper-card {
+    transform-origin: 50% 0;
+    --fold: -84deg;
+  }
+}
+.paper-card[data-open] {
+  animation: paper-unfold 480ms cubic-bezier(0.2, 1.25, 0.4, 1) backwards;
+}
+.paper-card[data-closed] {
+  animation: paper-fold-away 280ms cubic-bezier(0.5, 0, 0.7, 0.4) forwards;
+}
+@keyframes paper-unfold {
+  from {
+    opacity: 0;
+    transform: perspective(1200px) rotateX(var(--fold, 84deg));
+  }
+  30% {
+    opacity: 1;
+  }
+}
+
+@keyframes paper-fold-away {
+  70% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: perspective(1200px) rotateX(var(--fold, 84deg));
+  }
+}
+
 /* The world (/play) */
 .no-scrollbar {
   scrollbar-width: none;

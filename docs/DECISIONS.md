@@ -8,7 +8,8 @@ Rules for this file: quote Cameron exactly when his words are the source (a "…
 
 | # | Date | Decision | Source |
 | --- | --- | --- | --- |
-| D36 | Dec 24 | Visitors can turn the time of day with a clock. It stands in the square, is always in the corner on a computer, and opens from a small button that shows the hour on a phone. One whole turn is one whole day, live as it turns, and the music follows it when it joins. | "Let's go clock in the square but on desktop you can always see it also in the corner", then "Sun button" |
+| D37 | Dec 24 | Visitors can turn the time of day with a clock. It stands in the square, is always in the corner on a computer, and opens from a small button that shows the hour on a phone. One whole turn is one whole day, live as it turns, and the music follows it. | "Let's go clock in the square but on desktop you can always see it also in the corner", then "Sun button" |
+| D36 | Dec 24 | The island has music, with transitions that move and sound together. The piece is Low Tide, picked from three. It lifts "music" and "sound in website mode" out of spec 09's out-of-scope line: the music may follow a visitor to the website, with a button to stop it. | "there needs to be music man ... Everywhere needs to be beautiful and not too loud", then "Low Tide" |
 | D35 | Dec 23 | The extra games join the arcade now, not after Version 1: Hold the Tide, Paper Sandbox, Paper Bay, Cornerfold and the glider, Paper Weather. Changes D22. | "in charge of making it so that you can play the games on the island" and "Arcade first" |
 | D34 | Dec 22 | The About me text, on the website and on the island's note: three short paragraphs, word for word as Cameron approved them (`about` in `site.ts`). | "Put it in" |
 | D33 | Dec 22 | It is spelled "Resume", without accents, everywhere a visitor sees it. | "Everywhere on the site" and "It has the extra line above the e's" |
