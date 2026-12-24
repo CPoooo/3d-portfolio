@@ -28,7 +28,9 @@ async function sitsWell(page: Page, isMobile: boolean) {
   if (isMobile) others.push(page.getByTestId("touch-stick"), page.getByRole("button", { name: /Move the joystick/ }))
   for (const other of others) expect(apart(sheet, await box(other)), `${other} at ${width} x ${height}`).toBe(true)
   expect((await box(got)).height).toBeGreaterThanOrEqual(44)
-  // The words fit their card, and the joke breaks where its pause is.
+  // The joke takes two lines, never three.
+  expect((await box(card(page).getByRole("heading"))).height).toBeLessThan(50)
+  // The words fit their card.
   expect(await card(page).evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true)
 
   const exit = await box(page.getByRole("link", { name: /website mode/i }))
