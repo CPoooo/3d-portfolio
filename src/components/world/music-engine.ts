@@ -10,7 +10,7 @@
 import { DUCKED, gainOf, listen, type Said } from "@/lib/sound"
 import { darkness, HALL, LAYERS, mixAt, MUSIC_DB, SPARKLE_CHANCE, type Layer, type Place, type Voice } from "@/lib/music"
 
-import { beatsIn, CHIMES, highAt, LOW_TIDE as piece, notesFor, scaleOf, type Note } from "./music-scores"
+import { beatsIn, CHIMES, highAt, notesFor, PIECES, scaleOf, type Note, type Piece } from "./music-scores"
 import { drawNote, drawRoom, EVEN, HELD } from "./music-voices"
 import { RATE } from "./sound-scores"
 
@@ -46,10 +46,9 @@ const CHIME_DB = -25
 
 const SIDE: Partial<Record<Layer, number>> = { pick: 0.22, pad: 0.55, sparkle: 0.6, pulse: 0.3, toy: 0.35 }
 
-const BEAT = 60 / piece.bpm
-const WHOLE = beatsIn(piece)
-
-export function createMusicEngine(ctx: BaseAudioContext, to: AudioNode, { random = Math.random } = {}): MusicEngine {
+export function createMusicEngine(ctx: BaseAudioContext, to: AudioNode, { random = Math.random, piece = PIECES[0] as Piece } = {}): MusicEngine {
+  const BEAT = 60 / piece.bpm
+  const WHOLE = beatsIn(piece)
   const gain = (value: number, next: AudioNode) => {
     const g = ctx.createGain()
     g.gain.value = value

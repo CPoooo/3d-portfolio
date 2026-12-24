@@ -7,7 +7,7 @@ import type { Biome } from "./world"
 
 /* ------------------------------------------------------------ notes */
 
-export const VOICES = ["kalimba", "guitar", "whistle", "bell", "pad", "bass", "toy", "shaker", "tap"] as const
+export const VOICES = ["kalimba", "guitar", "whistle", "bell", "pad", "bass", "toy", "shaker", "tap", "piano", "keys", "pluck", "pan", "drum"] as const
 export type Voice = (typeof VOICES)[number]
 
 const STEPS: Record<string, number> = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }
@@ -38,29 +38,29 @@ export type Mix = {
 
 /** Each place at noon and at midnight. Every hour between is a blend of the two (`mixAt`). */
 export const MIXES: Record<Place, { day: Mix; night: Mix }> = {
-  // The whole band, with room around it. At night half of it has gone to bed.
+  // The whole band. At night half of it has gone to bed.
   beach: {
-    day: { layers: { pad: 0.7, pick: 1, low: 0.8, "tune-beach": 1, sparkle: 0.5 }, bright: 9000 },
-    night: { layers: { pad: 1, pick: 0.42, low: 0.45, "tune-night": 0.8, sparkle: 1 }, bright: 3200 },
+    day: { layers: { pad: 0.6, pick: 1, low: 0.9, "tune-beach": 1, sparkle: 0.5, pulse: 0.7 }, bright: 9500 },
+    night: { layers: { pad: 1, pick: 0.4, low: 0.55, "tune-night": 0.8, sparkle: 1, pulse: 0.22 }, bright: 3400 },
   },
-  // Closer and drier: the pads step back, and wood carries the tune.
+  // Fewer players, and more air between them.
   trees: {
-    day: { layers: { pad: 0.28, pick: 0.85, low: 0.4, "tune-trees": 1, sparkle: 0.7 }, bright: 7000 },
-    night: { layers: { pad: 0.7, pick: 0.3, low: 0.3, "tune-trees": 0.35, "tune-night": 0.6, sparkle: 1 }, bright: 2800 },
+    day: { layers: { pad: 0.7, pick: 0.6, low: 0.75, "tune-trees": 1, sparkle: 0.8, pulse: 0.4 }, bright: 7500 },
+    night: { layers: { pad: 1, pick: 0.3, low: 0.4, "tune-night": 0.7, sparkle: 1 }, bright: 3000 },
   },
-  // Dry and wide: a plucked string has the tune, and there is little behind it.
+  // Dry and wide: a plucked string, a drum, and not much behind them.
   rocks: {
-    day: { layers: { pad: 0.6, pick: 0.85, low: 1, "tune-rocks": 0.9, sparkle: 0.3 }, bright: 8000 },
-    night: { layers: { pad: 0.85, pick: 0.25, low: 0.6, "tune-rocks": 0.4, "tune-night": 0.55, sparkle: 0.8 }, bright: 3000 },
+    day: { layers: { pad: 0.35, pick: 0.8, low: 1, "tune-rocks": 1, sparkle: 0.3, pulse: 0.85 }, bright: 8500 },
+    night: { layers: { pad: 0.85, pick: 0.3, low: 0.6, "tune-rocks": 0.4, "tune-night": 0.55, sparkle: 0.8, pulse: 0.2 }, bright: 3200 },
   },
-  // The same bars with a bounce in them. It stays open late, more quietly.
+  // Everybody is in, and the doors are shut. It stays open late, more quietly.
   arcade: {
-    day: { layers: { pad: 0.3, pick: 0.6, low: 1, "tune-arcade": 0.9, pulse: 1, toy: 0.75 }, bright: 10000 },
-    night: { layers: { pad: 0.7, pick: 0.4, low: 0.8, "tune-night": 0.7, pulse: 0.55, toy: 0.45, sparkle: 0.5 }, bright: 4200 },
+    day: { layers: { pad: 0.2, pick: 0.8, low: 1, "tune-arcade": 0.9, pulse: 1, toy: 0.8 }, bright: 10000 },
+    night: { layers: { pad: 0.7, pick: 0.45, low: 0.8, "tune-night": 0.7, pulse: 0.55, toy: 0.45, sparkle: 0.5 }, bright: 4400 },
   },
   website: {
-    day: { layers: { pad: 0.8, pick: 0.4 }, bright: 3800 },
-    night: { layers: { pad: 0.9, pick: 0.25 }, bright: 2400 },
+    day: { layers: { pad: 0.9, pick: 0.4 }, bright: 4200 },
+    night: { layers: { pad: 1, pick: 0.25 }, bright: 2600 },
   },
 }
 
@@ -84,9 +84,13 @@ export function mixAt(place: Place, dark: number): Mix {
   return { layers, bright: day.bright * (night.bright / day.bright) ** dark }
 }
 
-/** How much of each layer goes round the room before it is heard. Low notes stay out of it, or it booms. */
+/**
+ * How much of each layer goes round the open air before it is heard. Far things
+ * are mostly air and near things have next to none: that is what makes the
+ * middle feel empty. Low notes stay out of it, or it booms.
+ */
 export const HALL: Record<Layer, number> = {
-  pad: 0.5, pick: 0.28, low: 0.04, "tune-beach": 0.42, "tune-trees": 0.4, "tune-rocks": 0.36, "tune-arcade": 0.2, "tune-night": 0.6, sparkle: 0.9, pulse: 0.1, toy: 0.25,
+  pad: 0.9, pick: 0.16, low: 0.04, "tune-beach": 0.42, "tune-trees": 0.6, "tune-rocks": 0.4, "tune-arcade": 0.14, "tune-night": 0.8, sparkle: 1.2, pulse: 0.1, toy: 0.08,
 }
 
 /** Each edge has two sides, one to cross going in and one coming out, so walking along it doesn't flicker. */
@@ -120,7 +124,7 @@ export const FORM = [
 ] as const
 
 /** How likely a stray high note is on any one beat. */
-export const SPARKLE_CHANCE = 0.13
+export const SPARKLE_CHANCE = 0.05
 
 /* ------------------------------------------------------------ level */
 
