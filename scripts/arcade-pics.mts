@@ -16,13 +16,13 @@ for (const [name, w, h] of [["390", 390, 844], ["320", 320, 568]] as const) {
   await wait(900)
   await page.screenshot({ path: `${out}/card-${name}.jpg`, ...jpg })
 }
-for (const [name, w, h] of [["390", 390, 844], ["844", 844, 390], ["desk", 1200, 800]] as const) {
+for (const [name, w, h] of [["390", 390, 844], ["320", 320, 568], ["desk", 1200, 800]] as const) {
   const page = await (await browser.newContext({ ...(name === "desk" ? {} : SIZES.phone), viewport: { width: w, height: h }, deviceScaleFactor: 1 })).newPage()
   await page.addInitScript(() => localStorage.setItem("cp-mode", "lame"))
   await page.goto(url); await wait(1500)
   await page.locator("#arcade").scrollIntoViewIfNeeded(); await wait(500)
   if (name !== "844") await page.locator("#arcade").screenshot({ path: `${out}/web-${name}.jpg`, ...jpg })
-  for (const [id, title] of [["flyer", "Paper Weather"]] as [string, string][]) {
+  for (const [id, title] of [["ttt", "Tic-tac-toe"], ["undead", "Undead Horizon"], ["flyer", "Paper Weather"]] as [string, string][]) {
     await page.locator("#arcade").getByRole("button", { name: `Play it: ${title}`, exact: true }).click()
     await wait(1800)
     await page.screenshot({ path: `${out}/${id}-${name}-1.jpg`, ...jpg })
