@@ -7,7 +7,6 @@ import { worldStore } from "@/components/world/store"
 import { arcade } from "@/content/arcade"
 import type { Cabinet } from "./contract"
 import type { GameFrame } from "./game-frame"
-import { GameSign, PlaySign } from "./game-sign"
 import { cabinetOf, cabinets } from "./registry"
 
 /**
@@ -71,8 +70,11 @@ function Playable({ children }: { children: (play: (cabinet: Cabinet) => void) =
 /** What the button is called: two of them on a page must not sound the same. */
 const playLabel = (c: Cabinet) => `${arcade.play}: ${c.title}`
 
-/** Every cabinet, as a button that opens it. On the arcade's card, and on the website. */
-export function Cabinets() {
+/**
+ * Every cabinet, as a button that opens it. On the arcade's card, and on the website.
+ * The signs are handed in, so the website can draw them on the server and send no script for them.
+ */
+export function Cabinets({ signs }: { signs: Record<string, ReactNode> }) {
   return (
     <Playable>
       {(play) => (
@@ -86,7 +88,7 @@ export function Cabinets() {
                 aria-describedby={`cabinet-${c.id}`}
                 className="flex min-h-16 w-full items-center gap-3 rounded-2xl border border-border bg-background/60 p-2.5 text-left transition-colors hover:bg-muted active:scale-[0.99]"
               >
-                <GameSign id={c.id} />
+                {signs[c.id]}
                 <span className="min-w-0 flex-1">
                   <span className="block text-base leading-tight font-semibold tracking-[-0.02em]">{c.title}</span>
                   <span id={`cabinet-${c.id}`} className="mt-0.5 block text-sm leading-snug text-pretty">
@@ -94,7 +96,11 @@ export function Cabinets() {
                     {c.note && <span className="mt-1 block text-muted-foreground">{c.note}</span>}
                   </span>
                 </span>
-                <PlaySign />
+                <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground">
+                  <svg viewBox="0 0 24 24" className="size-4" fill="currentColor">
+                    <path d="M7 4.5v15l13-7.5z" />
+                  </svg>
+                </span>
               </button>
             </li>
           ))}

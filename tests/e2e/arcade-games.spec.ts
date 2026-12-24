@@ -10,6 +10,14 @@ import { cabinetButton, frame, openArcade } from "./arcade"
  * tests/unit/games. Here: each opens, starts by keyboard, fits, and leaves nothing behind.
  */
 
+/** Words only that game's code holds, to know its file by. */
+const WORDS: Record<string, string> = {
+  tide: "Keep them off your sandcastles",
+  sand: "Bring it back",
+  fishing: "Let go when the ring reaches it",
+  cornerfold: "Your ghost is waiting",
+}
+
 /** Starts a game with nothing but the keyboard, and sees that it has begun. */
 const start: Record<string, (page: Page, game: Locator) => Promise<void>> = {
   tide: async (page, game) => {
@@ -63,12 +71,11 @@ for (const c of cabinets.filter((c) => c.id in start)) {
   })
 
   test(`${c.title}: small to download, and only when opened`, async ({ page }) => {
-    const { controls } = (await c.load()).meta
     const arriving: Promise<string>[] = []
     page.on("requestfinished", (r) => {
       if (r.resourceType() === "script") arriving.push(r.response().then((x) => x!.text()).catch(() => ""))
     })
-    const mine = async () => (await Promise.all(arriving)).filter((s) => s.includes(controls))
+    const mine = async () => (await Promise.all(arriving)).filter((s) => s.includes(WORDS[c.id]))
     await openArcade(page)
     await page.waitForLoadState("networkidle")
     expect(await mine()).toEqual([])

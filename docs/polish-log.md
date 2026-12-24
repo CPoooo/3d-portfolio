@@ -294,6 +294,7 @@ A dated diary of each session. Newest entry at the bottom. The plan lives in [`d
 
 **Theme:** six games to play on the island. Hold the Tide, Paper Sandbox, Paper Bay and Cornerfold came from their own branches, one commit each.
 
+- **The website stays inside its budget** because the server draws the signs. Sent as script they put it 1 KB over.
 - **The list of games** is tighter and has a small sign for each, so it stays easy to read on a small iPhone.
 - **Keys work at once.** The kart game ignored them until you pressed Tab, and the frame could take the keyboard back from any game that loaded quickly.
 - **Read and found sound:** the kart's last change (`ce4d040`), which nobody had reviewed.
