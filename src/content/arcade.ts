@@ -37,6 +37,10 @@ export const arcade = {
       title: "Paper Bay",
       line: "Read the ripples and find twelve odd fish.",
     },
+    cornerfold: {
+      title: "Cornerfold",
+      line: "Three paper kart tracks, and your own ghost to beat.",
+    },
   },
   frame: {
     close: "Close",
