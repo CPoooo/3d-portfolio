@@ -1,3 +1,4 @@
+import { gzipSync } from "node:zlib"
 import { expect, test, type Locator, type Page } from "@playwright/test"
 
 import { cabinets } from "../../src/arcade/registry"
@@ -128,24 +129,25 @@ test("opening and closing five times leaves nothing behind", async ({ page }) =>
 })
 
 test("nothing of the game downloads before its cabinet opens, and it stays small", async ({ page }) => {
-  const scripts: { url: string; size: number; game: boolean }[] = []
-  page.on("requestfinished", async (request) => {
-    if (request.resourceType() !== "script") return
-    const [body, sizes] = await Promise.all([request.response().then((r) => r!.text()), request.sizes()])
-    scripts.push({ url: request.url(), size: sizes.responseBodySize, game: body.includes("Biscuit") })
+  const arriving: Promise<string>[] = []
+  page.on("requestfinished", (request) => {
+    if (request.resourceType() === "script") arriving.push(request.response().then((r) => r!.text()))
   })
+  const game = (scripts: string[]) => scripts.filter((s) => s.includes("Biscuit"))
   await openArcade(page)
   await page.waitForLoadState("networkidle")
-  expect(scripts.filter((s) => s.game)).toEqual([])
-  const before = scripts.length
+  const before = await Promise.all(arriving)
+  expect(before.length).toBeGreaterThan(0)
+  expect(game(before)).toEqual([])
 
   await openGame(page)
-  await expect.poll(() => scripts.filter((s) => s.game).length).toBe(1)
-  const opened = scripts.slice(before)
-  const size = opened.reduce((sum, s) => sum + s.size, 0)
-  expect(size).toBeGreaterThan(0)
+  await page.waitForLoadState("networkidle")
+  const opened = (await Promise.all(arriving)).slice(before.length)
+  expect(game(opened)).toHaveLength(1)
+  // Squeezed here and not read off the network, because Safari's engine reports sizes its own way.
+  const size = opened.reduce((sum, s) => sum + gzipSync(s).length, 0)
   // The game may weigh 40 KB, and the frame around it comes along the first time.
-  expect(size, JSON.stringify(opened)).toBeLessThanOrEqual(48 * 1024)
+  expect(size, opened.map((s) => s.slice(0, 80)).join("\n")).toBeLessThanOrEqual(48 * 1024)
 })
 
 test("a game that won't load says so, and the way out still works", async ({ page }) => {
