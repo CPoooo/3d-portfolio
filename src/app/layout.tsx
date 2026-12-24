@@ -4,6 +4,7 @@ import { Geist, Geist_Mono } from "next/font/google"
 import { site } from "@/content/site"
 import { arrivalScript } from "@/lib/arrival"
 import { socialLinks } from "@/lib/links"
+import { skyScript } from "@/lib/sky-time"
 import "./globals.css"
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] })
@@ -48,6 +49,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <head>
         {/* Spec 11: send a first-time player from "/" to the world before anything paints. */}
         <script dangerouslySetInnerHTML={{ __html: arrivalScript() }} />
+        {/* The visitor's part of the day, so a loading screen at night never starts as a white flash. */}
+        <script dangerouslySetInnerHTML={{ __html: skyScript() }} />
       </head>
       <body id="top" className="min-h-svh">
         <script

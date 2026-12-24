@@ -10,8 +10,8 @@ export const SIZES = {
 } as const
 export type Size = keyof typeof SIZES
 
-/** Photographed at the same moment every time, so nothing on the page that tells the time can differ. */
-const MOMENT = new Date("2026-12-22T18:00:00Z")
+/** Photographed at the same moment every time, so nothing on the page that tells the time can differ. Noon here, because the island's sky follows the clock. */
+const MOMENT = new Date(2026, 11, 22, 12)
 
 type Shoot = (page: Page, url: string) => Promise<Buffer>
 
@@ -26,6 +26,7 @@ const island = async (page: Page) => {
 }
 
 const enter = async (page: Page, url: string) => {
+  await page.clock.setFixedTime(MOMENT)
   await page.goto(`${url}/play?probe=1`)
   await page.waitForFunction(() => window.__world?.read().stage === "ready")
   await page.evaluate(() => window.__world!.step(4))

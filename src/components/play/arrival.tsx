@@ -48,15 +48,15 @@ export function Arrival({ stage }: { stage: ArrivalStage }) {
       role="status"
       aria-live="polite"
       aria-busy={!ready}
-      className={`world-sky absolute inset-0 z-[60] flex flex-col items-center justify-center gap-8 px-5 pt-[env(safe-area-inset-top)] pb-[max(1.25rem,env(safe-area-inset-bottom))] transition-opacity duration-500 ${ready ? "pointer-events-none opacity-0" : "opacity-100"}`}
+      className={`still-sky absolute inset-0 z-[60] flex flex-col items-center justify-center gap-8 px-5 pt-[env(safe-area-inset-top)] pb-[max(1.25rem,env(safe-area-inset-bottom))] transition-opacity duration-500 ${ready ? "pointer-events-none opacity-0" : "opacity-100"}`}
     >
       <div className="flex flex-col items-center gap-5">
         <Explorer />
-        <p className="text-center text-sm font-semibold tracking-wide text-[oklch(0.32_0.05_250)] uppercase">
+        <p className="text-center text-sm font-semibold tracking-wide text-(--sky-ink-soft) uppercase">
           {site.name} · {site.role}
         </p>
         {/* All lines are in the HTML; CSS takes turns showing them. Screen readers get the first. */}
-        <div className="relative h-14 w-[min(22rem,100%)] text-center text-lg leading-snug font-semibold text-balance text-[oklch(0.22_0.04_255)]">
+        <div className="relative h-14 w-[min(22rem,100%)] text-center text-lg leading-snug font-semibold text-balance text-(--sky-ink)">
           {LINES.map((line, i) => (
             <p
               key={line}

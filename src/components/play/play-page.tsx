@@ -11,6 +11,7 @@ import { otherSide, readStickSide, storeStickSide, type StickSide } from "@/lib/
 import { approachPoint } from "@/lib/walk"
 import { buildPlaces, placeName, type Place } from "@/lib/world"
 import { WorldLabels } from "@/components/world/labels"
+import { stillSkyCss } from "@/components/world/sky/still-sky"
 import { arrive, walkTo, world, worldStore } from "@/components/world/store"
 import { Arrival } from "./arrival"
 import { Minimap } from "./minimap"
@@ -22,6 +23,7 @@ import { TouchControls } from "./touch-controls"
 const WorldScene = dynamic(() => import("@/components/world/world-scene"), { ssr: false })
 
 const places = buildPlaces()
+const STILL_SKY = stillSkyCss()
 
 /** On narrow phones the Open button shares its row with the joystick, so it keeps to the other side and wraps. */
 const BESIDE_STICK: Record<StickSide, string> = {
@@ -94,8 +96,9 @@ export function PlayPage() {
 
   return (
     <div className="world-page relative h-dvh overflow-hidden text-[oklch(0.25_0.04_250)]">
+      <style>{STILL_SKY}</style>
       {/* Sky backdrop: the loading state, and the whole view when the 3D world can't run. */}
-      <div aria-hidden className="world-sky pointer-events-none absolute inset-0" />
+      <div aria-hidden className="still-sky pointer-events-none absolute inset-0" />
 
       {live && (
         <SceneBoundary onError={() => setSceneFailed(true)}>
@@ -195,8 +198,8 @@ function StillWorld({ onPick, ready }: { onPick: (p: Place) => void; ready: bool
       id="main"
       className="relative z-10 mx-auto flex h-dvh max-w-xl flex-col justify-end overflow-y-auto px-4 pt-24 pb-[max(1.25rem,env(safe-area-inset-bottom))]"
     >
-      <h1 className="text-[clamp(2rem,8vw,3rem)] leading-tight font-semibold tracking-[-0.04em] text-balance">{site.name}</h1>
-      <p className="mt-1 text-lg text-[oklch(0.4_0.04_250)]">{site.role}</p>
+      <h1 className="text-[clamp(2rem,8vw,3rem)] leading-tight font-semibold tracking-[-0.04em] text-balance text-(--sky-ink)">{site.name}</h1>
+      <p className="mt-1 text-lg text-(--sky-ink-soft)">{site.role}</p>
       <div className={`mt-6 transition-opacity duration-300 ${ready ? "opacity-100" : "opacity-0"}`}>
         <PlacesRail places={places} current={null} onPick={onPick} layout="grid" />
       </div>

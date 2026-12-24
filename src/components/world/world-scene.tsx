@@ -16,7 +16,8 @@ import { labelEls } from "./labels"
 import { heightAt as groundAt } from "./terrain"
 import { padsFor } from "./scatter"
 import { world, worldStore } from "./store"
-import { LIGHT, PALETTE } from "./palette"
+import { LIGHT } from "./palette"
+import { skyLights } from "./sky/live"
 
 /** Lets a test step the world by hand (spec 25). Nobody downloads it without ?probe=1. */
 const WorldProbe = lazy(() => import("./probe"))
@@ -68,11 +69,7 @@ function World({ places, touch }: { places: Place[]; touch: boolean }) {
   const pads = useMemo(() => padsFor(places), [places])
   return (
     <>
-      <fog attach="fog" args={[PALETTE.skyHorizon, 70, 240]} />
-      <hemisphereLight args={[LIGHT.skyColor, LIGHT.groundColor, LIGHT.hemiIntensity]} />
       <Sun touch={touch} />
-      {/* Cool rim from behind the island: lifts edges off the background, like studio lighting. */}
-      <directionalLight color={LIGHT.rimColor} intensity={LIGHT.rimIntensity} position={[-18, 14, -26]} />
       <Environment resolution={64} frames={1}>
         <Lightformer form="rect" intensity={1.6} position={[0, 6, -10]} scale={[14, 6, 1]} color="#ffffff" />
         <Lightformer form="rect" intensity={0.9} position={[-10, 3, 4]} rotation-y={Math.PI / 2} scale={[10, 4, 1]} color="#bfe4ff" />
@@ -89,7 +86,7 @@ function World({ places, touch }: { places: Place[]; touch: boolean }) {
   )
 }
 
-/** Warm key light that follows the character so its shadow map stays sharp where it matters. */
+/** The key light, sun or moon (sky/live.ts). It follows the character so its shadow map stays sharp where it matters. */
 function Sun({ touch }: { touch: boolean }) {
   const light = useRef<THREE.DirectionalLight>(null)
   const target = useMemo(() => new THREE.Object3D(), [])
@@ -102,7 +99,10 @@ function Sun({ touch }: { touch: boolean }) {
     const l = light.current
     if (!l) return
     const [x, z] = world.pos
-    l.position.set(x + LIGHT.sunOffset[0], LIGHT.sunOffset[1], z + LIGHT.sunOffset[2])
+    const { color, intensity, offset } = skyLights.key
+    l.color.copy(color)
+    l.intensity = intensity
+    l.position.set(x + offset.x, offset.y, z + offset.z)
     target.position.set(x, 0, z)
     l.target = target
   })
@@ -110,8 +110,6 @@ function Sun({ touch }: { touch: boolean }) {
   return (
     <directionalLight
       ref={light}
-      color={LIGHT.sunColor}
-      intensity={LIGHT.sunIntensity}
       castShadow
       shadow-mapSize={[size, size]}
       shadow-bias={-0.0004}

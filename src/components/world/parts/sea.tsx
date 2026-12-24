@@ -9,7 +9,7 @@ import { useFrame } from "@react-three/fiber"
 import * as THREE from "three"
 
 import { ISLAND_RADIUS } from "@/lib/world"
-import { PALETTE } from "../palette"
+import { SKY_GLOW, skyGlowUniforms, skyUniforms } from "../sky/live"
 import { SEA_LEVEL } from "../terrain"
 import { useGroundTap } from "./use-ground-tap"
 
@@ -27,6 +27,8 @@ const seaFragment = /* glsl */ `
   uniform vec3 uShallow;
   uniform vec3 uHorizon;
   uniform float uIsland;
+  uniform float uGlint;
+  ${SKY_GLOW}
   varying vec3 vWorld;
   void main() {
     float r = length(vWorld.xz);
@@ -35,10 +37,11 @@ const seaFragment = /* glsl */ `
     // Soft moving caustic sparkles.
     vec2 p = vWorld.xz * 0.35;
     float w = sin(p.x * 1.7 + uTime * 0.9) * sin(p.y * 1.9 - uTime * 0.7) + sin((p.x + p.y) * 2.3 + uTime * 1.3) * 0.5;
-    col += smoothstep(1.05, 1.4, w) * 0.22 * (0.4 + shore);
+    col += smoothstep(1.05, 1.4, w) * uGlint * (0.4 + shore);
     // Fade into the sky at the horizon.
     float far = smoothstep(40.0, 190.0, r);
-    col = mix(col, uHorizon, far);
+    // Most of the water on screen is near, and has no use for the sums below.
+    if (far > 0.0) col = mix(col, skyGlow(uHorizon, normalize(vec3(vWorld.x, 0.0, vWorld.z))), far);
     gl_FragColor = vec4(col, 1.0);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
@@ -53,9 +56,11 @@ export function Sea() {
         fragmentShader: seaFragment,
         uniforms: {
           uTime: { value: 0 },
-          uDeep: { value: new THREE.Color(PALETTE.seaDeep) },
-          uShallow: { value: new THREE.Color(PALETTE.seaShallow) },
-          uHorizon: { value: new THREE.Color(PALETTE.skyHorizon) },
+          uDeep: skyUniforms.seaDeep,
+          uShallow: skyUniforms.seaShallow,
+          uHorizon: skyUniforms.horizon,
+          uGlint: skyUniforms.glint,
+          ...skyGlowUniforms,
           uIsland: { value: ISLAND_RADIUS },
         },
       }),

@@ -8,10 +8,12 @@ import { useMemo } from "react"
 import { useFrame } from "@react-three/fiber"
 import * as THREE from "three"
 
+import { skyUniforms } from "../sky/live"
 import { SEA_LEVEL, shoreRadius, type Pad } from "../terrain"
 
 const foamFragment = /* glsl */ `
   uniform float uTime;
+  uniform vec3 uFoam;
   varying vec2 vUv;
   void main() {
     // vUv.y runs across the surf band: 0 a little up the beach, ~0.21 the waterline, 1 out at sea.
@@ -25,7 +27,7 @@ const foamFragment = /* glsl */ `
     float roll = smoothstep(0.0, 0.18, band) * (1.0 - smoothstep(0.26, 0.5, band));
     roll *= smoothstep(lap, lap + 0.15, t) * (1.0 - smoothstep(0.55, 1.0, t)) * 0.6;
     float a = max(lip, roll);
-    gl_FragColor = vec4(vec3(1.0), a * 0.92);
+    gl_FragColor = vec4(uFoam, a * 0.92);
     #include <colorspace_fragment>
   }
 `
@@ -66,7 +68,7 @@ export function Surf({ pads }: { pads: Pad[] }) {
     const m = new THREE.ShaderMaterial({
       vertexShader: /* glsl */ `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
       fragmentShader: foamFragment,
-      uniforms: { uTime: { value: 0 } },
+      uniforms: { uTime: { value: 0 }, uFoam: skyUniforms.foam },
       transparent: true,
       depthWrite: false,
       side: THREE.DoubleSide,

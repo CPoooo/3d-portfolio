@@ -1,13 +1,13 @@
 /**
- * How the sky, the light and the far sea look in each phase of the day, and at
- * any hour between (WORLD.md `(light :sun :sky)`). No three.js, so tests and the
+ * How the sky, the light and the far sea look in each phase of the day, and
+ * anywhere between (WORLD.md `(light :sun :sky)`). No three.js, so tests and the
  * page around the world can read it.
  *
  * Day is the island's own palette, number for number: the default look never
  * changes. The other three are tuned against it. Night is moonlit, not dark:
  * every place still has to be found.
  */
-import { blendAt, direction, mixHex, turn, type Direction, type Phase } from "@/lib/sky-time"
+import { between, blendAt, direction, mixHex, wrapTurn, type Direction, type Phase } from "@/lib/sky-time"
 import { LIGHT, PALETTE } from "../palette"
 
 export type SkyLook = {
@@ -161,33 +161,44 @@ export const LOOKS: Record<Phase, SkyLook> = {
 const noon = Math.hypot(...LIGHT.sunOffset)
 /** Where the sun stands all day today, front right, which the day keeps. */
 const NOON: Direction = [LIGHT.sunOffset[0] / noon, LIGHT.sunOffset[1] / noon, LIGHT.sunOffset[2] / noon]
-/** Touching the sea, just off centre of the landing view. The camera looks down at the island and shows only a sliver of sky, so sun and moon both have to be in it. */
-const SUNRISE = direction(9, 0.6)
-const SUNSET = direction(-3, 0.6)
-export const MOON = direction(8, 0.4)
 
-/** The sun from below the horizon to the rise, its place in the day, the set, and below again. */
-const SUN_PATH: readonly { hour: number; at: Direction }[] = [
-  { hour: 4.75, at: direction(12, -10) },
-  { hour: 6.25, at: SUNRISE },
-  { hour: 6.75, at: SUNRISE },
-  { hour: 8, at: NOON },
-  { hour: 17, at: NOON },
-  { hour: 18.25, at: SUNSET },
-  { hour: 19, at: SUNSET },
-  { hour: 20.25, at: direction(-6, -10) },
+type Path = readonly { turn: number; at: Direction }[]
+
+/**
+ * The sun through one turn of the wheel. It rises and sets just off centre of the
+ * landing view: the camera looks down at the island and shows only a sliver of
+ * sky, so whatever is worth seeing has to happen there.
+ */
+const SUN_PATH: Path = [
+  { turn: 0, at: NOON },
+  { turn: 0.03, at: NOON },
+  { turn: 0.235, at: direction(-3, 2) },
+  { turn: 0.265, at: direction(-3.5, -0.6) },
+  { turn: 0.36, at: direction(-6, -10) },
+  { turn: 0.64, at: direction(12, -10) },
+  { turn: 0.735, at: direction(9.5, -0.6) },
+  { turn: 0.765, at: direction(9, 2) },
+  { turn: 0.97, at: NOON },
+  { turn: 1, at: NOON },
 ]
 
-/** Where the sun stands at an hour from 0 to 24. */
-export function sunAt(hour: number): Direction {
-  // The same default as the look: a broken clock gets the day.
-  if (!Number.isFinite(hour)) return NOON
-  const next = SUN_PATH.findIndex((stop) => hour <= stop.hour)
-  if (next === 0) return SUN_PATH[0].at
-  if (next < 0) return SUN_PATH[SUN_PATH.length - 1].at
-  const a = SUN_PATH[next - 1]
-  const b = SUN_PATH[next]
-  return turn(a.at, b.at, (hour - a.hour) / (b.hour - a.hour))
+/** The moon comes up out of the sea as the last light goes, and is back in it before the sun. */
+const MOON_PATH: Path = [
+  { turn: 0, at: direction(0, -30) },
+  { turn: 0.3, at: direction(11, -8) },
+  { turn: 0.46, at: direction(9, 0.6) },
+  { turn: 0.5, at: direction(8, 1.6) },
+  { turn: 0.54, at: direction(7, 0.6) },
+  { turn: 0.7, at: direction(5, -8) },
+  { turn: 1, at: direction(0, -30) },
+]
+
+function along(path: Path, turn: number): Direction {
+  const w = wrapTurn(turn)
+  const next = Math.max(1, path.findIndex((stop) => w <= stop.turn))
+  const a = path[next - 1]
+  const b = path[next]
+  return between(a.at, b.at, (w - a.turn) / (b.turn - a.turn))
 }
 
 /** The lowest the light shines from, so shadows get long but never cross the whole island. */
@@ -202,21 +213,24 @@ function raised([x, y, z]: Direction): Direction {
 /** From high on the left at night, so faces turned to the visitor keep some light. */
 const MOONLIGHT = direction(-55, 48)
 
-/* ----------------------------------------------------------------- any hour */
+/* ----------------------------------------------------------- any time of day */
 
 export type SkyNow = SkyLook & {
-  /** Where the sun is drawn. */
+  /** Where the sun and the moon are drawn. */
   sun: Direction
+  moonAt: Direction
   /** Where the key light shines from. */
   key: Direction
 }
 
-/** Everything the scene needs for one hour of the visitor's day. */
-export function lookAt(hour: number): SkyNow {
-  const { from, to, t } = blendAt(hour)
+/** Everything the scene needs at one place on the wheel (sky-time.ts). */
+export function lookAt(turn: number): SkyNow {
+  // The same default as the blend: a broken clock gets the day.
+  const now = Number.isFinite(turn) ? turn : 0
+  const { from, to, t } = blendAt(now)
   const a = LOOKS[from]
   const b = LOOKS[to]
-  const sun = sunAt(hour)
+  const sun = along(SUN_PATH, now)
   const look = mixLooks(a, b, t)
   // One light has to turn from the sun into the moon. It fades out, changes places in the dark, and fades back in.
   const handover = from !== to && (from === "night" || to === "night")
@@ -226,7 +240,7 @@ export function lookAt(hour: number): SkyNow {
     look.keyColor = own.keyColor
     look.keyIntensity = own.keyIntensity * Math.abs(1 - 2 * t)
   }
-  return { ...look, sun, key: moonlit ? MOONLIGHT : raised(sun) }
+  return { ...look, sun, moonAt: along(MOON_PATH, now), key: moonlit ? MOONLIGHT : raised(sun) }
 }
 
 function mixLooks(a: SkyLook, b: SkyLook, t: number): SkyLook {

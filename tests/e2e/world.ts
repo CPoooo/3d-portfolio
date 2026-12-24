@@ -9,8 +9,12 @@ import type { Probe } from "../../src/components/world/probe"
  * `skipPixels` keeps real time and the real frame loop and leaves out only the drawing, for what a stopped clock would hide.
  */
 
+/** Noon wherever the test runs. The sky follows the clock, and a test shouldn't look different at night. */
+const NOON = new Date(2026, 11, 22, 12)
+
 /** Open the world with its clock in the test's hands and, unless told not to, land the explorer. */
 export async function openWorld(page: Page, { land = true } = {}) {
+  await page.clock.setFixedTime(NOON)
   await page.goto("/play?probe=1")
   await page.waitForFunction(() => window.__world?.read().stage === "ready")
   await expect(page.getByTestId("arrival")).toHaveCount(0)

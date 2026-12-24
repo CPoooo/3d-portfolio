@@ -1,8 +1,8 @@
 /**
- * What part of the day it is for the visitor, from their own clock. Pure: no
- * three.js, no React, and never a location. Sunrise really depends on where you
- * are and the season, and asking for that would need a permission, so every
- * visitor gets the same gentle day: light by eight, sunset around half past six.
+ * What part of the day it is. Pure: no three.js, no React, and never a location.
+ * Sunrise really depends on where you are and the season, and asking for that
+ * would need a permission, so every visitor's clock gets the same gentle day:
+ * light by eight, sunset around half past six.
  *
  * The colours of each phase live with the world (components/world/sky/looks.ts).
  */
@@ -10,12 +10,21 @@
 export const PHASES = ["night", "dawn", "day", "dusk"] as const
 export type Phase = (typeof PHASES)[number]
 
-/** Hours on a 24-hour clock when each phase is fully there. Between two of them the sky blends. Night wraps past midnight. */
-export const HOLDS: readonly { phase: Phase; from: number; to: number }[] = [
-  { phase: "night", from: 20.25, to: 4.75 },
-  { phase: "dawn", from: 6.25, to: 6.75 },
-  { phase: "day", from: 8, to: 17 },
-  { phase: "dusk", from: 18.25, to: 19 },
+/**
+ * The day as one turn of a wheel, 0 to 1 and round again: 0 is noon, 0.25
+ * sunset, 0.5 midnight, 0.75 sunrise. Everything that changes with the hour
+ * reads this one number (time-of-day.ts), wherever it comes from.
+ *
+ * Each phase holds for a while, given on the clock (`from` and `to`, in hours)
+ * and on the wheel. Between two holds the sky blends. The wheel shares its turn
+ * out evenly, so something always changes under a finger. The clock doesn't:
+ * the plain day lasts from eight to five.
+ */
+export const HOLDS: readonly { phase: Phase; from: number; to: number; turn: readonly [from: number, to: number] }[] = [
+  { phase: "night", from: 20.25, to: 4.75, turn: [0.46, 0.54] },
+  { phase: "dawn", from: 6.25, to: 6.75, turn: [0.735, 0.765] },
+  { phase: "day", from: 8, to: 17, turn: [0.97, 0.03] },
+  { phase: "dusk", from: 18.25, to: 19, turn: [0.235, 0.265] },
 ]
 
 /** The hour on the visitor's clock as a decimal: half past six in the evening is 18.5. */
@@ -23,35 +32,49 @@ export function localHour(now: Date) {
   return now.getHours() + now.getMinutes() / 60 + now.getSeconds() / 3600
 }
 
-/** Any number of hours, wrapped onto one day. */
-function wrap(hour: number) {
-  return ((hour % 24) + 24) % 24
+/** Any number, wrapped onto 0 up to `size`. */
+const wrap = (n: number, size: number) => ((n % size) + size) % size
+
+/** Any number of turns, forwards or back, as a place on the wheel. */
+export const wrapTurn = (turn: number) => wrap(turn, 1)
+
+/**
+ * The stretch that `at` falls in: the hold that started last, and how far past its
+ * start. Looking for the nearest start, not for a stretch that contains `at`, leaves
+ * no crack between two stretches for a rounding error to fall through.
+ */
+function stretch(at: number, size: number, start: (hold: (typeof HOLDS)[number]) => number) {
+  const past = HOLDS.map((hold) => wrap(at - start(hold), size))
+  const i = past.indexOf(Math.min(...past))
+  return { hold: HOLDS[i], next: HOLDS[(i + 1) % HOLDS.length], past: past[i] }
+}
+
+/** Where the wheel stands at an hour on the clock. */
+export function turnAt(hour: number) {
+  // A broken clock gets the default look, never a black screen.
+  if (!Number.isFinite(hour)) return 0
+  const { hold, next, past } = stretch(hour, 24, (h) => h.from)
+  const held = wrap(hold.to - hold.from, 24)
+  const [from, to] = hold.turn
+  if (past <= held) return wrapTurn(from + (past / held) * wrapTurn(to - from))
+  return wrapTurn(to + ((past - held) / wrap(next.from - hold.to, 24)) * wrapTurn(next.turn[0] - to))
 }
 
 export type Blend = { from: Phase; to: Phase; t: number }
 
-/** Which two phases the sky is between, and how far along (0..1, eased). During a phase itself, t is 0. */
-export function blendAt(hour: number): Blend {
-  // A broken clock gets the default look, never a black screen.
-  if (!Number.isFinite(hour)) return { from: "day", to: "day", t: 0 }
-  const h = wrap(hour)
-  for (let i = 0; i < HOLDS.length; i++) {
-    const hold = HOLDS[i]
-    const next = HOLDS[(i + 1) % HOLDS.length]
-    if (wrap(h - hold.from) <= wrap(hold.to - hold.from)) return { from: hold.phase, to: hold.phase, t: 0 }
-    const gap = wrap(next.from - hold.to)
-    const into = wrap(h - hold.to)
-    if (into < gap) {
-      const t = into / gap
-      return { from: hold.phase, to: next.phase, t: t * t * (3 - 2 * t) }
-    }
-  }
-  return { from: "day", to: "day", t: 0 }
+/** Which two phases the sky is between, and how far along (0..1, eased). While a phase holds, t is 0. */
+export function blendAt(turn: number): Blend {
+  if (!Number.isFinite(turn)) return { from: "day", to: "day", t: 0 }
+  const { hold, next, past } = stretch(turn, 1, (h) => h.turn[0])
+  const into = past - wrapTurn(hold.turn[1] - hold.turn[0])
+  if (into <= 1e-9) return { from: hold.phase, to: hold.phase, t: 0 }
+  const t = Math.min(1, into / wrapTurn(next.turn[0] - hold.turn[1]))
+  return { from: hold.phase, to: next.phase, t: t * t * (3 - 2 * t) }
 }
 
-/** The one phase nearest this hour. The still picture shows only whole phases: skyScript has to pick the same one in the page head, and is tested against this. */
-export function phaseAt(hour: number): Phase {
-  const { from, to, t } = blendAt(hour)
+/** The one phase nearest this place on the wheel. The still picture shows only whole phases: skyScript has to pick the same one in the page head, and is tested against this. */
+export function phaseAt(turn: number): Phase {
+  const { from, to, t } = blendAt(turn)
   return t < 0.5 ? from : to
 }
 
@@ -135,7 +158,7 @@ export function direction(bearing: number, elevation: number): Direction {
 }
 
 /** Turn from one unit direction to another at an even speed, along the shortest arc. */
-export function turn(a: Direction, b: Direction, t: number): Direction {
+export function between(a: Direction, b: Direction, t: number): Direction {
   if (t <= 0) return a
   if (t >= 1) return b
   const angle = Math.acos(Math.min(1, Math.max(-1, a[0] * b[0] + a[1] * b[1] + a[2] * b[2])))
@@ -160,7 +183,7 @@ export function skyScript() {
   // The hour each phase takes over, which is halfway through the blend before it.
   const starts = HOLDS.map((hold, i) => {
     const before = HOLDS[(i + HOLDS.length - 1) % HOLDS.length]
-    return [wrap(before.to + wrap(hold.from - before.to) / 2), hold.phase] as const
+    return [wrap(before.to + wrap(hold.from - before.to, 24) / 2, 24), hold.phase] as const
   }).sort((a, b) => a[0] - b[0])
   // Before the first change of the day it is still the last one of the day before.
   return `(function(){try{var d=new Date(),h=d.getHours()+d.getMinutes()/60+d.getSeconds()/3600,s=${JSON.stringify(starts)},p=s[s.length-1][1];for(var i=0;i<s.length;i++)if(h>=s[i][0])p=s[i][1];if(p!=="day")document.documentElement.setAttribute(${JSON.stringify(SKY_ATTR)},p)}catch(e){}})()`

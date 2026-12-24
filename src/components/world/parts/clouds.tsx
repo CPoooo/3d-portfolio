@@ -4,7 +4,7 @@ import { useLayoutEffect, useMemo, useRef } from "react"
 import { useFrame } from "@react-three/fiber"
 import * as THREE from "three"
 
-import { LIGHT, PALETTE } from "../palette"
+import { skyUniforms } from "../sky/live"
 import { rng } from "../terrain"
 
 export function Clouds() {
@@ -44,7 +44,7 @@ export function Clouds() {
     () =>
       new THREE.ShaderMaterial({
         fog: false,
-        uniforms: { uTop: { value: new THREE.Color(PALETTE.cloud) }, uBottom: { value: new THREE.Color(PALETTE.cloudShade) } },
+        uniforms: { uTop: skyUniforms.cloudTop, uBottom: skyUniforms.cloudBelly, uLit: skyUniforms.cloudSun, uSun: skyUniforms.sun },
         vertexShader: /* glsl */ `
           varying float vUp; varying vec3 vN;
           void main(){
@@ -53,12 +53,12 @@ export function Clouds() {
             gl_Position = projectionMatrix * viewMatrix * modelMatrix * instanceMatrix * vec4(position, 1.0);
           }`,
         fragmentShader: /* glsl */ `
-          uniform vec3 uTop; uniform vec3 uBottom; varying float vUp; varying vec3 vN;
+          uniform vec3 uTop; uniform vec3 uBottom; uniform vec3 uSun; uniform float uLit; varying float vUp; varying vec3 vN;
           void main(){
             // Bright tops, a cool shaded belly, a hint of sun on the sunny side.
             float t = smoothstep(-0.6, 0.7, vUp);
             vec3 col = mix(uBottom, uTop, t);
-            col += vec3(1.0, 0.95, 0.85) * max(dot(vN, normalize(vec3(${LIGHT.sunOffset.join(".0, ")}.0))), 0.0) * 0.08;
+            col += vec3(1.0, 0.95, 0.85) * max(dot(vN, uSun), 0.0) * uLit;
             gl_FragColor = vec4(col, 1.0);
             #include <colorspace_fragment>
           }`,

@@ -3,12 +3,12 @@
  * one copy: the sky, the clouds, the sea and the lights all hold these same
  * objects, so changing them here changes everything at once with no React.
  *
- * It starts as the day, and stays the day if nothing ever calls setSkyHour.
+ * It starts as the day, and stays the day if nothing ever calls setSky.
  */
 import * as THREE from "three"
 
 import { LIGHT } from "../palette"
-import { lookAt, MOON } from "./looks"
+import { lookAt } from "./looks"
 
 const color = () => ({ value: new THREE.Color() })
 const amount = () => ({ value: 0 })
@@ -25,6 +25,7 @@ export const skyUniforms = {
   band: amount(),
   sun: { value: new THREE.Vector3() },
   moon: amount(),
+  moonAt: { value: new THREE.Vector3() },
   stars: amount(),
   cloudTop: color(),
   cloudBelly: color(),
@@ -55,7 +56,7 @@ export const SKY_GLOW = /* glsl */ `
 export const skyGlowUniforms = {
   uGlow: skyUniforms.glow,
   uSun: skyUniforms.sun,
-  uMoonAt: { value: new THREE.Vector3(...MOON) },
+  uMoonAt: skyUniforms.moonAt,
   uHalo: skyUniforms.halo,
   uSpread: skyUniforms.spread,
   uBand: skyUniforms.band,
@@ -73,13 +74,15 @@ export const skyLights = {
 /** How far away the key light stands: the length of the day's own offset, so its shadow box fits the same. */
 const KEY_DISTANCE = Math.hypot(...LIGHT.sunOffset)
 
-export function setSkyHour(hour: number) {
-  const now = lookAt(hour)
+/** Set the whole sky to one place on the wheel (sky-time.ts). */
+export function setSky(turn: number) {
+  const now = lookAt(turn)
   const u = skyUniforms
   for (const k of ["top", "mid", "horizon", "disc", "glow", "cloudTop", "cloudBelly", "seaDeep", "seaShallow", "foam"] as const)
     u[k].value.set(now[k])
   for (const k of ["halo", "spread", "band", "moon", "stars", "cloudSun", "glint"] as const) u[k].value = now[k]
   u.sun.value.set(...now.sun)
+  u.moonAt.value.set(...now.moonAt)
 
   const { key, rim, hemi } = skyLights
   key.color.set(now.keyColor)
@@ -93,4 +96,4 @@ export function setSkyHour(hour: number) {
   skyLights.reflections = now.reflections
 }
 
-setSkyHour(12)
+setSky(0)
