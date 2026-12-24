@@ -216,6 +216,24 @@ describe("a run", () => {
     expect(far).toBeLessThan(20)
   })
 
+  it("counts stars caught in a row, and starts again after a missed one", () => {
+    const run = newRun(1)
+    const star = (ahead: number, up = 0) => ({ x: run.body.x + ahead, y: run.body.y + up, taken: false })
+    run.course.stars.splice(0, Infinity, star(0.1), star(0.2), star(0.3))
+    stepRun(run)
+    expect(run.happenings.map((h) => h.type === "star" && h.streak)).toEqual([1, 2, 3])
+    expect(run.stars).toBe(3)
+
+    run.course.stars.splice(0, Infinity, star(0, 4))
+    const missed = run.course.stars[0]
+    while (run.body.x < missed.x + 1.5) stepRun(run)
+    expect(missed.taken).toBe(false)
+    run.happenings.length = 0
+    run.course.stars.splice(0, Infinity, star(0.1))
+    stepRun(run)
+    expect(run.happenings).toMatchObject([{ type: "star", streak: 1 }])
+  })
+
   it("folds enough stars into a spare sheet and never holds more than two", () => {
     const run = followLine(4, 700)
     const sheets = run.happenings.filter((h) => h.type === "sheet").length

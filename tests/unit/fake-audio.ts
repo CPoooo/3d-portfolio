@@ -50,7 +50,12 @@ export class FakeAudio {
   createBuffer = (_: number, length: number) => ({ getChannelData: () => new Float32Array(length) })
 
   private param(name: string) {
-    const write = (what: string) => (...args: number[]) => void this.log.push(`${name}.${what}(${args.join(", ")})`)
+    const write = (what: string) => (...args: number[]) => {
+      // A real browser throws at these, and the game would stop in the middle of a frame.
+      if (!args.every(Number.isFinite)) throw new TypeError(`${name}.${what}(${args.join(", ")}) isn't a number`)
+      if (what === "curve" && args[0] <= 0) throw new RangeError(`${name} can't curve down to ${args[0]}`)
+      this.log.push(`${name}.${what}(${args.join(", ")})`)
+    }
     let value = 0
     return {
       id: name,

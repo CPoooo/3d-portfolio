@@ -42,7 +42,7 @@ const games: Record<string, (on: boolean) => Switches> = {
   tide: (on) => {
     const s = tide()
     // It has no press of its own to wait for: a round only starts with one.
-    return { press: () => s.set(on), sound: s.set, pause: s.hold, play: () => s.play({ type: "burst" } as never), close: s.stop }
+    return { press: () => s.set(on), sound: s.set, pause: s.hold, play: () => s.play({ type: "burst", x: 2, y: 50 }), close: s.stop }
   },
 }
 
