@@ -29,7 +29,7 @@ for (const [name, w, h] of [["390", 390, 844], ["320", 320, 568], ["desk", 1200,
     if (id === "flyer") { await page.keyboard.down("Space"); await wait(200); await page.keyboard.up("Space") } else { await page.keyboard.press("Enter") }
     await wait(1800)
     await page.screenshot({ path: `${out}/${id}-${name}-2.jpg`, ...jpg })
-    await page.keyboard.press("Escape"); await wait(400)
+    await page.getByTestId("arcade-frame").getByRole("button", { name: /^Back/ }).click(); await wait(500)
   }
 }
 await browser.close(); stop()
