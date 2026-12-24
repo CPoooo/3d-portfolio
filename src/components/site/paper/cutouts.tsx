@@ -108,6 +108,33 @@ const LANDMARKS: Record<Landmark, (accent: string) => Cutout> = {
       { d: snip([[6, 170], [14, 158], [86, 158], [94, 170]], 9), fill: "#bdb6ab", edge: true },
     ])
   },
+  arcade: (accent) => {
+    // Pixel icons for the sign, as on the building: a cross, a heart and a nought.
+    const icon = (rows: string[], x: number, y: number, fill: string): Sheet => ({
+      d: rows.flatMap((row, j) => [...row].flatMap((on, i) => (on === "#" ? [`M${x + i * 3.2} ${y + j * 3.2}h3.2v3.2h-3.2z`] : []))).join(""),
+      fill,
+      ink: true,
+    })
+    return cutout(7.8, 132, [
+      { d: rect(4, 125, 92, 7, 2), fill: "#cfc7ba", edge: true },
+      { d: snip([[10, 4], [90, 4], [90, 126], [10, 126]], 3), fill: accent, edge: true },
+      { d: snip([[18, 28], [82, 28], [82, 68], [18, 68]], 4), fill: PALETTE.visor },
+      { d: rect(22, 32, 56, 32, 5), fill: PALETTE.skyMid },
+      { d: rect(22, 54, 56, 10, 6), fill: PALETTE.seaDeep, ink: true },
+      { d: "M34 54v-4h4v-4h14v4h6v4z", fill: PALETTE.leafLight, ink: true },
+      { d: round(66, 42, 5, 5, 7, 12), fill: PALETTE.accent, ink: true },
+      { d: snip([[3, 6], [97, 6], [97, 28], [3, 28]], 8), fill: PALETTE.visor, edge: true },
+      icon(["#...#", ".#.#.", "..#..", ".#.#.", "#...#"], 14, 9, PALETTE.seaShallow),
+      icon([".#.#.", "#####", "#####", ".###.", "..#.."], 42, 9, PALETTE.sunDisc),
+      icon([".###.", "#...#", "#...#", "#...#", ".###."], 70, 9, PALETTE.accent),
+      { d: snip([[12, 70], [88, 70], [97, 82], [3, 82]], 9), fill: CARD, edge: true },
+      { d: round(28, 75, 5, 5, 10, 12), fill: "#e8433a" },
+      ...dots([[56, 76], [66, 76], [76, 76]], 3.4, PALETTE.seaDeep),
+      { d: rect(28, 88, 44, 38, 11), fill: PALETTE.visor },
+      { d: rect(30, 90, 15, 36, 12), fill: "#bfe8ff" },
+      { d: rect(55, 90, 15, 36, 13), fill: "#bfe8ff" },
+    ])
+  },
   printer: (accent) =>
     cutout(6.8, 100, [
       { d: snip([[29, 4], [71, 4], [71, 50], [29, 50]], 2, 0.5), fill: CARD, edge: true },

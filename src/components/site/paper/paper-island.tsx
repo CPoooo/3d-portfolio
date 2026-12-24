@@ -21,7 +21,7 @@ const PROPS: [keyof typeof SCENERY, number, number][] = [
   ["pine", -11.6, -15.6],
   ["tree", -15.2, -12.2],
   ["pine", -18.4, -8.6],
-  ["tree", -0.4, -17.8],
+  ["tree", -2.8, -19.8],
   ["tree", -17.2, -2.4],
   ["tree", -10.6, -8],
   ["pine", -8.6, -11],

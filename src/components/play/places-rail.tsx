@@ -1,7 +1,7 @@
 "use client"
 
 import { useRef } from "react"
-import { Fan, House, Lighthouse, Mailbox, Printer, Shrub, StickyNote, TreeDeciduous, type LucideIcon } from "lucide-react"
+import { Fan, Gamepad2, House, Lighthouse, Mailbox, Printer, Shrub, StickyNote, TreeDeciduous, type LucideIcon } from "lucide-react"
 
 import { placeName, type Landmark, type Place } from "@/lib/world"
 import { cn } from "@/lib/utils"
@@ -15,6 +15,7 @@ export const LANDMARK_ICON: Record<Landmark, LucideIcon> = {
   cactus: Shrub,
   windmill: Fan,
   lighthouse: Lighthouse,
+  arcade: Gamepad2,
 }
 
 /**

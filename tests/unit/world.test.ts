@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
 
 import { experience } from "@/content/experience"
+import { arcade } from "@/content/arcade"
 import { projects } from "@/content/projects"
 import { site } from "@/content/site"
 import { biomeAt, buildPlaces, ISLAND_RADIUS, placeName, type Biome, type Landmark } from "@/lib/world"
@@ -17,13 +18,13 @@ function contentStrings() {
     else if (Array.isArray(v)) v.forEach(walk)
     else if (v && typeof v === "object") Object.values(v).forEach(walk)
   }
-  walk([site, experience, projects])
+  walk([site, experience, projects, arcade])
   return out
 }
 
 describe("buildPlaces", () => {
-  it("lists the pole, the printer, every project in order, then the mailbox", () => {
-    expect(places.map((p) => p.id)).toEqual(["about", "resume", ...projects.map((p) => `project-${p.slug}`), "contact"])
+  it("lists the pole, the printer, every project in order, the arcade, then the mailbox", () => {
+    expect(places.map((p) => p.id)).toEqual(["about", "resume", ...projects.map((p) => `project-${p.slug}`), "arcade", "contact"])
     expect(places.map((p) => p.landmark).slice(0, 2)).toEqual(["pole", "printer"])
     expect(places.at(-1)!.landmark).toBe("mailbox")
   })

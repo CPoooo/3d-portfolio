@@ -15,6 +15,7 @@ export const BEAT_MS: Record<Landmark, number> = {
   cactus: 650,
   windmill: 700,
   lighthouse: 800,
+  arcade: 900,
 }
 
 /** The card waits for the beat, unless the visitor prefers reduced motion. */
@@ -140,4 +141,11 @@ export function rotorSpeed(attention: number, t: number) {
 export function beamPower(attention: number, t: number) {
   const a = clamp01(attention)
   return { opacity: 0.16 + a * 0.12 + hump(t) * 0.22, speed: 0.8 + a * 0.9, lamp: 1.4 + a * 0.8 + hump(t) * 3 }
+}
+
+/* ------------------------------------------------------------ arcade */
+
+/** Where the sliding door wants to be, 0 shut to 1 open: ajar when you come near, wide while you're going in. */
+export function arcadeDoor(attention: number, goingIn: boolean) {
+  return goingIn ? 1 : easeOutCubic(attention) * 0.25
 }

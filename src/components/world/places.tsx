@@ -6,6 +6,7 @@ import * as THREE from "three"
 
 import { approachPoint, FOOTPRINT } from "@/lib/walk"
 import type { Landmark, Place } from "@/lib/world"
+import { Arcade } from "./parts/arcade"
 import { BigTree } from "./parts/big-tree"
 import { Cactus } from "./parts/cactus"
 import { House } from "./parts/house"
@@ -32,6 +33,7 @@ const MODEL: Record<Landmark, ComponentType<PartProps>> = {
   cactus: Cactus,
   windmill: Windmill,
   lighthouse: Lighthouse,
+  arcade: Arcade,
 }
 
 export function Places({ places, pads }: { places: Place[]; pads: Pad[] }) {

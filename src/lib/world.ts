@@ -1,3 +1,4 @@
+import { arcade } from "@/content/arcade"
 import { experience as allExperience } from "@/content/experience"
 import { spotOf, type Landmark } from "@/content/map"
 import { projects as allProjects } from "@/content/projects"
@@ -14,7 +15,7 @@ export type Biome = "meadow" | "mesa" | "coast"
 
 export type { Landmark }
 
-export type PlaceKind = "about" | "resume" | "contact" | "project"
+export type PlaceKind = "about" | "resume" | "contact" | "project" | "arcade"
 
 export type PlaceLink = { label: string; href: string; external?: boolean; download?: boolean }
 
@@ -139,6 +140,20 @@ export function buildPlaces(
     })
   }
 
+  drafts.push({
+    id: "arcade",
+    kind: "arcade",
+    title: arcade.place.title,
+    eyebrow: arcade.place.line,
+    accent: arcade.place.accent,
+    summary: "",
+    facts: [],
+    sections: [],
+    bullets: [],
+    links: [],
+    lameHref: "/#arcade",
+  })
+
   const socials = Object.entries(site.socials).filter(([, href]) => href)
   const contactLinks: PlaceLink[] = [
     ...(site.email ? [{ label: site.email, href: `mailto:${site.email}` }] : []),
@@ -183,6 +198,8 @@ export function placeKindLabel(p: Place) {
       return "Resume · the printer"
     case "contact":
       return "Contact · the mailbox"
+    case "arcade":
+      return "Arcade · the big cabinet"
     default:
       return `Project · the ${p.landmark}`
   }

@@ -13,6 +13,7 @@ export const LABEL_HEIGHT: Record<Landmark, number> = {
   cactus: 3.9,
   windmill: 7,
   lighthouse: 8.6,
+  arcade: 6.4,
 }
 
 /** Each landmark's real size, from its model in parts/: widest radius and highest point. */
@@ -25,6 +26,7 @@ const LANDMARK_SIZE: Record<Landmark, { radius: number; height: number }> = {
   cactus: { radius: 1.7, height: 3.3 },
   windmill: { radius: 1.9, height: 7.2 },
   lighthouse: { radius: 1.9, height: 7.8 },
+  arcade: { radius: 2.4, height: 5.8 },
 }
 
 /** The post in the middle of the landing plaza. */
