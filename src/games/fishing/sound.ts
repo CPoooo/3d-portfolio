@@ -26,8 +26,14 @@ export function newSound(on: boolean) {
   const audio = gameAudio({ on, volume: 0.5, onOpen: sea })
   let clickAt = 0
 
-  function tone(from: number, to: number, seconds: number, volume: number, wait = 0, type: OscillatorType = "sine") {
+  /** Only once sound is really running: a reel ticks many times a second, and ticks saved up would all come at once. */
+  const live = () => {
     const s = audio.live()
+    return s?.ctx.state === "running" ? s : null
+  }
+
+  function tone(from: number, to: number, seconds: number, volume: number, wait = 0, type: OscillatorType = "sine") {
+    const s = live()
     if (!s) return
     const at = s.ctx.currentTime + wait
     const o = s.ctx.createOscillator()
@@ -44,7 +50,7 @@ export function newSound(on: boolean) {
   }
 
   function hiss(pitch: number, seconds: number, volume: number) {
-    const s = audio.live()
+    const s = live()
     if (!s) return
     const at = s.ctx.currentTime
     const n = s.ctx.createBufferSource()

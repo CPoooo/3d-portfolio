@@ -101,6 +101,8 @@ describe.each(Object.entries(games))("%s", (_, open) => {
 
   it("plays through one volume, out of the speakers", async () => {
     const { game, audio } = await playing()
+    expect(Math.max(...audio.buffer)).toBeGreaterThan(0.5)
+    expect(Math.min(...audio.buffer)).toBeLessThan(-0.5)
     const out = audio.log.filter((line) => line.endsWith("-> speakers"))
     expect(out).toHaveLength(1)
     const [volume] = out[0].split(" ")
@@ -122,13 +124,26 @@ describe.each(Object.entries(games))("%s", (_, open) => {
   })
 
   it("goes silent while it is paused, and comes back", async () => {
-    const { game, audio } = await playing()
+    const { game, audio, heard } = await playing()
     game.pause(true)
+    // Not even written down for later, or a pause would end in everything at once.
+    expect(heard()).toBe(false)
     await settled()
     expect(audio.state).toBe("suspended")
+    expect(heard()).toBe(false)
     game.pause(false)
     await settled()
     expect(audio.state).toBe("running")
+    expect(heard()).toBe(true)
+    game.close()
+  })
+
+  it("doesn't open sound for a press during a pause", async () => {
+    const game = open(true)
+    game.pause(true)
+    game.press()
+    await settled()
+    expect(FakeAudio.made).toHaveLength(0)
     game.close()
   })
 
@@ -169,6 +184,7 @@ describe.each(Object.entries(games))("%s", (_, open) => {
     audio.resumable = false
     audio.become("interrupted")
     await settled()
+    expect(heard()).toBe(false)
     audio.resumable = true
     game.press()
     await settled()
@@ -188,6 +204,14 @@ describe.each(Object.entries(games))("%s", (_, open) => {
     await settled()
     expect(audio.state).toBe("running")
     game.close()
+  })
+
+  it("closes cleanly in the middle of going quiet", async () => {
+    const { game, audio } = await playing()
+    game.pause(true)
+    game.close()
+    await settled()
+    expect(audio.state).toBe("closed")
   })
 
   it("plays on in silence when the browser refuses it sound", () => {
@@ -216,4 +240,17 @@ describe.each(Object.entries(games))("%s", (_, open) => {
     expect(audio.state).toBe("closed")
     expect(FakeAudio.made).toHaveLength(1)
   })
+})
+
+it("fishing saves up no ticks of the reel while the browser hasn't let sound start", async () => {
+  const sound = fishing(true)
+  sound.wake()
+  const audio = FakeAudio.made[0]
+  audio.resumable = false
+  await settled()
+  expect(audio.state).toBe("suspended")
+  audio.log.length = 0
+  sound.reel(1, 1)
+  expect(audio.log).toEqual([])
+  sound.close()
 })

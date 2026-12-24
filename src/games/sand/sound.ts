@@ -97,6 +97,7 @@ export function createSound() {
       if (tool === "stone" && dice < 0.1) pluck(150 + Math.random() * 90, 0.12, 0.09, "sine", 0, 0.6)
     },
     bloom() {
+      if (!audio.live()) return
       pluck(NOTES[note++ % NOTES.length], 0.05, 0.5)
     },
     find() {

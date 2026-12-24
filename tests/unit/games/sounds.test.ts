@@ -82,11 +82,12 @@ afterEach(() => {
   FakeAudio.reset()
 })
 
-it.each(Object.entries(games))("%s: every sound can be played, however the dice fall", (_, make) => {
+it.each(Object.entries(games))("%s: every sound can be played, however the dice fall", async (_, make) => {
   for (const dice of [0, 0.999]) {
     vi.spyOn(Math, "random").mockReturnValue(dice)
     const { open, sounds } = make()
     open()
+    await new Promise((resolve) => setTimeout(resolve))
     const { log } = FakeAudio.made.at(-1)!
     for (const [name, play] of Object.entries(sounds)) {
       log.length = 0
