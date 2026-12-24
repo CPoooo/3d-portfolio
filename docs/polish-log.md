@@ -304,3 +304,14 @@ A dated diary of each session. Newest entry at the bottom. The plan lives in [`d
 
 ### Needs Cameron
 - Play each one on a real phone. How hard they are was tuned with scripted players, and nobody has heard their sounds.
+
+## 2026-12-24 · The clock that turns the day
+
+**Theme:** one turn of a wheel takes the island through noon, sunset, midnight and sunrise, live (D36).
+
+- **The sky** starts at the visitor's own hour. From 8 in the morning to 5 in the afternoon it is exactly the look it always had.
+- **Two clocks, one time.** The one in the square is a real toy you turn with a finger, and a tap walks the explorer up to it. The one in the corner is always there on a computer, and opens from the sun button on a phone. Both are cut from the same drawing.
+- **It never flashes.** However hard the wheel is flicked, the light takes at least two thirds of a second to go round a day.
+- **Lamps** come up at dusk: the house's windows and the arcade's sign.
+- **Not there yet:** the music. It reads the same time of day when it joins.
+- **No clock** where there is no 3D (reduced motion, weak devices): their still sky follows the visitor's own hour.

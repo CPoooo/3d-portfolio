@@ -7,6 +7,7 @@ import * as THREE from "three"
 import { arcadeDoor } from "@/lib/beats"
 import { damp } from "@/lib/walk"
 import { PALETTE } from "../palette"
+import { skyLights } from "../sky/live"
 import { usePlaceFx, type PartProps } from "./place-fx"
 import { box, fuse, paintedGlow, paintedPlastic, type Piece, type Vec3 } from "./toy-kit"
 
@@ -150,7 +151,7 @@ export const arcadeShapes = (accent: string) => ({
   screen: fuse(pixels(ISLAND_GAME, GAME_INK, 0.108, [0, 0, 0])),
 })
 
-/** How bright the sign is before you come near, as a share of fully lit. */
+/** How bright the sign is before you come near, as a share of fully lit. After dark it is fully lit all the time. */
 const SIGN_REST = 0.45
 
 /** How fast the door slides, per second: open well before the card covers it. */
@@ -171,7 +172,7 @@ export function Arcade({ id, accent }: PartProps) {
   useFrame(() => {
     const fx = fxr.current
     const d = door.current
-    sign.current?.material.color.setScalar(SIGN_REST + (1 - SIGN_REST) * fx.a)
+    sign.current?.material.color.setScalar(SIGN_REST + (1 - SIGN_REST) * Math.max(fx.a, skyLights.lamps))
     d.at += (arcadeDoor(fx.a, fx.beating || fx.open) - d.at) * damp(DOOR_RATE, fx.dt)
     if (!leaves.current || Math.abs(d.at - d.drawn) < 0.001) return
     d.drawn = d.at

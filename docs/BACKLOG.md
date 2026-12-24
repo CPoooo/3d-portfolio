@@ -8,7 +8,6 @@ Ideas that are not in Version 1, and bets about what would lift the site. Being 
 2. The boat: free sailing round the islands with its own sea camera, then the arcade's fishing game from its deck: `mount(el, host, { from: "boat" })` (D16, D35).
 3. More arcade games, all original (D11, D35).
 4. Sand you can drop on the website's text.
-5. The sky matching the visitor's local time, or a sunrise.
 
 ## Bets
 

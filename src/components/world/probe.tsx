@@ -7,6 +7,7 @@ import type { ArrivalStage } from "@/lib/arrival"
 import { approachPoint, clampToIsland, type Obstacle, type Vec2 } from "@/lib/walk"
 import { WALK_RADIUS, type Place } from "@/lib/world"
 import { footprints } from "./blockers"
+import { screenDial } from "./parts/clock"
 import { setClock, walkTo, walkToPoint, world, worldStore } from "./store"
 
 /** What a test sees and does through `window.__world` (spec 25). Reads are copies, never the live objects. */
@@ -31,6 +32,8 @@ export type Probe = {
   places(): string[]
   /** Everything the explorer walks around. */
   obstacles(): Obstacle[]
+  /** Where the face of the clock in the square is on the page, in pixels. */
+  clockFace(): { x: number; y: number; radius: number }
   /** What the last drawn step cost. */
   draws(): { calls: number; triangles: number }
 }
@@ -99,6 +102,10 @@ export default function WorldProbe({ places }: { places: Place[] }) {
       },
       places: () => places.map((p) => p.id),
       obstacles: () => footprints(places).concat(world.props).map((o) => ({ position: [...o.position], radius: o.radius })),
+      clockFace() {
+        const { scene, camera, gl } = get()
+        return screenDial(scene.getObjectByName("clock-face")!, camera, gl.domElement)
+      },
       draws() {
         const { calls, triangles } = get().gl.info.render
         return { calls, triangles }

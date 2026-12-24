@@ -5,8 +5,12 @@ import { useFrame } from "@react-three/fiber"
 import * as THREE from "three"
 
 import { beamPower } from "@/lib/beats"
+import { skyLights } from "../sky/live"
 import { matte, plastic, useMats } from "./materials"
 import { usePlaceFx, type PartProps } from "./place-fx"
+
+/** How much stronger the beam is on a dark night than by day, on top of itself. */
+const BEAM_AT_NIGHT = 0.8
 
 export function Lighthouse({ id, accent }: PartProps) {
   const fxr = usePlaceFx(id, "lighthouse")
@@ -28,8 +32,8 @@ export function Lighthouse({ id, accent }: PartProps) {
     const fx = fxr.current
     const p = beamPower(fx.a, fx.t)
     if (beam.current) beam.current.rotation.y += fx.dt * p.speed
-    if (beamMesh.current) (beamMesh.current.material as THREE.MeshBasicMaterial).opacity = p.opacity
-    if (lamp.current) (lamp.current.material as THREE.MeshPhysicalMaterial).emissiveIntensity = p.lamp
+    if (beamMesh.current) (beamMesh.current.material as THREE.MeshBasicMaterial).opacity = p.opacity * (1 + skyLights.lamps * BEAM_AT_NIGHT)
+    if (lamp.current) (lamp.current.material as THREE.MeshPhysicalMaterial).emissiveIntensity = p.lamp * (1 + skyLights.lamps)
   })
   const bands = [0, 1, 2, 3]
   return (

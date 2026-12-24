@@ -69,6 +69,7 @@ export const skyLights = {
   rim: { color: new THREE.Color(), intensity: 0 },
   hemi: { sky: new THREE.Color(), ground: new THREE.Color(), intensity: 0 },
   reflections: 1,
+  lamps: 0,
 }
 
 /** How far away the key light stands: the length of the day's own offset, so its shadow box fits the same. */
@@ -94,6 +95,7 @@ export function setSky(turn: number) {
   hemi.ground.set(now.hemiGround)
   hemi.intensity = now.hemiIntensity
   skyLights.reflections = now.reflections
+  skyLights.lamps = now.lamps
 }
 
 setSky(0)

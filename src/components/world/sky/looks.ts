@@ -43,6 +43,8 @@ export type SkyLook = {
   hemiIntensity: number
   /** Share of the studio reflections that make the toy plastic shine. */
   reflections: number
+  /** How far the island's lamps are turned up: windows, the lighthouse and the arcade's sign. */
+  lamps: number
 }
 
 export const LOOKS: Record<Phase, SkyLook> = {
@@ -72,6 +74,7 @@ export const LOOKS: Record<Phase, SkyLook> = {
     hemiGround: LIGHT.groundColor,
     hemiIntensity: LIGHT.hemiIntensity,
     reflections: 1,
+    lamps: 0,
   },
   dawn: {
     top: "#6fa3e0",
@@ -99,6 +102,7 @@ export const LOOKS: Record<Phase, SkyLook> = {
     hemiGround: "#a9cf7e",
     hemiIntensity: 1.4,
     reflections: 0.85,
+    lamps: 0.4,
   },
   dusk: {
     top: "#3b4a9c",
@@ -126,6 +130,7 @@ export const LOOKS: Record<Phase, SkyLook> = {
     hemiGround: "#93a86a",
     hemiIntensity: 1.4,
     reflections: 0.7,
+    lamps: 0.75,
   },
   night: {
     top: "#0b1636",
@@ -153,6 +158,7 @@ export const LOOKS: Record<Phase, SkyLook> = {
     hemiGround: "#3f6a78",
     hemiIntensity: 1.05,
     reflections: 0.45,
+    lamps: 1,
   },
 }
 

@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef } from "react"
 import { useFrame, type ThreeEvent } from "@react-three/fiber"
 import * as THREE from "three"
 
-import { holdDial } from "@/components/play/use-dial"
+import { holdDial, type DialAt } from "@/components/play/use-dial"
 import { POINTER, RIM, SEA, TURNING_SKY, type Sheet } from "@/lib/clock-face"
 import { timeOfDay } from "@/lib/time-of-day"
 import { CLOCK } from "../blockers"
@@ -45,6 +45,18 @@ function shapes() {
   }
 }
 
+const [middle, edge] = [new THREE.Vector3(), new THREE.Vector3()]
+
+/** Where the face is on the page right now, in pixels. */
+export function screenDial(face: THREE.Object3D, camera: THREE.Camera, canvas: Element): DialAt {
+  const { left, top, width, height } = canvas.getBoundingClientRect()
+  const [a, b] = ([[middle, 0], [edge, 1]] as const).map(([v, x]) => {
+    v.set(x, 0, 0).applyMatrix4(face.matrixWorld).project(camera)
+    return { x: left + (v.x * 0.5 + 0.5) * width, y: top + (0.5 - v.y * 0.5) * height }
+  })
+  return { ...a, radius: Math.hypot(b.x - a.x, b.y - a.y) }
+}
+
 /**
  * The clock in the square: the corner clock (components/play/day-clock.tsx) as a
  * real thing on the island. Turn its face with a finger and the day turns; tap it
@@ -65,17 +77,8 @@ export function Clock({ pads }: { pads: Pad[] }) {
   const hold = (e: ThreeEvent<PointerEvent>) => {
     if (!face.current || e.button) return
     e.stopPropagation()
-    const camera = e.camera
-    const at = new THREE.Vector3()
-    const rim = new THREE.Vector3()
-    const screen = (e.nativeEvent.target as HTMLElement).getBoundingClientRect()
-    const where = () => {
-      at.set(0, 0, 0).applyMatrix4(face.current!.matrixWorld).project(camera)
-      rim.set(1, 0, 0).applyMatrix4(face.current!.matrixWorld).project(camera)
-      const px = (v: THREE.Vector3) => [screen.left + (v.x * 0.5 + 0.5) * screen.width, screen.top + (0.5 - v.y * 0.5) * screen.height]
-      const [[cx, cy], [rx, ry]] = [px(at), px(rim)]
-      return { x: cx, y: cy, radius: Math.hypot(rx - cx, ry - cy) }
-    }
+    const canvas = e.nativeEvent.target as HTMLElement
+    const where = () => screenDial(face.current!, e.camera, canvas)
     world.dialFinger = e.pointerId
     holdDial(e.nativeEvent, where, (turned) => {
       world.dialFinger = null
@@ -90,6 +93,7 @@ export function Clock({ pads }: { pads: Pad[] }) {
       <mesh geometry={g.stand} material={m.painted} castShadow receiveShadow onClick={(e) => (e.stopPropagation(), visitClock())} />
       <group
         ref={face}
+        name="clock-face"
         position-y={FACE.height}
         rotation-x={FACE.lean}
         scale={FACE.radius}

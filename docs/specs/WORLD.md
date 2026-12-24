@@ -22,6 +22,7 @@ The atoms. Everything else is made of these.
 (wind   :clock :gust)                                          ; live. one clock for the whole island: a gust rolls across, not a hundred sines
 (shade  :blob)                                                 ; live. soft contact shadow under anything that stands on the ground
 (ground :height :biome-weight :pad)                            ; live. terrain.ts
+(day    :turn 0..1 :noon 0 :sunset 0.25 :midnight 0.5 :sunrise 0.75)   ; live. time-of-day.ts: the one time of day. Sky, light, sea, lamps and both clocks read it
 (text   :label :card :prompt :hint)                            ; live. always DOM, never canvas-only
 ```
 
@@ -40,6 +41,8 @@ The atoms. Everything else is made of these.
 (finish :plastic :gloss :matte :ground :foliage :rock)         ; live. palette.ts FINISH: every material picks one
 (grade  :neutral)                                              ; live. neutral tone mapping, so toy colours stay saturated
 ```
+
+Rule: `(palette)` is noon. The other hours are tuned against it in `sky/looks.ts`, and night is moonlit, never dark: every place still has to be found.
 
 Rule: shadows are a cool blue-grey (`:shade`), never black.
 
@@ -182,6 +185,8 @@ Cut things, one line each, so nobody brings them back by accident.
 ---
 
 ## Changelog
+
+- **Dec 24, 2026 · the clock.** Added: `(day :turn)` with four looks and everything between them (sky, sun, moon, stars, sea, clouds, light), the clock in the square and its twin in the corner (one drawing, `clock-face.ts`), and lamps that come on after dark: the windows, the arcade's sign and the lighthouse.
 
 - **Dec 22, 2026 · session 5.** Added: `arrive` (spec 11), `map` (corner and big), `shore :radius-at`; the explorer's drop now waits for the arrival screen to clear; ideas `(place arcade)` and `(dock :boat)` from Cameron's live review. Polished: `surf` now finds the shore with the shared `shoreRadius` instead of its own copy. Cut: the telescope idea (see Graveyard).
 

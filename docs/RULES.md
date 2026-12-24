@@ -31,6 +31,9 @@ These work today. The test in the right column fails if one stops working. Never
 | A still tap walks or opens. A drag never does. One hand moves while the other looks | `joystick.test.ts`, `touch-gestures.test.ts`, `controls.spec.ts` |
 | The camera never lags behind the explorer, and never ends up inside a landmark | `camera.test.ts` |
 | The joystick can switch sides, and the side is remembered | `stick-side.test.ts`, `controls.spec.ts` |
+| The sky starts at the visitor's own hour, and never asks where they are | `sky-time.test.ts`, `sky.spec.ts` |
+| One whole turn of the clock is one whole day. Both clocks show the same time, and turning one never turns the view or walks the explorer | `clock.test.ts`, `clock.spec.ts` |
+| However fast the clock is spun, the light never flashes: at most 1.5 days pass in a second | `time-of-day.test.ts`, `clock.test.ts` |
 | The map lists every place as a 44 px button, and the world stops drawing behind it | `minimap.spec.ts` |
 | Reduced motion, no WebGL and weak devices get every place with no 3D | `mode.test.ts`, `play.spec.ts` |
 | The website is server-rendered with every project in order, and never scrolls sideways at 390 px | `website.spec.ts`, `smoke.spec.ts` |

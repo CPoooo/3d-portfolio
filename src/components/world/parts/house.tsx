@@ -6,6 +6,7 @@ import { RoundedBox } from "@react-three/drei"
 import * as THREE from "three"
 
 import { doorAngle, houseSquash, windowGlow } from "@/lib/beats"
+import { skyLights } from "../sky/live"
 import { matte, plastic, useMats } from "./materials"
 import { usePlaceFx, type PartProps } from "./place-fx"
 
@@ -42,8 +43,8 @@ export function House({ id, accent }: PartProps) {
     // The door swings outward on its left hinge; the room behind it lights up.
     if (door.current) door.current.rotation.y = -doorAngle(fx.a, fx.t)
     const glow = windowGlow(fx.a, fx.t)
-    if (glass.current) (glass.current.material as THREE.MeshPhysicalMaterial).emissiveIntensity = glow * 0.6
-    if (room.current) (room.current.material as THREE.MeshStandardMaterial).emissiveIntensity = 0.3 + glow
+    if (glass.current) (glass.current.material as THREE.MeshPhysicalMaterial).emissiveIntensity = glow * 0.6 + skyLights.lamps * 1.5
+    if (room.current) (room.current.material as THREE.MeshStandardMaterial).emissiveIntensity = 0.3 + glow + skyLights.lamps * 0.8
     if (body.current) {
       const sq = houseSquash(fx.t)
       body.current.scale.set(1 - sq * 0.5, 1 + sq, 1 - sq * 0.5)
