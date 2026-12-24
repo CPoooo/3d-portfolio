@@ -14,7 +14,7 @@ The words: "Normal website this way. Eventually." and, smaller, "Your emergency 
 
 - `src/lib/loop-arrow.ts` works the arrow out from where the hand and the button really are, so it fits any screen. One loop on a phone, two where there is room.
 - `src/lib/welcome.ts` remembers it was closed (`localStorage` `cp-welcome`). With storage blocked it shows each visit.
-- `src/components/play/welcome.tsx` is part of the island's own script, about 4 KB. Loading it only when needed made the bundler cut the website's script differently, which put the website 1.3 KB over its limit.
+- `src/components/play/welcome.tsx` arrives with the island (`island.tsx`), not with the page. The website fetches the page's own script ahead of time for its Play link, so everything there counts toward the website's limit.
 - Someone coming back gets the short hint from spec 17 instead, until they move.
 - Reduced motion never gets the 3D world, so never this. If the setting changes while it is up, it holds still.
 
