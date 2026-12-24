@@ -290,15 +290,17 @@ A dated diary of each session. Newest entry at the bottom. The plan lives in [`d
 ### Needs Cameron
 - On a real iPhone: does Undead Horizon's joystick feel right in the frame, and is the sound right with the ring switch off?
 
-## 2026-12-23 · Session 10 · Four more games in the arcade
+## 2026-12-23 · Session 10 · Five more games in the arcade
 
-**Theme:** six games to play on the island. Hold the Tide, Paper Sandbox, Paper Bay and Cornerfold came from their own branches, one commit each.
+**Theme:** seven games to play on the island. Hold the Tide, Paper Sandbox, Paper Bay and Cornerfold came from their own branches, one commit each.
 
 - **The website stays inside its budget** because the server draws the signs. Sent as script they put it 1 KB over.
 - **The list of games** is tighter and has a small sign for each, so it stays easy to read on a small iPhone.
 - **Keys work at once.** The kart game ignored them until you pressed Tab, and the frame could take the keyboard back from any game that loaded quickly.
 - **Read and found sound:** the kart's last change (`ce4d040`), which nobody had reviewed.
-- **Next:** the glider, `build/game-flyer`, once its pause fix is in: an entry, its words, a sign and a line in `arcade-games.spec.ts`. Then 2a and 4b.
+- **Paper Weather, the glider,** joined last, after Cameron flew it on his iPhone and asked for a flash to go and for the course to get harder with distance.
+- **A red check that wasn't the site:** the two-thumb test landed its second finger on the joystick on a short iPhone. It lands higher now.
+- **Next:** 2a and 4b.
 
 ### Needs Cameron
 - Play each one on a real phone. How hard they are was tuned with scripted players, and nobody has heard their sounds.

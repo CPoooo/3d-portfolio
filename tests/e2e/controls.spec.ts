@@ -47,8 +47,9 @@ test.describe("two-handed controls", () => {
     expect(Math.abs((await explorer(page)).heading)).toBeLessThan(8)
     const start = await explorer(page)
     // The other hand lands and swipes left, turning the view about 90 degrees to the right, while the first keeps steering.
-    await f.down(1, [290, 420])
-    await f.slide({ 1: [[290, 420], [30, 420]] })
+    // High up: lower down on a short phone it would land on the stick's own area, which the first thumb holds.
+    await f.down(1, [290, 300])
+    await f.slide({ 1: [[290, 300], [30, 300]] })
     await f.up(1)
     await expect(page.getByTestId("touch-stick")).toHaveAttribute("data-active", "true")
     await step(page, 1)

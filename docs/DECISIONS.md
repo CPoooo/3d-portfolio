@@ -8,7 +8,7 @@ Rules for this file: quote Cameron exactly when his words are the source (a "…
 
 | # | Date | Decision | Source |
 | --- | --- | --- | --- |
-| D35 | Dec 23 | The extra games join the arcade now, not after Version 1: Hold the Tide, Paper Sandbox, Paper Bay, Cornerfold, then the glider. Changes D22. | "in charge of making it so that you can play the games on the island" and "Arcade first" |
+| D35 | Dec 23 | The extra games join the arcade now, not after Version 1: Hold the Tide, Paper Sandbox, Paper Bay, Cornerfold and the glider, Paper Weather. Changes D22. | "in charge of making it so that you can play the games on the island" and "Arcade first" |
 | D34 | Dec 22 | The About me text, on the website and on the island's note: three short paragraphs, word for word as Cameron approved them (`about` in `site.ts`). | "Put it in" |
 | D33 | Dec 22 | It is spelled "Resume", without accents, everywhere a visitor sees it. | "Everywhere on the site" and "It has the extra line above the e's" |
 | D32 | Dec 22 | Nothing about Cameron's work is written anywhere beyond Knowledge Based Systems, Inc., RAG, and the technologies and frameworks he uses. Work projects are never named or described. It covers the site, the resume PDF, READMEs and commit messages. | "Only mention the fact that we're at knowledge basis, incorporated, and you can leave it at RAG. Do not mention anything about any names." |
