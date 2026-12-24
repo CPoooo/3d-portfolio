@@ -7,6 +7,7 @@ import { worldStore } from "@/components/world/store"
 import { arcade } from "@/content/arcade"
 import type { Cabinet } from "./contract"
 import type { GameFrame } from "./game-frame"
+import { GameSign, PlaySign } from "./game-sign"
 import { cabinetOf, cabinets } from "./registry"
 
 /**
@@ -55,9 +56,11 @@ function Playable({ children }: { children: (play: (cabinet: Cabinet) => void) =
       {broken && (
         <p role="alert" className="mt-3 basis-full text-sm font-medium">
           {arcade.frame.broken}. {arcade.frame.brokenDetail}{" "}
-          <a href={broken.page} target="_blank" rel="noopener" className="underline underline-offset-4">
-            {arcade.frame.brokenLink}
-          </a>
+          {broken.page && (
+            <a href={broken.page} target="_blank" rel="noopener" className="underline underline-offset-4">
+              {arcade.frame.brokenLink}
+            </a>
+          )}
         </p>
       )}
       {Frame && <Frame cabinet={playing} sound={sound} onSound={setSound} onClose={() => setPlaying(null)} />}
@@ -73,7 +76,7 @@ export function Cabinets() {
   return (
     <Playable>
       {(play) => (
-        <ul className="grid gap-3">
+        <ul className="grid gap-2">
           {cabinets.map((c) => (
             <li key={c.id}>
               <button
@@ -81,18 +84,17 @@ export function Cabinets() {
                 onClick={() => play(c)}
                 aria-label={playLabel(c)}
                 aria-describedby={`cabinet-${c.id}`}
-                className="group flex min-h-16 w-full items-center gap-4 rounded-2xl border border-border bg-background/60 p-4 text-left transition-colors hover:bg-muted active:scale-[0.99]"
+                className="flex min-h-16 w-full items-center gap-3 rounded-2xl border border-border bg-background/60 p-2.5 text-left transition-colors hover:bg-muted active:scale-[0.99]"
               >
+                <GameSign id={c.id} />
                 <span className="min-w-0 flex-1">
-                  <span className="block text-lg leading-tight font-semibold tracking-[-0.02em]">{c.title}</span>
-                  <span id={`cabinet-${c.id}`} className="mt-1 block text-sm leading-snug text-pretty">
+                  <span className="block text-base leading-tight font-semibold tracking-[-0.02em]">{c.title}</span>
+                  <span id={`cabinet-${c.id}`} className="mt-0.5 block text-sm leading-snug text-pretty">
                     {c.line}
                     {c.note && <span className="mt-1 block text-muted-foreground">{c.note}</span>}
                   </span>
                 </span>
-                <span aria-hidden className="shrink-0 rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground">
-                  {arcade.play}
-                </span>
+                <PlaySign />
               </button>
             </li>
           ))}
