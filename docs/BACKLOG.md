@@ -23,3 +23,4 @@ A director session fills these in. The next one writes down what happened.
 - A gust you can see crosses the meadow now and then.
 - A soft rain shower drifts across the island.
 - A visible mark on places you've already opened.
+- At 320 px wide, the website's top bar is 17 px too wide.
