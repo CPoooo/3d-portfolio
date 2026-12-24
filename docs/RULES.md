@@ -25,7 +25,9 @@ These work today. The test in the right column fails if one stops working. Never
 | Every place opens the real content by tap, keyboard or the list | `play.spec.ts`, `world.test.ts` |
 | Every string in the world comes from `src/content` | `world.test.ts` |
 | No moment before a card is longer than 1.2 s, and a tap skips it | `beats.test.ts`, `store.test.ts` |
-| Walking stays on the island and out of landmarks | `walk.test.ts`. Known gap: some walks give up on the way (spec 25 has the evidence and the fix) |
+| Walking stays on the island and out of landmarks | `walk.test.ts` |
+| A walk to open ground always gets there | `route.test.ts`, `world.spec.ts` (400 walks) |
+| The camera keeps its distance: the wide opening shot plays once | `world.spec.ts`, `controls.spec.ts` |
 | A still tap walks or opens. A drag never does. One hand moves while the other looks | `joystick.test.ts`, `touch-gestures.test.ts`, `controls.spec.ts` |
 | The camera never lags behind the explorer, and never ends up inside a landmark | `camera.test.ts` |
 | The joystick can switch sides, and the side is remembered | `stick-side.test.ts`, `controls.spec.ts` |
@@ -46,23 +48,25 @@ These work today. The test in the right column fails if one stops working. Never
 | Lint, types, unit tests, known vulnerabilities, and the browser tests on Safari's engine, Android and desktop (`.github/workflows/check.yml`) | every push | It can't fake the result. Until Cameron turns on the release hold (spec 25), a red result reaches visitors, so check it after every push |
 | The live site: pages, projects, link previews, sitemap (`live.yml`, `npm run live`) | after each release | no |
 | Leaked secrets (GitHub's own scanning and push protection, already on) | every push | no |
-| Size, unused code, and before-and-after pictures | `npm run check` once spec 25 is in, then every push | no |
+| Size, unused code, and before-and-after pictures | `npm run check` and every push. The pictures are `npm run look`, for sessions only: GitHub's machines draw too slowly | no |
 | Fresh eyes: a subagent on every piece, a director every few sessions | before a push, and in the schedule | no |
 
 ## Limits
 
-Conditions: production build, Chromium, 1440 × 900, nothing cached. Sizes are what goes over the network (gzipped). They are the same on every machine, which is why they are the gate. Times aren't, so times are only compared before and after on one machine, and on a real phone.
+`npm run budget` checks these against `budgets.json`. Conditions: production build, Chromium, 1440 × 900, nothing cached. A KB is 1000 bytes. Drawing counts every pass of a frame, shadows included. Sizes are what goes over the network (gzipped). They are the same on every machine, which is why they are the gate. Times aren't, so times are only compared before and after on one machine, and on a real phone.
 
 | What | Measured Dec 22, 2026 | Limit |
 | --- | --- | --- |
-| Script for `/play` until it is ready | 557 KB, then 478 KB after spec 31 | 560 KB now. Spec 20 sets the limit to its result plus 5% |
-| Biggest chunk (three.js) | 242 KB, then 276 KB after spec 31: only the world uses it now, so the bundler put its React layer in the same file | 245 KB, over since spec 31. The total fell by 81 KB. Spec 20 splits it or sets a new limit |
-| Script for the website | 216 KB, no three.js | 280 KB (`paper.spec.ts`) |
-| Draw calls at the landing spot | 152 | 170, with every Version 1 feature in |
-| Triangles at the landing spot | 184,000 | 200,000 |
+| Script for `/play` until it is ready | 557 KB, then 493 KB once the old website's 3D was gone | 560 KB now. Spec 20 sets the limit to its result plus 5% |
+| Biggest chunk (three.js) | 238 KB | 245 KB |
+| Script for the website | 221 KB, no three.js | 232 KB, no three.js |
+| Draw calls at the landing spot | 174 | 201, with every Version 1 feature in |
+| Triangles at the landing spot | 296,400 | 331,000 |
 | A game or playable before it is opened | none yet | 0 KB |
 | A game or playable once opened | none yet | 40 KB. Undead Horizon is its own page and is measured in spec 21 |
 | Touch targets | met | 44 × 44 px or more |
+
+The first drawing numbers here (152 and 184,000) missed most of a frame: three.js draws in several passes and reports only the last. Counted properly, the same frame was 194 and 301,000 before the new camera too, so nothing got heavier. The limits keep the same 10% of room.
 
 The 10% of room in draw calls and triangles is a starting point to keep new things honest, not a measured limit of any phone. Spec 29's phone reading decides whether it is right.
 

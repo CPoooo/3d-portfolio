@@ -55,11 +55,11 @@ How, as proven in the experiment:
 
 **The design.** `npm run look` builds main and your change, draws both on the same machine in the same browser with the stepped clock, and compares them. Main is the reference, so there is nothing to update and nothing to quietly overwrite.
 
-- Views: landing spot, each place from the front, the big map, a card open, the website's first screen. Phone and desktop sizes. The list lives in `scripts/look.views.ts`.
+- Views: `landing`, each place from the front (by its id), `buttons` (what lies over the island), `map`, `card`, `website` (first screen), `website-all`, `projects` and `project`. Phone and desktop sizes. The list lives in `scripts/look.views.mts`.
 - Output: a table of view and percentage of pixels changed, with before, after and difference pictures in `.look/` (ignored by git).
 - World views draw only the 3D picture, with labels, the places list and buttons hidden, so a new place in the list doesn't count as a change to the island. Website views and cards are separate views.
 - Any view over the noise limit is **changed**, and the command fails. A session may let named views change with `npm run look -- --may-change landing,arcade`. Use exactly the views your part's `Look changes` line names, and show their pictures in the report. A caretaker uses none.
-- `--save` keeps the pictures so a later run can compare without building main again.
+- Main's pictures are kept in `.look/`, so a later run against the same commit doesn't build it again. `--base <commit>` compares with another one.
 
 **Set the noise limit by measuring it.** Two runs of the same build differed in 0.4% of pixels in the experiment, all in the band where labels and clouds sit. First find out why (the likely cause is the clock being set back, described in part A). Then run the same build against itself five times. The limit is the worst result, doubled. If the worst is over 0.5%, the clock isn't fully in charge yet, so fix that instead of raising the limit.
 
@@ -90,13 +90,15 @@ The Vercel setting is the stronger of the two, because it lives outside this rep
 
 ## Checks
 
-- [ ] Unit: the store's clock can be replaced, and beats and walking read the same one.
-- [ ] Browser: with the probe, walking to every place opens its card. Android, desktop and Safari's engine, no skips, under 10 s each.
-- [ ] Browser: landing, nearing a place, setting off and opening a card never replay the opening shot. The camera's distance stays inside its normal range.
-- [ ] Browser: 400 seeded walks all arrive. The unit test for the trap near `[-11.4, -7.6]` fails on today's code and passes on the fix.
-- [ ] `npm run look` reports no change on an unchanged tree, five times running.
-- [ ] **It catches real damage.** On a throwaway branch, move the printer half a unit, import a 50 KB package into `/play`, and delete the website button. `look`, `budget` and the browser tests each go red. Write the three results in the log.
-- [ ] `npm run check` passes from a clean clone, and every check on GitHub is green.
+- [x] Unit: the store's clock can be replaced, and beats and walking read the same one.
+- [x] Browser: with the probe, walking to every place opens its card. Android, desktop and Safari's engine, no skips, under 10 s each.
+- [x] Browser: landing, nearing a place, setting off and opening a card never replay the opening shot. The camera's distance stays inside its normal range.
+- [x] Browser: 400 seeded walks all arrive. The unit test for the trap near `[-11.4, -7.6]` fails on today's code and passes on the fix.
+- [x] `npm run look` reports no change on an unchanged tree, five times running. So the noise limit is 0.
+- [x] **It catches real damage.** On a throwaway branch, move the printer half a unit, import a 50 KB package into `/play`, and delete the website button. `look`, `budget` and the browser tests each go red. Write the three results in the log.
+- [x] `npm run check` passes, and every check on GitHub is green. GitHub runs the same steps from a clean clone.
+
+Proof: `world.spec.ts`, `play.spec.ts`, `minimap.spec.ts`, `route.test.ts`, `walk.test.ts`, `store.test.ts`, and the log's entry for session 8.
 
 ## Risks
 

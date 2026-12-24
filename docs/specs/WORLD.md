@@ -132,7 +132,7 @@ Landmarks are handed to projects in order: house, cactus, tree, windmill, lighth
 (ease always-visible (places-rail website-mode-button))      ; live
 (ease thumbstick :rest bottom-right :low t :fixed t :flip left :up away-from-camera :edge run)  ; live. phones only, spec 17
 (prompt open :beside thumbstick :on phones)  ; live. the Open button sits across from the stick
-(ease one-tap (walk) (open-place) (leave-to-website))         ; live
+(ease one-tap (walk :around things :always-arrives t) (open-place) (leave-to-website))         ; live. route.ts
 (arrive :from "/" :before-paint t :screen (bob cloud) (lines funny honest) (bar real-steps)
         :exits (website resume github email) :slow 6s -> (grow website))   ; live. spec 11
 (ease hint :until first-move "Move with the stick. Drag to look around. Tap a place to open it.")  ; live. desktop has its own line
