@@ -5,6 +5,8 @@
  */
 import { readFileSync } from "node:fs"
 
+import { securityHeaders } from "../src/lib/security-headers.ts"
+
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8")
 const siteSource = read("src/content/site.ts")
 const projectsSource = read("src/content/projects.ts")
@@ -34,6 +36,8 @@ const html = await home.text()
 expect(home.status === 200, "/ answers 200")
 for (const title of titles) expect(html.includes(title), `/ shows ${title} without JavaScript`)
 expect(html.includes(`property="og:url" content="${live}`), "link previews point at the live address")
+
+for (const { key, value } of securityHeaders) expect(home.headers.get(key) === value, `/ carries ${key}`)
 
 const sitemap = await (await get("/sitemap.xml")).text()
 const urls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1])
