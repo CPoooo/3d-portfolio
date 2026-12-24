@@ -1,5 +1,5 @@
 import { test, type Page } from "@playwright/test"
-import { openWorld, step } from "./world"
+import { openWorld, skipPixels, step } from "./world"
 
 const race = <T,>(p: Promise<T>, what: string) =>
   Promise.race([p.catch((e) => `${what}: ${String(e).slice(0, 80)}`), new Promise<string>((r) => setTimeout(() => r(`${what}: no answer in 3 s`), 3000))])
@@ -31,6 +31,7 @@ test("the world opens and its buttons answer", async ({ page }) => {
     requestAnimationFrame(frame)
     setInterval(() => (beats.timer = Math.round(performance.now())), 100)
   })
+  if (process.env.WAY === "undrawn") await skipPixels(page)
   let where = "opening"
   const run = (async () => {
     await openWorld(page)
