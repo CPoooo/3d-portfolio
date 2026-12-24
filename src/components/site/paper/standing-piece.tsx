@@ -1,4 +1,5 @@
-import { CutoutArt, landmarkCutout } from "./cutouts"
+import { CutoutArt } from "./cutout"
+import { landmarkCutout } from "./cutouts"
 import { paperPieces } from "./map"
 
 const pieces = new Map(paperPieces().map((p) => [p.id, p]))
