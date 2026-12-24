@@ -31,7 +31,7 @@ One pure function, `cameraPose` in `src/lib/camera.ts`, turns (explorer position
 - **Attached.** Nothing eases the follow. Only deliberate changes ease: zoom, the card lean-in, and the sideways framing toward a place you tapped.
 - **Framing.** The aim leans toward a place only when you asked to go there (a tap, the rail, the map) or its card is open. It used to lean toward anything you walked past, which moved the view while you were steering.
 - **Lift.** Now that the camera turns, a mesa or the lighthouse can end up in front of the lens. When something tall stands along the last stretch of the camera's arm, the camera rises over it (`liftOver`), smoothly with distance. It never pulls in, so the zoom you chose stays put.
-- **Look directions.** The world follows your finger, like scrolling a page: drag right and the view turns left, drag down and it tilts up. `LOOK` in `camera.ts` holds both speeds; flip their signs to invert.
+- **Dragging.** A drag takes hold of the island. The bit of ground under the finger stays under it, across and up and down, like a hand on a turntable (`grabGround` and `dragGround` in `camera.ts`). The camera orbits the explorer, so ground beyond them and ground in front of them have to turn opposite ways; one fixed speed always felt backwards on half the screen. The side is settled where the drag starts and never changes during it. `TURN` and `TILT` limit the speed right beside the explorer and out at the horizon, where an exact hold is impossible. The sky counts as far ground.
 - **Persistence.** The view stays where you leave it. It doesn't swing back on its own.
 
 ### Values

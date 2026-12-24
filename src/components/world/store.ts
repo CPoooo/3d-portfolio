@@ -5,7 +5,7 @@
  * No three.js imports, so DOM components can use it cheaply.
  */
 import type { ArrivalStage } from "@/lib/arrival"
-import type { Blocker, View } from "@/lib/camera"
+import { SHOTS, type Blocker, type Lens, type View } from "@/lib/camera"
 import type { Vec2 } from "@/lib/walk"
 
 type Snapshot = {
@@ -34,8 +34,10 @@ export const world = {
   speed: 0,
   /** Camera zoom from pinch or wheel (1 = default). See clampZoom. */
   zoom: 1,
-  /** Where a swipe has turned the camera. See turnView. */
+  /** Where a drag has turned the camera. See dragGround. */
   view: { yaw: 0, tilt: 0 } as View,
+  /** The camera's arm in the last frame drawn, so a drag takes hold of the ground that is really under the finger. */
+  lens: { arm: SHOTS.portrait.distance, pitch: SHOTS.portrait.pitch } as Lens,
   /** When a finger last turned or zoomed the camera, so lifting it doesn't count as a tap. A real tap clears it. See tapAllowed. */
   dragAt: -Infinity,
   /** Scenery the explorer walks around (trees, mesas, palms), filled in by the scatter. */

@@ -44,20 +44,12 @@ export const PITCH_MIN = 20 * DEG
 /** Nearly overhead, but never so steep that "up" on the stick stops meaning anything. */
 export const PITCH_MAX = 65 * DEG
 
-/** Radians of turn per pixel of swipe. The world follows the finger, like scrolling: drag right turns left, drag down looks up. */
-export const LOOK = { yawPerPx: 0.4 * DEG, pitchPerPx: -0.23 * DEG } as const
-
 /** Where the visitor has turned the camera: yaw around the explorer, tilt up or down from the resting pitch. */
 export type View = { yaw: number; tilt: number }
 
 export function clampTilt(tilt: number, shot: Shot) {
   const rest = restingPitch(shot)
   return Math.min(PITCH_MAX - rest, Math.max(PITCH_MIN - rest, tilt))
-}
-
-/** Turn the view by a swipe of (dx, dy) screen pixels. */
-export function turnView(view: View, dx: number, dy: number, shot: Shot): View {
-  return { yaw: view.yaw + dx * LOOK.yawPerPx, tilt: clampTilt(view.tilt + dy * LOOK.pitchPerPx, shot) }
 }
 
 /* -------------------------------------------------------------------- lift */
@@ -150,7 +142,10 @@ export type PoseInput = {
   blockers: readonly Blocker[]
 }
 
-export type Pose = { position: Vec3; aim: Vec3; fov: number }
+export type Pose = { position: Vec3; aim: Vec3; fov: number; lens: Lens }
+
+/** The camera's arm as drawn: how far from the explorer, and how steeply it looks down after any lift. */
+export type Lens = { arm: number; pitch: number }
 
 /** Where the camera is and what it looks at, for this explorer position and view. */
 export function cameraPose({ pos, yaw, tilt, zoom, lean, intro, shot, frame, blockers }: PoseInput): Pose {
@@ -166,5 +161,124 @@ export function cameraPose({ pos, yaw, tilt, zoom, lean, intro, shot, frame, blo
     position: [pos[0] + bx * flat, arm * Math.sin(pitch), pos[1] + bz * flat],
     aim: [pos[0] - bx * lead + frame[0], AIM_HEIGHT, pos[1] - bz * lead + frame[1]],
     fov,
+    lens: { arm, pitch },
   }
+}
+
+/* -------------------------------------------------------------------- grab */
+
+/**
+ * Dragging the island. The camera orbits the explorer, so one fixed turn per
+ * pixel can only feel right on half the screen: ground beyond the explorer
+ * slides one way and ground in front of them the other. Instead a drag takes
+ * hold of the spot of ground under the finger and turns the view so the spot
+ * stays there, like a hand on a turntable.
+ */
+
+/** Least and most radians per pixel: right beside the explorer, or out at the horizon, an exact grip would spin or stall. */
+const TURN = [0.12 * DEG, 0.6 * DEG] as const
+const TILT = [0.1 * DEG, 0.6 * DEG] as const
+/** The sky, and ground further off than this, is taken as ground this far past the explorer. */
+const GRAB_REACH = 40
+/** A spot is held at least this far beyond the explorer, or in front of them, so a drag always has a side. */
+const GRAB_MIN = 0.5
+
+export type Screen = { width: number; height: number }
+
+export type Grab = {
+  /** Where the finger is, in screen pixels, and the view it has made. */
+  x: number
+  y: number
+  view: View
+  lens: Lens
+  screen: Screen
+  /** The spot held, as seen from the camera: to the right of the explorer, and past them (negative is in front). */
+  across: number
+  along: number
+}
+
+const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v))
+
+/** The camera's sight lines at this pitch, with the explorer at the origin. Pixels are from the middle of the screen. */
+function sightAt(arm: number, pitch: number, { width, height }: Screen) {
+  const { fov, distance, pitch: rest, ahead } = SHOTS[shotFor(width, height)]
+  const px = height / 2 / Math.tan((fov / 2) * DEG)
+  const up = arm * Math.sin(pitch)
+  const back = arm * Math.cos(pitch)
+  const fall = up - AIM_HEIGHT
+  const reach = back + leadAt(pitch, arm, ahead, rest, distance)
+  const n = Math.hypot(fall, reach)
+  const down = fall / n
+  const forward = reach / n
+  /** How far into the screen the ground this far past the explorer is. */
+  const depth = (along: number) => up * down + (back + along) * forward
+  return {
+    px,
+    forward,
+    depth,
+    x: (across: number, along: number) => (across / depth(along)) * px,
+    y: (along: number) => ((up * forward - (back + along) * down) / depth(along)) * px,
+    ground(x: number, y: number) {
+      const drop = down + (forward * y) / px
+      const hit = drop > 0 ? (up / drop) * (forward - (down * y) / px) - back : Infinity
+      const along = Math.min(hit, GRAB_REACH)
+      return { across: (x / px) * depth(along), along }
+    },
+  }
+}
+
+/** Take hold of the ground under a finger. Pass a side to stay on it: 1 beyond the explorer, -1 in front. */
+export function grabGround(x: number, y: number, view: View, lens: Lens, screen: Screen, side?: 1 | -1): Grab {
+  const spot = sightAt(lens.arm, lens.pitch, screen).ground(x - screen.width / 2, y - screen.height / 2)
+  const s = side ?? (spot.along < 0 ? -1 : 1)
+  return { x, y, view, lens, screen, across: spot.across, along: s * Math.max(GRAB_MIN, s * spot.along) }
+}
+
+/**
+ * Move the finger to (x, y): the grab to carry on with, whose view keeps the
+ * held spot under it. Where the spot can't follow (it has swung round beside
+ * the explorer, or the tilt has run out) the finger slips and takes a fresh
+ * hold, always on the side it started on, so one sweep never turns back on itself.
+ */
+export function dragGround(grab: Grab, x: number, y: number): Grab {
+  const { view, lens, screen, across, along } = grab
+  const side = along < 0 ? -1 : 1
+  const before = sightAt(lens.arm, lens.pitch, screen)
+  const dx = x - grab.x
+  const dy = y - grab.y
+
+  // Tilt: the pitch at which the spot is as far down the screen as the finger. Steeper spreads the ground away
+  // from the explorer, so beyond them it climbs and in front of them it drops.
+  const wantY = before.y(along) + dy
+  let [low, high] = [PITCH_MIN, LIFT_MAX]
+  for (let i = 0; i < 30; i++) {
+    const mid = (low + high) / 2
+    if ((sightAt(lens.arm, mid, screen).y(along) - wantY) * side > 0) low = mid
+    else high = mid
+  }
+  const tipping = -side * Math.sign(dy)
+  const tip = tipping * (low - lens.pitch)
+  const tipped = clamp(tip, TILT[0] * Math.abs(dy), TILT[1] * Math.abs(dy))
+  const tilt = clampTilt(view.tilt + tipping * tipped, shotFor(screen.width, screen.height))
+  const pitch = lens.pitch + tilt - view.tilt
+
+  // Turn: the spot goes round the explorer on a circle. Find where on it the spot is as far across as the finger.
+  const after = sightAt(lens.arm, pitch, screen)
+  const wantX = before.x(across, along) + dx
+  const radius = Math.hypot(across, along)
+  const a = after.px * radius
+  const b = wantX * side * radius * after.forward
+  const angle = Math.atan2(b, a) + Math.asin(clamp((wantX * after.depth(0)) / Math.hypot(a, b), -1, 1))
+  const from = Math.atan2(across, Math.abs(along))
+  const turning = Math.sign(dx)
+  const turn = turning * (angle - from)
+  const turned = clamp(turn, TURN[0] * Math.abs(dx), TURN[1] * Math.abs(dx))
+
+  const now = from + turning * turned
+  const beside = radius * Math.cos(now) < GRAB_MIN
+  const next = { yaw: view.yaw + side * turning * turned, tilt }
+  const kept = { arm: lens.arm, pitch }
+  const slipped = beside || (dx !== 0 && turned !== turn) || (dy !== 0 && tipped !== tip) || tilt !== view.tilt + tipping * tipped
+  if (slipped) return grabGround(x, y, next, kept, screen, side)
+  return { x, y, view: next, lens: kept, screen, across: radius * Math.sin(now), along: side * radius * Math.cos(now) }
 }
