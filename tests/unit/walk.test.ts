@@ -64,8 +64,8 @@ describe("resolveCollisions", () => {
 
 describe("nearestPlace and approachPoint", () => {
   const places = [
-    { id: "a", position: [0, 0] as [number, number], landmark: "house" },
-    { id: "b", position: [10, 0] as [number, number], landmark: "pole" },
+    { id: "a", position: [0, 0] as [number, number], landmark: "house" as const },
+    { id: "b", position: [10, 0] as [number, number], landmark: "pole" as const },
   ]
   it("finds the closest place in reach", () => {
     expect(nearestPlace([3, 0], places)?.id).toBe("a")

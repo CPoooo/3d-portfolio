@@ -3,9 +3,12 @@ import { describe, expect, it } from "vitest"
 import { experience } from "@/content/experience"
 import { projects } from "@/content/projects"
 import { site } from "@/content/site"
-import { biomeAt, buildPlaces, ISLAND_RADIUS, LANDMARK_BIOME, placeName, PROJECT_LANDMARKS } from "@/lib/world"
+import { biomeAt, buildPlaces, ISLAND_RADIUS, placeName, type Biome, type Landmark } from "@/lib/world"
 
 const places = buildPlaces()
+
+/** The ground each landmark looks right on. The pole and the printer stand by the plaza, wherever that is. */
+const BIOME: Partial<Record<Landmark, Biome>> = { house: "meadow", tree: "meadow", cactus: "mesa", windmill: "mesa", lighthouse: "coast", mailbox: "coast" }
 
 function contentStrings() {
   const out = new Set<string>()
@@ -25,9 +28,8 @@ describe("buildPlaces", () => {
     expect(places.at(-1)!.landmark).toBe("mailbox")
   })
 
-  it("hands projects landmarks so neighbours never match", () => {
+  it("gives projects landmarks so neighbours never match", () => {
     const lm = places.filter((p) => p.kind === "project").map((p) => p.landmark)
-    for (const l of lm) expect(PROJECT_LANDMARKS).toContain(l)
     for (let i = 1; i < lm.length; i++) expect(lm[i]).not.toBe(lm[i - 1])
   })
 
@@ -74,9 +76,13 @@ describe("buildPlaces", () => {
 
   it("places each landmark inside its own biome", () => {
     for (const p of places) {
-      if (p.landmark === "pole" || p.landmark === "printer") continue
-      expect(biomeAt(...p.position), p.id).toBe(LANDMARK_BIOME[p.landmark])
+      if (BIOME[p.landmark]) expect(biomeAt(...p.position), p.id).toBe(BIOME[p.landmark])
     }
+  })
+
+  it("refuses a place nobody has put on the map, and says where to", () => {
+    const [project] = projects
+    expect(() => buildPlaces({ site, experience, projects: [{ ...project, slug: "brand-new" }] })).toThrow(/"project-brand-new".*LATER_PLACES/)
   })
 
   it("points every place at the same content on the website", () => {

@@ -1,9 +1,21 @@
-/** What gets in the way, as plain cylinders: of the explorer's feet, and of the lens. No three.js imports. */
+/** How big things are: what gets in the way of the explorer's feet and of the lens, as plain cylinders, and where names float. No three.js imports. */
 import type { Blocker } from "@/lib/camera"
 import { FOOTPRINT, type Obstacle } from "@/lib/walk"
 import type { Landmark, Place } from "@/lib/world"
 
-/** Each landmark's real size, from its model in landmarks.tsx: widest radius and highest point. */
+/** How high above the ground each landmark's name floats. */
+export const LABEL_HEIGHT: Record<Landmark, number> = {
+  pole: 3.1,
+  printer: 2.3,
+  mailbox: 2.2,
+  house: 5.4,
+  tree: 5.6,
+  cactus: 3.9,
+  windmill: 7,
+  lighthouse: 8.6,
+}
+
+/** Each landmark's real size, from its model in parts/: widest radius and highest point. */
 const LANDMARK_SIZE: Record<Landmark, { radius: number; height: number }> = {
   pole: { radius: 0.5, height: 2.6 },
   printer: { radius: 1, height: 1.8 },
@@ -20,7 +32,7 @@ const SIGNPOST: Obstacle = { position: [0, -1.9], radius: 0.2 }
 
 /** What the explorer can't walk through, scattered scenery (world.props) aside. */
 export function footprints(places: Pick<Place, "position" | "landmark">[]): Obstacle[] {
-  return [...places.map((p) => ({ position: p.position, radius: FOOTPRINT[p.landmark] ?? 0.6 })), SIGNPOST]
+  return [...places.map((p) => ({ position: p.position, radius: FOOTPRINT[p.landmark] })), SIGNPOST]
 }
 
 /** The tall things the camera has to rise over (spec 07 lift). */

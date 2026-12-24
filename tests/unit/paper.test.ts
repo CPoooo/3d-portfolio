@@ -4,7 +4,8 @@ import { describe, expect, it } from "vitest"
 import { scallops, snip } from "@/components/site/paper/cut"
 import { landmarkCutout } from "@/components/site/paper/cutouts"
 import { meadow, mesa, paperPieces, stones, tagLines } from "@/components/site/paper/map"
-import { biomeAt, buildPlaces, PROJECT_LANDMARKS } from "@/lib/world"
+import { FOOTPRINT } from "@/lib/walk"
+import { biomeAt, buildPlaces, type Landmark } from "@/lib/world"
 
 /** Spec 31: the paper island is the real one, laid flat. */
 
@@ -12,9 +13,9 @@ const places = buildPlaces()
 const pieces = paperPieces()
 
 describe("the paper island's map", () => {
-  it("has a cutout for every place, and for every landmark a new project could be given", () => {
+  it("has a cutout for every place, and for every landmark a new one could be given", () => {
     expect(pieces.map((p) => p.id)).toEqual(places.map((p) => p.id))
-    for (const l of [...places.map((p) => p.landmark), ...PROJECT_LANDMARKS]) {
+    for (const l of Object.keys(FOOTPRINT) as Landmark[]) {
       const c = landmarkCutout(l, "#123456")
       expect(c.sheets.some((s) => s.edge), l).toBe(true)
       expect(c.width).toBeGreaterThan(0)

@@ -1,0 +1,82 @@
+"use client"
+
+// three.js objects are built once in useMemo and mutated every frame in useFrame,
+// which is idiomatic R3F, so the compiler purity rules are off for this file.
+/* eslint-disable react-hooks/immutability */
+
+import { useMemo } from "react"
+import { useFrame } from "@react-three/fiber"
+import * as THREE from "three"
+
+import { SEA_LEVEL, shoreRadius, type Pad } from "../terrain"
+
+const foamFragment = /* glsl */ `
+  uniform float uTime;
+  varying vec2 vUv;
+  void main() {
+    // vUv.y runs across the surf band: 0 a little up the beach, ~0.21 the waterline, 1 out at sea.
+    float t = vUv.y;
+    float wobble = sin(vUv.x * 210.0 + uTime * 0.8) * 0.012 + sin(vUv.x * 57.0 - uTime * 0.5) * 0.018;
+    // A crisp lip of foam that laps up and down the sand.
+    float lap = 0.2 + sin(uTime * 0.9 + vUv.x * 6.283 * 3.0) * 0.035 + wobble;
+    float lip = smoothstep(lap - 0.07, lap - 0.01, t) * (1.0 - smoothstep(lap + 0.02, lap + 0.09, t));
+    // Bands that roll in toward the shore and fade.
+    float band = fract(t * 2.2 + uTime * 0.18 + wobble * 3.0);
+    float roll = smoothstep(0.0, 0.18, band) * (1.0 - smoothstep(0.26, 0.5, band));
+    roll *= smoothstep(lap, lap + 0.15, t) * (1.0 - smoothstep(0.55, 1.0, t)) * 0.6;
+    float a = max(lip, roll);
+    gl_FragColor = vec4(vec3(1.0), a * 0.92);
+    #include <colorspace_fragment>
+  }
+`
+
+/** Foam along the real coastline. */
+export function Surf({ pads }: { pads: Pad[] }) {
+  const foam = useMemo(() => {
+    // Find where the ground meets the water at each angle, so the surf hugs the real coastline.
+    const segs = 192
+    const across = 5
+    const inner = -0.7
+    const outer = 2.6
+    const pos: number[] = []
+    const uv: number[] = []
+    const idx: number[] = []
+    for (let j = 0; j <= segs; j++) {
+      const a = (j / segs) * Math.PI * 2
+      const sx = Math.sin(a)
+      const sz = -Math.cos(a)
+      const shore = shoreRadius(a, pads)
+      for (let i = 0; i <= across; i++) {
+        const t = i / across
+        const r = shore + inner + (outer - inner) * t
+        pos.push(sx * r, 0, sz * r)
+        uv.push(j / segs, t)
+      }
+    }
+    for (let j = 0; j < segs; j++)
+      for (let i = 0; i < across; i++) {
+        const a0 = j * (across + 1) + i
+        const b0 = (j + 1) * (across + 1) + i
+        idx.push(a0, b0, a0 + 1, a0 + 1, b0, b0 + 1)
+      }
+    const g = new THREE.BufferGeometry()
+    g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3))
+    g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2))
+    g.setIndex(idx)
+    const m = new THREE.ShaderMaterial({
+      vertexShader: /* glsl */ `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
+      fragmentShader: foamFragment,
+      uniforms: { uTime: { value: 0 } },
+      transparent: true,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+    })
+    return { g, m }
+  }, [pads])
+
+  useFrame((_, dt) => {
+    foam.m.uniforms.uTime.value += dt
+  })
+
+  return <mesh position-y={SEA_LEVEL + 0.02} geometry={foam.g} material={foam.m} renderOrder={1} />
+}
