@@ -14,7 +14,6 @@ import { buildPlaces, placeName, type Place } from "@/lib/world"
 import { WorldLabels } from "@/components/world/labels"
 import { arrive, walkTo, world, worldStore } from "@/components/world/store"
 import { Arrival } from "./arrival"
-import { Minimap } from "./minimap"
 import { ModeLink } from "./mode-link"
 import { PlaceCard } from "./place-card"
 import { PlacesRail } from "./places-rail"
@@ -22,8 +21,11 @@ import { SoundButton } from "./sound-button"
 import { TouchControls } from "./touch-controls"
 
 const WorldScene = dynamic(() => import("@/components/world/world-scene"), { ssr: false })
-/** Apart, because the website fetches this page ahead of a tap and nobody needs the clock before they land. */
-const DayClock = dynamic(() => import("./day-clock").then((m) => m.DayClock), { ssr: false })
+/** Apart, because the website fetches this page ahead of a tap, and nobody needs these before they land. */
+const loadClock = () => import("./day-clock").then((m) => m.DayClock)
+const loadMinimap = () => import("./minimap").then((m) => m.Minimap)
+const DayClock = dynamic(loadClock, { ssr: false })
+const Minimap = dynamic(loadMinimap, { ssr: false })
 
 const places = buildPlaces()
 
@@ -86,6 +88,11 @@ export function PlayPage() {
     storeStickSide(next)
     setSide(next)
   }
+
+  // Fetched while the world loads, so they are there when the explorer lands. If that fails, landing tries again.
+  useEffect(() => {
+    if (live) Promise.all([loadClock(), loadMinimap()]).catch(() => {})
+  }, [live])
 
   // Enter or E opens the place you're standing at.
   useEffect(() => {
