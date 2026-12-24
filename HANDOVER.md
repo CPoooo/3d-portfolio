@@ -4,7 +4,7 @@ A paper glider in a toy theatre. Hold to fold the wings and dive, let go to clim
 
 ## What works
 
-- **The wind is the twist, and you see it coming.** Rising air, sinking air and tailwinds are strips of tracing paper with streamers. A tag slides in at the right edge before one comes into view. Riding a whole gust with open wings pays three stars.
+- **The wind is the twist, and you see it coming.** Rising air, sinking air and tailwinds are strips of tracing paper with streamers. A sign slides in at the right edge before one comes into view, then travels off with it. Riding a whole gust with open wings pays three stars.
 - **Fifteen stars fold into a spare sheet**, which saves you from one crash. You can hold two.
 - **Reasons to go again:** a flag at your best distance, five more papers to win, four hours of the day, and a restart on any press.
 - **A notch harder every 300 m**, up to 2,100 m: a little faster, a little closer together. In simulated flights, a handy player passes 1,500 m about one time in five.
