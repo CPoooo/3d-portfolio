@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useRef, useState, type RefObject } from "react"
+import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react"
 import { CircleDot, DoorOpen, Joystick, Keyboard, Maximize2, Mouse, MoveHorizontal, type LucideIcon } from "lucide-react"
 
 import { welcome } from "@/content/welcome"
@@ -52,7 +52,8 @@ export function Welcome({ exit, coarse, onDone }: { exit: RefObject<HTMLElement 
     return () => watch.disconnect()
   }, [exit])
 
-  useEffect(() => {
+  // Before the first paint, so a key pressed the moment the card shows is never missed.
+  useLayoutEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.target !== document.body) return
       // Next to a place, Enter opens it, which closes this too.
