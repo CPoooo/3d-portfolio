@@ -52,5 +52,3 @@ export const site = {
     // { name: "AWS Certified Developer", issuer: "Amazon", year: "2026", href: "" },
   ] as { name: string; issuer: string; year: string; href?: string }[],
 }
-
-export type Site = typeof site

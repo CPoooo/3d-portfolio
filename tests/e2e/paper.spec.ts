@@ -18,12 +18,15 @@ async function expectAt(page: Page, id: string) {
   await expect.poll(() => page.locator(`#${id}`).evaluate((el) => Math.abs(el.getBoundingClientRect().top - parseFloat(getComputedStyle(el).scrollMarginTop)))).toBeLessThan(4)
 }
 
+/** Wait until nothing turns or stands up any more. A turn that is called off, as when the page scrolls away, is over too. */
+const still = (page: Page) => page.evaluate(() => Promise.allSettled(document.getAnimations().map((a) => a.finished)).then(() => undefined))
+
 /**
  * Press the middle of a piece, as a finger or mouse does. Not `locator.click()`: it asks Chrome which element is
  * on top through `elementsFromPoint`, which ignores depth in a 3D scene and names the piece behind.
  */
 async function press(page: Page, id: string) {
-  await page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished)))
+  await still(page)
   const box = (await page.locator(`a[data-piece="${id}"]`).boundingBox())!
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
   await page.mouse.down()
@@ -94,7 +97,7 @@ test("back returns to the page a piece was pressed on", async ({ page }) => {
 test("at 320 px wide, each piece still has 44 px of its own to press", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 900 })
   await page.goto("/")
-  await page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished)))
+  await still(page)
   const widths = await page.locator("a[data-piece]").evaluateAll((pieces) =>
     pieces.map((piece) => {
       const box = piece.getBoundingClientRect()
@@ -114,7 +117,7 @@ test("at 320 px wide, each piece still has 44 px of its own to press", async ({ 
 
 test("a piece can be pressed at every moment of its turn, also when it's edge-on", async ({ page }) => {
   await page.goto("/")
-  await page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished)))
+  await still(page)
   const missed = await page.locator('a[data-piece="resume"]').evaluate((piece) => {
     ;(piece as HTMLElement).dataset.turning = "true"
     const [turn] = piece.getAnimations({ subtree: true })
@@ -151,7 +154,7 @@ test("the same by keyboard, for a project", async ({ page }) => {
 
 test("nothing on the island moves with the scroll", async ({ page }) => {
   await page.goto("/")
-  await page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished)))
+  await still(page)
   const where = () =>
     page.evaluate(() =>
       [...document.querySelectorAll(".paper-stand")].map((el) => {
