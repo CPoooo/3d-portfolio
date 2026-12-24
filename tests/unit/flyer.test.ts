@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 
 import { hits, layCourse, pineHalfAt, RUNWAY, steepness, type Pine } from "@/games/flyer/course"
-import { ribbonTrip, RIBBON, stageFor } from "@/games/flyer/draw"
+import { ribbonTrip, RIBBON, signAt, stageFor } from "@/games/flyer/draw"
 import { FIELD, fly, LEVEL_LENGTH, levelAt, newBody, speedAt, STEP, TOP_LEVEL, type Wind } from "@/games/flyer/flight"
 import { MAX_SHEETS, metres, newRun, press, SOFT_START, STARS_PER_SHEET, stepRun, type Run } from "@/games/flyer/game"
 
@@ -260,6 +260,30 @@ describe("the ribbons of wind", () => {
       const sink = ribbonTrip(g, false)
       expect(sink.from).toBeLessThan(g.valance)
       expect(sink.to - RIBBON * g.s).toBeGreaterThanOrEqual(g.ground)
+    }
+  })
+})
+
+describe("the wind signs", () => {
+  it("never jump or blink out on screen, from sliding in to leaving with their wind", () => {
+    for (const [w, h] of [[320, 480], [390, 788], [1200, 800]]) {
+      const g = stageFor(w, h)
+      const size = Math.max(g.s, 34)
+      const speed = 7
+      let last: number | null = null
+      let shown = 0
+      for (let gustX = g.w + 3 * speed * g.s; gustX > -size * 4; gustX -= (speed * g.s) / 60) {
+        const x = signAt(g, gustX, (gustX - g.w) / g.s / speed, size)
+        if (x === null) {
+          // Gone only before it slid in, or once all of it has left on the left.
+          if (last !== null) expect(last).toBeLessThan(-size * 1.6)
+        } else {
+          shown++
+          expect(Math.abs(x - (last ?? g.w))).toBeLessThan(size * 0.3)
+        }
+        last = x
+      }
+      expect(shown).toBeGreaterThan(100)
     }
   })
 })
