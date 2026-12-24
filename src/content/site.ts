@@ -44,12 +44,6 @@ export const site = {
     "For fun I make games. This island is one, and the zombie game in Rust is another.",
   ],
 
-  /** What the paper explorer says to a first-time visitor to the island, pointing at the website button (D37). */
-  welcome: {
-    line: ["Normal website this way.", "Eventually."],
-    aside: "Your emergency exit, if you don't want to have fun.",
-  },
-
   education: [
     // { school: "University", degree: "B.S. Computer Science", year: "2025" },
   ] as { school: string; degree: string; year: string }[],
