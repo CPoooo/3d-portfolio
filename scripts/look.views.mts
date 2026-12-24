@@ -25,7 +25,8 @@ const island = async (page: Page) => {
   return Buffer.from(picture.split(",")[1], "base64")
 }
 
-const enter = async (page: Page, url: string) => {
+const enter = async (page: Page, url: string, { firstVisit = false } = {}) => {
+  if (!firstVisit) await page.addInitScript(() => localStorage.setItem("cp-welcome", "seen"))
   await page.goto(`${url}/play?probe=1`)
   await page.waitForFunction(() => window.__world?.read().stage === "ready")
   await page.evaluate(() => window.__world!.step(4))
@@ -78,6 +79,12 @@ const FIXED: Record<string, Shoot> = {
     await enter(page, url)
     await page.getByTestId("minimap").waitFor()
     await page.getByTestId("arrival").waitFor({ state: "detached" })
+    return overlay(page)
+  },
+  welcome: async (page, url) => {
+    await enter(page, url, { firstVisit: true })
+    // A build from before it existed has nothing here.
+    await page.getByTestId("welcome-arrow").waitFor({ timeout: 5_000 }).catch(() => {})
     return overlay(page)
   },
   map: async (page, url) => {

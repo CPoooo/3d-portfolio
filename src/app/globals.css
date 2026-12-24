@@ -236,6 +236,24 @@ html[data-arriving] body {
 .arrival-bob {
   animation: arrival-bob 1.6s ease-in-out infinite;
 }
+/* The welcome's arrow: the strip is drawn on from the explorer's hand, then its head lands. */
+@keyframes welcome-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+.welcome-draw {
+  stroke-dasharray: 1;
+  animation: welcome-draw 900ms 250ms cubic-bezier(0.45, 0.05, 0.4, 1) backwards;
+}
+@keyframes welcome-head {
+  from {
+    opacity: 0;
+  }
+}
+.welcome-head {
+  animation: welcome-head 120ms 1080ms backwards;
+}
 @keyframes arrival-creep {
   from {
     transform: scaleX(0.08);
