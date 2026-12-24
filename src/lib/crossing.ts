@@ -68,7 +68,9 @@ export function cross(to: Mode, go: () => void) {
   }
 }
 
-/** The other page is up: let the paper go, once it has had a frame to draw. */
-export function arrived() {
-  requestAnimationFrame(() => requestAnimationFrame(() => lift?.()))
-}
+/**
+ * The other page is on screen: let the paper go. At once, because the world's
+ * first frame can hold a slow phone up for a while, and an animation that has
+ * already started carries on through that.
+ */
+export const arrived = () => lift?.()

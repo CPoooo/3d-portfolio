@@ -28,7 +28,7 @@ Look changes: the new button, landing spot.
 
 ## Out of scope
 
-Music, voices, and sound in website mode.
+Voices. Music has its own spec, [33](33-music.md) (D36).
 
 ## Handover: the sounds are made, nothing is connected yet
 
@@ -45,6 +45,8 @@ Built early on `build/09-sound`, in new files only. The island doesn't use any o
 **Heard by Cameron, Dec 22.** He listened on a separate page, asked for the waves and birds to sit further behind the footsteps, and then said "They're right". A unit test holds that balance. He asked for no other changes.
 
 **Not proven.** The ring switch both ways, how it sounds inside the island, and the browser checks on Safari's engine. No fresh-eyes review of the diff yet.
+
+**Connected with the music, Dec 24:** steps 1 to 4, 7 and 8, in `island-sound.ts` and `sound-switch.ts`. Steps 5 and 6 wait for the lever, the gardener and the Todo API. Each only has to `say` its event.
 
 **Row 9 connects:**
 

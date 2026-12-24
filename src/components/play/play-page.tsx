@@ -146,9 +146,10 @@ export function PlayPage() {
           <Hint visible={snap.landed && !snap.moved} coarse={coarse} />
           <TouchControls surface={surface} stick={coarse && snap.landed && !open} side={side} onFlip={flipStick} />
           {snap.landed && <Minimap places={places} onPick={pick} hidden={!!open} />}
+          {/* Under the button that moves the stick, beside the map. */}
           {snap.landed && (
             <SoundButton
-              className={`pointer-events-auto absolute top-[calc(max(0.75rem,env(safe-area-inset-top))+5.125rem)] right-[7rem] z-40 grid size-11 animate-in place-items-center rounded-full bg-white/90 text-[oklch(0.25_0.04_250)] shadow-[0_10px_28px_-10px_rgb(20_40_80/0.55)] ring-1 ring-black/5 backdrop-blur-xl transition-[opacity,scale] duration-500 fade-in-0 zoom-in-90 active:scale-95 sm:top-[calc(max(0.75rem,env(safe-area-inset-top))+5.875rem)] sm:right-[9.25rem] short:top-[calc(max(0.75rem,env(safe-area-inset-top))+5.125rem)] short:right-[7.75rem] ${open ? "pointer-events-none opacity-0" : "opacity-100"}`}
+              className={`pointer-events-auto absolute top-[calc(max(0.75rem,env(safe-area-inset-top))+6.75rem)] right-[6.75rem] z-40 grid size-11 animate-in place-items-center rounded-full bg-white/90 text-[oklch(0.35_0.05_250)] shadow-[0_8px_22px_-12px_rgb(20_40_80/0.55)] ring-1 ring-black/5 backdrop-blur-xl transition-opacity duration-500 fade-in-0 active:scale-95 sm:right-36 short:sm:right-[7.5rem] ${open ? "pointer-events-none opacity-0" : "opacity-100"}`}
             />
           )}
           <main
