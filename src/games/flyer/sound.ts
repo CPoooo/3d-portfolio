@@ -1,3 +1,4 @@
+import { gameAudio } from "../audio"
 import type { Wind } from "./flight"
 
 /**
@@ -24,55 +25,33 @@ export type Sound = {
 const NOTES = [392, 440, 523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.66, 1318.5]
 
 export function makeSound(startOn: boolean): Sound {
-  let on = startOn
-  let paused = false
-  let ctx: AudioContext | null = null
-  let out: GainNode | null = null
   let air: { gain: GainNode; tone: BiquadFilterNode } | null = null
-  let noise: AudioBuffer | null = null
-
-  function build() {
-    if (ctx || typeof AudioContext === "undefined") return
-    ctx = new AudioContext()
-    // Starting and stopping take time. When one lands, check it is still what we want.
-    ctx.onstatechange = settle
-    out = ctx.createGain()
-    out.gain.value = 0.9
-    out.connect(ctx.destination)
-    noise = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate)
-    const data = noise.getChannelData(0)
-    for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1
-    const source = ctx.createBufferSource()
-    source.buffer = noise
-    source.loop = true
-    const tone = ctx.createBiquadFilter()
-    tone.type = "bandpass"
-    tone.frequency.value = 400
-    tone.Q.value = 0.7
-    const gain = ctx.createGain()
-    gain.gain.value = 0
-    source.connect(tone).connect(gain).connect(out)
-    source.start()
-    air = { gain, tone }
-  }
-
-  function settle() {
-    if (!ctx) return
-    const wanted = on && !paused
-    // Not only "suspended": iPhones also say "interrupted", after a call.
-    if (wanted && ctx.state !== "running" && ctx.state !== "closed") void ctx.resume().catch(() => {})
-    if (!wanted && ctx.state === "running") void ctx.suspend().catch(() => {})
-  }
-
-  const ready = () => (on && !paused && ctx && out ? { ctx, out } : null)
+  const audio = gameAudio({
+    on: startOn,
+    volume: 0.9,
+    onOpen({ ctx, out, noise }) {
+      const source = ctx.createBufferSource()
+      source.buffer = noise
+      source.loop = true
+      const tone = ctx.createBiquadFilter()
+      tone.type = "bandpass"
+      tone.frequency.value = 400
+      tone.Q.value = 0.7
+      const gain = ctx.createGain()
+      gain.gain.value = 0
+      source.connect(tone).connect(gain).connect(out)
+      source.start()
+      air = { gain, tone }
+    },
+  })
 
   /** One flick of paper. */
   function flick(pitch: number, loud: number, long: number, delay = 0) {
-    const a = ready()
-    if (!a || !noise) return
+    const a = audio.live()
+    if (!a) return
     const t = a.ctx.currentTime + delay
     const source = a.ctx.createBufferSource()
-    source.buffer = noise
+    source.buffer = a.noise
     const filter = a.ctx.createBiquadFilter()
     filter.type = "bandpass"
     filter.frequency.setValueAtTime(pitch, t)
@@ -86,7 +65,7 @@ export function makeSound(startOn: boolean): Sound {
   }
 
   function pluck(pitch: number, loud: number, delay = 0) {
-    const a = ready()
+    const a = audio.live()
     if (!a) return
     const t = a.ctx.currentTime + delay
     for (const [times, share, long] of [[1, 1, 0.5], [3.02, 0.22, 0.14]]) {
@@ -104,21 +83,12 @@ export function makeSound(startOn: boolean): Sound {
   }
 
   return {
-    wake() {
-      if (on) build()
-      settle()
-    },
-    setOn(next) {
-      on = next
-      settle()
-    },
-    setPaused(next) {
-      paused = next
-      settle()
-    },
+    wake: audio.wake,
+    setOn: audio.setOn,
+    setPaused: audio.setPaused,
     air(rush, wind) {
-      if (!ctx || !air) return
-      const t = ctx.currentTime
+      if (!air) return
+      const t = air.gain.context.currentTime
       air.gain.gain.setTargetAtTime(rush * (wind ? 0.2 : 0.1), t, 0.08)
       air.tone.frequency.setTargetAtTime(wind === "rise" ? 900 : wind === "sink" ? 260 : 380 + rush * 500, t, 0.12)
     },
@@ -135,10 +105,8 @@ export function makeSound(startOn: boolean): Sound {
       for (let i = 0; i < 7; i++) flick(900 + Math.random() * 2600, 0.42 - i * 0.04, 0.05 + Math.random() * 0.05, i * 0.045)
     },
     destroy() {
-      on = false
-      if (ctx) ctx.onstatechange = null
-      void ctx?.close().catch(() => {})
-      ctx = out = air = null
+      audio.close()
+      air = null
     },
   }
 }

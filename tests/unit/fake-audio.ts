@@ -1,0 +1,90 @@
+import { vi } from "vitest"
+
+/**
+ * Just enough of WebAudio to run a game's sounds without a browser. Everything asked of it is
+ * written down in `log`, in order, so a test can say what a visitor would hear.
+ */
+export class FakeAudio {
+  static made: FakeAudio[] = []
+  /** A browser that has run out of sound says no. */
+  static refuses = false
+
+  log: string[] = []
+  state: AudioContextState = "suspended"
+  currentTime = 1
+  sampleRate = 50
+  onstatechange: (() => void) | null = null
+  destination = { id: "speakers" }
+  /** An iPhone in a call answers no until the call is over. */
+  resumable = true
+  private count = 0
+
+  constructor() {
+    if (FakeAudio.refuses) throw new Error("no more sound on this device")
+    FakeAudio.made.push(this)
+  }
+
+  /** The browser changes its mind by itself: a call comes in, the screen locks. */
+  become(state: AudioContextState) {
+    this.state = state
+    this.onstatechange?.()
+  }
+
+  resume = vi.fn(async () => {
+    if (this.state === "closed" || !this.resumable) throw new Error("can't resume")
+    this.become("running")
+  })
+  suspend = vi.fn(async () => {
+    if (this.state === "closed") throw new Error("already closed")
+    this.become("suspended")
+  })
+  close = vi.fn(async () => {
+    if (this.state === "closed") throw new Error("already closed")
+    this.become("closed")
+  })
+
+  createGain = () => this.node("gain", "gain")
+  createOscillator = () => this.node("tone", "frequency", "detune")
+  createBiquadFilter = () => this.node("filter", "frequency", "Q", "gain")
+  createBufferSource = () => this.node("noise", "playbackRate")
+  createBuffer = (_: number, length: number) => ({ getChannelData: () => new Float32Array(length) })
+
+  private param(name: string) {
+    const write = (what: string) => (...args: number[]) => void this.log.push(`${name}.${what}(${args.join(", ")})`)
+    let value = 0
+    return {
+      id: name,
+      get value() {
+        return value
+      },
+      set value(next: number) {
+        value = next
+        write("value")(next)
+      },
+      setValueAtTime: write("set"),
+      setTargetAtTime: write("toward"),
+      linearRampToValueAtTime: write("line"),
+      exponentialRampToValueAtTime: write("curve"),
+      cancelScheduledValues: write("cancel"),
+    }
+  }
+
+  private node(kind: string, ...params: string[]) {
+    const id = `${kind}${++this.count}`
+    const say = (what: string) => (...args: number[]) => void this.log.push(`${id}.${what}(${args.join(", ")})`)
+    return {
+      id,
+      context: this,
+      ...Object.fromEntries(params.map((p) => [p, this.param(`${id}.${p}`)])),
+      connect: (to: { id: string }) => (this.log.push(`${id} -> ${to.id}`), to),
+      disconnect() {},
+      start: say("start"),
+      stop: say("stop"),
+    }
+  }
+
+  static reset() {
+    FakeAudio.made = []
+    FakeAudio.refuses = false
+  }
+}

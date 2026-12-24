@@ -1,98 +1,74 @@
+import { gameAudio, type Speaker } from "../audio"
+
 /** Every sound is made here, from a few tones and some noise. No files. */
 
+/** The sea: soft noise that swells every seven seconds or so. */
+function sea({ ctx, out, noise }: Speaker) {
+  const water = ctx.createBufferSource()
+  water.buffer = noise
+  water.loop = true
+  const low = ctx.createBiquadFilter()
+  low.type = "lowpass"
+  low.frequency.value = 420
+  const swell = ctx.createGain()
+  swell.gain.value = 0.045
+  const tide = ctx.createOscillator()
+  tide.frequency.value = 0.14
+  const reach = ctx.createGain()
+  reach.gain.value = 0.03
+  tide.connect(reach).connect(swell.gain)
+  water.connect(low).connect(swell).connect(out)
+  water.start()
+  tide.start()
+}
+
 export function newSound(on: boolean) {
-  let ctx: AudioContext | null = null
-  let out: GainNode | null = null
-  let noise: AudioBuffer | null = null
+  const audio = gameAudio({ on, volume: 0.5, onOpen: sea })
   let clickAt = 0
 
-  /** Called from a tap or a key, the only time a browser lets sound begin. */
-  function wake() {
-    if (!on) return
-    if (!ctx) {
-      try {
-        ctx = new AudioContext()
-      } catch {
-        return
-      }
-      out = ctx.createGain()
-      out.gain.value = 0.5
-      out.connect(ctx.destination)
-      noise = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate)
-      const data = noise.getChannelData(0)
-      for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1
-      // The sea: soft noise that swells every seven seconds or so.
-      const sea = ctx.createBufferSource()
-      sea.buffer = noise
-      sea.loop = true
-      const low = ctx.createBiquadFilter()
-      low.type = "lowpass"
-      low.frequency.value = 420
-      const swell = ctx.createGain()
-      swell.gain.value = 0.045
-      const tide = ctx.createOscillator()
-      tide.frequency.value = 0.14
-      const reach = ctx.createGain()
-      reach.gain.value = 0.03
-      tide.connect(reach).connect(swell.gain)
-      sea.connect(low).connect(swell).connect(out)
-      sea.start()
-      tide.start()
-    }
-    if (ctx.state === "suspended") void ctx.resume()
-  }
-
-  const ready = () => on && ctx?.state === "running"
-
   function tone(from: number, to: number, seconds: number, volume: number, wait = 0, type: OscillatorType = "sine") {
-    if (!ready()) return
-    const at = ctx!.currentTime + wait
-    const o = ctx!.createOscillator()
-    const g = ctx!.createGain()
+    const s = audio.live()
+    if (!s) return
+    const at = s.ctx.currentTime + wait
+    const o = s.ctx.createOscillator()
+    const g = s.ctx.createGain()
     o.type = type
     o.frequency.setValueAtTime(from, at)
     o.frequency.exponentialRampToValueAtTime(to, at + seconds)
     g.gain.setValueAtTime(0.0001, at)
     g.gain.exponentialRampToValueAtTime(volume, at + 0.008)
     g.gain.exponentialRampToValueAtTime(0.0001, at + seconds)
-    o.connect(g).connect(out!)
+    o.connect(g).connect(s.out)
     o.start(at)
     o.stop(at + seconds + 0.02)
   }
 
   function hiss(pitch: number, seconds: number, volume: number) {
-    if (!ready()) return
-    const at = ctx!.currentTime
-    const n = ctx!.createBufferSource()
-    n.buffer = noise
-    const band = ctx!.createBiquadFilter()
+    const s = audio.live()
+    if (!s) return
+    const at = s.ctx.currentTime
+    const n = s.ctx.createBufferSource()
+    n.buffer = s.noise
+    const band = s.ctx.createBiquadFilter()
     band.type = "bandpass"
     band.frequency.setValueAtTime(pitch, at)
     band.frequency.exponentialRampToValueAtTime(pitch * 0.4, at + seconds)
-    const g = ctx!.createGain()
+    const g = s.ctx.createGain()
     g.gain.setValueAtTime(volume, at)
     g.gain.exponentialRampToValueAtTime(0.0001, at + seconds)
-    n.connect(band).connect(g).connect(out!)
+    n.connect(band).connect(g).connect(s.out)
     n.start(at, Math.random())
     n.stop(at + seconds)
   }
 
   return {
-    wake,
+    wake: audio.wake,
     set(next: boolean) {
-      on = next
-      if (on) wake()
-      else void ctx?.suspend()
+      audio.setOn(next)
+      audio.wake()
     },
-    pause(paused: boolean) {
-      if (paused) void ctx?.suspend()
-      else if (on) void ctx?.resume()
-    },
-    close() {
-      on = false
-      void ctx?.close()
-      ctx = null
-    },
+    pause: audio.setPaused,
+    close: audio.close,
     cast: () => hiss(2400, 0.32, 0.22),
     plop: () => (tone(520, 150, 0.16, 0.4), hiss(900, 0.2, 0.12)),
     nibble: () => tone(340, 260, 0.07, 0.22),

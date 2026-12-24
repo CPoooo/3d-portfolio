@@ -1,6 +1,7 @@
-import { describe, expect, it } from "vitest"
+import { afterEach, describe, expect, it, vi } from "vitest"
 
-import { HISS, MASTER } from "@/games/sand/sound"
+import { createSound, HISS, MASTER } from "@/games/sand/sound"
+import { FakeAudio } from "../../fake-audio"
 
 const RATE = 48_000
 type Terms = [number, number, number]
@@ -41,5 +42,26 @@ describe("pouring", () => {
   })
   it.each(Object.entries(HISS))("%s stays under -43 LUFS, well below the kart's engine at -32", (_, hiss) => {
     expect(loudness(hiss)).toBeLessThan(-43)
+  })
+})
+
+describe("lifting the finger", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals()
+    FakeAudio.reset()
+  })
+
+  it("ends the hiss even while sound is off, so it isn't still pouring when sound comes back", () => {
+    vi.stubGlobal("AudioContext", FakeAudio)
+    const sound = createSound()
+    sound.set(true)
+    sound.touch()
+    sound.pour("sand")
+    sound.set(false)
+    const { log } = FakeAudio.made[0]
+    log.length = 0
+    sound.pour(null)
+    expect(log).toContainEqual(expect.stringMatching(/^gain\d+\.gain\.toward\(0, /))
+    sound.close()
   })
 })
