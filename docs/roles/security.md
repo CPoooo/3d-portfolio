@@ -7,7 +7,7 @@ You report and you fix what is plainly safe to fix. You never test the live site
 1. **Draw what is exposed.** Today: static pages, no login, no database, no form, no server route of our own. Say what has changed since.
 2. **Things from outside.** Each game and embed: where the file comes from, its recorded hash, what it can reach (page, storage, network), what the frame allows. Every package that ships: known vulnerabilities, and whether we need it.
 3. **Things we write into pages.** Any inline script or raw HTML: can anything a visitor controls reach it? Links that open new tabs. Storage keys and what's in them.
-4. **Headers.** `src/lib/security-headers.ts` holds them, and says why each is there. Framing, forms and `<base>` are enforced. Where things may load from only shows in a visitor's own console and reaches nobody, so silence proves nothing. What proves it safe to enforce: `security.spec.ts` green on all three engines, and the resume seen opening in Safari.
+4. **Headers.** `src/lib/security-headers.ts` holds them, and says why each is there. Still to come: a rule on where scripts, pictures and frames may load from. Enforce it straight away and prove it with every browser test. Sent as report-only with nowhere to report to, it does nothing and Safari complains in each visitor's console. It has to allow Next's inline scripts, the Blob worker of tic-tac-toe, the framed game and `npm run dev`, and leave the resume alone.
 5. **The repo.** Secrets in the whole history, workflow permissions, actions pinned to a commit, what a pull request from a stranger could run.
 6. **Privacy.** What leaves the visitor's browser, and to whom. The answer should be: nothing, apart from links they tap and a game they open.
 
