@@ -1,0 +1,62 @@
+# Only on this experiment branch, never merged: takes the before-and-after pictures where a browser can run.
+name: look
+on:
+  push:
+    branches: [experiment/arcade-look]
+permissions:
+  contents: read
+concurrency:
+  group: look
+  cancel-in-progress: true
+jobs:
+  look:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+      - if: always()
+        run: npm run budget
+      - if: always()
+        run: node scripts/arcade-pics.mts && cat /tmp/pics.txt
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: look
+          path: .look/
+          include-hidden-files: true
+          retention-days: 3
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { project: iphone, engine: webkit }
+          - { project: android, engine: chromium }
+          - { project: desktop, engine: chromium }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps ${{ matrix.engine }}
+      - run: npm run build
+      - run: npm run test:e2e -- --project=${{ matrix.project }} --reporter=list
+      - if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: playwright-${{ matrix.project }}
+          path: test-results/
+          retention-days: 3
