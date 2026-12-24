@@ -7,6 +7,8 @@ const places = buildPlaces()
 const label = placeName
 
 test("the Play link opens the world and remembers the choice", async ({ page }) => {
+  // The world starts the moment the paper has crossed (D36). Drawing it here takes longer than the link has to answer.
+  await skipPixels(page)
   await page.addInitScript(() => {
     // Only on the first load, so the choice the link stores can be checked afterwards.
     if (!sessionStorage.getItem("seeded")) {
