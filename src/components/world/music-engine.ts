@@ -10,7 +10,7 @@
 import { DUCKED, gainOf, listen, type Said } from "@/lib/sound"
 import { darkness, HALL, LAYERS, mixAt, MUSIC_DB, SPARKLE_CHANCE, type Layer, type Place, type Voice } from "@/lib/music"
 
-import { beatsIn, CHIMES, highAt, LOW_TIDE as piece, notesFor, scaleOf, type Note } from "./music-scores"
+import { beatsIn, CHIMES, highAt, notesFor, scaleOf, SLOW_BOAT as piece, type Note } from "./music-scores"
 import { drawNote, drawRoom, EVEN, HELD } from "./music-voices"
 import { RATE } from "./sound-scores"
 
@@ -44,7 +44,7 @@ const LOOSE_AMP = 0.14
 /** The loudest note that goes with a transition. */
 const CHIME_DB = -25
 
-const SIDE: Partial<Record<Layer, number>> = { pick: 0.22, pad: 0.55, sparkle: 0.6, pulse: 0.3, toy: 0.35 }
+const SIDE: Partial<Record<Layer, number>> = { pick: 0.22, pad: 0.55, sparkle: 0.6, pulse: 0.3, riff: 0.35 }
 
 const BEAT = 60 / piece.bpm
 const WHOLE = beatsIn(piece)

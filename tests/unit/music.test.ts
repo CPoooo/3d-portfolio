@@ -3,11 +3,11 @@ import { describe, expect, it } from "vitest"
 import { darkness, hzOf, LAYERS, midi, mixAt, PLACES, placeAt, type Voice } from "@/lib/music"
 import { SOUNDS } from "@/lib/sound"
 import { biomeWeights, beachAt } from "@/components/world/terrain"
-import { beatsIn, CHIMES, highAt, LOW_TIDE as p, notesFor, readTune, scaleOf, secondsIn } from "@/components/world/music-scores"
+import { beatsIn, CHIMES, highAt, notesFor, readLine, scaleOf, secondsIn, SLOW_BOAT as p } from "@/components/world/music-scores"
 import { drawNote, drawRoom, HELD, soundsFor } from "@/components/world/music-voices"
 import { lengthOf, peakOf, RATE, SCORES } from "@/components/world/sound-scores"
 
-const UNPITCHED = new Set<Voice>(["shaker", "tap"])
+const UNPITCHED = new Set<Voice>(["drum", "shaker", "tap"])
 const passes = [0, 1, 2, 3]
 
 describe("the day", () => {
@@ -51,11 +51,11 @@ describe("walking about", () => {
   })
 })
 
-describe("Low Tide", () => {
-  it("lasts 40 to 60 seconds, and every bar of its tune adds up", () => {
+describe("Slow Boat", () => {
+  it("lasts 40 to 60 seconds, and every bar of every line adds up", () => {
     expect(secondsIn(p)).toBeGreaterThan(40)
     expect(secondsIn(p)).toBeLessThan(60)
-    expect(readTune(p).length).toBeGreaterThan(30)
+    for (const line of [p.pad, p.low, p.pick, p.riff, p.tune]) expect(readLine(p, line).length).toBeGreaterThan(15)
   })
   it("keeps every note inside its own time through", () => {
     for (const pass of passes)
@@ -137,7 +137,7 @@ describe("the band", () => {
     }
   })
   it("holds only what is blown or bowed", () => {
-    expect([...HELD].sort()).toEqual(["pad", "whistle"])
+    expect([...HELD].sort()).toEqual(["pad"])
   })
   it("stands in a room that dies away", () => {
     const [left, right] = drawRoom(8000)
