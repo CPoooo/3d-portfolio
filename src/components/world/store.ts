@@ -13,8 +13,8 @@ type Snapshot = {
   open: string | null
   moved: boolean
   landed: boolean
-  /** The big map covers the world, so the scene stops rendering while it's open. */
-  mapOpen: boolean
+  /** Something fills the screen in front of the world (the big map, a game), so the scene stops rendering behind it. */
+  covered: boolean
   /** How far the world has loaded, for the arrival screen (spec 11). */
   stage: ArrivalStage
 }
@@ -31,7 +31,7 @@ export function setClock(read = realClock) {
 }
 
 const listeners = new Set<() => void>()
-let snapshot: Snapshot = { near: null, open: null, moved: false, landed: false, mapOpen: false, stage: "page" }
+let snapshot: Snapshot = { near: null, open: null, moved: false, landed: false, covered: false, stage: "page" }
 
 export const world = {
   /** Character position on the ground. */
@@ -88,7 +88,7 @@ export const worldStore = {
   open: (id: string | null) => set({ open: id }),
   markMoved: () => set({ moved: true }),
   markLanded: () => set({ landed: true }),
-  setMapOpen: (mapOpen: boolean) => set({ mapOpen }),
+  setCovered: (covered: boolean) => set({ covered }),
   setStage: (stage: ArrivalStage) => set({ stage }),
 }
 

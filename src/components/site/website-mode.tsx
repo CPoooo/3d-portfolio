@@ -1,7 +1,9 @@
 import { ArrowRight, ArrowUpRight, Download, Gamepad2 } from "lucide-react"
 import Link from "next/link"
 
+import { Cabinets, PlayButton } from "@/arcade/cabinets"
 import { ModeLink } from "@/components/play/mode-link"
+import { arcade } from "@/content/arcade"
 import { projects } from "@/content/projects"
 import { site } from "@/content/site"
 import type { Project } from "@/content/types"
@@ -109,6 +111,7 @@ function ProjectCard({ project: p }: { project: Project }) {
       <p className="mt-2 max-w-[62ch] leading-relaxed text-pretty">{p.summary}</p>
       <p className="mt-3 text-[15px] text-muted-foreground">{p.stack.join(", ")}</p>
       <div className="mt-5 flex flex-wrap gap-2.5">
+        <PlayButton project={p.slug} className={paperButton("main")} />
         {p.links.live && (
           <a href={p.links.live} target="_blank" rel="noopener noreferrer" className={paperButton("main")}>
             Live <ArrowUpRight />
@@ -124,6 +127,18 @@ function ProjectCard({ project: p }: { project: Project }) {
         </Link>
       </div>
     </article>
+  )
+}
+
+/** The same games as in the arcade on the island, opened from here. */
+export function Arcade() {
+  return (
+    <Section id="arcade" title={arcade.place.title}>
+      <Card>
+        <p className="mb-5 text-lg">{arcade.place.line}</p>
+        <Cabinets />
+      </Card>
+    </Section>
   )
 }
 
