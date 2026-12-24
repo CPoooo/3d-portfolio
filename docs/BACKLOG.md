@@ -24,3 +24,4 @@ A director session fills these in. The next one writes down what happened.
 - A soft rain shower drifts across the island.
 - A visible mark on places you've already opened.
 - At 320 px wide, the website's top bar is 17 px too wide.
+- Tic-tac-toe's chat box takes the keyboard in Chrome only while it scrolls, and drops it when a new line makes it stop. The next Tab carries on, so nobody gets stuck. A `tabindex` on `.chat` in the game's own repo would settle it.
