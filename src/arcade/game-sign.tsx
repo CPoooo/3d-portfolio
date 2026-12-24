@@ -13,26 +13,15 @@ const SIGNS: Record<string, { paper: string; fill?: string; line?: string }> = {
   cornerfold: { paper: PALETTE.grassLight, fill: "M3 15l3-5h7l6 3v3H3z", line: "M7 18a1.5 1.5 0 1 0 .01 0M16 18a1.5 1.5 0 1 0 .01 0" },
 }
 
-export function GameSign({ id }: { id: string }) {
-  const sign = SIGNS[id]
-  if (!sign) return null
-  return (
-    <span aria-hidden className="grid size-12 shrink-0 place-items-center rounded-xl" style={{ background: sign.paper, color: PALETTE.visor }}>
+/** A sign for every cabinet, by its id. */
+export const gameSigns = Object.fromEntries(
+  Object.entries(SIGNS).map(([id, sign]) => [
+    id,
+    <span key={id} aria-hidden className="grid size-12 shrink-0 place-items-center rounded-xl" style={{ background: sign.paper, color: PALETTE.visor }}>
       <svg viewBox="0 0 24 24" className="size-8" fill="none" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
         {sign.fill && <path d={sign.fill} fill="currentColor" />}
         {sign.line && <path d={sign.line} stroke="currentColor" />}
       </svg>
-    </span>
-  )
-}
-
-/** The arrow at the end of a row that says a tap starts it. */
-export function PlaySign() {
-  return (
-    <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground">
-      <svg viewBox="0 0 24 24" className="size-4" fill="currentColor">
-        <path d="M7 4.5v15l13-7.5z" />
-      </svg>
-    </span>
-  )
-}
+    </span>,
+  ])
+)

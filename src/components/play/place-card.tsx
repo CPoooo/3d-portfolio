@@ -5,6 +5,7 @@ import { ArrowRight, ArrowUpRight, Download, XIcon } from "lucide-react"
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog"
 
 import { Cabinets, PlayButton } from "@/arcade/cabinets"
+import { gameSigns } from "@/arcade/game-sign"
 import { cabinetOf } from "@/arcade/registry"
 import { placeKindLabel, type Place } from "@/lib/world"
 import { cn } from "@/lib/utils"
@@ -123,7 +124,7 @@ function CardBody({ place }: { place: Place }) {
           </ul>
         )}
 
-        {place.kind === "arcade" && <Cabinets />}
+        {place.kind === "arcade" && <Cabinets signs={gameSigns} />}
 
         {place.links.length > 0 && (
           <div className="mt-7 flex flex-wrap gap-2">
