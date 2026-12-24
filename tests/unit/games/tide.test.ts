@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 import { HIGH_WATER, KINDS, LANES, LOW_WATER, MAX_SAND, STEP, UPGRADES, WALL, pearlsNeeded, type Kind } from "@/games/tide/rules"
 import { aim, choose, multiplier, newGame, startWave, step, undertow, type Creature, type Game } from "@/games/tide/sim"
-import { seeded } from "@/games/tide/random"
+import { seeded } from "@/lib/random"
 import { lowWater, stepWater, tideTimes } from "@/games/tide/water"
 import { buildWave, isWhaleWave } from "@/games/tide/waves"
 
