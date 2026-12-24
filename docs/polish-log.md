@@ -321,6 +321,10 @@ A dated diary of each session. Newest entry at the bottom. The plan lives in [`d
 ### Needs Cameron
 - Listen on a phone, ring switch both ways. Is anything too loud or too quiet?
 
+## 2026-12-24 · The arrow back to the games
+
+Cameron asked for a back arrow in place of the X inside a game, so it's plain that the rest of the games are behind it. The list keeps its own X, back to the island.
+
 ## 2026-12-24 · Session 12 · The clock that turns the day
 
 **Theme:** one turn of a wheel takes the island through noon, sunset, midnight and sunrise, live (D37).
@@ -329,5 +333,5 @@ A dated diary of each session. Newest entry at the bottom. The plan lives in [`d
 - **Two clocks, one time.** The one in the square is a real toy you turn with a finger, and a tap walks the explorer up to it. The one in the corner is always there on a computer, and opens from the sun button on a phone. Both are cut from the same drawing.
 - **It never flashes.** However hard the wheel is flicked, the light takes at least two thirds of a second to go round a day.
 - **Lamps** come up at dusk: the house's windows and the arcade's sign.
-- **The music** follows the wheel too: bright at noon, and down to the pads and the night tune at midnight.
+- **The music** hears the wheel too, whichever piece is playing: `island-sound.ts` passes on the time of day, and the piece decides what to do with it.
 - **No clock** where there is no 3D (reduced motion, weak devices): their still sky follows the visitor's own hour.

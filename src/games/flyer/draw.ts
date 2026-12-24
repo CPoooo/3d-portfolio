@@ -284,27 +284,48 @@ function gusts(c: Pen, g: Stage, list: Gust[], cam: number, scene: Scene) {
   }
 }
 
-/** A tag slides in at the right edge before a gust comes into view. */
-function forecast(c: Pen, g: Stage, cam: number, scene: Scene) {
-  const edge = cam + (g.w - g.left) / g.s
-  const next = scene.run.course.gusts.find((u) => u.from > edge)
-  if (!next) return
-  const wait = (next.from - edge) / speedAt(scene.x)
-  if (wait > 1.4) return
-  const s = Math.max(g.s, 34)
-  const slide = Math.min(1, (1.4 - wait) / 0.2)
-  const x = g.w - s * 1.5 * slide
+/** A sign shows this many seconds before its wind reaches the screen, and takes this long to slide in. */
+const SIGN_LEAD = 1.7
+const SIGN_SLIDE = 0.35
+/** How far a waiting sign sits in from the right edge, in sign sizes. */
+const SIGN_INSET = 1.7
+
+/**
+ * Where a gust's sign stands. It slides in, waits at the edge, then travels with the front of
+ * its wind and leaves with it. So it never blinks out while anyone can see it.
+ */
+export function signAt(g: Stage, gustX: number, wait: number, size: number): number | null {
+  if (wait > SIGN_LEAD) return null
+  const t = Math.min(1, (SIGN_LEAD - wait) / SIGN_SLIDE)
+  const resting = g.w - size * SIGN_INSET * t * (2 - t)
+  const x = Math.min(resting, gustX)
+  return x < -size * 2 ? null : x
+}
+
+function signs(c: Pen, g: Stage, list: Gust[], cam: number, scene: Scene) {
+  const size = Math.max(g.s, 34)
   const y = g.ground - FIELD * g.s * 0.5
-  const nudge = scene.still ? 0 : Math.sin(scene.clock * 9) * s * 0.06
-  lay(c, () => shape(c, [[x, y], [x + s * 0.4, y - s * 0.55], [x + s * 2, y - s * 0.55], [x + s * 2, y + s * 0.55], [x + s * 0.4, y + s * 0.55]]), PALETTE.white, s * 0.07)
-  c.save()
-  c.translate(x + s * 0.92, y)
-  c.rotate(next.wind === "rise" ? 0 : next.wind === "sink" ? Math.PI : Math.PI / 2)
-  c.translate(0, nudge)
-  c.fillStyle = next.wind === "tail" ? PALETTE.mesaLight : WIND_COLOUR[next.wind]
-  shape(c, [[-s * 0.32, 0], [0, -s * 0.38], [s * 0.32, 0], [s * 0.12, 0], [s * 0.12, s * 0.36], [-s * 0.12, s * 0.36], [-s * 0.12, 0]])
-  c.fill()
-  c.restore()
+  for (const gust of list) {
+    const gustX = g.left + (gust.from - cam) * g.s
+    const x = signAt(g, gustX, (gustX - g.w) / g.s / speedAt(scene.x), size)
+    if (x === null) continue
+    lay(c, () => shape(c, [[x, y], [x + size * 0.36, y - size * 0.6], [x + size * 1.6, y - size * 0.6], [x + size * 1.6, y + size * 0.6], [x + size * 0.36, y + size * 0.6]]), PALETTE.white, size * 0.07)
+    c.save()
+    c.translate(x + size * 0.92, y)
+    c.rotate(gust.wind === "rise" ? 0 : gust.wind === "sink" ? Math.PI : Math.PI / 2)
+    c.strokeStyle = gust.wind === "tail" ? PALETTE.mesa : WIND_COLOUR[gust.wind]
+    c.lineWidth = size * 0.17
+    c.lineCap = c.lineJoin = "round"
+    // Two chevrons. An arrow with a stem looks like a little tree out here.
+    c.beginPath()
+    for (const down of [-0.12, 0.24]) {
+      c.moveTo(-size * 0.3, size * (down + 0.12))
+      c.lineTo(0, size * (down - 0.14))
+      c.lineTo(size * 0.3, size * (down + 0.12))
+    }
+    c.stroke()
+    c.restore()
+  }
 }
 
 export function starPath(c: Pen, x: number, y: number, r: number, turn: number) {
@@ -517,6 +538,7 @@ export function drawScene(c: Pen, g: Stage, scene: Scene): void {
   const cam = scene.x
   backdrop(c, g, hour, cam)
   gusts(c, g, run.course.gusts, cam, scene)
+  signs(c, g, run.course.gusts, cam, scene)
   const inFront = run.course.obstacles
   clouds(c, g, inFront.filter((o): o is Cloud => o.kind === "cloud"), cam, scene, hour)
   bestTag(c, g, cam, scene)
@@ -555,5 +577,4 @@ export function drawScene(c: Pen, g: Stage, scene: Scene): void {
     c.restore()
   }
   valance(c, g, hour)
-  if (!run.over) forecast(c, g, cam, scene)
 }

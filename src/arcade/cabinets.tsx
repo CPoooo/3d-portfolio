@@ -17,7 +17,7 @@ import { cabinetOf, cabinets } from "./registry"
  * The frame is fetched when the first cabinet opens, so neither it nor a game is in anyone's first
  * download. Fetched by hand and not with `dynamic`, which would take the whole page down if that failed.
  */
-function Playable({ children }: { children: (play: (cabinet: Cabinet) => void) => ReactNode }) {
+function Playable({ back, children }: { back: string; children: (play: (cabinet: Cabinet) => void) => ReactNode }) {
   const [playing, setPlaying] = useState<Cabinet | null>(null)
   const [broken, setBroken] = useState<Cabinet | null>(null)
   const [Frame, setFrame] = useState<typeof GameFrame | null>(null)
@@ -63,7 +63,7 @@ function Playable({ children }: { children: (play: (cabinet: Cabinet) => void) =
           )}
         </p>
       )}
-      {Frame && <Frame cabinet={playing} sound={sound} onSound={setSound} onClose={() => setPlaying(null)} />}
+      {Frame && <Frame cabinet={playing} back={back} sound={sound} onSound={setSound} onClose={() => setPlaying(null)} />}
     </>
   )
 }
@@ -77,7 +77,7 @@ const playLabel = (c: Cabinet) => `${arcade.play}: ${c.title}`
  */
 export function Cabinets({ signs }: { signs: Record<string, ReactNode> }) {
   return (
-    <Playable>
+    <Playable back={arcade.frame.backToGames}>
       {(play) => (
         <ul className="grid gap-2">
           {cabinets.map((c) => (
@@ -116,7 +116,7 @@ export function PlayButton({ project, className }: { project: string; className:
   const cabinet = cabinetOf(project)
   if (!cabinet) return null
   return (
-    <Playable>
+    <Playable back={arcade.frame.back}>
       {(play) => (
         <button type="button" onClick={() => play(cabinet)} aria-label={playLabel(cabinet)} className={className}>
           <Gamepad2 className="size-4" />

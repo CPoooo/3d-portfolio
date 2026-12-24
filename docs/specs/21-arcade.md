@@ -14,7 +14,7 @@ The site owns the frame. The game owns what is inside it and knows nothing about
 src/arcade/contract.ts     what the site and a game agree on, and what a cabinet is
 src/arcade/registry.ts     the cabinets, one entry each. No game code
 src/arcade/cabinets.tsx    the list of cabinets, and a project's "Play it" button
-src/arcade/game-frame.tsx  the dialog: title, close, sound button, safe areas, loading, error
+src/arcade/game-frame.tsx  the dialog: back arrow, title, sound button, safe areas, loading, error
 src/arcade/framed-site.ts  a game that is a site of its own, in an iframe
 src/arcade/game-sign.tsx   the small paper sign beside each game's name
 src/arcade/games/tic-tac-toe/   arcade.js, arcade.d.ts, SOURCE.json
@@ -28,7 +28,7 @@ How the frame behaves:
 - Opening loads the game, shows a short loading state, then calls `mount` with an element that has a **definite height**. The world stops drawing while a game covers it, the way it does under the big map.
 - `mount` puts the game in its own shadow root, so neither side's styles leak.
 - The frame pauses the game when the tab is hidden. Closing calls `destroy` and puts focus back where it was.
-- Escape and the close button close it. A game may stop Escape only to close a panel of its own.
+- Escape and the back arrow, at the left end of the sign, close it. They lead back to what it was opened from: the list of games, or a project's card. A game may stop Escape only to close a panel of its own.
 - A game that takes the keyboard while it mounts keeps it, so its keys work at once.
 - Using the sound button hands the keyboard back to the game. A cabinet marked `silent` has no sound button, and one marked `fullGame` always links to its own page.
 - If loading or mounting fails, say "This cabinet is out of order", with a link to the game's own page if it has one, and log the error. The island carries on.
