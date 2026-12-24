@@ -7,7 +7,6 @@
 import type { ArrivalStage } from "@/lib/arrival"
 import type { Blocker, View } from "@/lib/camera"
 import type { Vec2 } from "@/lib/walk"
-import { CLOCK } from "./blockers"
 
 type Snapshot = {
   near: string | null
@@ -136,12 +135,6 @@ export function walkTo(id: string, target: Vec2) {
   world.target = target
   world.atClock = false
   worldStore.markMoved()
-}
-
-/** Go and stand by the clock in the square. */
-export function visitClock() {
-  walkToPoint(CLOCK.stand)
-  world.atClock = world.target === CLOCK.stand
 }
 
 /** Walk somewhere with no place to open. */

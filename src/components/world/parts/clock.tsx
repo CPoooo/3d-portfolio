@@ -8,7 +8,7 @@ import { holdDial, type DialAt } from "@/components/play/use-dial"
 import { POINTER, RIM, SEA, TURNING_SKY, type Sheet } from "@/lib/clock-face"
 import { timeOfDay } from "@/lib/time-of-day"
 import { CLOCK } from "../blockers"
-import { now, visitClock, world } from "../store"
+import { now, walkToPoint, world } from "../store"
 import { heightAt, type Pad } from "../terrain"
 import { fuse, paintedGlow, paintedPlastic, type Piece } from "./toy-kit"
 
@@ -43,6 +43,12 @@ function shapes() {
     turning: fuse([...stack([{ points: edge.points, color: edge.color }], -0.004), ...stack(rest, rimDepth + 0.004), ...stack(TURNING_SKY, sky)]),
     still: fuse([...stack(SEA, sea), ...stack(POINTER, sea)]),
   }
+}
+
+/** Go and stand by the clock in the square. */
+function visitClock() {
+  walkToPoint(CLOCK.stand)
+  world.atClock = world.target === CLOCK.stand
 }
 
 const [middle, edge] = [new THREE.Vector3(), new THREE.Vector3()]

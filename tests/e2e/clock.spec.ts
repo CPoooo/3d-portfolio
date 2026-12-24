@@ -1,19 +1,31 @@
 import { expect, test, type Page } from "@playwright/test"
 
-import { openWorld, step } from "./world"
+import { fingers, openWorld, step, type Point } from "./world"
 
 /** The clock that turns the day: one in the square, one in the corner, and on touch screens a button that opens it. */
 
-const turn = async (page: Page) => Number(await page.getByTestId("day-clock").getAttribute("data-turn"))
+/** Where the clock stands, 0 to 1. Just before noon is 0.98, and a hand counts whole days on from there. */
+const turn = async (page: Page) => {
+  const t = Number(await page.getByTestId("day-clock").getAttribute("data-turn"))
+  return ((t % 1) + 1) % 1
+}
 const camera = (page: Page) => page.evaluate(() => window.__world!.read().camera)
 const explorer = (page: Page) => page.evaluate(() => window.__world!.read().pos)
 
 /** Take hold at 3 o'clock on a round face and turn it clockwise by `turns`, stopping before letting go. */
-async function turnBy(page: Page, { x, y, radius }: { x: number; y: number; radius: number }, turns: number) {
-  const at = (t: number) => [x + Math.sin((0.25 + t) * 2 * Math.PI) * radius * 0.8, y - Math.cos((0.25 + t) * 2 * Math.PI) * radius * 0.8] as const
-  await page.mouse.move(...at(0))
+async function turnBy(page: Page, { x, y, radius }: { x: number; y: number; radius: number }, turns: number, finger = false) {
+  const at = (t: number): Point => [x + Math.sin((0.25 + t) * 2 * Math.PI) * radius * 0.8, y - Math.cos((0.25 + t) * 2 * Math.PI) * radius * 0.8]
+  const stops = Array.from({ length: 17 }, (_, i) => at((turns * i) / 16))
+  if (finger) {
+    const f = fingers(page)
+    await f.down(0, stops[0])
+    for (let i = 1; i < stops.length; i++) await f.slide({ 0: [stops[i - 1], stops[i]] }, 2)
+    await page.waitForTimeout(150)
+    return f.up(0)
+  }
+  await page.mouse.move(...stops[0])
   await page.mouse.down()
-  for (let i = 1; i <= 16; i++) await page.mouse.move(...at((turns * i) / 16))
+  for (const stop of stops.slice(1)) await page.mouse.move(...stop)
   await page.waitForTimeout(150)
   await page.mouse.up()
 }
@@ -54,7 +66,7 @@ test.describe("on a computer", () => {
     await page.mouse.move(x, y)
     const view = await camera(page)
     await page.mouse.wheel(0, 600)
-    await expect.poll(() => turn(page)).toBeGreaterThan(0.1)
+    await expect.poll(async () => Math.round((await turn(page)) * 10)).toBe(1)
     const scrolled = await turn(page)
     await page.getByTestId("day-clock").focus()
     const pos = await explorer(page)
@@ -77,17 +89,21 @@ test.describe("on a computer", () => {
 
 test("the clock in the square turns the same day, and not the view. A tap walks up to it", async ({ page, isMobile }) => {
   await openWorld(page)
-  if (isMobile) await page.getByTestId("sun-button").tap()
   const start = await camera(page)
   const pos = await explorer(page)
-  await turnBy(page, await page.evaluate(() => window.__world!.clockFace()), 0.25)
+  await turnBy(page, await page.evaluate(() => window.__world!.clockFace()), 0.25, isMobile)
+  // On a phone the corner clock opens over the one in the square, so look only once that one has turned.
+  const button = page.getByTestId("sun-button")
+  if (isMobile) await button.tap()
   expect(await turn(page)).toBeCloseTo(0.25, 1)
+  if (isMobile) await button.tap()
   await step(page, 1)
   expect((await camera(page)).yaw).toBeCloseTo(start.yaw, 3)
   expect(await explorer(page)).toEqual(pos)
 
   const { x, y } = await page.evaluate(() => window.__world!.clockFace())
-  await page.mouse.click(x, y)
+  if (isMobile) await page.touchscreen.tap(x, y)
+  else await page.mouse.click(x, y)
   await step(page, 4)
   expect(await explorer(page)).not.toEqual(pos)
   // Near enough to take hold of, and all of it in view.
@@ -112,7 +128,7 @@ test.describe("on a touch screen", () => {
     expect(size.x).toBeLessThan(40)
     await button.tap()
     await expect(page.getByTestId("day-clock")).toBeVisible()
-    await turnBy(page, await face(page), 0.5)
+    await turnBy(page, await face(page), 0.5, true)
     expect(await turn(page)).toBeCloseTo(0.5, 1)
     await button.tap()
     await expect(page.getByTestId("day-clock")).toHaveCount(0)

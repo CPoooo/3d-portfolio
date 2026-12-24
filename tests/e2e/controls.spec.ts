@@ -1,14 +1,12 @@
 import { expect, test, type Page } from "@playwright/test"
 
-import { openWorld, skipPixels, step, stepUntilOpen } from "./world"
+import { fingers, openWorld, skipPixels, step, stepUntilOpen, type Point } from "./world"
 
 /**
  * Two hands (spec 17) and the attached camera (spec 07). What the camera did is
  * read off the page: place names move with the view, and the minimap arrow is
  * the explorer.
  */
-type Point = [number, number]
-
 test.describe("two-handed controls", () => {
   test.beforeEach(async ({ page, isMobile }) => {
     test.skip(!isMobile, "phones only")
@@ -252,51 +250,4 @@ async function explorer(page: Page) {
   const [, x, y, deg] = t!.match(/translate\(([-\d.]+) ([-\d.]+)\) rotate\(([-\d.]+)\)/)!.map(Number)
   const heading = ((deg + 540) % 360) - 180
   return { x: x - 50, y: y - 50, heading }
-}
-
-/**
- * Fingers on the page. Each lands on whatever is under it and keeps its own id, in one round trip per
- * gesture. Pointer events rather than a browser's own multi-touch, because only Chrome can send that
- * and Safari's engine is the one to get right.
- */
-function fingers(page: Page) {
-  const send = (events: { type: string; id: number; at: Point }[]) =>
-    page.evaluate((events) => {
-      for (const { type, id, at } of events) {
-        // As on a real phone, a finger's events all go to whatever it landed on, and it lifts where it last was.
-        const page = window as unknown as { fingers?: Map<number, { target: Element; at: Point }> }
-        const held = (page.fingers ??= new Map())
-        const finger = held.get(id) ?? { target: document.elementFromPoint(at[0], at[1]) ?? document.body, at }
-        if (type !== "pointerup") finger.at = at
-        held.set(id, finger)
-        const init = { pointerId: id + 10, pointerType: "touch", isPrimary: id === 0, clientX: finger.at[0], clientY: finger.at[1], bubbles: true, cancelable: true }
-        finger.target.dispatchEvent(new PointerEvent(type, init))
-        if (type === "pointerup") held.delete(id)
-      }
-    }, events)
-  return {
-    /** A drag and then a tap in the same instant, as fast as any hand could be. */
-    quickTapAfterDrag: ([from, to]: [Point, Point], tap: Point) =>
-      send([
-        { type: "pointerdown", id: 0, at: from },
-        { type: "pointermove", id: 0, at: to },
-        { type: "pointerup", id: 0, at: to },
-        { type: "pointerdown", id: 1, at: tap },
-        { type: "pointerup", id: 1, at: tap },
-      ]),
-    down: (id: number, at: Point) => send([{ type: "pointerdown", id, at }]),
-    up: (...ids: number[]) => send(ids.map((id) => ({ type: "pointerup", id, at: [0, 0] as Point }))),
-    /** Slides every listed finger along together. */
-    slide(paths: Record<number, [from: Point, to: Point]>, steps = 10) {
-      const ids = Object.keys(paths).map(Number)
-      return send(
-        Array.from({ length: steps }, (_, i) => (i + 1) / steps).flatMap((k) =>
-          ids.map((id) => {
-            const [from, to] = paths[id]
-            return { type: "pointermove", id, at: [from[0] + (to[0] - from[0]) * k, from[1] + (to[1] - from[1]) * k] as Point }
-          })
-        )
-      )
-    },
-  }
 }
