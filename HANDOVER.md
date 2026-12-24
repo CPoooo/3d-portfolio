@@ -32,5 +32,5 @@ In `src/arcade/registry.ts`, add one cabinet (its words belong in `src/content/a
 
 ## Not checked
 
-- A real phone: feel, frame rate and how the sound sounds. Difficulty was tuned with two stand-in players written in code, not people.
+- A real phone's frame rate and how the sound sounds. Pressing and letting go is confirmed on an iPhone. Difficulty was tuned with two stand-in players written in code, not people.
 - Safari's engine.
