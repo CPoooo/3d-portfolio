@@ -1,5 +1,3 @@
-import { vi } from "vitest"
-
 /**
  * Just enough of WebAudio to run a game's sounds without a browser. Everything asked of it is
  * written down in `log`, in order, so a test can say what a visitor would hear.
@@ -30,24 +28,30 @@ export class FakeAudio {
     this.onstatechange?.()
   }
 
-  resume = vi.fn(async () => {
+  // Plain functions, not vi.fn, which would quietly deal with a refusal the code forgot about.
+  // Each takes a moment, as in a browser, so a change of mind can come in between.
+  async resume() {
+    await null
     if (this.state === "closed" || !this.resumable) throw new Error("can't resume")
     this.become("running")
-  })
-  suspend = vi.fn(async () => {
+  }
+  async suspend() {
+    await null
     if (this.state === "closed") throw new Error("already closed")
     this.become("suspended")
-  })
-  close = vi.fn(async () => {
+  }
+  async close() {
     if (this.state === "closed") throw new Error("already closed")
     this.become("closed")
-  })
+  }
 
   createGain = () => this.node("gain", "gain")
   createOscillator = () => this.node("tone", "frequency", "detune")
   createBiquadFilter = () => this.node("filter", "frequency", "Q", "gain")
   createBufferSource = () => this.node("noise", "playbackRate")
-  createBuffer = (_: number, length: number) => ({ getChannelData: () => new Float32Array(length) })
+  /** The noise a game fills in. */
+  buffer = new Float32Array()
+  createBuffer = (_: number, length: number) => ((this.buffer = new Float32Array(length)), { getChannelData: () => this.buffer })
 
   private param(name: string) {
     const write = (what: string) => (...args: number[]) => {

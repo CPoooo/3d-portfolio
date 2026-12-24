@@ -45,23 +45,63 @@ describe("pouring", () => {
   })
 })
 
-describe("lifting the finger", () => {
+describe("the hiss", () => {
   afterEach(() => {
     vi.unstubAllGlobals()
     FakeAudio.reset()
   })
 
-  it("ends the hiss even while sound is off, so it isn't still pouring when sound comes back", () => {
+  function pouring() {
     vi.stubGlobal("AudioContext", FakeAudio)
     const sound = createSound()
     sound.set(true)
     sound.touch()
+    const { log } = FakeAudio.made[0]
+    /** The levels a finger sends the hiss to, in order. */
+    const levels = (act: () => void) => {
+      log.length = 0
+      act()
+      return log.flatMap((line) => /^gain\d+\.gain\.(?:toward|value)\(([\d.]+)/.exec(line)?.[1] ?? []).map(Number)
+    }
+    return { sound, levels }
+  }
+
+  it("ends with the finger even while sound is off, so it isn't still pouring when sound comes back", () => {
+    const { sound, levels } = pouring()
     sound.pour("sand")
     sound.set(false)
-    const { log } = FakeAudio.made[0]
-    log.length = 0
+    expect(levels(() => sound.pour(null))).toEqual([0])
+    sound.close()
+  })
+
+  it("starts again for the next finger, with the same material", () => {
+    const { sound, levels } = pouring()
+    const first = levels(() => sound.pour("sand"))
+    expect(first[0]).toBe(HISS.sand.level)
+    expect(levels(() => sound.pour("sand"))).toEqual([])
     sound.pour(null)
-    expect(log).toContainEqual(expect.stringMatching(/^gain\d+\.gain\.toward\(0, /))
+    expect(levels(() => sound.pour("sand"))).toEqual(first)
+    sound.close()
+  })
+
+  it("is gone at once in a pause", () => {
+    const { sound, levels } = pouring()
+    sound.pour("sand")
+    expect(levels(() => sound.hush())).toEqual([0])
+    sound.close()
+  })
+
+  it("leaves the plants' tune where it was while sound is off", () => {
+    const { sound, levels } = pouring()
+    const note = () => {
+      levels(sound.bloom)
+      return FakeAudio.made[0].log.flatMap((line) => /frequency\.set\(([\d.]+)/.exec(line)?.[1] ?? [])
+    }
+    expect(note()).toEqual(["392"])
+    sound.set(false)
+    expect(note()).toEqual([])
+    sound.set(true)
+    expect(note()).toEqual(["440"])
     sound.close()
   })
 })
