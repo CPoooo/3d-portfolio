@@ -127,6 +127,33 @@ describe("runGame", () => {
     expect(t.handle.setSound.mock.calls).toEqual([[true]])
   })
 
+  it("waits for a game that has more to load, and clears it away if that fails", async () => {
+    const box = {} as HTMLElement
+    const destroy = vi.fn()
+    let settle!: { yes: () => void; no: (e: Error) => void }
+    const mount = () => ({ setPaused() {}, setSound() {}, destroy, ready: new Promise<void>((yes, no) => (settle = { yes, no })) })
+    const load = async () => ({ contract: CONTRACT, meta: { id: "slow", title: "Slow", controls: "" }, mount })
+    const open = () => {
+      const onReady = vi.fn()
+      const onFail = vi.fn()
+      runGame({ cabinet: { id: "slow", load }, el: box, host: { reducedMotion: false, exit: () => {} }, onReady, onFail })
+      return { onReady, onFail }
+    }
+    const good = open()
+    await flush()
+    expect(good.onReady).not.toHaveBeenCalled()
+    settle.yes()
+    await flush()
+    expect(good.onReady).toHaveBeenCalledOnce()
+
+    const bad = open()
+    await flush()
+    settle.no(new Error("offline"))
+    await flush()
+    expect(bad.onFail).toHaveBeenCalledOnce()
+    expect(destroy).toHaveBeenCalledOnce()
+  })
+
   it("destroys the game once", async () => {
     const t = fake()
     await t.arrive()

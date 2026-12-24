@@ -23,7 +23,8 @@ async function openArcade(page: Page) {
   await page.goto("/")
 }
 
-const cabinet = (page: Page, title = TITLE) => page.getByRole("button", { name: title, exact: true })
+const cabinet = (page: Page, title = TITLE) =>
+  page.locator('#arcade, [data-testid="place-card"]').getByRole("button", { name: `${arcade.play}: ${title}`, exact: true })
 
 async function openGame(page: Page) {
   await cabinet(page).click()
@@ -225,6 +226,33 @@ test("the sound button hands the keyboard straight back to the game", async ({ p
   expect(await focused()).toBe(before)
 })
 
+test("the sound button leads into the game even when it's the first thing pressed", async ({ page }) => {
+  await openArcade(page)
+  await openGame(page)
+  await frame(page).getByRole("button", { name: words.sound }).click()
+  expect(await page.evaluate(() => !!document.activeElement?.shadowRoot?.activeElement)).toBe(true)
+})
+
+test("the command menu stays shut behind a game", async ({ page }) => {
+  await openArcade(page)
+  await openGame(page)
+  await page.keyboard.press("Control+k")
+  await page.keyboard.press("Escape")
+  await expect(frame(page), "Escape went to the game, so nothing had opened over or under it").toHaveCount(0)
+  await expect(page.getByRole("dialog")).toHaveCount(0)
+  await page.keyboard.press("Control+k")
+  await expect(page.getByRole("dialog")).toHaveCount(1)
+})
+
+test("when the cabinet itself won't download, the page says so and carries on", async ({ page }) => {
+  await openArcade(page)
+  await page.waitForLoadState("networkidle")
+  await page.route("**/*.js", (route) => route.abort())
+  await cabinet(page).click()
+  await expect(page.locator("#arcade").getByRole("alert")).toContainText(words.broken)
+  await expect(page.getByRole("heading", { level: 1 })).toBeAttached()
+})
+
 test("Undead Horizon opens in the frame, with a way to the full game and no sound button that does nothing", async ({ page }) => {
   // The game lives on another address: this is about our frame, so its page is stood in for.
   await page.route(arcade.games.undeadHorizon.page, (route) => route.fulfill({ contentType: "text/html", body: "<h1>The game</h1>" }))
@@ -233,6 +261,8 @@ test("Undead Horizon opens in the frame, with a way to the full game and no soun
   await expect(page.frameLocator('[data-testid="arcade-game"] iframe').getByRole("heading")).toHaveText("The game")
   await expect(frame(page).getByRole("link", { name: words.fullGame })).toHaveAttribute("href", arcade.games.undeadHorizon.page)
   await expect(frame(page).getByRole("button", { name: words.sound })).toHaveCount(0)
+  const cut = await frame(page).getByRole("heading").evaluate((el) => el.scrollWidth - el.clientWidth)
+  expect(cut, "the title fits beside the buttons").toBeLessThanOrEqual(0)
   await frame(page).getByRole("button", { name: words.close }).click()
   await expect(frame(page)).toHaveCount(0)
   await expect(page.locator("iframe")).toHaveCount(0)
@@ -310,7 +340,7 @@ for (const [width, height] of [[320, 568], [390, 844], [844, 390], [768, 1024], 
       const buttons = [...el.querySelectorAll("header button")].map((b) => b.getBoundingClientRect())
       return {
         inside: box.left >= 0 && box.top >= 0 && box.right <= innerWidth && box.bottom <= innerHeight,
-        sideways: Math.max(document.documentElement.scrollWidth - innerWidth, game.scrollWidth - game.clientWidth),
+        sideways: Math.max(el.scrollWidth - el.clientWidth, game.scrollWidth - game.clientWidth),
         filled: Math.abs(game.getBoundingClientRect().height - host.getBoundingClientRect().height),
         board: board.top >= box.top && board.bottom <= box.bottom,
         smallest: Math.min(...buttons.flatMap((b) => [b.width, b.height])),

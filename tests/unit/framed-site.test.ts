@@ -1,6 +1,6 @@
-import { describe, expect, it } from "vitest"
+import { afterEach, describe, expect, it, vi } from "vitest"
 
-import { ALLOW, assertElsewhere, framedSite, SANDBOX } from "../../src/arcade/framed-site"
+import { ALLOW, assertElsewhere, framedSite, PATIENCE_MS, SANDBOX } from "../../src/arcade/framed-site"
 import { projects } from "../../src/content/projects"
 
 const project = projects.find((p) => p.slug === "undead-horizon")!
@@ -35,6 +35,8 @@ function fakePage(origin = "https://portfolio.example") {
 }
 
 describe("the frame around Undead Horizon", () => {
+  afterEach(() => void vi.useRealTimers())
+
   it("opens the live game from src/content, sandboxed", () => {
     const { el, children } = fakePage()
     framedSite(cabinet).mount(el, host)
@@ -54,6 +56,19 @@ describe("the frame around Undead Horizon", () => {
     expect(children[0].focused).toBe(0)
     children[0].listeners.load()
     expect(children[0].focused).toBe(1)
+  })
+
+  it("is ready when its page arrives, and gives up on one that never does", async () => {
+    vi.useFakeTimers()
+    const { el, children } = fakePage()
+    const good = framedSite(cabinet).mount(el, host)
+    children[0].listeners.load()
+    await expect(good.ready).resolves.toBeUndefined()
+
+    const lost = framedSite(cabinet).mount(el, host)
+    const outcome = expect(lost.ready).rejects.toThrow(/didn't answer/)
+    vi.advanceTimersByTime(PATIENCE_MS)
+    await outcome
   })
 
   it("leaves nothing behind after five opens and closes", () => {

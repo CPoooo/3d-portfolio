@@ -3,7 +3,7 @@ import { CONTRACT, type ArcadeHandle, type ArcadeHost, type Cabinet } from "./co
 type Options = {
   cabinet: Pick<Cabinet, "id" | "load">
   el: HTMLElement
-  host: Pick<ArcadeHost, "reducedMotion" | "seed" | "exit">
+  host: Pick<ArcadeHost, "reducedMotion" | "exit">
   onReady: () => void
   onFail: (error: unknown) => void
 }
@@ -25,9 +25,12 @@ export function runGame({ cabinet, el, host, onReady, onFail }: Options): Arcade
     if (found.contract !== CONTRACT) throw new Error(`${cabinet.id} speaks contract ${found.contract}, not ${CONTRACT}`)
     game = found.mount(el, { ...host, sound, storagePrefix: `cp-arcade:${cabinet.id}:` })
     if (paused) game.setPaused(true)
-    onReady()
+    await game.ready
+    if (!ended) onReady()
   }
   start().catch((error) => {
+    game?.destroy()
+    game = null
     if (!ended) onFail(error)
   })
 

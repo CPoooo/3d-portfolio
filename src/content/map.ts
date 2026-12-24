@@ -9,6 +9,8 @@ export type Spot = {
   id: string
   landmark: Landmark
   position: [number, number]
+  /** Which way its trail bows on the way there: 1 or -1. Left out, a trail bows away from the middle. */
+  bow?: 1 | -1
 }
 
 /**
@@ -28,8 +30,8 @@ export const FIRST_PLACES: readonly Spot[] = [
 
 /** Places added since. Each clears the scenery in its own circle and on its own trail, and moves nothing else. */
 export const LATER_PLACES: readonly Spot[] = [
-  // Straight ahead of the landing spot, so it is in a phone's first view.
-  { id: "arcade", landmark: "arcade", position: [2, -17.5] },
+  // Straight ahead of the landing spot, so it is in a phone's first view. The trail bows left, around the cactus.
+  { id: "arcade", landmark: "arcade", position: [2, -17.5], bow: -1 },
 ]
 
 export function spotOf(id: string): Spot {

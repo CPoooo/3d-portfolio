@@ -3,6 +3,8 @@
 import { useEffect, useState } from "react"
 import dynamic from "next/dynamic"
 
+import { worldStore } from "@/components/world/store"
+
 const CommandMenu = dynamic(() => import("./command-menu"), { ssr: false })
 
 const OPEN_COMMAND_MENU = "open-command-menu"
@@ -20,6 +22,8 @@ export function CommandKey() {
     const onKey = (e: KeyboardEvent) => {
       if (e.key.toLowerCase() !== "k" || !(e.metaKey || e.ctrlKey)) return
       e.preventDefault()
+      // A game fills the screen: the menu would open behind it and take the keyboard.
+      if (worldStore.get().covered) return
       setWanted(true)
       setOpen((o) => !o)
     }

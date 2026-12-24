@@ -2,8 +2,10 @@ import { execFileSync } from "node:child_process"
 import { existsSync, readdirSync, readFileSync } from "node:fs"
 import { describe, expect, it } from "vitest"
 
+import { LATER_PLACES } from "@/content/map"
 import { PARTS } from "@/content/parts"
 import { padsFor, scatter, solid } from "@/components/world/scatter"
+import { FOOTPRINT } from "@/lib/walk"
 import { buildPlaces, type Place } from "@/lib/world"
 
 /** Spec 26, part A: the island in named parts, and a map that stays put. */
@@ -64,6 +66,14 @@ describe("the pinned map", () => {
     expect(gone).toBeGreaterThan(0)
     for (const s of solid(after)) expect(Math.hypot(s.position[0] - pretend.position[0], s.position[1] - pretend.position[1])).toBeGreaterThan(3)
     expect(spots(after.stones.filter((s) => s.owner !== "pretend"))).toEqual(spots(now.stones))
+  })
+
+  it("leads no later trail through another place", () => {
+    for (const { id } of LATER_PLACES)
+      for (const s of now.stones.filter((s) => s.owner === id))
+        for (const p of places.filter((p) => p.id !== id))
+          // Its footprint and the ring drawn round it, and half a stone.
+          expect(Math.hypot(s.p[0] - p.position[0], s.p[2] - p.position[1]), `${id}'s trail and ${p.id}`).toBeGreaterThan(FOOTPRINT[p.landmark] + 1.2)
   })
 
   it("takes only its own trail and shadow away when a project goes", () => {

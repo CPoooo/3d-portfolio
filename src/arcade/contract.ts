@@ -23,6 +23,8 @@ export type ArcadeHandle = {
   /** Stop every timer, frame and sound. Unpausing carries on from the same place. */
   setPaused(paused: boolean): void
   setSound(on: boolean): void
+  /** For a game that still has loading to do after it is mounted: when it can be played. */
+  ready?: Promise<void>
   /** Remove every listener, timer, worker and node. The element can be mounted again afterwards. */
   destroy(): void
 }

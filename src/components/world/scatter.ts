@@ -7,7 +7,7 @@
  * added later clears its own circle and trail and moves nothing else. One that goes takes its
  * trail and shadow with it.
  */
-import { FIRST_PLACES } from "@/content/map"
+import { FIRST_PLACES, LATER_PLACES } from "@/content/map"
 import type { Blocker } from "@/lib/camera"
 import { approachPoint, FOOTPRINT, type Obstacle, type Vec2 } from "@/lib/walk"
 import { ISLAND_RADIUS, type Place } from "@/lib/world"
@@ -170,7 +170,8 @@ function trail(place: Spot, r: () => number, pads: Pad[]) {
   const end = approachPoint(place.position, place.landmark, [0, 0])
   const len = Math.hypot(...end)
   const start: Vec2 = [(end[0] / len) * 3.1, (end[1] / len) * 3.1]
-  const bend = (place.position[0] > 0 ? 1 : -1) * Math.min(2.2, len * 0.12)
+  const bow = LATER_PLACES.find((l) => l.id === place.id)?.bow ?? (place.position[0] > 0 ? 1 : -1)
+  const bend = bow * Math.min(2.2, len * 0.12)
   const ctrl: Vec2 = [(start[0] + end[0]) / 2 + (-end[1] / len) * bend, (start[1] + end[1]) / 2 + (end[0] / len) * bend]
   const n = Math.max(2, Math.round(Math.hypot(end[0] - start[0], end[1] - start[1]) / 0.95))
   const stones: Instance[] = []

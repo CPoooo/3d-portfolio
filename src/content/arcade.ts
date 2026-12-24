@@ -37,9 +37,10 @@ export const arcade = {
     close: "Close",
     sound: "Sound",
     fullGame: "Open the full game",
+    fullGameShort: "Full game",
     loading: "Warming up the cabinet",
     broken: "This cabinet is out of order",
     brokenDetail: "It wouldn't start this time. Everything else still works.",
-    brokenLink: "Go to the game's own page",
+    brokenLink: "Go to its own page",
   },
 }
