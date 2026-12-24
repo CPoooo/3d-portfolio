@@ -4,15 +4,22 @@
  */
 import type { Tool } from "./world"
 
-/** The hiss each material makes while it pours: filter, pitch, and loudness. */
-const HISS: Record<Tool, { type: BiquadFilterType; pitch: number; q: number; level: number }> = {
-  sand: { type: "bandpass", pitch: 4200, q: 0.7, level: 0.09 },
-  water: { type: "bandpass", pitch: 620, q: 1.6, level: 0.16 },
-  seed: { type: "bandpass", pitch: 3000, q: 3, level: 0.01 },
-  stone: { type: "lowpass", pitch: 260, q: 0.8, level: 0.2 },
-  fire: { type: "lowpass", pitch: 480, q: 0.6, level: 0.17 },
-  rubber: { type: "bandpass", pitch: 1500, q: 1.2, level: 0.05 },
+/** How loud everything is together. The same as in the other games. */
+export const MASTER = 0.5
+/**
+ * The hiss each material makes while it pours: filter, pitch, and loudness. It lasts as long as a finger does,
+ * so it stays low and soft: Cameron found the first sand too loud. sound.test.ts holds the limit.
+ */
+export const HISS: Record<Tool, { type: BiquadFilterType; pitch: number; q: number; level: number }> = {
+  sand: { type: "bandpass", pitch: 1500, q: 0.8, level: 0.05 },
+  water: { type: "bandpass", pitch: 560, q: 1.4, level: 0.13 },
+  seed: { type: "bandpass", pitch: 2000, q: 3, level: 0.01 },
+  stone: { type: "lowpass", pitch: 260, q: 0.8, level: 0.18 },
+  fire: { type: "lowpass", pitch: 420, q: 0.6, level: 0.14 },
+  rubber: { type: "bandpass", pitch: 1100, q: 1.2, level: 0.05 },
 }
+/** Hold on, and the hiss sinks to this share of itself, because by then you know you're pouring. */
+const HELD = 0.55
 /** Five notes that sound fine in any order, because plants bloom when they like. */
 const NOTES = [392, 440, 523.25, 587.33, 659.25, 783.99]
 
@@ -33,7 +40,7 @@ export function createSound() {
       return
     }
     master = audio.createGain()
-    master.gain.value = 0.8
+    master.gain.value = MASTER
     master.connect(audio.destination)
     const noise = audio.createBuffer(1, audio.sampleRate * 2, audio.sampleRate)
     const data = noise.getChannelData(0)
@@ -82,12 +89,14 @@ export function createSound() {
       if (tool !== pouring) {
         pouring = tool
         const now = audio.currentTime
+        hiss.gain.cancelScheduledValues(now)
         if (tool) {
           const { type, pitch, q, level } = HISS[tool]
           filter.type = type
           filter.frequency.setTargetAtTime(pitch, now, 0.02)
           filter.Q.value = q
-          hiss.gain.setTargetAtTime(level, now, 0.05)
+          hiss.gain.setTargetAtTime(level, now, 0.1)
+          hiss.gain.setTargetAtTime(level * HELD, now + 0.8, 0.7)
         } else hiss.gain.setTargetAtTime(0, now, 0.07)
       }
       if (!tool) return

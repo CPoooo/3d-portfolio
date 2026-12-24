@@ -324,3 +324,7 @@ A dated diary of each session. Newest entry at the bottom. The plan lives in [`d
 ## 2026-12-24 · The arrow back to the games
 
 Cameron asked for a back arrow in place of the X inside a game, so it's plain that the rest of the games are behind it. The list keeps its own X, back to the island.
+
+## 2026-12-24 · Quieter sand
+
+Cameron, on dropping sand in Paper Sandbox: "might be a little too loud". It measured -30 LUFS, louder than anything else in the box by 8 dB, at a pitch the ear is sharpest at. It's -44 now, lower and softer, and it sinks further while you hold. The other materials came down with it. `tests/unit/games/sand/sound.test.ts` keeps them there.
