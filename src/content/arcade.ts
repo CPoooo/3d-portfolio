@@ -25,6 +25,10 @@ export const arcade = {
       project: "undead-horizon",
       page: "https://cpoooo.github.io/undead-horizon/",
     },
+    tide: {
+      title: "Hold the Tide",
+      line: "Keep the paper sea creatures off your sandcastles.",
+    },
   },
   frame: {
     close: "Close",
