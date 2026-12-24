@@ -10,13 +10,13 @@ import { peakOf, RATE } from "./sound-scores"
 type Samples = Float32Array<ArrayBuffer>
 
 /** Seconds a struck note may ring. Voices that are held (`HELD`) last as long as they are asked to. */
-const RING: Partial<Record<Voice, number>> = { kalimba: 2.6, guitar: 2.4, bell: 3.6, bass: 1.5, toy: 0.55, shaker: 0.13, tap: 0.22, piano: 4, keys: 2.6, pluck: 0.9, pan: 1.8, drum: 0.4 }
-export const HELD: ReadonlySet<Voice> = new Set(["pad", "whistle"])
+const RING: Partial<Record<Voice, number>> = { guitar: 2.4, pluck: 0.9, pan: 1.8, keys: 2.6, piano: 4, drum: 0.4, tap: 0.22, shaker: 0.13 }
+export const HELD: ReadonlySet<Voice> = new Set(["pad"])
 /** How long a held note takes to die away after its time is up. */
-const TAIL: Partial<Record<Voice, number>> = { pad: 1.4, whistle: 0.16 }
+const TAIL: Partial<Record<Voice, number>> = { pad: 1.4 }
 
 /** Evens the band out: the same strength sounds equally loud from any of them. Measured, in LUFS. */
-export const EVEN: Record<Voice, number> = { kalimba: 1, guitar: 1.8, whistle: 0.33, bell: 1, pad: 1, bass: 1, toy: 1.35, shaker: 1, tap: 1, piano: 1, keys: 1, pluck: 1.5, pan: 1.15, drum: 1.5 }
+export const EVEN: Record<Voice, number> = { guitar: 1.8, pluck: 1.5, pan: 1.15, keys: 1, piano: 1, pad: 1, drum: 1.5, tap: 1, shaker: 1 }
 
 /** Pseudo-random, -1 to 1, the same every time for the same seed. */
 function noise(seed: number) {
@@ -75,15 +75,6 @@ type Drawer = (out: Samples, hz: number, note: number) => void
 const dies = (t60: number, hz: number) => t60 * (330 / hz) ** 0.45
 
 const DRAW: Record<Voice, Drawer> = {
-  // A steel tine over a wooden box: nearly a pure tone, with a tink that is gone at once.
-  kalimba(out, hz, note) {
-    const t = dies(2.6, hz)
-    ring(out, hz, 1, t)
-    ring(out, hz * 2.003, 0.15, t * 0.6)
-    ring(out, hz * 5.92, 0.11, 0.18)
-    knock(out, 900, 0.9, 0.05, note)
-    shape(out, 0.004, 0.3)
-  },
   // Karplus and Strong's string: a pluck going round a loop a little duller each time.
   guitar(out, hz, note) {
     const period = RATE / hz - 0.5
@@ -175,33 +166,6 @@ const DRAW: Record<Voice, Drawer> = {
     knock(out, 520, 1, 0.045, note + 29)
     shape(out, 0.003, 0.15)
   },
-  // Breath over a hole, a touch flat at first, wavering once it has settled.
-  whistle(out, hz, note) {
-    const next = noise(note + 90)
-    const k = 1 - Math.exp((-2 * Math.PI * hz * 1.6) / RATE)
-    const turn = (2 * Math.PI) / RATE
-    let phase = 0, a = 0, b = 0
-    for (let i = 0; i < out.length; i++) {
-      const t = i / RATE
-      const settle = Math.min(1, t / 0.45)
-      const cents = -18 * Math.exp(-t / 0.045) + 9 * settle * settle * Math.sin(2 * Math.PI * 4.9 * t)
-      phase += turn * hz * (1 + cents / 1731)
-      a += (next() - a) * k
-      b += (a - b) * k
-      out[i] = Math.sin(phase) + 0.1 * Math.sin(2 * phase) + 0.05 * Math.sin(3 * phase) + (a - b) * 0.09
-      out[i] *= 0.86 + 0.14 * settle
-    }
-    shape(out, 0.05, TAIL.whistle!)
-  },
-  // Thin glass, tapped with a fingernail.
-  bell(out, hz) {
-    const t = dies(5, hz)
-    ring(out, hz, 0.8, t)
-    ring(out, hz * 1.0016, 0.5, t * 0.8)
-    ring(out, hz * 2.001, 0.16, t * 0.45)
-    ring(out, hz * 4.02, 0.05, 0.3)
-    shape(out, 0.006, 0.6)
-  },
   // Three slow bows, a hair apart.
   pad(out, hz, note) {
     const next = noise(note + 11)
@@ -222,22 +186,6 @@ const DRAW: Record<Voice, Drawer> = {
       }
     }
     shape(out, 0.9, TAIL.pad!)
-  },
-  // Round, with enough above it to be heard on a phone.
-  bass(out, hz, note) {
-    ring(out, hz, 1, 1.7)
-    ring(out, hz * 2, 0.55, 1.1)
-    ring(out, hz * 3, 0.2, 0.7)
-    ring(out, hz * 4, 0.07, 0.4)
-    knock(out, 300, 0.5, 0.05, note)
-    shape(out, 0.012, 0.3)
-  },
-  // A wind-up toy: hollow, short, and cheerful about it.
-  toy(out, hz) {
-    ring(out, hz, 1, 0.55)
-    ring(out, hz * 3, 0.16, 0.3)
-    ring(out, hz * 5, 0.05, 0.16)
-    shape(out, 0.004, 0.12)
   },
   // Sand in a paper cup.
   shaker(out, _hz, note) {

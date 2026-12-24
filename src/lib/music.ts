@@ -7,7 +7,7 @@ import type { Biome } from "./world"
 
 /* ------------------------------------------------------------ notes */
 
-export const VOICES = ["kalimba", "guitar", "whistle", "bell", "pad", "bass", "toy", "shaker", "tap", "piano", "keys", "pluck", "pan", "drum"] as const
+export const VOICES = ["guitar", "pluck", "pan", "keys", "piano", "pad", "drum", "tap", "shaker"] as const
 export type Voice = (typeof VOICES)[number]
 
 const STEPS: Record<string, number> = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }
@@ -27,7 +27,7 @@ export const PLACES = ["beach", "trees", "rocks", "arcade", "website"] as const
 export type Place = (typeof PLACES)[number]
 
 /** Every piece is written in these layers. They always run in step, so changing place only fades them. */
-export const LAYERS = ["pad", "pick", "low", "tune-beach", "tune-trees", "tune-rocks", "tune-arcade", "tune-night", "sparkle", "pulse", "toy"] as const
+export const LAYERS = ["pad", "pick", "low", "tune-beach", "tune-trees", "tune-rocks", "tune-arcade", "tune-night", "sparkle", "pulse", "riff"] as const
 export type Layer = (typeof LAYERS)[number]
 
 export type Mix = {
@@ -55,8 +55,8 @@ export const MIXES: Record<Place, { day: Mix; night: Mix }> = {
   },
   // Everybody is in, and the doors are shut. It stays open late, more quietly.
   arcade: {
-    day: { layers: { pad: 0.2, pick: 0.8, low: 1, "tune-arcade": 0.9, pulse: 1, toy: 0.8 }, bright: 10000 },
-    night: { layers: { pad: 0.7, pick: 0.45, low: 0.8, "tune-night": 0.7, pulse: 0.55, toy: 0.45, sparkle: 0.5 }, bright: 4400 },
+    day: { layers: { pad: 0.2, pick: 0.8, low: 1, "tune-arcade": 0.9, pulse: 1, riff: 0.8 }, bright: 10000 },
+    night: { layers: { pad: 0.7, pick: 0.45, low: 0.8, "tune-night": 0.7, pulse: 0.55, riff: 0.45, sparkle: 0.5 }, bright: 4400 },
   },
   website: {
     day: { layers: { pad: 0.9, pick: 0.4 }, bright: 4200 },
@@ -90,7 +90,7 @@ export function mixAt(place: Place, dark: number): Mix {
  * middle feel empty. Low notes stay out of it, or it booms.
  */
 export const HALL: Record<Layer, number> = {
-  pad: 0.9, pick: 0.16, low: 0.04, "tune-beach": 0.42, "tune-trees": 0.6, "tune-rocks": 0.4, "tune-arcade": 0.14, "tune-night": 0.8, sparkle: 1.2, pulse: 0.1, toy: 0.08,
+  pad: 0.9, pick: 0.16, low: 0.04, "tune-beach": 0.42, "tune-trees": 0.6, "tune-rocks": 0.4, "tune-arcade": 0.14, "tune-night": 0.8, sparkle: 1.2, pulse: 0.1, riff: 0.08,
 }
 
 /** Each edge has two sides, one to cross going in and one coming out, so walking along it doesn't flicker. */
@@ -129,8 +129,8 @@ export const SPARKLE_CHANCE = 0.05
 /* ------------------------------------------------------------ level */
 
 /**
- * Finished, the music measures about -33 LUFS by day and -34 by night, 5 less on
- * the website, and never peaks above -17 dB. That sits just behind the footsteps.
+ * Finished, the music measures about -34 LUFS by day and -35 by night, 5 less on
+ * the website, and never peaks above -15 dB. That sits just behind the footsteps.
  * This is where it starts from, before each place's trim in music-scores.ts.
  */
 export const MUSIC_DB = -22

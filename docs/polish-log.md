@@ -342,3 +342,15 @@ Cameron, on dropping sand in Paper Sandbox: "might be a little too loud". It mea
 
 ### Needs Cameron
 - On a real iPhone: is anything tight around the card with Safari's bars showing?
+
+## 2026-12-24 · Session 13 · Slow Boat
+
+**Theme:** music that sounds like a cartoon island video game (spec 33, D36). Low Tide went live this morning and Cameron called it "daycare": clean, but plinky and sing-song.
+
+- **Slow Boat replaces it.** Guitar on the off-beats, upright bass, hand drums and a steel pan. Three takes were written and Cameron picked this one.
+- **No nursery instruments left:** the thumb piano, toy keyboard, bells and tin whistle are out of the code, and the transitions play on guitar and electric piano.
+- **More air:** the far layers sit in a wider, longer space, and the near ones are almost dry.
+- The places, the hours, the speaker button and the effects work as before.
+
+### Needs Cameron
+- On a real iPhone, on the island itself: is anything too loud or too quiet?
