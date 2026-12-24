@@ -3,9 +3,11 @@
  * each, and in what order the tune comes and goes. Pure, with no WebAudio.
  */
 
+import type { Biome } from "./world"
+
 /* ------------------------------------------------------------ notes */
 
-export const VOICES = ["kalimba", "guitar", "piano", "whistle", "bell", "pad", "bass", "toy", "shaker", "tap"] as const
+export const VOICES = ["kalimba", "guitar", "whistle", "bell", "pad", "bass", "toy", "shaker", "tap"] as const
 export type Voice = (typeof VOICES)[number]
 
 const STEPS: Record<string, number> = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }
@@ -20,12 +22,12 @@ export const hzOf = (note: number) => 440 * 2 ** ((note - 69) / 12)
 
 /* ------------------------------------------------------------ places */
 
-/** Where the listener is. "website" is the thinnest: words come first there. */
-export const PLACES = ["beach", "trees", "arcade", "website"] as const
+/** Where the listener is. "beach" is also the clearing in the middle. "website" is the thinnest: words come first there. */
+export const PLACES = ["beach", "trees", "rocks", "arcade", "website"] as const
 export type Place = (typeof PLACES)[number]
 
 /** Every piece is written in these layers. They always run in step, so changing place only fades them. */
-export const LAYERS = ["pad", "pick", "low", "tune-beach", "tune-trees", "tune-arcade", "tune-night", "sparkle", "pulse", "toy"] as const
+export const LAYERS = ["pad", "pick", "low", "tune-beach", "tune-trees", "tune-rocks", "tune-arcade", "tune-night", "sparkle", "pulse", "toy"] as const
 export type Layer = (typeof LAYERS)[number]
 
 export type Mix = {
@@ -45,6 +47,11 @@ export const MIXES: Record<Place, { day: Mix; night: Mix }> = {
   trees: {
     day: { layers: { pad: 0.28, pick: 0.85, low: 0.4, "tune-trees": 1, sparkle: 0.7 }, bright: 7000 },
     night: { layers: { pad: 0.7, pick: 0.3, low: 0.3, "tune-trees": 0.35, "tune-night": 0.6, sparkle: 1 }, bright: 2800 },
+  },
+  // Dry and wide: a plucked string has the tune, and there is little behind it.
+  rocks: {
+    day: { layers: { pad: 0.6, pick: 0.85, low: 1, "tune-rocks": 0.9, sparkle: 0.3 }, bright: 8000 },
+    night: { layers: { pad: 0.85, pick: 0.25, low: 0.6, "tune-rocks": 0.4, "tune-night": 0.55, sparkle: 0.8 }, bright: 3000 },
   },
   // The same bars with a bounce in them. It stays open late, more quietly.
   arcade: {
@@ -79,7 +86,27 @@ export function mixAt(place: Place, dark: number): Mix {
 
 /** How much of each layer goes round the room before it is heard. Low notes stay out of it, or it booms. */
 export const HALL: Record<Layer, number> = {
-  pad: 0.5, pick: 0.28, low: 0.04, "tune-beach": 0.42, "tune-trees": 0.4, "tune-arcade": 0.2, "tune-night": 0.6, sparkle: 0.9, pulse: 0.1, toy: 0.25,
+  pad: 0.5, pick: 0.28, low: 0.04, "tune-beach": 0.42, "tune-trees": 0.4, "tune-rocks": 0.36, "tune-arcade": 0.2, "tune-night": 0.6, sparkle: 0.9, pulse: 0.1, toy: 0.25,
+}
+
+/** Each edge has two sides, one to cross going in and one coming out, so walking along it doesn't flicker. */
+const EDGE = {
+  /** Distance to the arcade, in world units. */
+  arcade: { into: 7, outOf: 9 },
+  /** Distance to the middle of the clearing, which has the beach's version wherever its biomes meet. */
+  clearing: { into: 4.5, outOf: 6 },
+  /** How much of the ground has to be one biome. */
+  biome: { into: 0.7, outOf: 0.45 },
+} as const
+
+/** What to play at a spot on the island, given what is playing now. */
+export function placeAt(spot: { biomes: Record<Biome, number>; beach: number; toArcade: number; toMiddle: number }, now: Place): Place {
+  if (spot.toArcade < (now === "arcade" ? EDGE.arcade.outOf : EDGE.arcade.into)) return "arcade"
+  if (spot.toMiddle < (now === "beach" ? EDGE.clearing.outOf : EDGE.clearing.into)) return "beach"
+  const enough = (biome: Biome, place: Place) => spot.biomes[biome] * (1 - spot.beach) > (now === place ? EDGE.biome.outOf : EDGE.biome.into)
+  if (enough("meadow", "trees")) return "trees"
+  if (enough("mesa", "rocks")) return "rocks"
+  return "beach"
 }
 
 /* ------------------------------------------------------------ the form */
@@ -97,10 +124,9 @@ export const SPARKLE_CHANCE = 0.13
 
 /* ------------------------------------------------------------ level */
 
-/** What the finished music measures: loudness over time, and its loudest sample. */
-export const MUSIC_LUFS = -33
-export const MUSIC_PEAK_DB = -17
-/** The website is quieter still: nobody asked for a concert while they read. */
-export const WEBSITE_LUFS = -38
-/** Where every piece starts from, before its own trim. */
+/**
+ * Finished, the music measures about -33 LUFS by day and -34 by night, 5 less on
+ * the website, and never peaks above -17 dB. That sits just behind the footsteps.
+ * This is where it starts from, before each place's trim in music-scores.ts.
+ */
 export const MUSIC_DB = -22

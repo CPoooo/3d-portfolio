@@ -5,6 +5,7 @@ import { Gamepad2 } from "lucide-react"
 
 import { worldStore } from "@/components/world/store"
 import { arcade } from "@/content/arcade"
+import { readSound } from "@/lib/sound"
 import type { Cabinet } from "./contract"
 import type { GameFrame } from "./game-frame"
 import { cabinetOf, cabinets } from "./registry"
@@ -20,7 +21,7 @@ function Playable({ children }: { children: (play: (cabinet: Cabinet) => void) =
   const [playing, setPlaying] = useState<Cabinet | null>(null)
   const [broken, setBroken] = useState<Cabinet | null>(null)
   const [Frame, setFrame] = useState<typeof GameFrame | null>(null)
-  const [sound, setSound] = useState(false)
+  const [sound, setSound] = useState(() => readSound())
 
   const play = (cabinet: Cabinet) => {
     setPlaying(cabinet)

@@ -11,6 +11,7 @@ import { site } from "@/content/site"
 import { sections, socialLinks } from "@/lib/links"
 import { cn } from "@/lib/utils"
 import { ModeLink } from "@/components/play/mode-link"
+import { MusicButton } from "@/components/play/sound-button"
 import { paperButton } from "./button"
 import { openCommandMenu } from "./command-key"
 import { headingFont } from "./heading-font"
@@ -102,6 +103,7 @@ export function Nav() {
               <Mail className="size-5" />
             </a>
           )}
+          <MusicButton className={quiet} />
           <ModeLink mode="play" href="/play" aria-label="Play: explore the work as a small 3D world" className={cn(quiet, playCard)}>
             <Gamepad2 className="size-5" />
             Play

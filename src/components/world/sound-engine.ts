@@ -36,6 +36,10 @@ export type SoundEngine = {
   lever(position: number): void
   /** True while a card or game covers the world. */
   duck(covered: boolean): void
+  /** True on the website, where there are no waves, birds or footsteps. */
+  away(gone: boolean): void
+  /** The ceiling everything passes last. The music goes through it too. */
+  out: AudioNode
   /** Stop everything and close the context: what the speaker button does on its second tap. */
   close(): void
 }
@@ -151,6 +155,10 @@ export function createSoundEngine(ctx: AudioContext, { random = Math.random, pag
   }
   nextBird()
 
+  let under = 1
+  let there = 1
+  const settleWorld = () => bus.world.gain.setTargetAtTime(under * there, ctx.currentTime, EASE)
+
   /* ---------------------------------------------------------- the page around it */
 
   let closed = false
@@ -169,7 +177,15 @@ export function createSoundEngine(ctx: AudioContext, { random = Math.random, pag
   return {
     play,
     lever,
-    duck: (covered) => bus.world.gain.setTargetAtTime(covered ? DUCKED : 1, ctx.currentTime, EASE),
+    duck(covered) {
+      under = covered ? DUCKED : 1
+      settleWorld()
+    },
+    away(gone) {
+      there = gone ? 0 : 1
+      settleWorld()
+    },
+    out: ceiling,
     close() {
       if (closed) return
       closed = true

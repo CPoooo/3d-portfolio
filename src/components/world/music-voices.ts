@@ -10,13 +10,13 @@ import { peakOf, RATE } from "./sound-scores"
 type Samples = Float32Array<ArrayBuffer>
 
 /** Seconds a struck note may ring. Voices that are held (`HELD`) last as long as they are asked to. */
-const RING: Partial<Record<Voice, number>> = { kalimba: 2.6, guitar: 2.4, piano: 3.4, bell: 3.6, bass: 1.5, toy: 0.55, shaker: 0.13, tap: 0.22 }
+const RING: Partial<Record<Voice, number>> = { kalimba: 2.6, guitar: 2.4, bell: 3.6, bass: 1.5, toy: 0.55, shaker: 0.13, tap: 0.22 }
 export const HELD: ReadonlySet<Voice> = new Set(["pad", "whistle"])
 /** How long a held note takes to die away after its time is up. */
 const TAIL: Partial<Record<Voice, number>> = { pad: 1.4, whistle: 0.16 }
 
 /** Evens the band out: the same strength sounds equally loud from any of them. Measured, in LUFS. */
-export const EVEN: Record<Voice, number> = { kalimba: 1, guitar: 1.8, piano: 1.05, whistle: 0.33, bell: 1, pad: 1, bass: 1, toy: 1.35, shaker: 1, tap: 1 }
+export const EVEN: Record<Voice, number> = { kalimba: 1, guitar: 1.8, whistle: 0.33, bell: 1, pad: 1, bass: 1, toy: 1.35, shaker: 1, tap: 1 }
 
 /** Pseudo-random, -1 to 1, the same every time for the same seed. */
 function noise(seed: number) {
@@ -118,19 +118,6 @@ const DRAW: Record<Voice, Drawer> = {
     // The box: two low, wide resonances.
     knock(out, 220, peakOf(out) * 0.5, 0.09, note + 7)
     shape(out, 0.003, 0.35)
-  },
-  // Hammers with a strip of felt in front: few overtones, two strings not quite agreeing.
-  piano(out, hz, note) {
-    const t = dies(4.6, hz)
-    for (let h = 1; h <= 7; h++) {
-      const at = hz * h * Math.sqrt(1 + 0.0004 * h * h)
-      const amp = h ** -1.95 * (h === 7 ? 0.4 : 1)
-      const long = t / (1 + 0.55 * (h - 1))
-      ring(out, at, amp * 0.6, long)
-      ring(out, at * 1.0007, amp * 0.4, long * 0.7)
-    }
-    knock(out, 420, 1.1, 0.07, note + 3)
-    shape(out, 0.009, 0.5)
   },
   // Breath over a hole, a touch flat at first, wavering once it has settled.
   whistle(out, hz, note) {
