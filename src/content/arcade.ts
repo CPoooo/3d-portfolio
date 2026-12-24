@@ -33,6 +33,10 @@ export const arcade = {
       title: "Paper Sandbox",
       line: "Pour sand, water, seeds and fire, and see what they do.",
     },
+    fishing: {
+      title: "Paper Bay",
+      line: "Read the ripples and find twelve odd fish.",
+    },
   },
   frame: {
     close: "Close",
