@@ -25,9 +25,9 @@ export function PlaceCard({ place, onClose }: { place: Place | null; onClose: ()
             "world-light fixed z-[90] flex flex-col overflow-hidden bg-card text-card-foreground shadow-[0_30px_80px_-20px_rgb(20_40_80/0.5)] ring-1 ring-foreground/10 outline-none",
             // Phone: bottom sheet that respects the home indicator.
             "inset-x-0 bottom-0 max-h-[88dvh] rounded-t-[1.75rem] pb-[env(safe-area-inset-bottom)]",
-            "duration-300 data-open:animate-in data-open:slide-in-from-bottom-10 data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0 data-closed:slide-out-to-bottom-10",
+            "paper-card",
             // Larger screens: a centered card.
-            "sm:inset-x-auto sm:bottom-auto sm:top-1/2 sm:left-1/2 sm:w-[min(36rem,calc(100%-3rem))] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-[1.75rem] sm:pb-0 sm:data-open:slide-in-from-bottom-4"
+            "sm:inset-x-auto sm:bottom-auto sm:top-1/2 sm:left-1/2 sm:w-[min(36rem,calc(100%-3rem))] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-[1.75rem] sm:pb-0"
           )}
           style={place ? ({ "--p": place.accent } as React.CSSProperties) : undefined}
         >

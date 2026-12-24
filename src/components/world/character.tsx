@@ -26,9 +26,10 @@ import {
 import { findRoute } from "@/lib/route"
 import { WALK_RADIUS, type Place } from "@/lib/world"
 import { openDelay } from "@/lib/beats"
+import { beatEvent, groundUnder, say } from "@/lib/sound"
 import { footprints } from "./blockers"
 import { arrive, openIfDue, world, worldStore } from "./store"
-import { biomeWeights, heightAt, PALETTE, type Pad } from "./terrain"
+import { beachAt, biomeWeights, heightAt, PALETTE, type Pad } from "./terrain"
 
 const DROP_HEIGHT = 16
 const GRAVITY = 30
@@ -126,6 +127,7 @@ export function Character({ places, pads, reduced }: { places: Place[]; pads: Pa
         s.squash = 1
         s.puffT = 0
         worldStore.markLanded()
+        say("land")
       }
     }
 
@@ -196,6 +198,7 @@ export function Character({ places, pads, reduced }: { places: Place[]; pads: Pa
         if (goal && dist(world.pos, goal.position) <= reach(goal.landmark) + 1.5) {
           world.heading = Math.atan2(goal.position[0] - world.pos[0], goal.position[1] - world.pos[1])
           arrive(goal.id, openDelay(goal.landmark, reduced))
+          say(beatEvent(goal.landmark))
         }
       }
       openIfDue()
@@ -266,7 +269,9 @@ export function Character({ places, pads, reduced }: { places: Place[]; pads: Pa
       p.x = world.pos[0] + Math.cos(world.heading) * side - Math.sin(world.heading) * 0.15
       p.z = world.pos[1] - Math.sin(world.heading) * side - Math.cos(world.heading) * 0.15
       p.y = ground + 0.08
-      p.dark = biomeWeights(p.x, p.z).mesa > 0.5
+      const land = biomeWeights(p.x, p.z)
+      p.dark = land.mesa > 0.5
+      say("step", groundUnder(land, beachAt(p.x, p.z)))
     }
     if (dust.current) {
       const { m, c } = scratch

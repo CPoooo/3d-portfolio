@@ -305,6 +305,22 @@ A dated diary of each session. Newest entry at the bottom. The plan lives in [`d
 ### Needs Cameron
 - Play each one on a real phone. How hard they are was tuned with scripted players, and nobody has heard their sounds.
 
+## 2026-12-24 · Session 11 · The island gets its voice
+
+**Theme:** music and sound on the island, and transitions that move and sound together (row 9, with spec 33).
+
+- **Low Tide**, picked by Cameron from three pieces, plays quietly with the effects. It changes on the beach, under the trees, on the rocks and at the arcade, and it can already follow a time of day.
+- **One speaker button** beside the map. Silent until it is pressed, then remembered.
+- **Crossing** between the world and the website is three sheets of cut paper. The music comes along to the website, at its thinnest, with a button to stop it.
+- **Cards** unfold like a sheet of paper and fold away again.
+- **Found on the way:** the page you came from stays in the document, hidden, so a test that looks for a button by name can find two. Only the one in sight counts.
+- **Moved up:** row 9 waited for the gardener and the lever. It doesn't need them: each says its event when it arrives, and the sound is already there.
+- **Not proven:** real ears on a phone. Nobody has reviewed this one with fresh eyes.
+- **Next:** 2a and 4b. The website's script is 0.1 KB under its limit, so whoever adds to its nav has to take something away.
+
+### Needs Cameron
+- Listen on a phone, ring switch both ways. Is anything too loud or too quiet?
+
 ## 2026-12-24 · The arrow back to the games
 
 Cameron asked for a back arrow in place of the X inside a game, so it's plain that the rest of the games are behind it. The list keeps its own X, back to the island.

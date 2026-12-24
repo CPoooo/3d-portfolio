@@ -40,7 +40,7 @@ Each line is true or false, and names what proves it. **[x]** is proven on main.
 | [ ] F9 | **Pulling the lever un-builds the island through its real commits to bare ground, and builds it back.** Every stop's hash, date, author and message match git. | spec 26 |
 | [ ] F10 | **At the Todo API's place you send a request, good or bad, and see the answer the project's own validation rules give.** | spec 27 |
 | [x] F11 | Undead Horizon can be played from the arcade: inside it. | `arcade.spec.ts`, `framed-site.test.ts` |
-| [ ] F12 | Sound is off until one tap, and that tap is remembered. | spec 09 |
+| [x] F12 | Sound is off until one tap, and that tap is remembered. | spec 09 |
 | [ ] F13 | Every claim on the site is backed by public code or the résumé, and every link opens for a stranger. | spec 28 |
 | [ ] F14 | On Cameron's iPhone and one Android phone, `/play?stats=1` shows a middle frame rate of 50 or more over a 30-second walk, with no second below 30. Low Power Mode is off, because it caps Safari at 30. | the phone check, spec 29 |
 | [ ] F15 | Three developers who had never seen it tried it cold, and it passed the test in spec 29. | the stranger check, run by Cameron |
@@ -74,7 +74,7 @@ This table is the only place that holds status: `running`, `next`, `waiting`, `d
 | 7 | waiting | [caretaker](../roles/caretaker.md) | Whatever rows 0 to 6 left untidy | 6a and 6b are merged | Same behaviour, simpler code. The first real entry for the gardener |
 | 8a | done with 4a: the experiment said yes | [build](../roles/build.md) | [21](21-arcade.md) part C: Undead Horizon inside the arcade | 7 | F11 at its best |
 | 8b | waiting | [build](../roles/build.md) | [30](30-gardener.md) The gardener | 7: there is a real entry to show | F16 |
-| 9 | waiting, prepared on `build/09-sound` | [build](../roles/build.md) | [09](09-sound.md) Sound | 8a and 8b are merged, so everything that makes a sound exists | F12 |
+| 9 | done early with the music (D36). The lever, gardener and Todo API add their own sounds when they join | [build](../roles/build.md) | [09](09-sound.md) Sound, [33](33-music.md) Music | nothing | F12 |
 | 10 | next | [build](../roles/build.md) | [28](28-true-words.md) True words | 1b is on main | F13, and Cameron's line on the pole |
 | 11 | waiting | [director](../roles/director.md) | Second look, with everything in | 9 | The whole is judged by someone who didn't build it |
 | 12 | waiting | [security](../roles/security.md) | The audit before Version 1 | 11 | Known exposure, fixed or listed |
