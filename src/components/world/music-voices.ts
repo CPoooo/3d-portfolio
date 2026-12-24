@@ -79,8 +79,8 @@ const DRAW: Record<Voice, Drawer> = {
   kalimba(out, hz, note) {
     const t = dies(2.6, hz)
     ring(out, hz, 1, t)
-    ring(out, hz * 2.003, 0.11, t * 0.6)
-    ring(out, hz * 5.92, 0.07, 0.16)
+    ring(out, hz * 2.003, 0.15, t * 0.6)
+    ring(out, hz * 5.92, 0.11, 0.18)
     knock(out, 900, 0.9, 0.05, note)
     shape(out, 0.004, 0.3)
   },

@@ -40,16 +40,16 @@ export type Piece = {
   /** Two ways of picking for even times through, and two for odd ones. */
   patterns: readonly (readonly [string, string])[]
   tune: string
-  /** Who has the tune in each place, and how far they move it. */
-  tunes: Record<Exclude<Place, "website">, { voice: Voice; up: number }>
+  /** Who has the tune in each place, who has it after dark, and how far they move it. */
+  tunes: Record<Exclude<Place, "website"> | "night", { voice: Voice; up: number }>
   toy: readonly [string, string]
   /** Where the taps and shakes fall, one mark per half beat: t for a tap, s for a shake, . for nothing. */
   pulse: readonly [string, string]
   sparkle: Voice
   /** How loud each part is against the others. */
   parts: Record<"pad" | "pick" | "low" | "tune" | "sparkle" | "pulse" | "toy", number>
-  /** Brings the whole piece to the level in lib/music.ts, in dB. One per place, measured. */
-  trim: Record<Place, number>
+  /** Brings the whole piece to the level in lib/music.ts, in dB, at noon and at midnight. Measured. */
+  trim: Record<Place, readonly [noon: number, midnight: number]>
   /** Eight notes that suit every chord, low to high. Transitions are made of these. */
   scale: string
 }
@@ -94,7 +94,7 @@ export const LOW_TIDE: Piece = {
   pulse: ["t.s.ts.s", "t.s..ts."],
   sparkle: "bell",
   parts: { pad: 0.2, pick: 0.42, low: 0.34, tune: 0.7, sparkle: 0.32, pulse: 0.42, toy: 0.26 },
-  trim: { beach: 1.1, trees: 2.6, arcade: 1.8, night: -0.8, website: 2.1 },
+  trim: { beach: [1.1, -0.4], trees: [2.6, 2.1], arcade: [1.8, 1.5], website: [2.1, 0.4] },
   scale: "D5 E5 F#5 A5 B5 D6 E6 F#6",
 }
 
@@ -136,7 +136,7 @@ export const PAPER_BOATS: Piece = {
   pulse: ["t.s.s.", "t.s.ss"],
   sparkle: "bell",
   parts: { pad: 0.17, pick: 0.38, low: 0.3, tune: 0.7, sparkle: 0.28, pulse: 0.4, toy: 0.26 },
-  trim: { beach: 1.3, trees: 0.3, arcade: 0.7, night: -1.1, website: 2.1 },
+  trim: { beach: [1.3, -0.6], trees: [0.3, 1.7], arcade: [0.7, 0.7], website: [2.1, 0.8] },
   scale: "D5 E5 G5 A5 B5 D6 E6 G6",
 }
 
@@ -177,7 +177,7 @@ export const LANTERN_HOUR: Piece = {
   pulse: ["t...s...", "t...s.s."],
   sparkle: "bell",
   parts: { pad: 0.24, pick: 0.42, low: 0.3, tune: 0.7, sparkle: 0.34, pulse: 0.4, toy: 0.26 },
-  trim: { beach: 0.6, trees: 2.5, arcade: 1.1, night: -0.3, website: 0.6 },
+  trim: { beach: [0.6, 0.1], trees: [2.5, 2.4], arcade: [1.1, 2.1], website: [0.6, -1.0] },
   scale: "C5 D5 E5 G5 A5 C6 D6 E6",
 }
 
