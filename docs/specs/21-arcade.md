@@ -71,14 +71,14 @@ Look changes: landing spot, and the new building's own view.
 
 ## Checks
 
-- [ ] Unit: the registry has no duplicate ids, every module cabinet's `SOURCE.json` hash matches its file, and every string comes from content.
-- [ ] Browser: walk to the arcade, open tic-tac-toe, finish a game by touch, by mouse and by keyboard only, close it, and the explorer is where you left them. Android, desktop and Safari's engine.
-- [ ] Browser: opening and closing five times leaves one canvas, no workers, and no errors in the console.
-- [ ] Browser: with the game's file blocked, the "out of order" message shows and the island still works.
-- [ ] Look at pictures of the game inside the frame, at 390 × 844 and 1440 × 900. Its own tests only measured the layout, so its session never saw it.
+- [x] Unit: the registry has no duplicate ids, every module cabinet's `SOURCE.json` hash matches its file, and every string comes from content.
+- [x] Browser: walk to the arcade, open tic-tac-toe, finish a game by touch, by mouse and by keyboard only, close it, and the explorer is where you left them. Android, desktop and Safari's engine.
+- [x] Browser: opening and closing five times leaves one canvas, no workers, and no errors in the console.
+- [x] Browser: with the game's file blocked, the "out of order" message shows and the island still works.
+- [x] Look at pictures of the game inside the frame, at 390 × 844 and 1440 × 900. Its own tests only measured the layout, so its session never saw it.
 - [ ] A screen reader hears the cell names and the result.
-- [ ] 0 KB of a game before its cabinet opens, and 40 KB or less after.
-- [ ] Part C: the experiment's three answers are written down, and the matching checks above pass for it.
+- [x] 0 KB of a game before its cabinet opens, and 40 KB or less after.
+- [x] Part C: the experiment's three answers are written down, and the matching checks above pass for it.
 
 ## Out of scope
 

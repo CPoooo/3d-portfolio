@@ -284,6 +284,8 @@ test("a project with a cabinet offers to play it from its own card", async ({ pa
 })
 
 test("on the island: walk to the arcade, play, and come back to where you stood", async ({ page, hasTouch }) => {
+  // Five visits through a drawn world: 23 s on GitHub's slowest machine, too close to the usual 30.
+  test.setTimeout(60_000)
   await openWorld(page)
   await page.evaluate(() => window.__world!.openPlace("arcade"))
   await stepUntilOpen(page, "arcade")
