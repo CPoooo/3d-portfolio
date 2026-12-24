@@ -41,6 +41,10 @@ export const arcade = {
       title: "Cornerfold",
       line: "Three paper kart tracks, and your own ghost to beat.",
     },
+    flyer: {
+      title: "Paper Weather",
+      line: "Ride the wind between the pines and the paper clouds.",
+    },
   },
   frame: {
     close: "Close",

@@ -66,7 +66,7 @@ This table is the only place that holds status: `running`, `next`, `waiting`, `d
 | 2a | next. Moved behind the arcade: Cameron said "Arcade first" (Dec 23) | [build](../roles/build.md) | [20](20-load-speed.md) The world starts faster | 1a: size and looks are measured by a script. 1b: the old website 3D is gone | F7. Later features have a budget to stay inside |
 | 2b | waiting | [build](../roles/build.md) | [32](32-living-resume.md) A résumé that keeps itself current | 1a | F19, once Cameron has done its three steps |
 | 3 | done | [build](../roles/build.md) | [26](26-rewind-lever.md) part A: the island in named parts, the map pinned | 1a: pictures prove the split changed nothing | A new building is one new file, and adding it moves nothing else |
-| 4a | done, with Undead Horizon playable inside it. Four more games joined on Dec 23 (D35) | [build](../roles/build.md) | [21](21-arcade.md) parts A and B: the arcade, with tic-tac-toe in it | 3 | F8 and F11, and the frame that 6b and 8a reuse |
+| 4a | done, with Undead Horizon playable inside it. Five more games joined on Dec 23 and 24 (D35) | [build](../roles/build.md) | [21](21-arcade.md) parts A and B: the arcade, with tic-tac-toe in it | 3 | F8 and F11, and the frame that 6b and 8a reuse |
 | 4b | next, prepared on `build/26b-history` | [build](../roles/build.md) | [26](26-rewind-lever.md) part B: the history from git, and photos | 3 | Facts and photos for every stop, checked against git |
 | 5 | waiting | [director](../roles/director.md) | First look, rows 0 to 4 | 4a and 4b are merged | Fresh eyes on the foundations. First bets |
 | 6a | waiting | [build](../roles/build.md) | [26](26-rewind-lever.md) part C: the lever | 4b | F9 |

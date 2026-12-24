@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type RefObject } from "react"
 import { ArrowLeftRight } from "lucide-react"
 
-import { dragGround, grabGround, type Grab } from "@/lib/camera"
+import { shotFor, turnView } from "@/lib/camera"
 import { readStick, STICK_RANGE } from "@/lib/joystick"
 import { otherSide, type StickSide } from "@/lib/stick-side"
 import { createTouchGestures, type Gesture } from "@/lib/touch-gestures"
@@ -42,10 +42,7 @@ export function TouchControls({
     // The stick's centre, measured as a thumb lands on it: it can't move while it's held.
     let centre = { x: 0, y: 0 }
 
-    /** The bit of island a finger is dragging. */
-    let held: Grab | null = null
-
-    const apply = (g: Gesture | null, e: PointerEvent) => {
+    const apply = (g: Gesture | null) => {
       if (!g) return
       if (g.kind === "steer") {
         const r = readStick(g.x - centre.x, g.y - centre.y)
@@ -55,18 +52,8 @@ export function TouchControls({
         return
       }
       world.dragAt = now()
-      if (g.kind === "pinch") {
-        held = null
-        world.zoom = clampZoom(world.zoom * g.scale)
-        return
-      }
-      const r = surface.current?.getBoundingClientRect()
-      if (!r) return
-      const x = e.clientX - r.left
-      const y = e.clientY - r.top
-      held ??= grabGround(x - g.dx, y - g.dy, world.view, world.lens, { width: r.width, height: r.height })
-      held = dragGround(held, x, y)
-      world.view = held.view
+      if (g.kind === "look") world.view = turnView(world.view, g.dx, g.dy, shotFor(window.innerWidth, window.innerHeight))
+      else world.zoom = clampZoom(world.zoom * g.scale)
     }
 
     const down = (e: PointerEvent) => {
@@ -78,22 +65,21 @@ export function TouchControls({
         if (landed) {
           centre = { x: r.left + r.width / 2, y: r.top + r.height / 2 }
           setSteering(true)
-          apply(landed, e)
+          apply(landed)
         }
         // No long-press menu or synthetic click from a thumb on the stick.
         e.preventDefault()
       } else if (surface.current?.contains(target)) {
-        held = null
-        apply(gestures.down(e.pointerId, e.clientX, e.clientY, "world"), e)
+        apply(gestures.down(e.pointerId, e.clientX, e.clientY, "world"))
       }
     }
-    const move = (e: PointerEvent) => apply(gestures.move(e.pointerId, e.clientX, e.clientY), e)
+    const move = (e: PointerEvent) => apply(gestures.move(e.pointerId, e.clientX, e.clientY))
     const up = (e: PointerEvent) => {
       const lifted = gestures.up(e.pointerId)
       if (lifted?.was === "steer") {
         letGoOfStick(knob.current)
         setSteering(false)
-      } else if (lifted) held = null
+      }
       // Set here, before the world sees the same event: a finger that turned the view is never a tap,
       // and one that held still always is, however soon after a drag it comes.
       if (lifted?.was === "drag") world.dragAt = now()
@@ -102,7 +88,6 @@ export function TouchControls({
     // A finger lifted while the page was away is never reported, so assume they all were.
     const away = () => {
       gestures.reset()
-      held = null
       letGoOfStick(knob.current)
       setSteering(false)
     }
