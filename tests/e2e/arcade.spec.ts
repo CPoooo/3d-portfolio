@@ -4,6 +4,7 @@ import { expect, test, type Locator, type Page } from "@playwright/test"
 import { cabinets } from "../../src/arcade/registry"
 import { arcade } from "../../src/content/arcade"
 import { projects } from "../../src/content/projects"
+import { cabinetButton, frame, openArcade } from "./arcade"
 import { drawn, openWorld, skipPixels, step, stepUntilOpen } from "./world"
 
 const words = arcade.frame
@@ -12,20 +13,11 @@ const TITLE = arcade.games.ticTacToe.title
 const REPLY = { timeout: 15_000 }
 const SMALLEST_TAP = 44
 
-const frame = (page: Page) => page.getByTestId("arcade-frame")
+const cabinet = (page: Page, title = TITLE) => cabinetButton(page, title)
 const cells = (page: Page) => frame(page).getByRole("button", { name: /^Row \d, column \d/i })
 const empty = (page: Page) => frame(page).getByRole("button", { name: /^Row \d, column \d, empty/i })
 const said = (page: Page) => frame(page).getByRole("status")
 const press = (target: Locator, hasTouch: boolean) => (hasTouch ? target.tap() : target.click())
-
-/** The arcade's part of the website: the same cabinets as on the island, with no world to draw. */
-async function openArcade(page: Page) {
-  await page.addInitScript(() => localStorage.setItem("cp-mode", "lame"))
-  await page.goto("/")
-}
-
-const cabinet = (page: Page, title = TITLE) =>
-  page.locator('#arcade, [data-testid="place-card"]').getByRole("button", { name: `${arcade.play}: ${title}`, exact: true })
 
 async function openGame(page: Page) {
   await cabinet(page).click()

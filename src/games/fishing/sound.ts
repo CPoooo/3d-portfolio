@@ -1,5 +1,5 @@
 /** Every sound is made here, from a few tones and some noise. No files. */
-export type Sound = ReturnType<typeof newSound>
+type Sound = ReturnType<typeof newSound>
 
 export function newSound(on: boolean) {
   let ctx: AudioContext | null = null
