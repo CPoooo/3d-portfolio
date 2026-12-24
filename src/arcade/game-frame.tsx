@@ -112,14 +112,11 @@ export function GameFrame({
   sound,
   onSound,
   onClose,
-  seed,
 }: {
   cabinet: Cabinet | null
   sound: boolean
   onSound: (on: boolean) => void
   onClose: () => void
-  /** Tests only: makes the game's random choices repeatable. */
-  seed?: number
 }) {
   // The last game stays in the frame while it fades out, instead of leaving an empty box.
   const [shown, setShown] = useState(cabinet)
@@ -138,8 +135,9 @@ export function GameFrame({
       controls={
         <>
           {shown.fullGame && (
-            <a href={shown.page} target="_blank" rel="noopener" className={cn(ROUND_BUTTON, "flex w-auto items-center gap-1.5 px-4 text-sm font-semibold whitespace-nowrap")}>
-              {words.fullGame}
+            <a href={shown.page} target="_blank" rel="noopener" aria-label={words.fullGame} className={cn(ROUND_BUTTON, "flex w-auto items-center gap-1.5 px-4 text-sm font-semibold whitespace-nowrap")}>
+              <span className="max-sm:hidden">{words.fullGame}</span>
+              <span className="sm:hidden">{words.fullGameShort}</span>
               <ArrowUpRight className="size-4" />
             </a>
           )}
@@ -161,7 +159,7 @@ export function GameFrame({
         </>
       }
     >
-      <Game key={shown.id} cabinet={shown} open={!!cabinet} sound={sound} seed={seed} stage={stage} onStage={setStage} onExit={onClose} backToGame={backToGame} />
+      <Game key={shown.id} cabinet={shown} open={!!cabinet} sound={sound} stage={stage} onStage={setStage} onExit={onClose} backToGame={backToGame} />
     </ArcadeFrame>
   )
 }
@@ -172,7 +170,6 @@ function Game({
   cabinet,
   open,
   sound,
-  seed,
   stage,
   onStage,
   onExit,
@@ -181,7 +178,6 @@ function Game({
   cabinet: Cabinet
   open: boolean
   sound: boolean
-  seed?: number
   stage: Stage
   onStage: (stage: Stage) => void
   onExit: () => void
@@ -201,14 +197,17 @@ function Game({
     const running = runGame({
       cabinet,
       el: box,
-      host: { seed, reducedMotion: window.matchMedia("(prefers-reduced-motion: reduce)").matches, exit: () => exit() },
+      host: { reducedMotion: window.matchMedia("(prefers-reduced-motion: reduce)").matches, exit: () => exit() },
       onReady: () => {
         onStage("playing")
         // A game keeps its nodes in a shadow root, which doesn't tell the page where in it the keyboard is.
         const root = box.shadowRoot
         let last = root?.activeElement
         root?.addEventListener("focusin", (e) => (last = e.target as Element), { signal: ended.signal })
-        backToGame.current = () => (last as HTMLElement | null)?.focus({ preventScroll: true })
+        backToGame.current = () => {
+          const there = last?.isConnected ? last : root?.querySelector('[tabindex="0"], button')
+          ;(there as HTMLElement | null | undefined)?.focus({ preventScroll: true })
+        }
       },
       onFail: (error) => {
         console.error(`The ${cabinet.id} cabinet didn't start`, error)
@@ -222,7 +221,7 @@ function Game({
       ended.abort()
       running.destroy()
     }
-  }, [cabinet, seed, onStage, backToGame])
+  }, [cabinet, onStage, backToGame])
 
   useEffect(() => game.current?.setSound(sound), [sound])
 
@@ -237,7 +236,7 @@ function Game({
     <>
       <div ref={el} data-testid="arcade-game" className="absolute inset-0" />
       {stage === "loading" && (
-        <p role="status" className="absolute inset-0 grid place-items-center p-6 text-lg font-semibold">
+        <p role="status" className="absolute inset-0 grid place-items-center bg-[var(--arcade-bg)] p-6 text-lg font-semibold">
           {words.loading}
         </p>
       )}

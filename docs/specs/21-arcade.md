@@ -62,7 +62,7 @@ What a visitor should know: progress inside the frame is kept apart from the gam
 
 ## Must stay true
 
-- Nothing in `src/arcade/games/` is downloaded before its cabinet is opened. `npm run budget` checks it.
+- Nothing in `src/arcade/games/` is downloaded before its cabinet is opened. `arcade.spec.ts` checks it, and `arcade.test.ts` holds every game to 40 KB.
 - A game can't reach the world's store or the site's storage keys, apart from its own prefix.
 
 This changes `world.test.ts`, which lists every place: add `arcade`, and name D15 in that commit.
@@ -77,7 +77,7 @@ Look changes: landing spot, and the new building's own view.
 - [ ] Browser: with the game's file blocked, the "out of order" message shows and the island still works.
 - [ ] Look at pictures of the game inside the frame, at 390 × 844 and 1440 × 900. Its own tests only measured the layout, so its session never saw it.
 - [ ] A screen reader hears the cell names and the result.
-- [ ] `npm run budget`: 0 KB before opening, 40 KB or less after.
+- [ ] 0 KB of a game before its cabinet opens, and 40 KB or less after.
 - [ ] Part C: the experiment's three answers are written down, and the matching checks above pass for it.
 
 ## Out of scope

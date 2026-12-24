@@ -25,6 +25,9 @@ export function assertElsewhere(gameUrl: string, siteOrigin: string) {
   if (url.origin === siteOrigin) throw new Error("A framed game may never share this site's address")
 }
 
+/** Longest wait for the game's page. A page can't see that a frame failed, only that it never arrived. */
+export const PATIENCE_MS = 20_000
+
 /** Every word comes from the caller, so it can come from src/content. */
 export function framedSite({ id, url, title }: { id: string; url: string; title: string }): ArcadeModule {
   return {
@@ -40,8 +43,20 @@ export function framedSite({ id, url, title }: { id: string; url: string; title:
       frame.setAttribute("sandbox", SANDBOX)
       frame.setAttribute("allow", ALLOW)
       frame.style.cssText = "display:block;width:100%;height:100%;border:0;background:#05060c"
-      // Keys reach the game only while its frame has focus.
-      frame.addEventListener("load", () => frame.focus(), { once: true })
+      let timer: ReturnType<typeof setTimeout>
+      const ready = new Promise<void>((resolve, reject) => {
+        timer = setTimeout(() => reject(new Error(`${url} didn't answer`)), PATIENCE_MS)
+        frame.addEventListener(
+          "load",
+          () => {
+            clearTimeout(timer)
+            // Keys reach the game only while its frame has focus.
+            frame.focus()
+            resolve()
+          },
+          { once: true }
+        )
+      })
       frame.src = url
       el.append(frame)
 
@@ -49,7 +64,9 @@ export function framedSite({ id, url, title }: { id: string; url: string; title:
         // The game pauses itself when the tab is hidden or its frame loses focus.
         setPaused() {},
         setSound() {},
+        ready,
         destroy() {
+          clearTimeout(timer)
           frame.remove()
         },
       }
