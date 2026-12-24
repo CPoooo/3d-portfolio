@@ -3,11 +3,13 @@
  * A point is [x, z]. Nothing here imports three.js.
  */
 
+import type { Landmark } from "@/content/map"
+
 export type Vec2 = [number, number]
 
 export const WALK_SPEED = 6.2
 /** Landmark footprint radius the character can't walk through. */
-export const FOOTPRINT: Record<string, number> = {
+export const FOOTPRINT: Record<Landmark, number> = {
   pole: 0.45,
   printer: 0.9,
   mailbox: 0.5,
@@ -106,17 +108,17 @@ export function resolveCollisions(p: Vec2, obstacles: { position: Vec2; radius: 
 }
 
 /** How close the character must be to a landmark to open it: its footprint plus a step or two. */
-export function reach(landmark: string) {
-  return (FOOTPRINT[landmark] ?? 0.6) + CHARACTER_RADIUS + 1.4
+export function reach(landmark: Landmark) {
+  return FOOTPRINT[landmark] + CHARACTER_RADIUS + 1.4
 }
 
 /** Closest place within reach (measured from each footprint's edge), or null. */
-export function nearestPlace<T extends { position: Vec2; landmark: string }>(p: Vec2, places: T[]): T | null {
+export function nearestPlace<T extends { position: Vec2; landmark: Landmark }>(p: Vec2, places: T[]): T | null {
   let best: T | null = null
   let bestD = Infinity
   for (const pl of places) {
-    const d = dist(p, pl.position) - (FOOTPRINT[pl.landmark] ?? 0.6)
-    if (d <= reach(pl.landmark) - (FOOTPRINT[pl.landmark] ?? 0.6) && d < bestD) {
+    const d = dist(p, pl.position) - FOOTPRINT[pl.landmark]
+    if (d <= reach(pl.landmark) - FOOTPRINT[pl.landmark] && d < bestD) {
       best = pl
       bestD = d
     }
@@ -125,11 +127,11 @@ export function nearestPlace<T extends { position: Vec2; landmark: string }>(p: 
 }
 
 /** Where to stop in front of a place: on the line from the place toward `from`, a little outside its footprint. */
-export function approachPoint(place: Vec2, landmark: string, from: Vec2): Vec2 {
+export function approachPoint(place: Vec2, landmark: Landmark, from: Vec2): Vec2 {
   const dx = from[0] - place[0]
   const dz = from[1] - place[1]
   const d = Math.hypot(dx, dz)
-  const r = (FOOTPRINT[landmark] ?? 0.6) + CHARACTER_RADIUS + 0.5
+  const r = FOOTPRINT[landmark] + CHARACTER_RADIUS + 0.5
   if (d < 1e-6) return [place[0], place[1] + r]
   return [place[0] + (dx / d) * r, place[1] + (dz / d) * r]
 }

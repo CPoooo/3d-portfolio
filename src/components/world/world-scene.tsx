@@ -8,16 +8,15 @@ import * as THREE from "three"
 import { cameraPose, clampTilt, frameShift, openingShot, shotFor } from "@/lib/camera"
 import { declutter, type LabelBox } from "@/lib/declutter"
 import { clampZoom, damp, dist, type Vec2 } from "@/lib/walk"
-import { BIOMES, type Place } from "@/lib/world"
-import { landmarkBlockers } from "./blockers"
+import type { Place } from "@/lib/world"
+import { LABEL_HEIGHT, landmarkBlockers } from "./blockers"
 import { Character } from "./character"
-import { LABEL_HEIGHT, Places, Signpost } from "./landmarks"
+import { Island } from "./island"
 import { labelEls } from "./labels"
 import { heightAt as groundAt } from "./terrain"
-import { Clouds, FarIslands, Island, padsFor, Scatter, Sea, Sky } from "./scenery"
+import { padsFor } from "./scatter"
 import { world, worldStore } from "./store"
-import { PALETTE } from "./terrain"
-import { LIGHT } from "./palette"
+import { LIGHT, PALETTE } from "./palette"
 
 /** Lets a test step the world by hand (spec 25). Nobody downloads it without ?probe=1. */
 const WorldProbe = lazy(() => import("./probe"))
@@ -67,14 +66,6 @@ export default function WorldScene({ places }: { places: Place[] }) {
 
 function World({ places, touch }: { places: Place[]; touch: boolean }) {
   const pads = useMemo(() => padsFor(places), [places])
-  const arms = useMemo(
-    () => [
-      { color: PALETTE.grass, angle: BIOMES.meadow.center },
-      { color: PALETTE.mesa, angle: BIOMES.mesa.center },
-      { color: PALETTE.seaShallow, angle: BIOMES.coast.center },
-    ],
-    []
-  )
   return (
     <>
       <fog attach="fog" args={[PALETTE.skyHorizon, 70, 240]} />
@@ -89,14 +80,7 @@ function World({ places, touch }: { places: Place[]; touch: boolean }) {
         <Lightformer form="ring" intensity={1.2} position={[0, 12, 0]} rotation-x={Math.PI / 2} scale={6} color="#ffffff" />
       </Environment>
 
-      <Sky />
-      <Clouds />
-      <FarIslands />
-      <Sea pads={pads} />
-      <Island pads={pads} />
-      <Scatter places={places} pads={pads} />
-      <Signpost arms={arms} />
-      <Places places={places} pads={pads} />
+      <Island places={places} pads={pads} />
       <Character places={places} pads={pads} reduced={false} />
       <CameraRig places={places} />
       <WheelZoom />
