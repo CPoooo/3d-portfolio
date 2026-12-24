@@ -30,7 +30,7 @@ These work today. The test in the right column fails if one stops working. Never
 | The camera keeps its distance: the wide opening shot plays once | `world.spec.ts`, `controls.spec.ts` |
 | A still tap walks or opens. A drag never does. One hand moves while the other looks | `joystick.test.ts`, `touch-gestures.test.ts`, `controls.spec.ts` |
 | The camera never lags behind the explorer, and never ends up inside a landmark | `camera.test.ts` |
-| A first visit is shown the controls and the way to website mode, once, clear of every button, and one press closes it | `welcome.spec.ts`, `loop-arrow.test.ts` |
+| A first visit is shown the controls and the way to website mode, once, clear of the joystick and the website button, and one press closes it | `welcome.spec.ts`, `loop-arrow.test.ts` |
 | The joystick can switch sides, and the side is remembered | `stick-side.test.ts`, `controls.spec.ts` |
 | The map lists every place as a 44 px button, and the world stops drawing behind it | `minimap.spec.ts` |
 | Reduced motion, no WebGL and weak devices get every place with no 3D | `mode.test.ts`, `play.spec.ts` |
