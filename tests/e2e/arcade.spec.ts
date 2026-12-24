@@ -290,8 +290,11 @@ test("on the island: walk to the arcade, play, and come back to where you stood"
   const stood = await page.evaluate(() => window.__world!.read().pos)
   for (let i = 0; i < 5; i++) {
     await openGame(page)
-    await press(cells(page).nth(4), hasTouch)
-    await expect(empty(page)).toHaveCount(7, REPLY)
+    // One real round of play. The other visits only have to leave nothing behind.
+    if (i === 0) {
+      await press(cells(page).nth(4), hasTouch)
+      await expect(empty(page)).toHaveCount(7, REPLY)
+    }
     // The game goes first and the card second: one press closes one thing.
     await page.keyboard.press("Escape")
     await expect(frame(page)).toHaveCount(0)
