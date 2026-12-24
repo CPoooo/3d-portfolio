@@ -31,6 +31,8 @@ async function turnBy(page: Page, { x, y, radius }: { x: number; y: number; radi
 }
 
 async function face(page: Page) {
+  // The pop-up grows into place. Measure it once it has.
+  await page.getByTestId("day-clock").evaluate((el) => Promise.all(el.parentElement!.getAnimations().map((a) => a.finished)))
   const b = (await page.getByTestId("day-clock").boundingBox())!
   return { x: b.x + b.width / 2, y: b.y + b.height / 2, radius: b.width / 2 }
 }
