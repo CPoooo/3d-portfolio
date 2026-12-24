@@ -95,7 +95,7 @@ export function Welcome({ exit, coarse, onDone }: { exit: RefObject<HTMLElement 
             <button
               type="button"
               onClick={() => setLeaving(true)}
-              className="mt-0.5 h-12 shrink-0 rounded-[10px] bg-[#ffd873] px-5 text-[15px] font-bold whitespace-nowrap max-[359px]:px-3.5 shadow-[1px_3px_0_rgb(31_51_80/0.34)] hover:bg-[#ffe29a] active:translate-y-0.5 active:shadow-none"
+              className="mt-0.5 h-12 shrink-0 rounded-[10px] bg-[#ffd873] px-4 text-[15px] font-bold whitespace-nowrap max-[359px]:px-3.5 shadow-[1px_3px_0_rgb(31_51_80/0.34)] hover:bg-[#ffe29a] active:translate-y-0.5 active:shadow-none"
             >
               Got it
             </button>
