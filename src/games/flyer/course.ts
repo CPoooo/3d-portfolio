@@ -1,4 +1,4 @@
-import { FIELD, GLIDER_R, STEP, fly, newBody, speedAt, type Body, type Wind } from "./flight"
+import { FIELD, GLIDER_R, STEP, fly, levelAt, newBody, speedAt, type Body, type Wind } from "./flight"
 
 /**
  * The course is laid by a pathfinder: an unseen glider that flies ahead with
@@ -35,6 +35,10 @@ export function randomFrom(seed: number): () => number {
 export function hardness(x: number): number {
   return 1 - Math.exp(-Math.max(0, x) / 300)
 }
+
+/** What each notch takes away: room around the line, and metres between one thing and the next. */
+const LEVEL_ROOM = 0.03
+const LEVEL_SPACING = 0.05
 
 /** 0 until 200, then climbs: the part of the course meant for people who are good at this. */
 export function steepness(x: number): number {
@@ -150,7 +154,8 @@ export function layCourse(seed: number, onPress?: (step: number) => void): Cours
     // The first few leave extra room, so nobody's first flight ends at once.
     const kind = Math.max(0, 1 - (x - RUNWAY) / 45) * 0.9
     const steep = steepness(x)
-    const room = GLIDER_R + mix(2.7, 1, hard) - steep * 0.32 + kind + random() * 0.45
+    const level = levelAt(x)
+    const room = GLIDER_R + mix(2.7, 1, hard) - steep * 0.32 - level * LEVEL_ROOM + kind + random() * 0.45
     const half = mix(0.8, 1.15, random())
     const rx = mix(1, 1.55, random())
     const ry = rx * mix(0.5, 0.62, random())
@@ -179,7 +184,7 @@ export function layCourse(seed: number, onPress?: (step: number) => void): Cours
         nextCeiling = x + mix(9, 16, random())
       }
     }
-    nextObstacle = x + (mix(7, 3.3, hard) - steep * 0.5) * mix(0.85, 1.25, random())
+    nextObstacle = x + (mix(7, 3.3, hard) - steep * 0.5 - level * LEVEL_SPACING) * mix(0.85, 1.25, random())
   }
 
   function advance() {

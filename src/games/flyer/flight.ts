@@ -53,9 +53,25 @@ export function newBody(): Body {
   return { x: 0, y: 6.4, vy: 0, fold: 0, swoop: 0, push: 0 }
 }
 
+/** The course gets a notch harder every time this many metres go by. */
+export const LEVEL_LENGTH = 300
+/** After this many notches it stays as hard as it is. */
+export const TOP_LEVEL = 7
+/** Each notch arrives over this many metres, so nobody hits a wall. */
+const LEVEL_EASE = 40
+const LEVEL_SPEED = 0.08
+
+/** 0 for the first stretch, then 1, 2, 3, with a short ramp into each. */
+export function levelAt(x: number): number {
+  const passed = Math.floor(Math.max(0, x) / LEVEL_LENGTH)
+  if (passed < 1) return 0
+  if (passed > TOP_LEVEL) return TOP_LEVEL
+  return passed - 1 + Math.min(1, (x - passed * LEVEL_LENGTH) / LEVEL_EASE)
+}
+
 /** Speed grows with distance only, so the course and the player always agree on it. */
 export function speedAt(x: number): number {
-  return START_SPEED + (TOP_SPEED - START_SPEED) * (1 - Math.exp(-Math.max(0, x) / 520))
+  return START_SPEED + (TOP_SPEED - START_SPEED) * (1 - Math.exp(-Math.max(0, x) / 520)) + levelAt(x) * LEVEL_SPEED
 }
 
 function toward(from: number, to: number, by: number): number {

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest"
 
 import { hits, layCourse, pineHalfAt, RUNWAY, steepness, type Pine } from "@/games/flyer/course"
 import { ribbonTrip, RIBBON, stageFor } from "@/games/flyer/draw"
-import { FIELD, fly, newBody, speedAt, STEP, type Wind } from "@/games/flyer/flight"
+import { FIELD, fly, LEVEL_LENGTH, levelAt, newBody, speedAt, STEP, TOP_LEVEL, type Wind } from "@/games/flyer/flight"
 import { MAX_SHEETS, metres, newRun, press, SOFT_START, STARS_PER_SHEET, stepRun, type Run } from "@/games/flyer/game"
 
 /** The paper glider: its flight, its course and its rules, with no browser. */
@@ -82,6 +82,26 @@ describe("the course", () => {
       const run = followLine(seed, 900)
       expect(run.over, `seed ${seed} at ${run.body.x}`).toBe(false)
       expect(run.happenings.some((h) => h.type === "saved"), `seed ${seed}`).toBe(false)
+    }
+  })
+
+  it("can still be flown at its hardest, long past 1,500 m", () => {
+    for (let seed = 1; seed <= 12; seed++) {
+      const run = followLine(seed, 2600)
+      expect(run.over, `seed ${seed} at ${run.body.x}`).toBe(false)
+      expect(run.happenings.some((h) => h.type === "saved"), `seed ${seed}`).toBe(false)
+    }
+  })
+
+  it("gets a notch harder every 300 m, gently, and leaves the start alone", () => {
+    expect(LEVEL_LENGTH).toBe(300)
+    expect(levelAt(299)).toBe(0)
+    for (let n = 1; n <= TOP_LEVEL; n++) expect(levelAt(n * 300 + 100)).toBe(n)
+    expect(levelAt(9000)).toBe(TOP_LEVEL)
+    for (let x = 0; x < 3000; x += 5) {
+      const step = levelAt(x + 5) - levelAt(x)
+      expect(step).toBeGreaterThanOrEqual(0)
+      expect(step).toBeLessThan(0.2)
     }
   })
 

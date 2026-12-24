@@ -7,12 +7,13 @@ A paper glider in a toy theatre. Hold to fold the wings and dive, let go to clim
 - **The wind is the twist, and you see it coming.** Rising air, sinking air and tailwinds are strips of tracing paper with streamers. A tag slides in at the right edge before one comes into view. Riding a whole gust with open wings pays three stars.
 - **Fifteen stars fold into a spare sheet**, which saves you from one crash. You can hold two.
 - **Reasons to go again:** a flag at your best distance, five more papers to win, four hours of the day, and a restart on any press.
+- **A notch harder every 300 m**, up to 2,100 m: a little faster, a little closer together. In simulated flights, a handy player passes 1,500 m about one time in five.
 - Touch, mouse and keyboard (Space, Enter, Down or S). Best distance is kept on the device.
 - `destroy()` leaves nothing behind. `mount()` works again afterwards.
 
 ## What is proven
 
-- `tests/unit/flyer.test.ts`: the course is laid around the flight of an unseen glider with the player's own physics, and that line gets through 40 courses of 900 m without a scratch. Also the wind, stars, spare sheets and soft start, and that doing nothing gets you nowhere.
+- `tests/unit/flyer.test.ts`: the course is laid around the flight of an unseen glider with the player's own physics, and that line gets through 40 courses of 900 m, and 12 of 2,600 m, without a scratch. Also the wind, stars, spare sheets and soft start, and that doing nothing gets you nowhere.
 - In Chromium, by script: touch, keyboard, no audio before a press, pause and resume, mute, losing focus mid-flight, Escape reaching the frame, six opens and closes with no frames, listeners or audio left, storage blocked, reduced motion, and 320 x 480, 844 x 390, 390 x 844 and 1200 x 800 with nothing overflowing.
 - About 14 KB gzipped, bundled alone. No new package.
 
