@@ -23,8 +23,8 @@ async function sitsWell(page: Page, isMobile: boolean) {
   expect(sheet.x).toBeGreaterThanOrEqual(0)
   expect(sheet.x + sheet.width).toBeLessThanOrEqual(width)
   const others = [page.getByRole("link", { name: /website mode/i }), page.getByRole("navigation", { name: "Places" })]
-  // A small upright phone has no room between the map and the joystick. The joystick wins, and the map comes back with "Got it".
-  if (height > 620 || width > height) others.push(page.getByRole("button", { name: "Open the map" }))
+  // A small upright phone has no room between the map and the joystick. The joystick wins, and the map and the speaker beside it come back with "Got it".
+  if (height > 620 || width > height) others.push(page.getByRole("button", { name: "Open the map" }), page.getByTestId("sound"))
   if (isMobile) others.push(page.getByTestId("touch-stick"), page.getByRole("button", { name: /Move the joystick/ }))
   for (const other of others) expect(apart(sheet, await box(other)), `${other} at ${width} x ${height}`).toBe(true)
   expect((await box(got)).height).toBeGreaterThanOrEqual(44)
