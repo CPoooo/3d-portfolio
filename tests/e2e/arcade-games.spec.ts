@@ -16,6 +16,7 @@ const WORDS: Record<string, string> = {
   sand: "Bring it back",
   fishing: "Let go when the ring reaches it",
   cornerfold: "Your ghost is waiting",
+  flyer: "Snagged on a pine",
 }
 
 /** Starts a game with nothing but the keyboard, and sees that it has begun. */
@@ -41,6 +42,11 @@ const start: Record<string, (page: Page, game: Locator) => Promise<void>> = {
   cornerfold: async (page, game) => {
     await page.keyboard.press("Enter")
     await expect(game.locator(".hud")).toBeVisible()
+  },
+  flyer: async (page, game) => {
+    await page.keyboard.press("Space")
+    await expect(game.locator(".card")).toBeHidden()
+    await expect(game.locator(".far")).not.toHaveText(/^0\D/)
   },
 }
 
