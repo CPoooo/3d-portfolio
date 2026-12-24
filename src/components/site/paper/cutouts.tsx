@@ -115,7 +115,7 @@ const LANDMARKS: Record<Landmark, (accent: string) => Cutout> = {
       fill,
       ink: true,
     })
-    return cutout(7.8, 132, [
+    return cutout(9, 132, [
       { d: rect(4, 125, 92, 7, 2), fill: "#cfc7ba", edge: true },
       { d: snip([[10, 4], [90, 4], [90, 126], [10, 126]], 3), fill: accent, edge: true },
       { d: snip([[18, 28], [82, 28], [82, 68], [18, 68]], 4), fill: PALETTE.visor },

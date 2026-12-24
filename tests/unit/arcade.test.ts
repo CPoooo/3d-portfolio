@@ -24,9 +24,13 @@ describe("the cabinets", () => {
     for (const c of cabinets) expect(written).toContainEqual(expect.objectContaining({ title: c.title, line: c.line }))
   })
 
-  it("point to a project of Cameron's when a game won't start", () => {
-    const pages = projects.flatMap((p) => [`/projects/${p.slug}`, p.links.live])
-    for (const c of cabinets) expect(pages).toContain(c.page)
+  it("say the same as the project they belong to", () => {
+    for (const c of cabinets.filter((c) => c.project)) {
+      const project = projects.find((p) => p.slug === c.project)!
+      expect(c.page).toBe(project.links.live ?? `/projects/${project.slug}`)
+    }
+    const undead = projects.find((p) => p.slug === "undead-horizon")!
+    expect(arcade.games.undeadHorizon).toMatchObject({ title: undead.title, line: undead.tagline })
   })
 
   it("load a game that speaks this contract and has the cabinet's own id", async () => {

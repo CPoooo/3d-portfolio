@@ -133,7 +133,8 @@ test("opening and closing five times leaves nothing behind", async ({ page }) =>
 test("nothing of the game downloads before its cabinet opens, and it stays small", async ({ page }) => {
   const arriving: Promise<string>[] = []
   page.on("requestfinished", (request) => {
-    if (request.resourceType() === "script") arriving.push(request.response().then((r) => r!.text()))
+    // Pages that links lead to are still being fetched when the test ends, and those can't be read any more.
+    if (request.resourceType() === "script") arriving.push(request.response().then((r) => r!.text()).catch(() => ""))
   })
   const game = (scripts: string[]) => scripts.filter((s) => s.includes("Biscuit"))
   await openArcade(page)
@@ -143,10 +144,10 @@ test("nothing of the game downloads before its cabinet opens, and it stays small
   expect(game(before)).toEqual([])
 
   await openGame(page)
-  await page.waitForLoadState("networkidle")
+  await expect.poll(async () => game(await Promise.all(arriving)).length).toBe(1)
   // Safari's engine also fetches the pages that links lead to about now, so pick out the arcade's own two files.
   const opened = (await Promise.all(arriving)).slice(before.length).filter((s) => s.includes("Biscuit") || s.includes('"arcade-frame"'))
-  expect(game(opened)).toHaveLength(1)
+  expect(opened).toHaveLength(2)
   // Squeezed here and not read off the network, because Safari's engine reports sizes its own way.
   const size = opened.reduce((sum, s) => sum + gzipSync(s).length, 0)
   // The game may weigh 40 KB, and the frame around it comes along the first time.

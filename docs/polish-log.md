@@ -280,7 +280,7 @@ A dated diary of each session. Newest entry at the bottom. The plan lives in [`d
 **Theme:** you can play Cameron's games on the island itself (rows 3, 4a and 8a). "Arcade first", so it went ahead of load speed.
 
 - **The island is made of named parts now** (spec 26 part A): one file each in `parts/`, a list with the proof of when each came, and a map written by hand. All 30 pictures before and after the split were the same to the pixel.
-- **The arcade** stands straight ahead of the landing spot. Tic-tac-toe and Undead Horizon play inside it, on the website, and from their own project cards. It adds 6 draw calls and 700 triangles net, because its circle cleared some trees.
+- **The arcade** stands straight ahead of the landing spot. Tic-tac-toe and Undead Horizon play inside it, on the website, and from their own project cards. It adds 6 draw calls, and the frame has 2,000 fewer triangles than before, because its spot and trail cleared some trees and grass.
 - **Changed from the specs, with reasons there:** the scenery is worked out from the first places instead of saved as data, `presence` moved to the lever's own part, and every cabinet is one kind, so there is no page that opens in another tab.
 - **A fresh reviewer** found ten things, all fixed. The worst: if the cabinet's own frame didn't download, the whole page would have gone down.
 - **Adding a game:** its file in `src/arcade/games/`, its words in `src/content/arcade.ts`, one entry in `src/arcade/registry.ts`.
