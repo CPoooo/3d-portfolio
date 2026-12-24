@@ -171,4 +171,4 @@ export function createUi(tracks: readonly Track[], saves: Saves, camera: () => C
     },
   }
 }
-export type Ui = ReturnType<typeof createUi>
+type Ui = ReturnType<typeof createUi>

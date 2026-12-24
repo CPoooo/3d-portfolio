@@ -11,7 +11,7 @@ export const RIPPLES = [
   { id: "bubbles", name: "bubbles", clue: "A patch of bubbles" },
 ] as const
 
-export type RippleId = (typeof RIPPLES)[number]["id"]
+type RippleId = (typeof RIPPLES)[number]["id"]
 
 export const HOURS = ["morning", "afternoon", "evening"] as const
 

@@ -550,7 +550,7 @@ export function createScene(canvas: HTMLCanvasElement, still: boolean) {
     },
   }
 }
-export type Scene = ReturnType<typeof createScene>
+type Scene = ReturnType<typeof createScene>
 
 /** The track's outline as an SVG path, for the menu. */
 export function outline(track: Track, size: number) {
