@@ -100,6 +100,40 @@ describe("the fish", () => {
   })
 })
 
+describe("the bay", () => {
+  /** Every ripple that shows itself while nobody fishes. */
+  const watch = (best: readonly number[], days: number) => {
+    const met = FISH.map(() => 0)
+    let furthest = 0
+    for (let seed = 1; seed <= days; seed++) {
+      const g = newGame(seed, 3.2, best)
+      const seen = new Set<number>()
+      for (let i = 0; i < 90 / STEP; i++) {
+        step(g, { hold: false, aimX: 0 })
+        for (const s of g.signs) {
+          furthest = Math.max(furthest, Math.abs(s.x) - g.half)
+          if (!seen.has(s.id)) met[s.fish]++
+          seen.add(s.id)
+        }
+      }
+    }
+    return { met, furthest }
+  }
+
+  it("keeps every ripple inside it, however long you watch", () => {
+    const { met, furthest } = watch([], 4)
+    expect(met.reduce((a, b) => a + b)).toBeGreaterThan(40)
+    expect(furthest).toBeLessThanOrEqual(0)
+  })
+
+  it("shows a fish more often while it's the one missing from your journal", () => {
+    const rare = FISH.findIndex((f, i) => rarityOf(i) === 2 && f.hours.includes(0))
+    const all = FISH.map((f) => f.size[0])
+    const missing = all.map((size, i) => (i === rare ? 0 : size))
+    expect(watch(missing, 25).met[rare]).toBeGreaterThan(watch(all, 25).met[rare] * 1.2)
+  })
+})
+
 describe("casting", () => {
   it("starts with a ripple to aim at, and the sun waits for the first cast", () => {
     const g = newGame(3, 3.2)
