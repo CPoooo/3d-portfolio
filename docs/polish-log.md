@@ -259,3 +259,18 @@ A dated diary of each session. Newest entry at the bottom. The plan lives in [`d
 
 ### Needs Cameron
 - Typesafe Todo API is private, so it has no Code button until a public copy exists.
+
+## 2026-12-23 · Session 8 · The safety net
+
+**Theme:** damage to behaviour, looks or size is caught by a script before a visitor meets it (spec 25).
+
+- **Tests step the world by hand** (`/play?probe=1`), so they give the same answer every time, with no retry and no skip for a slow machine. Android on GitHub takes 3 minutes, was 12. Its red run on `7bc1079` was tests waiting for real drawing.
+- **Walks always arrive.** The explorer saw only what was right ahead, so it wedged between things or circled rocks for good. It plans its way now (`route.ts`), and 400 random walks all arrive.
+- **`npm run look`** photographs main and a change side by side. **`npm run budget`** holds the limits in RULES. **`npm run check`** runs everything.
+- **It catches real damage.** Moving the printer half a unit, adding a heavy package to `/play` and deleting the website button turned `look`, `budget` and the browser tests red, in that order.
+- **What surprised us:** the old drawing numbers missed most of each frame, because three.js reports only its last pass. A press on the way out waits behind the 3D set-up on a slow phone, which is a real bug: spec 20 has it.
+- **Cleared:** six unused files in `components/ui`, and the packages `lenis` and `motion`.
+- **Next:** 2a. Nobody has reviewed this one with fresh eyes: the builder read its own diff once.
+
+### Needs Cameron
+- The release hold in Vercel, once the checks have been green three pushes in a row. The buttons are in [spec 25](specs/archive/25-safety-net.md), part D. Until then a red check stops nothing.

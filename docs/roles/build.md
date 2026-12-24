@@ -5,7 +5,7 @@ You are one session in a chain, building Cameron Pool's portfolio. You remember 
 ## 1. Find your bearings
 
 1. Read [`specs/MASTER.md`](../specs/MASTER.md), [`RULES.md`](../RULES.md), the newest entry in [`polish-log.md`](../polish-log.md), and `git log --oneline -15`.
-2. Run `npm ci`, then `npm run check` (before spec 25 lands: `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`). If main is broken, fixing it is your whole session.
+2. Run `npm ci`, then `npm run check`. If main is broken, fixing it is your whole session.
 3. Take the row your brief names. If it names none, take the first row in MASTER's schedule marked "next". Read its spec to the end. Check "Must be true first" yourself. Read the code it names.
 4. This Next.js version differs from what you know. Read the guide in `node_modules/next/dist/docs/` before you use a framework API.
 
@@ -75,6 +75,7 @@ Then report in three lines: what a visitor will notice, the commit, and the one 
 
 - Unit tests and builds run anywhere. Browser tests here use Chromium from the `@sparticuz/chromium` package, installed in a folder outside the repo: run `node -e "require('@sparticuz/chromium').default.executablePath().then(console.log)"` there once, then set `PW_CHROMIUM_PATH=/tmp/chromium`.
 - Safari's engine can't be installed here, but GitHub runs the `iphone` tests on it after each push. That is close to an iPhone and still not one, so only a real phone proves feel and frame rate.
-- There is no graphics card here. The world draws about one frame a second, so frame rates measured here mean nothing. Spec 25 gives tests a clock they can step.
+- There is no graphics card here. The world draws about one frame a second, so frame rates measured here mean nothing. So browser tests step the world by hand: use `openWorld`, `step` and `stepUntilOpen` from `tests/e2e/world.ts`. For what only real time can show, `skipPixels` keeps the real frame loop and leaves out the drawing. Never wait for the world to draw.
 - The live site can't be reached from this shell. The `live` check on GitHub asks it for you after each release.
-- Stop the server on port 3100 after a rebuild, or tests load old files.
+- `npm run check` refuses to start while something runs on port 3100, because that could be an old build. Stop it first.
+- `npm run look` takes about four minutes the first time and less after, because it keeps main's pictures. Its views are in `scripts/look.views.mts`.

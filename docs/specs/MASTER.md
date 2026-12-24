@@ -61,9 +61,9 @@ This table is the only place that holds status: `running`, `next`, `waiting`, `d
 | # | Status | Role | Item | Must be true first | True after |
 | --- | --- | --- | --- | --- | --- |
 | 0 | done | build | [07](07-character-and-camera.md), [17](17-touch-joystick.md) Camera and controls | | F6. The framing everything else is judged in is settled |
-| 1a | next | [build](../roles/build.md) | [25](25-safety-net.md) Safety net | 0 is on main | GitHub is green on all three kinds of device. Damage to behaviour, looks or size is caught before a visitor sees it |
+| 1a | done | [build](../roles/build.md) | [25](archive/25-safety-net.md) Safety net | 0 is on main | GitHub is green on all three kinds of device. Damage to behaviour, looks or size is caught before a visitor sees it |
 | 1b | done | [build](../roles/build.md) | [31](archive/31-paper-website.md) **The website, cut from paper** | nothing. It can start now | F18. What employers read looks like the island, and the old 3D background is gone |
-| 2a | waiting | [build](../roles/build.md) | [20](20-load-speed.md) The world starts faster | 1a: size and looks are measured by a script. 1b: the old website 3D is gone | F7. Later features have a budget to stay inside |
+| 2a | next | [build](../roles/build.md) | [20](20-load-speed.md) The world starts faster | 1a: size and looks are measured by a script. 1b: the old website 3D is gone | F7. Later features have a budget to stay inside |
 | 2b | waiting | [build](../roles/build.md) | [32](32-living-resume.md) A résumé that keeps itself current | 1a | F19, once Cameron has done its three steps |
 | 3 | waiting | [build](../roles/build.md) | [26](26-rewind-lever.md) part A: the island in named parts, the map pinned | 1a: pictures prove the split changed nothing | A new building is one new file, and adding it moves nothing else |
 | 4a | waiting | [build](../roles/build.md) | [21](21-arcade.md) parts A and B: the arcade, with tic-tac-toe in it | 3 | F8 and F11, and the frame that 6b and 8a reuse |
@@ -95,9 +95,11 @@ Row 10 can run in any earlier gap. It runs alone, because it shares files with 1
 
 Each works in its own clone, on a branch named `build/NN-name`. **a** merges first, except that **1b** may merge whenever it is ready. The one that merges second rebases, runs the full check again, and merges. Only then does it touch the shared documents (this file, the log, WORLD, RULES, DECISIONS). If either needs a file the other owns, it waits for that merge. Everything not in this table runs alone.
 
+**For every row that draws:** the landing spot has room for 27 more draw calls and 34,000 more triangles. The arcade, the lever and the gardener together want about that many calls and 19,500 triangles (measured on their branches), so row 2a should make room before 4a.
+
 **What beats the schedule:**
 
-1. Main is red, or the live check failed: the next session fixes that and nothing else. One known exception until 1a lands: browser tests that wait for the world to draw pass on some runs and time out on others, because GitHub's machines have no graphics card. That is 1a's job and doesn't hold 1b, whose own tests must pass.
+1. Main is red, or the live check failed: the next session fixes that and nothing else.
 2. A build session says it fought the code: bring the caretaker forward.
 3. A director finds a broken rule: that becomes the next build.
 4. A role has nothing worth doing: it says so and ends early.
