@@ -19,6 +19,7 @@ src/arcade/framed-site.ts  a game that is a site of its own, in an iframe
 src/arcade/game-sign.tsx   the small paper sign beside each game's name
 src/arcade/games/tic-tac-toe/   arcade.js, arcade.d.ts, SOURCE.json
 src/games/<name>/          a game written in this repo: tide, sand, fishing, racer, flyer
+src/games/audio.ts         opens sound for each of those five, and decides when it may be heard
 ```
 
 The types are in `contract.ts`, and the comments there are the contract. **To add a game:** its built file and `SOURCE.json` in `games/`, its words in `src/content/arcade.ts`, one entry in `registry.ts`. The tests find it by themselves. A game written in this repo lives in `src/games/` instead, imports its types from the contract, and gets a sign in `game-sign.tsx` and one line in `arcade-games.spec.ts` that starts it by keyboard.
