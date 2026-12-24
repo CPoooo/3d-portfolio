@@ -9,17 +9,16 @@ const policy = (rules: Record<string, string>) =>
     .map(([name, value]) => `${name} ${value}`)
     .join("; ")
 
-/** In force. None of it can break a page of ours: nothing here is framed, submits a form or uses <base> or <object>. */
+/** In force. None of it can break a page of ours: nothing here is framed, submits a form or uses <base>. */
 const ENFORCED = policy({
   "frame-ancestors": "'none'",
   "base-uri": "'self'",
   "form-action": "'self'",
-  "object-src": "'none'",
 })
 
 /**
- * Where everything may come from. Only reported for now, never blocked, until it has been live for a while.
- * tests/e2e/security.spec.ts opens the site and every game and expects no report.
+ * Where everything may come from. Only written to the visitor's own console for now, never blocked, and sent to nobody.
+ * tests/e2e/security.spec.ts opens the site and every game and expects no such line.
  *
  * Next writes its page data as inline scripts. Allowing only our own would need a nonce, so every page would have to
  * be made anew for each visitor. The site has no input that reaches a page, so it stays static and allows inline.
@@ -32,6 +31,8 @@ const REPORTED = policy({
   // Tic-tac-toe thinks in a worker made from a Blob.
   "worker-src": "'self' blob:",
   "frame-src": new URL(arcade.games.undeadHorizon.page).origin,
+  // Some browsers show a PDF as an object. Before this is enforced, see the resume open in Safari.
+  "object-src": "'none'",
 })
 
 export const securityHeaders: { key: string; value: string }[] = [
