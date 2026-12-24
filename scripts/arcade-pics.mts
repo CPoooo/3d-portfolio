@@ -21,7 +21,7 @@ for (const [name, w, h] of [["390", 390, 844], ["320", 320, 568], ["desk", 1200,
   await page.addInitScript(() => localStorage.setItem("cp-mode", "lame"))
   await page.goto(url); await wait(1500)
   await page.locator("#arcade").scrollIntoViewIfNeeded(); await wait(500)
-  if (name !== "844") await page.locator("#arcade").screenshot({ path: `${out}/web-${name}.jpg`, ...jpg })
+  await page.locator("#arcade").screenshot({ path: `${out}/web-${name}.jpg`, ...jpg })
   for (const [id, title] of [["ttt", "Tic-tac-toe"], ["undead", "Undead Horizon"], ["flyer", "Paper Weather"]] as [string, string][]) {
     await page.locator("#arcade").getByRole("button", { name: `Play it: ${title}`, exact: true }).click()
     await wait(1800)
