@@ -21,7 +21,7 @@ The words: "Normal website this way. Eventually." and, smaller, "Your emergency 
 ## Checks
 
 - [x] Shows once, after the landing, on phone and desktop. Never over the loading screen's exits.
-- [x] The card covers none of: the website button, the map, the joystick, its flip button, the list of places. Also at 320 × 568 and 844 × 390.
+- [x] The card covers none of: the website button, the map, the joystick, its flip button, the list of places. Also at 320 × 568, 375 × 553 and 844 × 390, where it takes a smaller size.
 - [x] The arrow's tip ends within 20 px under the website button, loops, and stays on the screen.
 - [x] Closes by touch, mouse, Enter and Escape. "Got it" is at least 44 px high.
 

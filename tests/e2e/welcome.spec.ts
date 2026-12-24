@@ -26,7 +26,7 @@ async function sitsWell(page: Page, isMobile: boolean) {
   if (isMobile) others.push(page.getByTestId("touch-stick"), page.getByRole("button", { name: /Move the joystick/ }))
   for (const other of others) expect(apart(sheet, await box(other)), `${other} at ${width} x ${height}`).toBe(true)
   expect((await box(got)).height).toBeGreaterThanOrEqual(44)
-  // The words fit their card.
+  // The words fit their card, and the joke breaks where its pause is.
   expect(await card(page).evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true)
 
   const exit = await box(page.getByRole("link", { name: /website mode/i }))
@@ -42,7 +42,7 @@ async function sitsWell(page: Page, isMobile: boolean) {
 
 test("greets a first visit once: the controls, the way out, and one press to close it", async ({ page, isMobile }) => {
   await openWorld(page)
-  await expect(card(page)).toContainText(site.welcome.line)
+  await expect(card(page)).toContainText(site.welcome.line.join(" "))
   await expect(card(page)).toContainText(site.welcome.aside)
   await expect(card(page)).toContainText(isMobile ? "Stick to walk" : "WASD to walk")
   await expect(page.getByTestId("hint")).toHaveCSS("opacity", "0") // one lesson at a time
@@ -86,6 +86,7 @@ test("the world works underneath it, and opening a place closes it", async ({ pa
 
 for (const [width, height] of [
   [320, 568],
+  [375, 553],
   [844, 390],
 ])
   test(`fits a phone at ${width} x ${height}`, async ({ page, isMobile }) => {

@@ -16,7 +16,8 @@ function crossings(p: Point[]) {
 
 /** Hand, tip and head size, about as measured on each screen. */
 const screens: [string, Point, Point, number, number][] = [
-  ["a small phone", [76, 133], [156, 69], 30, 1],
+  ["a small phone", [66, 89], [156, 69], 30, 1],
+  ["a phone with Safari's bars", [66, 89], [215, 69], 30, 1],
   ["a phone", [76, 133], [238, 69], 30, 1],
   ["a phone held sideways", [60, 88], [600, 77], 42, 1],
   ["a laptop", [190, 260], [1212, 77], 42, 2],
@@ -32,7 +33,7 @@ describe("the welcome's arrow", () => {
     expect(crossings(line)).toBe(loops)
     expect(a.strips).toHaveLength(loops + 1)
     // It stays below the header, except on a wide screen, where there is open sky between the name and the button.
-    for (const [x, y] of line) expect(y > tip[1] - 9 || (y > 24 && x > 200 && x < tip[0] - 40), `${x}, ${y}`).toBe(true)
+    for (const [x, y] of line) expect(y > tip[1] - 2 || (y > 24 && x > 200 && x < tip[0] - 40), `${x}, ${y}`).toBe(true)
     expect(Math.min(...line.map(([x]) => x))).toBeGreaterThanOrEqual(0)
     // The strip arrives in the middle of the head's back edge, and the head points up.
     const [, l, r] = a.head

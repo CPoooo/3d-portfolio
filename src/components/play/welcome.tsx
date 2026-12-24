@@ -77,28 +77,30 @@ export function Welcome({ exit, coarse, onDone }: { exit: RefObject<HTMLElement 
       {arrow && <Arrow {...arrow} />}
       <section
         aria-label="How to get around"
-        className="pointer-events-none absolute left-3 z-30 w-[min(21.25rem,calc(100%-1.5rem))] top-[calc(max(0.75rem,env(safe-area-inset-top))+5.75rem)] sm:top-[24vh] sm:left-[6vw] sm:w-[24rem] short:top-[calc(max(0.75rem,env(safe-area-inset-top))+3.5rem)] short:left-[max(0.75rem,env(safe-area-inset-left))]"
+        className="pointer-events-none absolute left-3 z-30 w-[min(21.25rem,calc(100%-1.5rem))] top-[calc(max(0.75rem,env(safe-area-inset-top))+5.75rem)] sm:top-[24vh] sm:left-[6vw] sm:w-[24rem] tight:top-[calc(max(0.75rem,env(safe-area-inset-top))+3.5rem)] tight:left-[max(0.75rem,env(safe-area-inset-left))]"
       >
-        <div ref={figure} className="ml-2 w-[58px] sm:ml-3.5 sm:w-[84px] short:w-[42px]">
+        <div ref={figure} className="ml-2 w-[58px] sm:ml-3.5 sm:w-[84px] tight:w-[42px]">
           <div className="origin-bottom duration-300 animate-in fade-in-0 slide-in-from-bottom-6">
             <CutoutArt cutout={EXPLORER} />
           </div>
         </div>
-        <div className="pointer-events-auto relative -mt-1 rounded-[14px] bg-card p-4 text-card-foreground shadow-[4px_6px_0_rgb(31_51_80/0.28)] duration-300 animate-in fade-in-0 slide-in-from-bottom-3 short:py-3">
+        <div className="pointer-events-auto relative -mt-1 rounded-[14px] bg-card p-4 text-card-foreground shadow-[4px_6px_0_rgb(31_51_80/0.28)] duration-300 animate-in fade-in-0 slide-in-from-bottom-3 tight:py-3">
           <div className="flex items-start justify-between gap-3">
             <div>
-              <h2 className="text-[17px] leading-[1.3] font-bold text-balance">{site.welcome.line}</h2>
+              <h2 className="text-[17px] leading-[1.3] font-bold max-[359px]:text-[15px]">
+                {site.welcome.line[0]} <span className="min-[360px]:block">{site.welcome.line[1]}</span>
+              </h2>
               <p className="mt-1 text-[13px] leading-[1.25] font-medium text-balance text-muted-foreground">{site.welcome.aside}</p>
             </div>
             <button
               type="button"
               onClick={() => setLeaving(true)}
-              className="mt-0.5 h-12 shrink-0 rounded-[10px] bg-[#ffd873] px-5 text-[15px] font-bold whitespace-nowrap shadow-[1px_3px_0_rgb(31_51_80/0.34)] hover:bg-[#ffe29a] active:translate-y-0.5 active:shadow-none"
+              className="mt-0.5 h-12 shrink-0 rounded-[10px] bg-[#ffd873] px-5 text-[15px] font-bold whitespace-nowrap max-[359px]:px-3.5 shadow-[1px_3px_0_rgb(31_51_80/0.34)] hover:bg-[#ffe29a] active:translate-y-0.5 active:shadow-none"
             >
               Got it
             </button>
           </div>
-          <ul className="mt-3 grid grid-cols-2 gap-x-3 gap-y-2 text-[13.5px] leading-tight font-semibold">
+          <ul className="mt-3 grid grid-cols-2 gap-x-3 gap-y-2 text-[13.5px] tight:mt-2.5 tight:gap-y-1.5 max-[359px]:gap-x-2 max-[359px]:text-[13px] leading-tight font-semibold">
             {(coarse ? TOUCH : KEYS).map(({ icon: Icon, words }) => (
               <li key={words} className="flex items-center gap-2">
                 <span className="grid size-[30px] shrink-0 place-items-center rounded-lg bg-muted">
