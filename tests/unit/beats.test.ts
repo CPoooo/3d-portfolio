@@ -23,7 +23,7 @@ import type { Landmark } from "@/lib/world"
 
 /** Spec 08: every place notices you and plays a short beat before its card opens. */
 
-const LANDMARKS: Landmark[] = ["pole", "printer", "mailbox", "house", "tree", "cactus", "windmill", "lighthouse"]
+const LANDMARKS: Landmark[] = ["pole", "printer", "mailbox", "house", "tree", "cactus", "windmill", "lighthouse", "arcade"]
 const steps = Array.from({ length: 41 }, (_, i) => i / 40)
 
 describe("beat timing", () => {

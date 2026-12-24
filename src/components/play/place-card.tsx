@@ -4,6 +4,8 @@ import Link from "next/link"
 import { ArrowRight, ArrowUpRight, Download, XIcon } from "lucide-react"
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog"
 
+import { Cabinets, PlayButton } from "@/arcade/cabinets"
+import { cabinetOf } from "@/arcade/registry"
 import { placeKindLabel, type Place } from "@/lib/world"
 import { cn } from "@/lib/utils"
 
@@ -35,7 +37,13 @@ export function PlaceCard({ place, onClose }: { place: Place | null; onClose: ()
   )
 }
 
+const BUTTON = "inline-flex min-h-11 items-center gap-2 rounded-xl px-4 text-sm font-medium transition-colors"
+const MAIN = "bg-primary text-primary-foreground hover:bg-primary/85"
+const PLAIN = "border border-border bg-background/40 hover:bg-muted"
+
 function CardBody({ place }: { place: Place }) {
+  const project = place.kind === "project" ? place.id.replace(/^project-/, "") : null
+  const playable = !!project && !!cabinetOf(project)
   return (
     <>
       <div className="pointer-events-none absolute -top-32 -right-24 size-80 rounded-full bg-[radial-gradient(closest-side,color-mix(in_oklch,var(--p)_22%,transparent),transparent)]" />
@@ -115,15 +123,13 @@ function CardBody({ place }: { place: Place }) {
           </ul>
         )}
 
+        {place.kind === "arcade" && <Cabinets />}
+
         {place.links.length > 0 && (
           <div className="mt-7 flex flex-wrap gap-2">
+            {project && <PlayButton project={project} className={cn(BUTTON, MAIN)} />}
             {place.links.map((l, i) => {
-              const cls = cn(
-                "inline-flex min-h-11 items-center gap-2 rounded-xl px-4 text-sm font-medium transition-colors",
-                i === 0
-                  ? "bg-primary text-primary-foreground hover:bg-primary/85"
-                  : "border border-border bg-background/40 hover:bg-muted"
-              )
+              const cls = cn(BUTTON, i === 0 && !playable ? MAIN : PLAIN)
               if (l.external)
                 return (
                   <a key={l.href} href={l.href} target="_blank" rel="noopener noreferrer" className={cls}>

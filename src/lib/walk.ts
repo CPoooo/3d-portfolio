@@ -18,6 +18,7 @@ export const FOOTPRINT: Record<Landmark, number> = {
   cactus: 0.8,
   windmill: 1.4,
   lighthouse: 1.5,
+  arcade: 2.4,
 }
 export const CHARACTER_RADIUS = 0.45
 

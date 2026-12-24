@@ -2,7 +2,7 @@
  * Where each place stands, by hand (spec 26). Ground units: x to the right, z toward the landing
  * camera, and the middle of the plaza is [0, 0]. No React and no three.js, so scripts can read it.
  */
-export type Landmark = "pole" | "printer" | "mailbox" | "house" | "tree" | "cactus" | "windmill" | "lighthouse"
+export type Landmark = "pole" | "printer" | "mailbox" | "house" | "tree" | "cactus" | "windmill" | "lighthouse" | "arcade"
 
 export type Spot = {
   /** The place's id in src/lib/world.ts. A project's is `project-` and its slug. */
@@ -27,7 +27,10 @@ export const FIRST_PLACES: readonly Spot[] = [
 ]
 
 /** Places added since. Each clears the scenery in its own circle and on its own trail, and moves nothing else. */
-export const LATER_PLACES: readonly Spot[] = []
+export const LATER_PLACES: readonly Spot[] = [
+  // Straight ahead of the landing spot, so it is in a phone's first view.
+  { id: "arcade", landmark: "arcade", position: [2, -17.5] },
+]
 
 export function spotOf(id: string): Spot {
   const spot = [...FIRST_PLACES, ...LATER_PLACES].find((s) => s.id === id)

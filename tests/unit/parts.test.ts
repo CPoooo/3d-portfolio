@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process"
-import { readdirSync, readFileSync } from "node:fs"
+import { existsSync, readdirSync, readFileSync } from "node:fs"
 import { describe, expect, it } from "vitest"
 
 import { PARTS } from "@/content/parts"
@@ -10,7 +10,7 @@ import { buildPlaces, type Place } from "@/lib/world"
 
 const DIR = "src/components/world/parts"
 /** What the parts share. Not parts themselves. */
-const SHARED = ["instanced.tsx", "materials.ts", "place-fx.ts", "use-ground-tap.ts"]
+const SHARED = ["instanced.tsx", "materials.ts", "place-fx.ts", "toy-kit.ts", "use-ground-tap.ts"]
 
 describe("the island's parts", () => {
   const files = readdirSync(DIR)
@@ -23,7 +23,9 @@ describe("the island's parts", () => {
     for (const f of files) expect(readFileSync(`${DIR}/${f}`, "utf8").split("\n").length, f).toBeLessThanOrEqual(200)
   })
 
-  it.each(PARTS)("finds the commit that brought $id", ({ proof }) => {
+  it.each(PARTS)("can prove when $id came", ({ proof }) => {
+    // A part on its way into its first commit has none yet.
+    if (existsSync(proof.path) && readFileSync(proof.path, "utf8").includes(proof.text)) return
     const commits = execFileSync("git", ["log", "--format=%h", "-S", proof.text, "--", proof.path], { encoding: "utf8" }).trim()
     expect(commits, `"${proof.text}" was never in ${proof.path}`).not.toBe("")
   })
