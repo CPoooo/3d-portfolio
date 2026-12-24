@@ -2,6 +2,7 @@
  * Every sound, made from noise and a few plain waves. No audio files, and no
  * audio at all until sound is on and someone has touched the game.
  */
+import { gameAudio } from "../audio"
 import type { Tool } from "./world"
 
 /** How loud everything is together. The same as in the other games. */
@@ -24,82 +25,71 @@ const HELD = 0.55
 const NOTES = [392, 440, 523.25, 587.33, 659.25, 783.99]
 
 export function createSound() {
-  let on = false
-  let audio: AudioContext | null = null
-  let master: GainNode
-  let hiss: GainNode
-  let filter: BiquadFilterNode
+  let pour: { hiss: GainNode; filter: BiquadFilterNode } | null = null
   let pouring: Tool | null = null
   let note = 0
-
-  function start() {
-    if (!on || audio) return
-    try {
-      audio = new AudioContext()
-    } catch {
-      return
-    }
-    master = audio.createGain()
-    master.gain.value = MASTER
-    master.connect(audio.destination)
-    const noise = audio.createBuffer(1, audio.sampleRate * 2, audio.sampleRate)
-    const data = noise.getChannelData(0)
-    for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1
-    const source = audio.createBufferSource()
-    source.buffer = noise
-    source.loop = true
-    filter = audio.createBiquadFilter()
-    hiss = audio.createGain()
-    hiss.gain.value = 0
-    source.connect(filter).connect(hiss).connect(master)
-    source.start()
-  }
+  const audio = gameAudio({
+    on: false,
+    volume: MASTER,
+    onOpen({ ctx, out, noise }) {
+      const source = ctx.createBufferSource()
+      source.buffer = noise
+      source.loop = true
+      const filter = ctx.createBiquadFilter()
+      const hiss = ctx.createGain()
+      hiss.gain.value = 0
+      source.connect(filter).connect(hiss).connect(out)
+      source.start()
+      pour = { hiss, filter }
+    },
+  })
 
   function pluck(pitch: number, level: number, length: number, wave: OscillatorType = "triangle", later = 0, slide = 1) {
-    if (!audio) return
-    const at = audio.currentTime + later
-    const wavey = audio.createOscillator()
-    const gain = audio.createGain()
+    const s = audio.live()
+    if (!s) return
+    const at = s.ctx.currentTime + later
+    const wavey = s.ctx.createOscillator()
+    const gain = s.ctx.createGain()
     wavey.type = wave
     wavey.frequency.setValueAtTime(pitch, at)
     wavey.frequency.exponentialRampToValueAtTime(pitch * slide, at + length)
     gain.gain.setValueAtTime(0.0001, at)
     gain.gain.exponentialRampToValueAtTime(level, at + 0.012)
     gain.gain.exponentialRampToValueAtTime(0.0001, at + length)
-    wavey.connect(gain).connect(master)
+    wavey.connect(gain).connect(s.out)
     wavey.start(at)
     wavey.stop(at + length + 0.02)
   }
 
   return {
-    set(value: boolean) {
-      on = value
-      if (!on) void audio?.suspend()
-      else if (audio) void audio.resume()
-    },
+    set: audio.setOn,
     /** Call from a tap or a key press: browsers only allow sound from there. */
-    touch() {
-      if (!on) return
-      start()
-      if (audio?.state === "suspended") void audio.resume()
-    },
+    touch: audio.wake,
     /** Which material is pouring now, or null when the finger lifts. */
     pour(tool: Tool | null) {
-      if (!audio || !on) return
+      if (!pour) return
+      const { hiss, filter } = pour
+      const now = hiss.context.currentTime
+      if (!tool) {
+        // Heard or not: a finger lifted while sound was off must not leave the hiss running for when it's back.
+        if (pouring) {
+          hiss.gain.cancelScheduledValues(now)
+          hiss.gain.setTargetAtTime(0, now, 0.07)
+        }
+        pouring = null
+        return
+      }
+      if (!audio.live()) return
       if (tool !== pouring) {
         pouring = tool
-        const now = audio.currentTime
+        const { type, pitch, q, level } = HISS[tool]
         hiss.gain.cancelScheduledValues(now)
-        if (tool) {
-          const { type, pitch, q, level } = HISS[tool]
-          filter.type = type
-          filter.frequency.setTargetAtTime(pitch, now, 0.02)
-          filter.Q.value = q
-          hiss.gain.setTargetAtTime(level, now, 0.1)
-          hiss.gain.setTargetAtTime(level * HELD, now + 0.8, 0.7)
-        } else hiss.gain.setTargetAtTime(0, now, 0.07)
+        filter.type = type
+        filter.frequency.setTargetAtTime(pitch, now, 0.02)
+        filter.Q.value = q
+        hiss.gain.setTargetAtTime(level, now, 0.1)
+        hiss.gain.setTargetAtTime(level * HELD, now + 0.8, 0.7)
       }
-      if (!tool) return
       const dice = Math.random()
       if (tool === "water" && dice < 0.1) pluck(500 + Math.random() * 900, 0.03, 0.07, "sine", 0, 1.7)
       if (tool === "fire" && dice < 0.14) pluck(1200 + Math.random() * 1800, 0.025, 0.025, "square")
@@ -107,32 +97,24 @@ export function createSound() {
       if (tool === "stone" && dice < 0.1) pluck(150 + Math.random() * 90, 0.12, 0.09, "sine", 0, 0.6)
     },
     bloom() {
-      if (!on) return
       pluck(NOTES[note++ % NOTES.length], 0.05, 0.5)
     },
     find() {
-      if (!on) return
       pluck(587.33, 0.08, 0.35)
       pluck(880, 0.08, 0.6, "triangle", 0.11)
     },
     tip() {
-      if (!on) return
       pluck(240, 0.2, 0.55, "triangle", 0, 0.25)
     },
     hush() {
       pouring = null
-      if (audio) {
-        hiss.gain.cancelScheduledValues(audio.currentTime)
-        hiss.gain.value = 0
-        void audio.suspend()
+      if (pour) {
+        pour.hiss.gain.cancelScheduledValues(pour.hiss.context.currentTime)
+        pour.hiss.gain.value = 0
       }
+      audio.setPaused(true)
     },
-    unhush() {
-      if (on && audio) void audio.resume()
-    },
-    close() {
-      void audio?.close()
-      audio = null
-    },
+    unhush: () => audio.setPaused(false),
+    close: audio.close,
   }
 }
