@@ -324,3 +324,16 @@ A dated diary of each session. Newest entry at the bottom. The plan lives in [`d
 ## 2026-12-24 · The arrow back to the games
 
 Cameron asked for a back arrow in place of the X inside a game, so it's plain that the rest of the games are behind it. The list keeps its own X, back to the island.
+
+## 2026-12-24 · Session 12 · A welcome for first visits
+
+**Theme:** the first thing a new visitor learns is how to move and how to leave (spec 39, D37). Not a row in MASTER: Cameron asked for it on Dec 23 and picked the look from drawings.
+
+- **One card over the sea,** so the island, the explorer and both thumbs stay free. The paper explorer stands on it and points a looping arrow at the website button.
+- **The arrow is worked out, not drawn:** from the hand and the button, wherever they are on that screen.
+- **The explorer's cutout moved** to its own file, `paper/cutout.tsx`, so the world can use it without the rest of the website's pieces.
+- **Browser tests now visit as someone who has closed the welcome,** except its own.
+- **Next:** 2a and 4b.
+
+### Needs Cameron
+- On a real iPhone: is anything tight around the card with Safari's bars showing?
