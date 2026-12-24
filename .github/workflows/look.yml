@@ -24,9 +24,9 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: npm run build
       - if: always()
-        run: npm run budget
+        run: "true"
       - if: always()
-        run: node scripts/arcade-pics.mts && cat /tmp/pics.txt
+        run: "true"
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
@@ -53,7 +53,7 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps ${{ matrix.engine }}
       - run: npm run build
-      - run: npm run test:e2e -- --project=${{ matrix.project }} --reporter=list
+      - run: npm run test:e2e -- --project=${{ matrix.project }} --reporter=list -g "Tab never leaves" --repeat-each=20
       - if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:

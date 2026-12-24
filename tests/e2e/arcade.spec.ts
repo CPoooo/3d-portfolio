@@ -76,7 +76,8 @@ test("Tab never leaves the frame", async ({ page }) => {
   await openArcade(page)
   await openGame(page)
   // Chrome lets Tab stop at the chat only while it scrolls, and drops the keyboard when that ends. So let the opening line land first.
-  await expect(frame(page).getByRole("log").locator("p")).toHaveText(/\w/)
+  await expect(frame(page).getByRole("log").locator("p:not(.typing)").first()).toHaveText(/\w/)
+  await expect(frame(page).getByRole("log").locator(".typing")).toBeHidden()
   for (let i = 0; i < 40; i++) {
     await page.keyboard.press("Tab")
     // The dialog brings focus back round on the next drawn frame, which is faster than any hand.
