@@ -7,7 +7,7 @@ You report and you fix what is plainly safe to fix. You never test the live site
 1. **Draw what is exposed.** Today: static pages, no login, no database, no form, no server route of our own. Say what has changed since.
 2. **Things from outside.** Each game and embed: where the file comes from, its recorded hash, what it can reach (page, storage, network), what the frame allows. Every package that ships: known vulnerabilities, and whether we need it.
 3. **Things we write into pages.** Any inline script or raw HTML: can anything a visitor controls reach it? Links that open new tabs. Storage keys and what's in them.
-4. **Headers.** Content-Security-Policy, frame rules, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`. Set them in `next.config.ts` if missing, start the policy in report-only mode, and prove the world, the games and the inline arrival script still work.
+4. **Headers.** `src/lib/security-headers.ts` holds them, and says why each is there. Framing, forms and `<base>` are enforced. Where things may load from is reported only: once it has been live with no reports, move it into the enforced policy. `security.spec.ts` opens the site, the island and every game and expects none.
 5. **The repo.** Secrets in the whole history, workflow permissions, actions pinned to a commit, what a pull request from a stranger could run.
 6. **Privacy.** What leaves the visitor's browser, and to whom. The answer should be: nothing, apart from links they tap and a game they open.
 
