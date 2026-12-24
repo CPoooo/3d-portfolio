@@ -150,7 +150,7 @@ export function mount(el: HTMLElement, host: ArcadeHost): ArcadeHandle {
     swapCamera() {
       saves.setCamera(camera() === "whole" ? "follow" : "whole")
       applyCamera()
-      if (screen === "menu") ui.menu(how(), false)
+      if (screen === "menu") ui.menu(how())
       else ui.paused(false)
       const buttons = root.querySelectorAll<HTMLButtonElement>(".wrap button")
       buttons[buttons.length - 1]?.focus({ preventScroll: true })
