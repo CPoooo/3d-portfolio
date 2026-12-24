@@ -6,8 +6,8 @@ import { ArrowRight, Download, Mail } from "lucide-react"
 import { site } from "@/content/site"
 import { ARRIVAL_SLOW_MS, arrivalLines, STAGE_PROGRESS, type ArrivalStage } from "@/lib/arrival"
 import { socialLinks } from "@/lib/links"
+import { storeMode } from "@/lib/mode"
 import { SocialIcon } from "@/components/site/social-icon"
-import { ModeLink } from "./mode-link"
 
 /** Seconds each funny line stays up. */
 const LINE_SECONDS = 2.6
@@ -85,14 +85,19 @@ export function Arrival({ stage }: { stage: ArrivalStage }) {
       </div>
 
       <nav aria-label="Skip the world" className="flex w-full max-w-md flex-col items-center gap-3">
-        <ModeLink
-          mode="lame"
+        {/*
+          A plain link, on purpose. The browser follows it at once, however busy the page is setting up 3D, where a
+          link through the router waits its turn. Nothing of the world is worth keeping alive yet.
+        */}
+        {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+        <a
           href="/"
+          onClick={() => storeMode("lame")}
           className={`pointer-events-auto flex items-center justify-center gap-2 rounded-full bg-[oklch(0.25_0.04_250)] font-semibold text-white shadow-[0_10px_28px_-10px_rgb(20_40_80/0.6)] transition-all duration-500 active:scale-95 ${slow ? "h-14 w-full px-6 text-base" : "h-12 px-5 text-sm"}`}
         >
           {slow ? "Taking a while? The website loads instantly" : "Take me to the website"}
           <ArrowRight className="size-4 shrink-0" />
-        </ModeLink>
+        </a>
         <div className="flex flex-wrap justify-center gap-2">
           {site.resume && (
             <a href={site.resume} download className={pill}>
