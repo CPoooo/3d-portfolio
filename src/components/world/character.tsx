@@ -143,7 +143,6 @@ export function Character({ places, pads, reduced }: { places: Place[]; pads: Pa
         world.goal = null
         // Walking off cancels a card that was waiting for its beat.
         world.pendingOpen = null
-        world.atClock = false
         worldStore.markMoved()
         // Up is always away from the camera, also while the other hand is turning it.
         s.dir = viewToGround(input, world.view.yaw)

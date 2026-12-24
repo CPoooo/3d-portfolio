@@ -104,6 +104,8 @@ export default function WorldProbe({ places }: { places: Place[] }) {
       obstacles: () => footprints(places).concat(world.props).map((o) => ({ position: [...o.position], radius: o.radius })),
       clockFace() {
         const { scene, camera, gl } = get()
+        // Steps that draw nothing leave every object where it was when something last did.
+        scene.updateMatrixWorld()
         return screenDial(scene.getObjectByName("clock-face")!, camera, gl.domElement)
       },
       draws() {

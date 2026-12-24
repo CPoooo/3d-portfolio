@@ -55,6 +55,8 @@ export function holdDial(e: { pointerId: number; clientX: number; clientY: numbe
   let travelled = 0
   const move = (m: PointerEvent) => {
     if (m.pointerId !== e.pointerId) return
+    // Heard first, and by nobody else: this finger turns the day, not the camera.
+    m.stopPropagation()
     travelled = Math.max(travelled, Math.hypot(m.clientX - e.clientX, m.clientY - e.clientY))
     // A thumb resting on the rim trembles. Under a few pixels it is still a tap.
     if (travelled < TAP_PX) return void (grip.angle = angle(m.clientX, m.clientY))
@@ -68,11 +70,11 @@ export function holdDial(e: { pointerId: number; clientX: number; clientY: numbe
     onEnd?.(travelled >= TAP_PX)
   }
   const leave = () => {
-    window.removeEventListener("pointermove", move)
+    window.removeEventListener("pointermove", move, true)
     window.removeEventListener("pointerup", end)
     window.removeEventListener("pointercancel", end)
   }
-  window.addEventListener("pointermove", move)
+  window.addEventListener("pointermove", move, true)
   window.addEventListener("pointerup", end)
   window.addEventListener("pointercancel", end)
 }

@@ -130,6 +130,9 @@ const OPENING_MAX_STEP = 1 / 4
 const CARD_LEAN = 0.8
 /** And beside the clock in the square, so a thumb can take hold of its face. */
 const CLOCK_LEAN = 0.55
+/** Whether the explorer is on the way to the clock in the square, or has stopped in front of it. */
+const visitingClock = () =>
+  world.target ? world.target === CLOCK.stand : !world.goal && world.speed < 0.5 && dist(world.pos, CLOCK.stand) < 0.5
 /** Easing rates (per second) for the deliberate moves. The follow itself has none: see camera.ts. */
 const EASE = { zoom: 14, lean: 6, frame: 4 } as const
 /** Longest step the easing takes in one frame, so a slow frame can't jump. */
@@ -158,10 +161,11 @@ function CameraRig({ places }: { places: Place[] }) {
 
     const { open } = worldStore.get()
     const card = open ?? world.pendingOpen?.id ?? null
-    const focus = places.find((p) => p.id === (world.goal ?? card))?.position ?? (world.atClock ? CLOCK.position : null)
+    const atClock = visitingClock()
+    const focus = places.find((p) => p.id === (world.goal ?? card))?.position ?? (atClock ? CLOCK.position : null)
     const shift = frameShift(world.pos, focus, view.yaw, shot)
     e.zoom += (clampZoom(world.zoom) - e.zoom) * damp(EASE.zoom, dt)
-    e.lean += ((card ? CARD_LEAN : world.atClock ? CLOCK_LEAN : 1) - e.lean) * damp(EASE.lean, dt)
+    e.lean += ((card ? CARD_LEAN : atClock ? CLOCK_LEAN : 1) - e.lean) * damp(EASE.lean, dt)
     const k = damp(EASE.frame, dt)
     e.frame = [e.frame[0] + (shift[0] - e.frame[0]) * k, e.frame[1] + (shift[1] - e.frame[1]) * k]
 

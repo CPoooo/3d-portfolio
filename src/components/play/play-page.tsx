@@ -12,10 +12,8 @@ import { otherSide, readStickSide, storeStickSide, type StickSide } from "@/lib/
 import { approachPoint } from "@/lib/walk"
 import { buildPlaces, placeName, type Place } from "@/lib/world"
 import { WorldLabels } from "@/components/world/labels"
-import { stillSkyCss } from "@/components/world/sky/still-sky"
 import { arrive, walkTo, world, worldStore } from "@/components/world/store"
 import { Arrival } from "./arrival"
-import { DayClock } from "./day-clock"
 import { Minimap } from "./minimap"
 import { ModeLink } from "./mode-link"
 import { PlaceCard } from "./place-card"
@@ -24,9 +22,10 @@ import { SoundButton } from "./sound-button"
 import { TouchControls } from "./touch-controls"
 
 const WorldScene = dynamic(() => import("@/components/world/world-scene"), { ssr: false })
+/** Apart, because the website fetches this page ahead of a tap and nobody needs the clock before they land. */
+const DayClock = dynamic(() => import("./day-clock").then((m) => m.DayClock), { ssr: false })
 
 const places = buildPlaces()
-const STILL_SKY = stillSkyCss()
 
 /** On narrow phones the Open button shares its row with the joystick, so it keeps to the other side and wraps. */
 const BESIDE_STICK: Record<StickSide, string> = {
@@ -106,7 +105,6 @@ export function PlayPage() {
 
   return (
     <div className="world-page relative h-dvh overflow-hidden text-[oklch(0.25_0.04_250)]">
-      <style>{STILL_SKY}</style>
       {/* Sky backdrop: the loading state, and the whole view when the 3D world can't run. */}
       <div aria-hidden className="still-sky pointer-events-none absolute inset-0" />
 
@@ -149,7 +147,7 @@ export function PlayPage() {
         <>
           <Hint visible={snap.landed && !snap.moved} coarse={coarse} />
           <TouchControls surface={surface} stick={coarse && snap.landed && !open} side={side} onFlip={flipStick} />
-          <DayClock touch={coarse} side={side} hidden={!snap.landed || !!open} raised={!!near} />
+          {snap.landed && <DayClock touch={coarse} side={side} hidden={!!open} raised={!!near} />}
           {snap.landed && <Minimap places={places} onPick={pick} hidden={!!open} />}
           {/* Under the button that moves the stick, beside the map. */}
           {snap.landed && (

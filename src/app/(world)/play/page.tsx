@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 
 import { PlayPage } from "@/components/play/play-page"
+import { stillSkyCss } from "@/components/world/sky/still-sky"
 
 export const metadata: Metadata = {
   title: "The world",
@@ -8,5 +9,10 @@ export const metadata: Metadata = {
 }
 
 export default function Play() {
-  return <PlayPage />
+  return (
+    <>
+      <style>{stillSkyCss()}</style>
+      <PlayPage />
+    </>
+  )
 }

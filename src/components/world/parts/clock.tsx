@@ -46,10 +46,7 @@ function shapes() {
 }
 
 /** Go and stand by the clock in the square. */
-function visitClock() {
-  walkToPoint(CLOCK.stand)
-  world.atClock = world.target === CLOCK.stand
-}
+const visitClock = () => walkToPoint(CLOCK.stand)
 
 const [middle, edge] = [new THREE.Vector3(), new THREE.Vector3()]
 
@@ -85,9 +82,7 @@ export function Clock({ pads }: { pads: Pad[] }) {
     e.stopPropagation()
     const canvas = e.nativeEvent.target as HTMLElement
     const where = () => screenDial(face.current!, e.camera, canvas)
-    world.dialFinger = e.pointerId
     holdDial(e.nativeEvent, where, (turned) => {
-      world.dialFinger = null
       if (!turned) return visitClock()
       // Wherever the finger lifts, it was turning the clock and not tapping what is there.
       world.dragAt = now()
