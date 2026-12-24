@@ -22,11 +22,11 @@ for (const [name, w, h] of [["390", 390, 844], ["844", 844, 390], ["desk", 1200,
   await page.goto(url); await wait(1500)
   await page.locator("#arcade").scrollIntoViewIfNeeded(); await wait(500)
   if (name !== "844") await page.locator("#arcade").screenshot({ path: `${out}/web-${name}.jpg`, ...jpg })
-  for (const [id, title] of [["flyer", "Paper Weather"]]) {
+  for (const [id, title] of [["flyer", "Paper Weather"]] as [string, string][]) {
     await page.locator("#arcade").getByRole("button", { name: `Play it: ${title}`, exact: true }).click()
     await wait(1800)
     await page.screenshot({ path: `${out}/${id}-${name}-1.jpg`, ...jpg })
-    if (id === "flyer") { await page.keyboard.down("Space"); await wait(id === "sand" ? 2500 : 200); await page.keyboard.up("Space") } else { await page.keyboard.press("Enter") }
+    if (id === "flyer") { await page.keyboard.down("Space"); await wait(200); await page.keyboard.up("Space") } else { await page.keyboard.press("Enter") }
     await wait(1800)
     await page.screenshot({ path: `${out}/${id}-${name}-2.jpg`, ...jpg })
     await page.keyboard.press("Escape"); await wait(400)
