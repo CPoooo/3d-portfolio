@@ -9,7 +9,7 @@ import { cameraPose, clampTilt, frameShift, openingShot, shotFor } from "@/lib/c
 import { declutter, type LabelBox } from "@/lib/declutter"
 import { clampZoom, damp, dist, type Vec2 } from "@/lib/walk"
 import type { Place } from "@/lib/world"
-import { LABEL_HEIGHT, landmarkBlockers } from "./blockers"
+import { CLOCK, LABEL_HEIGHT, landmarkBlockers } from "./blockers"
 import { Character } from "./character"
 import { Island } from "./island"
 import { labelEls } from "./labels"
@@ -128,6 +128,8 @@ function Sun({ touch }: { touch: boolean }) {
 const OPENING_MAX_STEP = 1 / 4
 /** How much closer the camera leans while a card is open or about to open. */
 const CARD_LEAN = 0.8
+/** And beside the clock in the square, so a thumb can take hold of its face. */
+const CLOCK_LEAN = 0.55
 /** Easing rates (per second) for the deliberate moves. The follow itself has none: see camera.ts. */
 const EASE = { zoom: 14, lean: 6, frame: 4 } as const
 /** Longest step the easing takes in one frame, so a slow frame can't jump. */
@@ -156,10 +158,10 @@ function CameraRig({ places }: { places: Place[] }) {
 
     const { open } = worldStore.get()
     const card = open ?? world.pendingOpen?.id ?? null
-    const focus = places.find((p) => p.id === (world.goal ?? card))?.position ?? null
+    const focus = places.find((p) => p.id === (world.goal ?? card))?.position ?? (world.atClock ? CLOCK.position : null)
     const shift = frameShift(world.pos, focus, view.yaw, shot)
     e.zoom += (clampZoom(world.zoom) - e.zoom) * damp(EASE.zoom, dt)
-    e.lean += ((card ? CARD_LEAN : 1) - e.lean) * damp(EASE.lean, dt)
+    e.lean += ((card ? CARD_LEAN : world.atClock ? CLOCK_LEAN : 1) - e.lean) * damp(EASE.lean, dt)
     const k = damp(EASE.frame, dt)
     e.frame = [e.frame[0] + (shift[0] - e.frame[0]) * k, e.frame[1] + (shift[1] - e.frame[1]) * k]
 

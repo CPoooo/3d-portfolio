@@ -5,6 +5,7 @@ import { useFrame } from "@react-three/fiber"
 
 import { BIOMES, type Place } from "@/lib/world"
 import { PALETTE } from "./palette"
+import { Clock } from "./parts/clock"
 import { Clouds } from "./parts/clouds"
 import { FarIslands } from "./parts/far-islands"
 import { Flowers } from "./parts/flowers"
@@ -71,6 +72,7 @@ export function Island({ places, pads }: { places: Place[]; pads: Pad[] }) {
       <Mesas items={scenery.mesas} />
       <GroundShadows items={scenery.shadows} />
       <Signpost arms={ARMS} />
+      <Clock pads={pads} />
       <Places places={places} pads={pads} />
     </>
   )

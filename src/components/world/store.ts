@@ -7,6 +7,7 @@
 import type { ArrivalStage } from "@/lib/arrival"
 import type { Blocker, View } from "@/lib/camera"
 import type { Vec2 } from "@/lib/walk"
+import { CLOCK } from "./blockers"
 
 type Snapshot = {
   near: string | null
@@ -59,6 +60,10 @@ export const world = {
   pendingOpen: null as { id: string; at: number } | null,
   /** Touch joystick (spec 17): unit direction on screen and speed as a multiple of WALK_SPEED. */
   stick: { dir: [0, 0] as Vec2, speed: 0 },
+  /** The finger on the face of the clock in the square. It turns the day, so it doesn't turn the camera. */
+  dialFinger: null as number | null,
+  /** The explorer went to the clock in the square, so the camera leans in while they stand there. Setting off ends it. */
+  atClock: false,
 }
 
 /** How long after a camera drag a tap is still taken for its fingers lifting. */
@@ -129,7 +134,14 @@ export function walkTo(id: string, target: Vec2) {
   }
   world.goal = id
   world.target = target
+  world.atClock = false
   worldStore.markMoved()
+}
+
+/** Go and stand by the clock in the square. */
+export function visitClock() {
+  walkToPoint(CLOCK.stand)
+  world.atClock = world.target === CLOCK.stand
 }
 
 /** Walk somewhere with no place to open. */
@@ -138,5 +150,6 @@ export function walkToPoint(target: Vec2) {
   if (skipBeat()) return
   world.goal = null
   world.target = target
+  world.atClock = false
   worldStore.markMoved()
 }

@@ -14,6 +14,7 @@ import { WorldLabels } from "@/components/world/labels"
 import { stillSkyCss } from "@/components/world/sky/still-sky"
 import { arrive, walkTo, world, worldStore } from "@/components/world/store"
 import { Arrival } from "./arrival"
+import { DayClock } from "./day-clock"
 import { Minimap } from "./minimap"
 import { ModeLink } from "./mode-link"
 import { PlaceCard } from "./place-card"
@@ -139,6 +140,7 @@ export function PlayPage() {
         <>
           <Hint visible={snap.landed && !snap.moved} coarse={coarse} />
           <TouchControls surface={surface} stick={coarse && snap.landed && !open} side={side} onFlip={flipStick} />
+          <DayClock touch={coarse} side={side} hidden={!snap.landed || !!open} raised={!!near} />
           {snap.landed && <Minimap places={places} onPick={pick} hidden={!!open} />}
           <main
             id="main"

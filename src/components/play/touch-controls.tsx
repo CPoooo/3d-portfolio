@@ -73,7 +73,10 @@ export function TouchControls({
         apply(gestures.down(e.pointerId, e.clientX, e.clientY, "world"))
       }
     }
-    const move = (e: PointerEvent) => apply(gestures.move(e.pointerId, e.clientX, e.clientY))
+    const move = (e: PointerEvent) => {
+      // A finger on the clock in the square turns the day, not the camera.
+      if (e.pointerId !== world.dialFinger) apply(gestures.move(e.pointerId, e.clientX, e.clientY))
+    }
     const up = (e: PointerEvent) => {
       const lifted = gestures.up(e.pointerId)
       if (lifted?.was === "steer") {
