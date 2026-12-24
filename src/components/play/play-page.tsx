@@ -15,15 +15,15 @@ import { buildPlaces, placeName, type Place } from "@/lib/world"
 import { WorldLabels } from "@/components/world/labels"
 import { arrive, walkTo, world, worldStore } from "@/components/world/store"
 import { Arrival } from "./arrival"
-import { Minimap } from "./minimap"
 import { ModeLink } from "./mode-link"
 import { PlaceCard } from "./place-card"
 import { PlacesRail } from "./places-rail"
 import { SoundButton } from "./sound-button"
-import { TouchControls } from "./touch-controls"
-import { Welcome } from "./welcome"
 
-const WorldScene = dynamic(() => import("@/components/world/world-scene"), { ssr: false })
+const WorldScene = dynamic(() => import("./island").then((m) => m.WorldScene), { ssr: false })
+const Minimap = dynamic(() => import("./island").then((m) => m.Minimap), { ssr: false })
+const TouchControls = dynamic(() => import("./island").then((m) => m.TouchControls), { ssr: false })
+const Welcome = dynamic(() => import("./island").then((m) => m.Welcome), { ssr: false })
 
 const places = buildPlaces()
 
