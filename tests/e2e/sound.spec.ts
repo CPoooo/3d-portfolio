@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test"
 
-import { openWorld, step } from "./world"
+import { openWorld, skipPixels, step } from "./world"
 
 /** Count the audio contexts a page makes, and keep hold of them. */
 const watchAudio = (page: Page) =>
@@ -14,7 +14,8 @@ const watchAudio = (page: Page) =>
     }
   })
 const states = (page: Page) => page.evaluate(() => (window as unknown as { made: AudioContext[] }).made.map((c) => c.state))
-const speaker = (page: Page) => page.getByTestId("sound")
+/** The page you came from stays in the document, hidden, so only the one in sight counts. */
+const speaker = (page: Page) => page.getByTestId("sound").filter({ visible: true })
 
 test.beforeEach(({ page }) => watchAudio(page))
 
@@ -25,8 +26,8 @@ test("the island is silent until the speaker is pressed, then remembers", async 
   await page.keyboard.press("w")
   expect(await states(page)).toEqual([])
 
-  const box = (await speaker(page).boundingBox())!
-  expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44)
+  // It grows into place, so give it a moment.
+  await expect.poll(async () => Math.min(...(await speaker(page).boundingBox().then((b) => [b!.width, b!.height])))).toBeGreaterThanOrEqual(44)
   await speaker(page).click()
   await expect(speaker(page)).toHaveAccessibleName("Turn sound off")
   await expect.poll(() => states(page)).toEqual(["running"])
@@ -80,6 +81,8 @@ test("the music crosses to the website, where it can be stopped", async ({ page 
 })
 
 test("without sound the website has no speaker, and the paper leaves nothing behind", async ({ page }) => {
+  // The paper lifts after the world's first frames, which take seconds on a machine that has to draw them itself.
+  await skipPixels(page)
   await page.goto("/projects")
   await expect(speaker(page)).toHaveCount(0)
   await page.getByRole("link", { name: /^Play:/ }).click()
