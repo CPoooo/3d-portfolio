@@ -1,5 +1,6 @@
 import { PALETTE as P } from "@/components/world/palette"
-import { TAU, random } from "./math"
+import { seeded } from "@/lib/random"
+import { TAU } from "./math"
 import type { PropKind } from "./scenery"
 
 /**
@@ -15,7 +16,7 @@ type Cut = { w: number; h: number; shapes: Shape[] }
 export const GOLD = "#ffc531"
 export const EDGE_WHITE = "#fffdf6"
 
-const rnd = random(5)
+const rnd = seeded(5)
 /** An almost-circle with straight cuts. */
 const round = (x: number, y: number, r: number, sides = 11, squash = 1): number[] =>
   Array.from({ length: sides }, (_, i) => {
