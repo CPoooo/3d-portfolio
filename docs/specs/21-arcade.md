@@ -44,7 +44,7 @@ Agreed with the game's own session on Dec 22, 2026:
 - Say "can't lose" only about Hard and Max on 3x3, where a test in the game's repo plays every possible game. On 4x4 whoever starts can force a win. Bigger boards look ahead as far as time allows.
 - The project card for Tic-Tac-Toe gets a "Play it" button that opens the same cabinet, and keeps its link to the Python original.
 
-**To take a newer build:** `node src/arcade/update-game.mjs tic-tac-toe`. It builds the newest commit on the game's main, checks it, copies the file and records where it came from.
+**To take a newer build:** `npm run game tic-tac-toe`. It builds the newest commit on the game's main, checks it, copies the file and records where it came from.
 
 ## Part C · Undead Horizon (its own session, after parts A and B)
 

@@ -13,6 +13,7 @@
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "budget": "node scripts/budget.mts",
+    "game": "node src/arcade/update-game.mjs",
     "unused": "knip",
     "look": "node scripts/look.mts",
     "check": "node scripts/check.mts"

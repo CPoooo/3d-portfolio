@@ -36,10 +36,10 @@ Each line is true or false, and names what proves it. **[x]** is proven on main.
 | [x] F6 | The camera is attached to the character, sits back, zooms by pinch, and turns with the hand that isn't on the joystick. The joystick can switch sides. | `camera.test.ts`, `touch-gestures.test.ts`, `controls.spec.ts`, including "the wide opening shot plays once" |
 | [x] F18 | **Website mode is the same island, cut from paper:** completely flat pieces standing in real depth, laid out by the real map. The space background and its planet are gone, nothing moves with the scroll, and the name, role and Resume button are on the first screen of a phone. | `paper.spec.ts`, `paper.test.ts`, `website.spec.ts` |
 | [ ] F7 | The website loads no 3D code. The world stays inside the download, draw and set-up limits in RULES, which are set from measurements in spec 20. | `npm run budget`, specs 31 and 20 |
-| [ ] F8 | The arcade holds tic-tac-toe with settings, playable to the end by touch, mouse and keyboard. None of it loads before it is opened. | spec 21 |
+| [x] F8 | The arcade holds tic-tac-toe with settings, playable to the end by touch, mouse and keyboard. None of it loads before it is opened. | `arcade.spec.ts`, `arcade.test.ts` |
 | [ ] F9 | **Pulling the lever un-builds the island through its real commits to bare ground, and builds it back.** Every stop's hash, date, author and message match git. | spec 26 |
 | [ ] F10 | **At the Todo API's place you send a request, good or bad, and see the answer the project's own validation rules give.** | spec 27 |
-| [ ] F11 | Undead Horizon can be played from the arcade: inside it if the experiment passes, otherwise in its own tab. | spec 21 part C |
+| [x] F11 | Undead Horizon can be played from the arcade: inside it. | `arcade.spec.ts`, `framed-site.test.ts` |
 | [ ] F12 | Sound is off until one tap, and that tap is remembered. | spec 09 |
 | [ ] F13 | Every claim on the site is backed by public code or the résumé, and every link opens for a stranger. | spec 28 |
 | [ ] F14 | On Cameron's iPhone and one Android phone, `/play?stats=1` shows a middle frame rate of 50 or more over a 30-second walk, with no second below 30. Low Power Mode is off, because it caps Safari at 30. | the phone check, spec 29 |
@@ -63,16 +63,16 @@ This table is the only place that holds status: `running`, `next`, `waiting`, `d
 | 0 | done | build | [07](07-character-and-camera.md), [17](17-touch-joystick.md) Camera and controls | | F6. The framing everything else is judged in is settled |
 | 1a | done | [build](../roles/build.md) | [25](archive/25-safety-net.md) Safety net | 0 is on main | GitHub is green on all three kinds of device. Damage to behaviour, looks or size is caught before a visitor sees it |
 | 1b | done | [build](../roles/build.md) | [31](archive/31-paper-website.md) **The website, cut from paper** | nothing. It can start now | F18. What employers read looks like the island, and the old 3D background is gone |
-| 2a | next | [build](../roles/build.md) | [20](20-load-speed.md) The world starts faster | 1a: size and looks are measured by a script. 1b: the old website 3D is gone | F7. Later features have a budget to stay inside |
+| 2a | next. Moved behind the arcade: Cameron said "Arcade first" (Dec 23) | [build](../roles/build.md) | [20](20-load-speed.md) The world starts faster | 1a: size and looks are measured by a script. 1b: the old website 3D is gone | F7. Later features have a budget to stay inside |
 | 2b | waiting | [build](../roles/build.md) | [32](32-living-resume.md) A résumé that keeps itself current | 1a | F19, once Cameron has done its three steps |
-| 3 | waiting | [build](../roles/build.md) | [26](26-rewind-lever.md) part A: the island in named parts, the map pinned | 1a: pictures prove the split changed nothing | A new building is one new file, and adding it moves nothing else |
-| 4a | waiting | [build](../roles/build.md) | [21](21-arcade.md) parts A and B: the arcade, with tic-tac-toe in it | 3 | F8 and F11, and the frame that 6b and 8a reuse |
-| 4b | waiting, prepared on `build/26b-history` | [build](../roles/build.md) | [26](26-rewind-lever.md) part B: the history from git, and photos | 3 | Facts and photos for every stop, checked against git |
+| 3 | done | [build](../roles/build.md) | [26](26-rewind-lever.md) part A: the island in named parts, the map pinned | 1a: pictures prove the split changed nothing | A new building is one new file, and adding it moves nothing else |
+| 4a | done, with Undead Horizon playable inside it. The other games join with one entry each | [build](../roles/build.md) | [21](21-arcade.md) parts A and B: the arcade, with tic-tac-toe in it | 3 | F8 and F11, and the frame that 6b and 8a reuse |
+| 4b | next, prepared on `build/26b-history` | [build](../roles/build.md) | [26](26-rewind-lever.md) part B: the history from git, and photos | 3 | Facts and photos for every stop, checked against git |
 | 5 | waiting | [director](../roles/director.md) | First look, rows 0 to 4 | 4a and 4b are merged | Fresh eyes on the foundations. First bets |
 | 6a | waiting | [build](../roles/build.md) | [26](26-rewind-lever.md) part C: the lever | 4b | F9 |
 | 6b | waiting, prepared on `build/27-playable-todo-api` | [build](../roles/build.md) | [27](27-playable-projects.md) The Todo API you can play with | 4a | F10 |
 | 7 | waiting | [caretaker](../roles/caretaker.md) | Whatever rows 0 to 6 left untidy | 6a and 6b are merged | Same behaviour, simpler code. The first real entry for the gardener |
-| 8a | waiting | [build](../roles/build.md) | [21](21-arcade.md) part C: Undead Horizon inside the arcade | 7 | F11 at its best |
+| 8a | done with 4a: the experiment said yes | [build](../roles/build.md) | [21](21-arcade.md) part C: Undead Horizon inside the arcade | 7 | F11 at its best |
 | 8b | waiting | [build](../roles/build.md) | [30](30-gardener.md) The gardener | 7: there is a real entry to show | F16 |
 | 9 | waiting, prepared on `build/09-sound` | [build](../roles/build.md) | [09](09-sound.md) Sound | 8a and 8b are merged, so everything that makes a sound exists | F12 |
 | 10 | next | [build](../roles/build.md) | [28](28-true-words.md) True words | 1b is on main | F13, and Cameron's line on the pole |
@@ -104,7 +104,7 @@ Each works in its own clone, on a branch named `build/NN-name`. **a** merges fir
 3. A director finds a broken rule: that becomes the next build.
 4. A role has nothing worth doing: it says so and ends early.
 
-**If time or budget runs short,** drop 8a first (F11 is already met, because the game opens in its own tab). Then 9, which waives F12. Never drop 12, the security audit, once 4a is live. Mark a dropped row `dropped`, and its F line "waived by Cameron" with the date, only after he has said so.
+**If time or budget runs short,** drop 9 first, which waives F12. Never drop 12, the security audit, once 4a is live. Mark a dropped row `dropped`, and its F line "waived by Cameron" with the date, only after he has said so.
 
 **After Version 1:** one automatic session stays, a [caretaker](../roles/caretaker.md) once a week. The gardener on the island shows what it did. The small résumé job (spec 32) also runs by itself, with no AI in it. No other scheduled builds.
 
@@ -117,7 +117,7 @@ src/content/*                facts. The only source of words about Cameron and h
 src/lib/*                    pure, typed, unit tested. No React, no three.js, no DOM
   world.ts places · walk.ts movement · beats.ts moments · minimap.ts · arrival.ts · mode.ts
   gestures and camera (specs 07 and 17) · history.ts (spec 26)
-src/content/map.ts           where each place stands · parts.ts what the island is made of (spec 26)
+src/content/map.ts           where each place stands, by hand · parts.ts what the island is made of (spec 26)
 src/components/world/*       the 3D scene. Reads lib and content, owns no facts. Loaded only for play mode
 src/components/play/*        the DOM over the scene: rail, cards, map, joystick, arrival screen
 src/components/site/*        website mode, the paper island (spec 31). HTML, SVG and CSS, no three.js
