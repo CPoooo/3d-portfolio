@@ -100,7 +100,7 @@ export function mount(el: HTMLElement, host: ArcadeHost): ArcadeHandle {
   let lastHour = 0
   let bits: Bit[] = []
   let tilt = 0
-  let crumple = 1
+  let unfold = 1
   let ball: { x: number; y: number; vx: number; vy: number; turn: number } | null = null
   let passedBest = false
   let paper: Paper = paperFor(best)
@@ -155,7 +155,7 @@ export function mount(el: HTMLElement, host: ArcadeHost): ArcadeHandle {
     state = "ready"
     paper = paperFor(best)
     ball = null
-    crumple = 1
+    unfold = 1
     hinted = {}
     bits = []
     passedBest = false
@@ -318,7 +318,7 @@ export function mount(el: HTMLElement, host: ArcadeHost): ArcadeHandle {
       run,
       x: before.x + (body.x - before.x) * alpha,
       y: before.y + (body.y - before.y) * alpha + (state === "ready" && !still ? Math.sin(clock * 2.2) * 0.16 : 0),
-      clock, tilt, paper, best, still, bits, crumple, ball,
+      clock, tilt, paper, best, still, bits, unfold, ball,
     }
     drawScene(pen!, stage, scene)
   }
@@ -335,7 +335,7 @@ export function mount(el: HTMLElement, host: ArcadeHost): ArcadeHandle {
       sinceDown += dt
       if (sinceDown > CRASH_REST) card.querySelector("button")!.disabled = false
     }
-    if (state !== "down") crumple = still ? 0 : Math.max(0, crumple - dt * 3.4)
+    if (state !== "down") unfold = still ? 0 : Math.max(0, unfold - dt * 3.4)
 
     if (hold > 0) hold -= dt
     else {

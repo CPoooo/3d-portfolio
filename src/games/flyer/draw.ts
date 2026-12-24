@@ -45,8 +45,8 @@ export type Scene = {
   best: number
   still: boolean
   bits: Bit[]
-  /** 0 is a glider, 1 is a crumpled ball. */
-  crumple: number
+  /** A new glider opens its wings: 1 is folded, 0 is open. */
+  unfold: number
   ball: { x: number; y: number; turn: number } | null
 }
 
@@ -227,6 +227,18 @@ function streamer(c: Pen, x: number, y: number, s: number, long: number, wag: nu
   c.restore()
 }
 
+/** How long a ribbon of wind is, in units. */
+export const RIBBON = 1.5
+
+/**
+ * Where the head of an upright ribbon starts and ends its trip. At both ends all of it is
+ * out of sight, behind the valance or the treetops, so none ever appears from nowhere.
+ */
+export function ribbonTrip(g: Stage, up: boolean): { from: number; to: number } {
+  const above = g.valance - g.s
+  return up ? { from: g.ground + g.s * 0.5, to: above - g.s * RIBBON } : { from: above, to: g.ground + g.s * RIBBON }
+}
+
 function gusts(c: Pen, g: Stage, list: Gust[], cam: number, scene: Scene) {
   const { s, ground } = g
   const time = scene.still ? 0 : scene.clock
@@ -247,7 +259,7 @@ function gusts(c: Pen, g: Stage, list: Gust[], cam: number, scene: Scene) {
     c.fill()
     c.globalAlpha = 0.95
     const colour = gust.wind === "tail" ? PALETTE.white : WIND_COLOUR[gust.wind]
-    const long = s * 1.5
+    const long = s * RIBBON
     if (gust.wind === "tail") {
       const span = x1 - x0
       for (let i = 0; i < 7; i++) {
@@ -260,11 +272,11 @@ function gusts(c: Pen, g: Stage, list: Gust[], cam: number, scene: Scene) {
     } else {
       const up = gust.wind === "rise"
       const lanes = Math.max(3, Math.round((x1 - x0) / (s * 1.05)))
-      const run = FIELD * s + long
+      const trip = ribbonTrip(g, up)
       for (let i = 0; i < lanes * 2; i++) {
         const x = x0 + ((x1 - x0) * ((i % lanes) + 0.5)) / lanes
-        const along = ((i * 0.41 + Math.floor(i / lanes) * 0.5 + time * 0.42) % 1) * run
-        const y = up ? ground - along : ground - run + along
+        const along = ((i * 0.41 + Math.floor(i / lanes) * 0.5 + time * 0.42) % 1) * (trip.to - trip.from)
+        const y = trip.from + along
         streamer(c, x, y, s, long, time * 4 + i, up ? 0 : Math.PI, colour)
       }
     }
@@ -519,15 +531,16 @@ export function drawScene(c: Pen, g: Stage, scene: Scene): void {
     const y = g.ground - scene.y * g.s
     if (run.safe > 0) {
       c.beginPath()
-      c.arc(x, y, g.s * (1.15 + (scene.still ? 0 : Math.sin(scene.clock * 14) * 0.06)), 0, TAU)
+      c.arc(x, y, g.s * (1.15 + (scene.still ? 0 : Math.sin(scene.clock * 7) * 0.06)), 0, TAU)
+      c.globalAlpha = Math.min(1, run.safe / 0.4)
       c.strokeStyle = PALETTE.sunDisc
       c.lineWidth = g.s * 0.1
       c.setLineDash([g.s * 0.3, g.s * 0.2])
       c.stroke()
       c.setLineDash([])
+      c.globalAlpha = 1
     }
-    if (scene.crumple > 0.55) paperBall(c, x, y, g.s, scene.crumple * 3, scene.paper)
-    else glider(c, x, y, g.s * GLIDER_SIZE * (1 - scene.crumple * 0.5), scene.tilt, Math.max(run.body.fold, scene.crumple), scene.paper)
+    glider(c, x, y, g.s * GLIDER_SIZE, scene.tilt, Math.max(run.body.fold, scene.unfold), scene.paper)
   }
 
   for (const b of scene.bits) {

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
 
 import { hits, layCourse, pineHalfAt, RUNWAY, steepness, type Pine } from "@/games/flyer/course"
+import { ribbonTrip, RIBBON, stageFor } from "@/games/flyer/draw"
 import { FIELD, fly, newBody, speedAt, STEP, type Wind } from "@/games/flyer/flight"
 import { MAX_SHEETS, metres, newRun, press, SOFT_START, STARS_PER_SHEET, stepRun, type Run } from "@/games/flyer/game"
 
@@ -225,5 +226,20 @@ describe("a run", () => {
       stepRun(run)
     }
     expect(run.happenings.some((h) => h.type === "ride")).toBe(false)
+  })
+})
+
+describe("the ribbons of wind", () => {
+  it("start and end their trip out of sight at every size, so none pops in or out", () => {
+    for (const [w, h] of [[320, 480], [390, 788], [844, 390], [1200, 800], [1440, 900]]) {
+      const g = stageFor(w, h)
+      // Rising ribbons trail below their head, sinking ones above it.
+      const rise = ribbonTrip(g, true)
+      expect(rise.from).toBeGreaterThan(g.ground)
+      expect(rise.to + RIBBON * g.s).toBeLessThan(g.valance)
+      const sink = ribbonTrip(g, false)
+      expect(sink.from).toBeLessThan(g.valance)
+      expect(sink.to - RIBBON * g.s).toBeGreaterThanOrEqual(g.ground)
+    }
   })
 })
