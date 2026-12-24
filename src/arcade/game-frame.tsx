@@ -60,7 +60,8 @@ export function ArcadeFrame({
         />
         <Dialog.Popup
           ref={popup}
-          initialFocus={popup}
+          // A game that is quick to load may have taken the keyboard already, and then it keeps it.
+          initialFocus={() => (popup.current?.contains(document.activeElement) ? false : popup.current)}
           data-testid="arcade-frame"
           data-lenis-prevent
           style={COLOURS}
@@ -244,15 +245,17 @@ function Game({
         <div role="alert" className="absolute inset-0 grid place-content-center justify-items-center gap-3 bg-[var(--arcade-bg)] p-6 text-center">
           <p className="text-2xl font-bold text-balance">{words.broken}</p>
           <p className="max-w-sm font-medium text-pretty">{words.brokenDetail}</p>
-          <a
-            href={cabinet.page}
-            target="_blank"
-            rel="noopener"
-            className="mt-2 inline-flex min-h-11 items-center gap-2 rounded-full bg-[var(--arcade-ink)] px-5 font-semibold text-white focus-visible:outline-[var(--arcade-ink)]"
-          >
-            {words.brokenLink}
-            <ArrowUpRight className="size-4" />
-          </a>
+          {cabinet.page && (
+            <a
+              href={cabinet.page}
+              target="_blank"
+              rel="noopener"
+              className="mt-2 inline-flex min-h-11 items-center gap-2 rounded-full bg-[var(--arcade-ink)] px-5 font-semibold text-white focus-visible:outline-[var(--arcade-ink)]"
+            >
+              {words.brokenLink}
+              <ArrowUpRight className="size-4" />
+            </a>
+          )}
         </div>
       )}
     </>

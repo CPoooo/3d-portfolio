@@ -45,8 +45,8 @@ export type Cabinet = {
   /** The project this game belongs to, whose card then offers to play it. */
   project?: string
   load: () => Promise<ArcadeModule>
-  /** The game's own page, or its project's: where to send a visitor when it won't start. */
-  page: string
+  /** The game's own page, or its project's: where to send a visitor when it won't start. Many games have none. */
+  page?: string
   /** The page holds more than the cabinet does, so the frame links to it all the time. */
   fullGame?: boolean
   /** It makes no sound, or none the frame could switch, so the frame shows no sound button. */
