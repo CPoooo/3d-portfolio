@@ -4,14 +4,14 @@ import { experience } from "../../src/content/experience"
 import { projects } from "../../src/content/projects"
 import { site } from "../../src/content/site"
 
-/** Spec 16: website mode is a paragraph, the résumé, then project after project. */
+/** Spec 16: website mode is a paragraph, the resume, then project after project. */
 
 // A visitor who chose the website; a first-time player would land in the world (spec 11).
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem("cp-mode", "lame"))
 })
 
-test("the sections come in order: intro, résumé, projects, contact", async ({ page }) => {
+test("the sections come in order: intro, resume, projects, contact", async ({ page }) => {
   await page.goto("/")
   const tops = await page.evaluate(() =>
     ["about", "experience", "projects", "contact"].map((id) => document.getElementById(id)?.getBoundingClientRect().top ?? NaN)
@@ -20,16 +20,16 @@ test("the sections come in order: intro, résumé, projects, contact", async ({ 
   expect([...tops].sort((a, b) => a - b)).toEqual(tops)
 })
 
-test("the intro is one paragraph from site.ts, with the résumé and the world one tap away", async ({ page }) => {
+test("the intro is one paragraph from site.ts, with the resume and the world one tap away", async ({ page }) => {
   await page.goto("/")
   const intro = page.locator("#about")
   await expect(intro.getByRole("heading", { level: 1 })).toHaveText(site.name)
   await expect(intro.getByText(site.subline)).toBeVisible()
-  await expect(intro.getByRole("link", { name: "Résumé (PDF)" })).toHaveAttribute("href", site.resume)
+  await expect(intro.getByRole("link", { name: "Resume (PDF)" })).toHaveAttribute("href", site.resume)
   await expect(intro.getByRole("link", { name: /Play the world/ })).toHaveAttribute("href", "/play")
 })
 
-test("the résumé lists every job", async ({ page }) => {
+test("the resume lists every job", async ({ page }) => {
   await page.goto("/")
   const resume = page.locator("#experience")
   for (const job of experience) await expect(resume.getByText(job.org).first()).toBeVisible()

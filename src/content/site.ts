@@ -8,14 +8,10 @@ export const site = {
   role: "Software Engineer",
   /** Shown under the name in the hero. Keep it to one line. */
   headline: "I design and build full-stack applications.",
-  /** Part of the headline set in the accent serif. Must appear in `headline`. */
-  headlineAccent: "full-stack applications.",
   /** Short supporting line under the headline. */
   subline:
     "TypeScript, Next.js and Python AI backends. Schema to interface, shipped to production.",
 
-  /** Leave empty to hide. */
-  location: "",
   /** IANA zone, e.g. "America/Chicago". Shows your local time. Leave empty to hide. */
   timezone: "",
   remote: "Open to remote, hybrid or on-site",
@@ -25,19 +21,10 @@ export const site = {
     label: "Open to full-time roles",
   },
 
-  /** The roles you are targeting. Shown in the recruiter snapshot. */
-  seeking: ["Full-stack Engineer", "Frontend Engineer", "Backend Engineer"],
-
-  /** The handful of technologies you most want a recruiter to see. */
-  coreStack: ["TypeScript", "React", "Next.js", "Python", "PostgreSQL"],
-
   /** Public contact email. Leave empty to hide the email buttons. */
   email: "cameronpool2019@gmail.com",
-  /** Drop your résumé at /public/resume.pdf and set this to "/resume.pdf". Empty hides every résumé button. */
+  /** Drop your resume at /public/resume.pdf and set this to "/resume.pdf". Empty hides every resume button. */
   resume: "/Cameron-Pool-Resume.pdf",
-  /** Drop a portrait at /public/portrait.jpg and set this to "/portrait.jpg" */
-  portrait: "",
-
   /** The live address. Social cards, the sitemap, robots.txt and the JSON-LD use it. Set NEXT_PUBLIC_SITE_URL to override it. */
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://3d-portfolio-beta-lemon.vercel.app",
 
@@ -50,14 +37,12 @@ export const site = {
     x: "",
   },
 
-  about: ["I build software end to end: data models, APIs, auth and interfaces."],
-
-  /** The personal aside under the hero. Empty arrays hide each card. */
-  offTheRecord: [] as string[],
-  forDevs: [] as string[],
-
-  /** What you are focused on right now. */
-  now: [] as string[],
+  /** Three short paragraphs, in Cameron's approved words (D34). The website and the note on the pole both show all of it. */
+  about: [
+    "I'm a full-stack engineer. At work I build web apps and RAG backends in TypeScript and Python.",
+    "I'm most interested in how AI systems are designed: retrieval, memory, and agents that hand work to other agents.",
+    "For fun I make games. This island is one, and the zombie game in Rust is another.",
+  ],
 
   education: [
     // { school: "University", degree: "B.S. Computer Science", year: "2025" },
@@ -67,5 +52,3 @@ export const site = {
     // { name: "AWS Certified Developer", issuer: "Amazon", year: "2026", href: "" },
   ] as { name: string; issuer: string; year: string; href?: string }[],
 }
-
-export type Site = typeof site

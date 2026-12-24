@@ -7,6 +7,8 @@ const eslintConfig = defineConfig([
   ...nextTs,
   // Override default ignores of eslint-config-next.
   globalIgnores([
+    // Built in the games' own repos and copied here as they are.
+    "src/arcade/games/**/arcade.js",
     // Default ignores of eslint-config-next:
     ".next/**",
     "out/**",

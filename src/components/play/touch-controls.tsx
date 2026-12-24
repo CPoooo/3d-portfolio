@@ -8,7 +8,7 @@ import { readStick, STICK_RANGE } from "@/lib/joystick"
 import { otherSide, type StickSide } from "@/lib/stick-side"
 import { createTouchGestures, type Gesture } from "@/lib/touch-gestures"
 import { clampZoom } from "@/lib/walk"
-import { world } from "@/components/world/store"
+import { now, world } from "@/components/world/store"
 
 const KNOB = 48
 const BASE = (STICK_RANGE + KNOB / 4) * 2
@@ -51,7 +51,7 @@ export function TouchControls({
         world.stick.speed = r.speed
         return
       }
-      world.dragAt = performance.now()
+      world.dragAt = now()
       if (g.kind === "look") world.view = turnView(world.view, g.dx, g.dy, shotFor(window.innerWidth, window.innerHeight))
       else world.zoom = clampZoom(world.zoom * g.scale)
     }
@@ -82,7 +82,7 @@ export function TouchControls({
       }
       // Set here, before the world sees the same event: a finger that turned the view is never a tap,
       // and one that held still always is, however soon after a drag it comes.
-      if (lifted?.was === "drag") world.dragAt = performance.now()
+      if (lifted?.was === "drag") world.dragAt = now()
       if (lifted?.was === "tap") world.dragAt = -Infinity
     }
     // A finger lifted while the page was away is never reported, so assume they all were.

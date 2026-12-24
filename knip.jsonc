@@ -1,0 +1,9 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  // Exported for a unit test or for reading's sake, but used where it's written: not dead.
+  "ignoreExportsUsedInFile": true,
+  "ignoreIssues": {
+    // Parts copied whole from shadcn/ui. A component nothing uses still counts; a spare piece of one in use doesn't.
+    "src/components/ui/**": ["exports", "types"]
+  }
+}

@@ -244,3 +244,61 @@ A dated diary of each session. Newest entry at the bottom. The plan lives in [`d
 
 ### Needs Cameron
 - On a real iPhone: is the look speed right, and does swiping right to look right feel natural? Each is one number in `LOOK` (`camera.ts`).
+
+## 2026-12-23 · Session 7 · The website, cut from paper
+
+**Theme:** what employers read now looks like the island (spec 31, F18). The space background, its planet and its 3D code are gone.
+
+- **Three real versions** of the top of the page, judged by someone who had seen none of it: the low "stage" shipped. The other two are pictures in `docs/looks/`.
+- **Lighter:** 216 KB of script on the home page, was 508. `/play` loads 478 KB, was 545, because it no longer downloads the website.
+- **True words (D29, D32 to D34):** Axum is off, every project fact is checked against its public code, and "Resume" has no accents.
+- **What surprised us:** a turning piece is edge-on twice, and a press then fell through it. A plain `#section` link gives Next a history entry it ignores, so Back got stuck. Both have tests.
+- **A fresh reviewer** found 12 things. Left for others: `lenis` and `motion` are unused in `package.json` (1a), six files in `components/ui` are unused (row 7), and only ⌘K leads to `/projects`.
+- **Known red:** the world's tests time out on GitHub's Android runner, before and after this. Row 1a has them.
+- The Rust Todo API is finished and live since. Bringing it back means changing D29, and it already has a landmark waiting, the lighthouse.
+
+### Needs Cameron
+- Typesafe Todo API is private, so it has no Code button until a public copy exists.
+
+## 2026-12-23 · Session 8 · The safety net
+
+**Theme:** damage to behaviour, looks or size is caught by a script before a visitor meets it (spec 25).
+
+- **Tests step the world by hand** (`/play?probe=1`), so they give the same answer every time, with no retry and no skip for a slow machine. Android on GitHub takes 3 minutes, was 12. Its red run on `7bc1079` was tests waiting for real drawing.
+- **Walks always arrive.** The explorer saw only what was right ahead, so it wedged between things or circled rocks for good. It plans its way now (`route.ts`), and 400 random walks all arrive.
+- **`npm run look`** photographs main and a change side by side. **`npm run budget`** holds the limits in RULES. **`npm run check`** runs everything.
+- **It catches real damage.** Moving the printer half a unit, adding a heavy package to `/play` and deleting the website button turned `look`, `budget` and the browser tests red, in that order.
+- **What surprised us:** the old drawing numbers missed most of each frame, because three.js reports only its last pass. A press on the way out waits behind the 3D set-up on a slow phone, which is a real bug: spec 20 has it.
+- **Cleared:** six unused files in `components/ui`, and the packages `lenis` and `motion`.
+- **Known red, not solved:** Playwright's Safari freezes for good about once in 200 openings of the world (7 in 1,380 measured), so by estimate one `iphone` run in eight fails for no fault of the change. Script, frames and pictures all stop answering, and once the browser said its page had crashed. One page at a time doesn't help (4 in 780). Leaving out the drawing may (1 in 780), but that is too few to be sure. Not known: whether a real iPhone ever does it.
+- **Next:** 2a. Nobody has reviewed this one with fresh eyes: the builder read its own diff once.
+
+### Needs Cameron
+- The release hold in Vercel, once the checks have been green three pushes in a row. The buttons are in [spec 25](specs/archive/25-safety-net.md), part D. Until then a red check stops nothing. With the freeze above it would also hold about one good release in eight, so settle that first.
+
+## 2026-12-23 · Session 9 · The arcade opens
+
+**Theme:** you can play Cameron's games on the island itself (rows 3, 4a and 8a). "Arcade first", so it went ahead of load speed.
+
+- **The island is made of named parts now** (spec 26 part A): one file each in `parts/`, a list with the proof of when each came, and a map written by hand. All 30 pictures before and after the split were the same to the pixel.
+- **The arcade** stands straight ahead of the landing spot. Tic-tac-toe and Undead Horizon play inside it, on the website, and from their own project cards. It adds 6 draw calls, and the frame has 2,000 fewer triangles than before, because its spot and trail cleared some trees and grass.
+- **Changed from the specs, with reasons there:** the scenery is worked out from the first places instead of saved as data, `presence` moved to the lever's own part, and every cabinet is one kind, so there is no page that opens in another tab.
+- **A fresh reviewer** found ten things, all fixed. The worst: if the cabinet's own frame didn't download, the whole page would have gone down.
+- **Adding a game:** its file in `src/arcade/games/`, its words in `src/content/arcade.ts`, one entry in `src/arcade/registry.ts`.
+- **Next:** the five finished games on their branches (tide, sand, fishing, karts, glider), then 2a and 4b.
+
+### Needs Cameron
+- On a real iPhone: does Undead Horizon's joystick feel right in the frame, and is the sound right with the ring switch off?
+
+## 2026-12-23 · Session 10 · Four more games in the arcade
+
+**Theme:** six games to play on the island. Hold the Tide, Paper Sandbox, Paper Bay and Cornerfold came from their own branches, one commit each.
+
+- **The website stays inside its budget** because the server draws the signs. Sent as script they put it 1 KB over.
+- **The list of games** is tighter and has a small sign for each, so it stays easy to read on a small iPhone.
+- **Keys work at once.** The kart game ignored them until you pressed Tab, and the frame could take the keyboard back from any game that loaded quickly.
+- **Read and found sound:** the kart's last change (`ce4d040`), which nobody had reviewed.
+- **Next:** the glider, `build/game-flyer`, once its pause fix is in: an entry, its words, a sign and a line in `arcade-games.spec.ts`. Then 2a and 4b.
+
+### Needs Cameron
+- Play each one on a real phone. How hard they are was tuned with scripted players, and nobody has heard their sounds.

@@ -11,20 +11,22 @@ import {
   clampToIsland,
   damp,
   dist,
-  FOOTPRINT,
   idlePose,
   inputVector,
   isMoveKey,
   nearestPlace,
   reach,
   resolveCollisions,
-  steerStep,
   viewToGround,
+  walkFrame,
   WALK_SPEED,
   type Vec2,
+  type Walk,
 } from "@/lib/walk"
+import { findRoute } from "@/lib/route"
 import { WALK_RADIUS, type Place } from "@/lib/world"
 import { openDelay } from "@/lib/beats"
+import { footprints } from "./blockers"
 import { arrive, openIfDue, world, worldStore } from "./store"
 import { biomeWeights, heightAt, PALETTE, type Pad } from "./terrain"
 
@@ -56,8 +58,9 @@ export function Character({ places, pads, reduced }: { places: Place[]; pads: Pa
     landed: reduced,
     squash: 0,
     phase: 0,
-    stuck: 0,
-    lastPos: [0, 0] as Vec2,
+    /** The walk to `target`, planned once when a tap sets it. */
+    walk: { route: [], stuck: 0 } as Walk,
+    target: null as Vec2 | null,
     puffT: reduced ? 1 : 0,
     /** Last direction of travel, so the explorer coasts to a stop instead of halting dead. */
     dir: [0, 1] as Vec2,
@@ -73,10 +76,7 @@ export function Character({ places, pads, reduced }: { places: Place[]; pads: Pa
     nextPuff: 0,
   })
 
-  const obstacles = useMemo(
-    () => places.map((p) => ({ position: p.position, radius: FOOTPRINT[p.landmark] ?? 0.6 })).concat([{ position: [0, -1.9] as Vec2, radius: 0.2 }]),
-    [places]
-  )
+  const obstacles = useMemo(() => footprints(places), [places])
 
   const mats = useMemo(
     () => ({
@@ -153,41 +153,38 @@ export function Character({ places, pads, reduced }: { places: Place[]; pads: Pa
     world.speed = approachSpeed(world.speed, want, dt)
 
     if (s.landed && !worldStore.get().open) {
+      const solid = obstacles.concat(world.props)
+      const slide = (step: number) =>
+        clampToIsland(resolveCollisions([world.pos[0] + s.dir[0] * step, world.pos[1] + s.dir[1] * step], solid), WALK_RADIUS)
       let next: Vec2 = world.pos
       if (want > 0 && !world.target) {
-        next = [world.pos[0] + s.dir[0] * world.speed * dt, world.pos[1] + s.dir[1] * world.speed * dt]
+        next = slide(world.speed * dt)
         moving = true
       } else if (world.target) {
-        const step = steerStep(world.pos, world.target, obstacles.concat(world.props), Math.max(world.speed, 0.5), dt)
-        const dx = step.pos[0] - world.pos[0]
-        const dz = step.pos[1] - world.pos[1]
+        if (world.target !== s.target) {
+          s.target = world.target
+          s.walk = { route: findRoute(world.pos, world.target, solid, WALK_RADIUS), stuck: 0 }
+        }
+        const step = walkFrame(world.pos, s.walk, world.speed, solid, WALK_RADIUS, dt)
+        const dx = step.toward[0] - world.pos[0]
+        const dz = step.toward[1] - world.pos[1]
         const l = Math.hypot(dx, dz)
         if (l > 1e-6) s.dir = [dx / l, dz / l]
         next = step.pos
-        moving = !step.arrived
-        if (step.arrived) world.target = null
+        s.walk = step.walk
+        moving = !step.done
+        if (step.done) world.target = null
       } else if (world.speed > 0.05) {
         // Coasting to a stop after the keys are released.
-        next = [world.pos[0] + s.dir[0] * world.speed * dt, world.pos[1] + s.dir[1] * world.speed * dt]
+        next = slide(world.speed * dt)
       }
 
       if (next !== world.pos) {
-        next = clampToIsland(resolveCollisions(next, obstacles.concat(world.props)), WALK_RADIUS)
         const dx = next[0] - world.pos[0]
         const dz = next[1] - world.pos[1]
         if (Math.hypot(dx, dz) > 1e-4) world.heading += angleDelta(world.heading, Math.atan2(dx, dz)) * damp(14, dt)
         world.pos = next
       }
-
-      // Blocked by a footprint: count it as arrived if the goal is in reach, else give up.
-      if (world.target) {
-        s.stuck = dist(world.pos, s.lastPos) < Math.max(world.speed, 1) * dt * 0.2 ? s.stuck + dt : 0
-        if (s.stuck > 0.35) {
-          world.target = null
-          moving = false
-        }
-      }
-      s.lastPos = world.pos
 
       const near = nearestPlace(world.pos, places)
       worldStore.setNear(near?.id ?? null)

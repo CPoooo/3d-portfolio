@@ -13,14 +13,25 @@ type Snapshot = {
   open: string | null
   moved: boolean
   landed: boolean
-  /** The big map covers the world, so the scene stops rendering while it's open. */
-  mapOpen: boolean
+  /** Something fills the screen in front of the world (the big map, a game), so the scene stops rendering behind it. */
+  covered: boolean
   /** How far the world has loaded, for the arrival screen (spec 11). */
   stage: ArrivalStage
 }
 
+const realClock = () => performance.now()
+let readClock = realClock
+
+/** The world's time in ms. Beats, cards and taps all read this, so a test that steps the world steps them too. */
+export const now = () => readClock()
+
+/** Run the world on another clock (the probe's), or on the real one again with no argument. */
+export function setClock(read = realClock) {
+  readClock = read
+}
+
 const listeners = new Set<() => void>()
-let snapshot: Snapshot = { near: null, open: null, moved: false, landed: false, mapOpen: false, stage: "page" }
+let snapshot: Snapshot = { near: null, open: null, moved: false, landed: false, covered: false, stage: "page" }
 
 export const world = {
   /** Character position on the ground. */
@@ -42,7 +53,7 @@ export const world = {
   props: [] as { position: Vec2; radius: number }[],
   /** Scenery tall enough to block the lens, also from the scatter (spec 07 lift). */
   tall: [] as Blocker[],
-  /** The place playing its arrival beat and when it started (performance.now ms). Spec 08. */
+  /** The place playing its arrival beat and when it started (now(), in ms). Spec 08. */
   beat: null as { id: string; at: number } | null,
   /** A card waiting for its beat to finish, and when it is due. */
   pendingOpen: null as { id: string; at: number } | null,
@@ -54,8 +65,8 @@ export const world = {
 const TAP_GUARD_MS = 350
 
 /** Is this tap a real one, not a finger lifting after it turned or zoomed the camera? */
-export function tapAllowed(now = performance.now()) {
-  return now - world.dragAt >= TAP_GUARD_MS
+export function tapAllowed(at = now()) {
+  return at - world.dragAt >= TAP_GUARD_MS
 }
 
 function set(patch: Partial<Snapshot>) {
@@ -75,7 +86,7 @@ export const worldStore = {
   open: (id: string | null) => set({ open: id }),
   markMoved: () => set({ moved: true }),
   markLanded: () => set({ landed: true }),
-  setMapOpen: (mapOpen: boolean) => set({ mapOpen }),
+  setCovered: (covered: boolean) => set({ covered }),
   setStage: (stage: ArrivalStage) => set({ stage }),
 }
 
@@ -83,12 +94,12 @@ export const worldStore = {
  * Arrive at a place: play its beat, then open its card after `delayMs`.
  * With no delay the card opens at once and the beat plays behind it.
  */
-export function arrive(id: string, delayMs: number, now = performance.now()) {
+export function arrive(id: string, delayMs: number, at = now()) {
   // Asking again for a card that's already waiting just skips to it.
   if (world.pendingOpen?.id === id) return void skipBeat()
-  world.beat = { id, at: now }
+  world.beat = { id, at }
   if (delayMs > 0) {
-    world.pendingOpen = { id, at: now + delayMs }
+    world.pendingOpen = { id, at: at + delayMs }
   } else {
     world.pendingOpen = null
     worldStore.open(id)
@@ -105,8 +116,8 @@ export function skipBeat() {
 }
 
 /** Open the waiting card if its beat is over. Called every frame. */
-export function openIfDue(now = performance.now()) {
-  if (world.pendingOpen && now >= world.pendingOpen.at) skipBeat()
+export function openIfDue(at = now()) {
+  if (world.pendingOpen && at >= world.pendingOpen.at) skipBeat()
 }
 
 /** Ask the character to walk to a place and open it on arrival. */

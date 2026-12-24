@@ -2,18 +2,17 @@
 
 import { Check, Copy } from "lucide-react"
 
-import { buttonVariants } from "@/components/ui/button"
 import { useCopy } from "@/hooks/use-copy"
-import { cn } from "@/lib/utils"
+import { paperButton } from "./button"
 
 /** Opens the mail client, with a small button beside it that copies the address. */
-export function EmailButton({ email, className }: { email: string; className?: string }) {
+export function EmailButton({ email }: { email: string }) {
   const { copied, copy } = useCopy()
   return (
-    <div className={cn("inline-flex items-center", className)}>
+    <div className="inline-flex max-w-full items-center">
       <a
         href={`mailto:${email}`}
-        className={buttonVariants({ variant: "outline", className: "h-11 rounded-r-none px-4 font-mono text-[13px]" })}
+        className={paperButton("plain", "min-w-0 rounded-r-none px-3.5")}
       >
         {email}
       </a>
@@ -21,12 +20,9 @@ export function EmailButton({ email, className }: { email: string; className?: s
         type="button"
         onClick={() => copy(email)}
         aria-label={copied ? "Copied" : "Copy email address"}
-        className={buttonVariants({
-          variant: "outline",
-          className: "-ml-px h-11 w-11 rounded-l-none",
-        })}
+        className={paperButton("plain", "-ml-px w-11 rounded-l-none px-0")}
       >
-        {copied ? <Check className="text-primary" /> : <Copy />}
+        {copied ? <Check /> : <Copy />}
       </button>
       <span aria-live="polite" className="sr-only">
         {copied ? "Email address copied" : ""}

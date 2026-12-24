@@ -1,16 +1,18 @@
 import Link from "next/link"
 
-import { buttonVariants } from "@/components/ui/button"
+import { paperButton } from "@/components/site/button"
+import { headingFont } from "@/components/site/heading-font"
+import { StandingPiece } from "@/components/site/paper/standing-piece"
 
 export default function NotFound() {
   return (
-    <section data-scene="contact" className="flex min-h-svh flex-col items-center justify-center px-4 text-center">
-      <p className="font-mono text-xs tracking-[0.2em] text-primary uppercase">404</p>
-      <h1 className="mt-4 text-5xl font-semibold tracking-[-0.04em] md:text-7xl">Nothing here.</h1>
-      <p className="mt-4 text-muted-foreground">The page you&apos;re after doesn&apos;t exist or has moved.</p>
-      <Link href="/" className={buttonVariants({ className: "mt-10 h-11 rounded-lg px-5" })}>
+    <main id="main" className={`${headingFont.variable} mx-auto flex min-h-svh max-w-md flex-col items-center justify-center px-5 py-16 text-center`}>
+      <StandingPiece id="contact" className="w-28" />
+      <h1 className="mt-8 font-heading text-4xl tracking-[-0.02em] md:text-5xl">Nothing here.</h1>
+      <p className="mt-3 text-lg">The page you&apos;re after doesn&apos;t exist or has moved.</p>
+      <Link href="/" className={paperButton("main", "mt-7")}>
         Back home
       </Link>
-    </section>
+    </main>
   )
 }

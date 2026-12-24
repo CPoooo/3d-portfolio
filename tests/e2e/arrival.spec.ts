@@ -1,8 +1,15 @@
-import { expect, test } from "@playwright/test"
+import { expect, test, type Page } from "@playwright/test"
 
 import { site } from "../../src/content/site"
+import { skipPixels } from "./world"
 
 /** Spec 11: land in the world, with an instant arrival screen and a way out from the first second. */
+
+/** Stop the page's clock, so no animation frame runs, the world never finishes and the arrival screen stays put. */
+async function holdTime(page: Page) {
+  await page.clock.install()
+  await page.clock.pauseAt(Date.now() + 1000)
+}
 
 test("a first-time visitor to / lands in the world, with no flash of the website", async ({ page }) => {
   const painted: string[] = []
@@ -22,31 +29,32 @@ test("a first-time visitor to / lands in the world, with no flash of the website
 })
 
 test("the arrival screen shows at once, with the way out and the quick links", async ({ page }) => {
-  // Hold every animation frame, so the world never finishes and the screen stays put.
-  await page.clock.install()
+  await holdTime(page)
   await page.goto("/play")
   const arrival = page.getByTestId("arrival")
   await expect(arrival).toBeVisible()
   await expect(arrival.getByText("No, you're not being hacked. This is a portfolio.")).toBeAttached()
   await expect(arrival.getByRole("progressbar", { name: "Loading the world" })).toBeVisible()
   await expect(arrival.getByRole("link", { name: /Take me to the website/ })).toHaveAttribute("href", "/")
-  await expect(arrival.getByRole("link", { name: "Résumé (PDF)" })).toHaveAttribute("href", site.resume)
+  await expect(arrival.getByRole("link", { name: "Resume (PDF)" })).toHaveAttribute("href", site.resume)
   await expect(arrival.getByRole("link", { name: "GitHub" })).toHaveAttribute("href", site.socials.github)
   await expect(arrival.getByRole("link", { name: "Email" })).toHaveAttribute("href", `mailto:${site.email}`)
   for (const link of await arrival.getByRole("link").all()) expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(44)
 })
 
 test("after six seconds the website button speaks up", async ({ page }) => {
-  await page.clock.install()
+  await holdTime(page)
   await page.goto("/play")
   const arrival = page.getByTestId("arrival")
   await expect(arrival.getByRole("link", { name: "Take me to the website" })).toBeVisible()
+  // The six seconds are counted by the page's script, so it has to be running before they pass.
+  await expect(page.getByTestId("world-canvas")).toBeAttached()
   await page.clock.fastForward(6500)
   await expect(arrival.getByRole("link", { name: /Taking a while\? The website loads instantly/ })).toBeVisible()
 })
 
 test("the way out goes to the website and stays there", async ({ page }) => {
-  await page.clock.install()
+  await holdTime(page)
   await page.goto("/play")
   await page.getByTestId("arrival").getByRole("link", { name: /Take me to the website/ }).click()
   await expect(page).toHaveURL(/\/$/)
@@ -70,9 +78,9 @@ test("the way out works before the page's script has loaded", async ({ page }) =
 })
 
 test("the arrival screen clears once the world is ready", async ({ page }) => {
-  test.slow()
+  await skipPixels(page)
   await page.goto("/play")
-  await expect(page.getByTestId("arrival")).toHaveCount(0, { timeout: 40_000 })
+  await expect(page.getByTestId("arrival")).toHaveCount(0)
   await expect(page.getByTestId("world-canvas").locator("canvas")).toBeVisible()
 })
 

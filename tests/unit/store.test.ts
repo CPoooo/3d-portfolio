@@ -1,6 +1,6 @@
-import { beforeEach, describe, expect, it } from "vitest"
+import { afterEach, beforeEach, describe, expect, it } from "vitest"
 
-import { arrive, openIfDue, skipBeat, walkTo, walkToPoint, world, worldStore } from "@/components/world/store"
+import { arrive, now, openIfDue, setClock, skipBeat, tapAllowed, walkTo, walkToPoint, world, worldStore } from "@/components/world/store"
 
 /** Spec 08: a place's beat plays, then its card opens; a tap skips the wait. */
 
@@ -64,12 +64,39 @@ describe("map open flag", () => {
   it("is off by default and notifies when it changes", () => {
     let calls = 0
     const off = worldStore.subscribe(() => calls++)
-    expect(worldStore.get().mapOpen).toBe(false)
-    worldStore.setMapOpen(true)
-    worldStore.setMapOpen(true)
-    expect(worldStore.get().mapOpen).toBe(true)
-    worldStore.setMapOpen(false)
+    expect(worldStore.get().covered).toBe(false)
+    worldStore.setCovered(true)
+    worldStore.setCovered(true)
+    expect(worldStore.get().covered).toBe(true)
+    worldStore.setCovered(false)
     expect(calls).toBe(2)
     off()
+  })
+})
+
+describe("the world's clock (spec 25)", () => {
+  let t = 0
+  beforeEach(() => {
+    t = 50_000
+    setClock(() => t)
+  })
+  afterEach(() => setClock())
+
+  it("times beats, cards and taps off one replaceable clock", () => {
+    world.dragAt = now()
+    expect(tapAllowed()).toBe(false)
+    arrive("resume", 1000)
+    expect(world.beat).toEqual({ id: "resume", at: 50_000 })
+    t += 999
+    openIfDue()
+    expect(worldStore.get().open).toBeNull()
+    t += 1
+    openIfDue()
+    expect(worldStore.get().open).toBe("resume")
+    expect(tapAllowed()).toBe(true)
+  })
+  it("goes back to real time", () => {
+    setClock()
+    expect(Math.abs(now() - performance.now())).toBeLessThan(100)
   })
 })

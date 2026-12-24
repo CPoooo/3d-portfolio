@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useMemo, useRef, useState } from "react"
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react"
 import { Canvas, useFrame, useThree } from "@react-three/fiber"
 import { Environment, Lightformer, PerformanceMonitor } from "@react-three/drei"
 import * as THREE from "three"
@@ -8,18 +8,21 @@ import * as THREE from "three"
 import { cameraPose, clampTilt, frameShift, openingShot, shotFor } from "@/lib/camera"
 import { declutter, type LabelBox } from "@/lib/declutter"
 import { clampZoom, damp, dist, type Vec2 } from "@/lib/walk"
-import { BIOMES, type Place } from "@/lib/world"
-import { landmarkBlockers } from "./blockers"
+import type { Place } from "@/lib/world"
+import { LABEL_HEIGHT, landmarkBlockers } from "./blockers"
 import { Character } from "./character"
-import { LABEL_HEIGHT, Places, Signpost } from "./landmarks"
+import { Island } from "./island"
 import { labelEls } from "./labels"
 import { heightAt as groundAt } from "./terrain"
-import { Clouds, FarIslands, Island, padsFor, Scatter, Sea, Sky } from "./scenery"
+import { padsFor } from "./scatter"
 import { world, worldStore } from "./store"
-import { PALETTE } from "./terrain"
-import { LIGHT } from "./palette"
+import { LIGHT, PALETTE } from "./palette"
+
+/** Lets a test step the world by hand (spec 25). Nobody downloads it without ?probe=1. */
+const WorldProbe = lazy(() => import("./probe"))
 
 export default function WorldScene({ places }: { places: Place[] }) {
+  const [probing] = useState(() => new URLSearchParams(window.location.search).get("probe") === "1")
   const touch = useMemo(() => typeof window !== "undefined" && window.matchMedia("(pointer: coarse)").matches, [])
   const maxDpr = touch ? 1.75 : 2
   const [dpr, setDpr] = useState(Math.min(maxDpr, typeof window !== "undefined" ? window.devicePixelRatio : 1))
@@ -29,6 +32,7 @@ export default function WorldScene({ places }: { places: Place[] }) {
       // three r186 dropped soft PCF and fell back to PCF with a warning on every load; ask for PCF directly.
       shadows={{ type: THREE.PCFShadowMap }}
       dpr={dpr}
+      frameloop={probing ? "never" : "always"}
       gl={{ antialias: true, powerPreference: "high-performance" }}
       camera={{ fov: 42, near: 0.5, far: 900, position: [0, 30, 30] }}
       onCreated={({ gl }) => {
@@ -38,12 +42,22 @@ export default function WorldScene({ places }: { places: Place[] }) {
       }}
       style={{ touchAction: "none" }}
     >
-      <PerformanceMonitor
-        onDecline={() => setDpr((d) => Math.max(1, d - 0.25))}
-        onIncline={() => setDpr((d) => Math.min(maxDpr, d + 0.25))}
-        flipflops={3}
-      />
-      <PauseWhenHidden />
+      {probing ? (
+        // Its own boundary: suspending the canvas's would take the whole world down while this loads.
+        <Suspense fallback={null}>
+          <WorldProbe places={places} />
+        </Suspense>
+      ) : (
+        <>
+          {/* Both of these answer to real time, which a stepped world doesn't have. */}
+          <PerformanceMonitor
+            onDecline={() => setDpr((d) => Math.max(1, d - 0.25))}
+            onIncline={() => setDpr((d) => Math.min(maxDpr, d + 0.25))}
+            flipflops={3}
+          />
+          <PauseWhenHidden />
+        </>
+      )}
       <Warmup />
       <World places={places} touch={touch} />
     </Canvas>
@@ -52,14 +66,6 @@ export default function WorldScene({ places }: { places: Place[] }) {
 
 function World({ places, touch }: { places: Place[]; touch: boolean }) {
   const pads = useMemo(() => padsFor(places), [places])
-  const arms = useMemo(
-    () => [
-      { color: PALETTE.grass, angle: BIOMES.meadow.center },
-      { color: PALETTE.mesa, angle: BIOMES.mesa.center },
-      { color: PALETTE.seaShallow, angle: BIOMES.coast.center },
-    ],
-    []
-  )
   return (
     <>
       <fog attach="fog" args={[PALETTE.skyHorizon, 70, 240]} />
@@ -74,14 +80,7 @@ function World({ places, touch }: { places: Place[]; touch: boolean }) {
         <Lightformer form="ring" intensity={1.2} position={[0, 12, 0]} rotation-x={Math.PI / 2} scale={6} color="#ffffff" />
       </Environment>
 
-      <Sky />
-      <Clouds />
-      <FarIslands />
-      <Sea pads={pads} />
-      <Island pads={pads} />
-      <Scatter places={places} pads={pads} />
-      <Signpost arms={arms} />
-      <Places places={places} pads={pads} />
+      <Island places={places} pads={pads} />
       <Character places={places} pads={pads} reduced={false} />
       <CameraRig places={places} />
       <WheelZoom />
@@ -228,13 +227,13 @@ function Warmup() {
   return null
 }
 
-/** Stop rendering while the tab is hidden or the big map covers the world, so neither costs a frame. */
+/** Stop rendering while the tab is hidden or something covers the world, so neither costs a frame. */
 function PauseWhenHidden() {
   const setFrameloop = useThree((s) => s.setFrameloop)
   useEffect(() => {
     let paused = false // how the canvas starts
     const on = () => {
-      const next = document.hidden || worldStore.get().mapOpen
+      const next = document.hidden || worldStore.get().covered
       // Only on a real change: every call also sets the scene clock back to 0, which jolts whatever reads it.
       if (next === paused) return
       paused = next

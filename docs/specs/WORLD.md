@@ -87,9 +87,25 @@ A place = a landmark + a card + a ring + a label + a **notice** + a **beat**. Co
 (place cactus     :card project  :rest (bud) :notice (open bloom) :beat (pop twirl))    ; live
 (place windmill   :card project  :notice (wind-up rotor) :beat (burst rotor))           ; live. a desert wind pump, eased speed
 (place lighthouse :card project  :notice (brighten beam) :beat (flash lamp))            ; live
+(place arcade     :card cabinets :rest (sign dim) :notice (light sign) (door ajar)
+                  :beat (slide door wide) :hold while-open)                             ; live. a games cabinet as big as a house (spec 21)
 ```
 
-Landmarks are handed to projects in order: house, cactus, tree, windmill, lighthouse. A sixth project starts the cycle again.
+The website is the same map in cut paper (spec 31, `components/site/paper/`), so a new landmark needs its paper cutout too: `cutouts.tsx`, and a type error says so.
+
+```lisp
+(paper  :sheets (sea sand grass mesa) :stands-up landmark :edge card-white :shadow flat)    ; live. CSS perspective, server-drawn SVG, no 3D engine
+(turn   :once t :edge-on halfway)                                                           ; live. a flat piece when pointed at or pressed
+(lean   :max 5deg :with mouse)                                                              ; live. the paper stage only
+```
+
+Where each place stands, and which landmark it has, is written by hand in `src/content/map.ts`. A new place goes in `LATER_PLACES`: it clears its own circle and trail, and moves nothing else. The lighthouse stands ready for the next project.
+
+```lisp
+(island :parts src/content/parts.ts :one-file-each parts/ :proof first-commit)              ; live. spec 26 part A
+(toy-kit (fuse pieces) -> one-draw-call)                                                    ; live. parts/toy-kit.ts, for any building of many shapes
+(cabinet :frame (sign bulbs close sound?) :game shadow-root :loads when-opened)             ; live. src/arcade/
+```
 
 ## 5 · The explorer
 
@@ -124,7 +140,7 @@ Landmarks are handed to projects in order: house, cactus, tree, windmill, lighth
 (ease always-visible (places-rail website-mode-button))      ; live
 (ease thumbstick :rest bottom-right :low t :fixed t :flip left :up away-from-camera :edge run)  ; live. phones only, spec 17
 (prompt open :beside thumbstick :on phones)  ; live. the Open button sits across from the stick
-(ease one-tap (walk) (open-place) (leave-to-website))         ; live
+(ease one-tap (walk :around things :always-arrives t) (open-place) (leave-to-website))         ; live. route.ts
 (arrive :from "/" :before-paint t :screen (bob cloud) (lines funny honest) (bar real-steps)
         :exits (website resume github email) :slow 6s -> (grow website))   ; live. spec 11
 (ease hint :until first-move "Move with the stick. Drag to look around. Tap a place to open it.")  ; live. desktop has its own line

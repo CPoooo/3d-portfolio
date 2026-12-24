@@ -17,7 +17,7 @@ const pick = (source, pattern, what) => {
 /** What the pages must say about themselves, wherever they're served from. */
 const live = pick(siteSource, /url:[^\n]*"(https:[^"]+)"/, "the live address").replace(/\/$/, "")
 const base = (process.argv[2] ?? live).replace(/\/$/, "")
-const resume = pick(siteSource, /resume: "([^"]+)"/, "the résumé path")
+const resume = pick(siteSource, /resume: "([^"]+)"/, "the resume path")
 const titles = [...projectsSource.matchAll(/^    title: "([^"]+)"/gm)].map((m) => m[1])
 if (!titles.length) throw new Error("Couldn't read project titles from src/content")
 

@@ -1,6 +1,5 @@
 "use client"
 
-import { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
 import { ArrowUpRight, Copy, CornerDownLeft, FileText, Hash, Layers, Rocket } from "lucide-react"
 
@@ -21,32 +20,10 @@ import { sections, socialLinks } from "@/lib/links"
 import { storeMode } from "@/lib/mode"
 import { SocialIcon } from "./social-icon"
 
-export const OPEN_COMMAND_MENU = "open-command-menu"
-
-export function openCommandMenu() {
-  window.dispatchEvent(new Event(OPEN_COMMAND_MENU))
-}
-
-export function CommandMenu() {
-  const [open, setOpen] = useState(false)
+/** The ⌘K menu itself. Loaded the first time someone opens it (command-key.tsx). */
+export default function CommandMenu({ open, setOpen }: { open: boolean; setOpen: (open: boolean) => void }) {
   const router = useRouter()
   const { copy } = useCopy()
-
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key.toLowerCase() === "k" && (e.metaKey || e.ctrlKey)) {
-        e.preventDefault()
-        setOpen((o) => !o)
-      }
-    }
-    const onOpen = () => setOpen(true)
-    window.addEventListener("keydown", onKey)
-    window.addEventListener(OPEN_COMMAND_MENU, onOpen)
-    return () => {
-      window.removeEventListener("keydown", onKey)
-      window.removeEventListener(OPEN_COMMAND_MENU, onOpen)
-    }
-  }, [])
 
   const run = (fn: () => void) => {
     setOpen(false)
@@ -127,7 +104,7 @@ export function CommandMenu() {
             {site.resume && (
               <CommandItem value="resume cv download" onSelect={() => run(() => download(site.resume))}>
                 <FileText />
-                Download résumé
+                Download resume
                 <CommandShortcut>PDF</CommandShortcut>
               </CommandItem>
             )}
@@ -142,7 +119,7 @@ export function CommandMenu() {
             ))}
           </CommandGroup>
         </CommandList>
-        <div className="flex items-center justify-between border-t border-border px-3 py-2 font-mono text-[10px] text-muted-foreground">
+        <div className="flex items-center justify-between border-t border-border px-3 py-2 text-xs text-muted-foreground">
           <span>{site.name}</span>
           <span className="flex items-center gap-1">
             <CornerDownLeft className="size-3" /> to select
