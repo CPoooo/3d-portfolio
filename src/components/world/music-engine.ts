@@ -8,7 +8,7 @@
  * `to` should be the effects' ceiling, so nothing together can pass -12 dB.
  */
 import { DUCKED, gainOf } from "@/lib/sound"
-import { HALL, LAYERS, MIXES, MUSIC_DB, SPARKLE_CHANCE, type Layer, type Place, type Voice } from "@/lib/music"
+import { darkness, HALL, LAYERS, mixAt, MUSIC_DB, SPARKLE_CHANCE, type Layer, type Place, type Voice } from "@/lib/music"
 
 import { beatsIn, highAt, notesFor, PIECES, scaleOf, TRANSITIONS, type Note, type Piece, type TransitionId } from "./music-scores"
 import { drawNote, drawRoom, EVEN, HELD } from "./music-voices"
@@ -20,6 +20,8 @@ export type MusicEngine = {
   stop(): void
   /** Walk somewhere else. The music changes its clothes over a few seconds. */
   place(place: Place): void
+  /** The day's wheel: 0 noon, 0.25 sunset, 0.5 midnight, 0.75 sunrise. Call it as often as the wheel turns. */
+  day(turn: number): void
   /** True while a card or game covers the world. */
   duck(covered: boolean): void
   /** The visitor's own taste: 1 is the island's level. */
@@ -38,11 +40,13 @@ const AHEAD = 0.45
 const EVERY_MS = 90
 /** Seconds to change clothes between places, and to come and go. */
 const WALK = 0.9
+/** The wheel is under a finger, so the music keeps close to it. */
+const TURN = 0.18
 const FADE = 0.35
 /** Nobody plays quite on the beat, or twice at the same strength. */
 const LOOSE_S = 0.011
 const LOOSE_AMP = 0.14
-const TRANSITION_DB = { air: -27, notes: -23 }
+const TRANSITION_DB = { air: -29, notes: -25 }
 
 const SIDE: Partial<Record<Layer, number>> = { pick: 0.22, pad: 0.55, sparkle: 0.6, pulse: 0.3, toy: 0.35 }
 
@@ -65,6 +69,8 @@ export function createMusicEngine(ctx: BaseAudioContext, to: AudioNode, { random
   const glide = (p: AudioParam, value: number, time: number) => p.setTargetAtTime(value, ctx.currentTime, time)
 
   let here: Place = "beach"
+  let dark = 0
+  let mix = mixAt(here, dark)
   let current: Run | null = null
 
   /* ---------------------------------------------------------- the room */
@@ -75,7 +81,7 @@ export function createMusicEngine(ctx: BaseAudioContext, to: AudioNode, { random
   const bright = ctx.createBiquadFilter()
   bright.type = "lowpass"
   bright.Q.value = 0.4
-  bright.frequency.value = MIXES[here].bright
+  bright.frequency.value = mix.bright
   bright.connect(level)
   const room = ctx.createConvolver()
   const [left, right] = drawRoom(ctx.sampleRate)
@@ -87,7 +93,7 @@ export function createMusicEngine(ctx: BaseAudioContext, to: AudioNode, { random
 
   /** Each layer has a left, middle and right to put notes in. */
   const seat = (id: Layer) => {
-    const g = gain(MIXES[here].layers[id] ?? 0, bright)
+    const g = gain(mix.layers[id] ?? 0, bright)
     g.connect(gain(HALL[id], room))
     const wide = SIDE[id]
     const aside = (pan: number): AudioNode => {
@@ -135,7 +141,7 @@ export function createMusicEngine(ctx: BaseAudioContext, to: AudioNode, { random
 
   /* ---------------------------------------------------------- keeping time */
 
-  const heard = (layer: Layer) => (MIXES[here].layers[layer] ?? 0) > 0
+  const heard = (layer: Layer) => (mix.layers[layer] ?? 0) > 0
   let count = 0
 
   const put = (run: Run, n: Note, beat: number) => {
@@ -194,11 +200,16 @@ export function createMusicEngine(ctx: BaseAudioContext, to: AudioNode, { random
   const live = "resume" in ctx && !("startRendering" in ctx)
   const timer = live ? setInterval(() => ctx.state === "running" && fill(ctx.currentTime + AHEAD), EVERY_MS) : undefined
 
+  const trimOf = (piece: Piece) => {
+    const [noon, midnight] = piece.trim[here]
+    return gainOf(MUSIC_DB + noon + (midnight - noon) * dark)
+  }
+
   const dress = (time: number) => {
-    const mix = MIXES[here]
+    mix = mixAt(here, dark)
     for (const id of LAYERS) glide(layers[id].gain, mix.layers[id] ?? 0, time)
     glide(bright.frequency, mix.bright, time)
-    if (current) glide(level.gain, gainOf(MUSIC_DB + current.piece.trim[here]), time)
+    if (current) glide(level.gain, trimOf(current.piece), time)
   }
 
   const stop = () => {
@@ -217,8 +228,8 @@ export function createMusicEngine(ctx: BaseAudioContext, to: AudioNode, { random
       const started = ctx.currentTime + (live ? 0.12 : 0) - pass * beatsIn(piece) * beat
       current = { piece, started, pass, notes: withSparkle(piece, pass), next: 0, live: new Set() }
       level.gain.cancelScheduledValues(ctx.currentTime)
-      if (crossing) glide(level.gain, gainOf(MUSIC_DB + piece.trim[here]), FADE)
-      else level.gain.setValueAtTime(gainOf(MUSIC_DB + piece.trim[here]), ctx.currentTime)
+      if (crossing) glide(level.gain, trimOf(piece), FADE)
+      else level.gain.setValueAtTime(trimOf(piece), ctx.currentTime)
       if (live) fill(ctx.currentTime + AHEAD)
     },
     stop,
@@ -226,6 +237,12 @@ export function createMusicEngine(ctx: BaseAudioContext, to: AudioNode, { random
       if (place === here) return
       here = place
       dress(WALK)
+    },
+    day(turn) {
+      const next = darkness(turn)
+      if (next === dark) return
+      dark = next
+      dress(TURN)
     },
     duck: (covered) => glide(ducked.gain, covered ? DUCKED : 1, 0.2),
     volume: (v) => glide(taste.gain, Math.max(0, v), 0.05),
