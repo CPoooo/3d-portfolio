@@ -48,6 +48,8 @@ export function DayClock({ touch, side, hidden, raised, welcoming }: {
       className={cn(
         "pointer-events-none absolute z-30 flex flex-col gap-2 transition-[bottom] duration-200 short:flex-row short:items-end",
         left ? "left-[max(0.75rem,env(safe-area-inset-left))] items-start" : "right-[max(0.75rem,env(safe-area-inset-right))] items-end short:flex-row-reverse",
+        // Held sideways, the first visit's welcome needs this corner until "Got it".
+        welcoming && "short:hidden",
         // The Open button of a place appears low on this side: make room for it.
         raised
           ? "bottom-[calc(max(0.75rem,env(safe-area-inset-bottom))+8.75rem)]"
