@@ -3,6 +3,7 @@ import { drawScene, stageFor, type Bit, type Scene, type Stage } from "./draw"
 import { randomFrom } from "./course"
 import { speedAt, STEP, type Wind } from "./flight"
 import { metres, newRun, press, STARS_PER_SHEET, stepRun, type Happening } from "./game"
+import { makeHands } from "./hands"
 import { hourIndex, hourName, nextPaper, paperFor, type Paper } from "./paper"
 import { makeSound } from "./sound"
 import { STYLE } from "./style"
@@ -18,8 +19,8 @@ export const meta = {
 
 /** After a crash, presses are ignored for this long, so a late one can't skip the result. */
 const CRASH_REST = 0.75
-/** A frame this late means the tab was away. Better to wait than to crash someone. */
-const AWAY = 0.6
+/** A frame this late means the tab was away. Shorter hitches just cost a moment. */
+const AWAY = 2
 
 const FIRST_SIGHT: Record<Wind, string> = {
   rise: "Rising air. Go in low, wings open.",
@@ -108,13 +109,13 @@ export function mount(el: HTMLElement, host: ArcadeHost): ArcadeHandle {
   let last = 0
 
   // Input: anything held folds the wings.
-  const holding = new Set<string>()
+  const hands = makeHands()
   const wings = () => {
-    if (state === "flying") press(run, holding.size > 0)
+    if (state === "flying") press(run, hands.held())
   }
-  function pressDown(id: string) {
+  function pressDown(by: "key" | "pointer", id: string | number) {
     if (paused) return
-    holding.add(id)
+    hands.down(by, id)
     air.classList.remove("ring")
     sound.wake()
     if (state === "ready") takeOff()
@@ -125,14 +126,14 @@ export function mount(el: HTMLElement, host: ArcadeHost): ArcadeHandle {
     }
     wings()
   }
-  function letGo(id: string) {
-    if (!holding.delete(id)) return
+  function letGo(by: "key" | "pointer", id: string | number) {
+    if (!hands.up(by, id)) return
     // Phones count a finger lifting, not landing, as leave to play sound.
     sound.wake()
     wings()
   }
   function letGoAll() {
-    holding.clear()
+    hands.dropAll()
     wings()
   }
 
@@ -359,7 +360,7 @@ export function mount(el: HTMLElement, host: ArcadeHost): ArcadeHandle {
   }
 
   function waitForPress() {
-    holding.clear()
+    hands.dropAll()
     press(run, false)
     state = "waiting"
     spill = 0
@@ -410,33 +411,35 @@ export function mount(el: HTMLElement, host: ArcadeHost): ArcadeHandle {
     } catch {
       // A pointer that has already gone can't be captured. Its "up" still arrives.
     }
-    pressDown(`p${e.pointerId}`)
+    pressDown("pointer", e.pointerId)
   }, listen)
   for (const type of ["pointerup", "pointercancel", "lostpointercapture"] as const) {
-    air.addEventListener(type, (e) => letGo(`p${e.pointerId}`), listen)
+    air.addEventListener(type, (e) => letGo("pointer", e.pointerId), listen)
   }
   air.addEventListener("contextmenu", (e) => e.preventDefault(), listen)
+  // Safari gives a button no focus from a mouse press, and takes away what it had.
+  air.addEventListener("mousedown", (e) => e.preventDefault(), listen)
   // With the focus gone, the keys are too. Wait, rather than fly on with nobody at the wings.
   air.addEventListener("blur", () => {
-    if (state === "flying") waitForPress()
-    letGoAll()
+    if (hands.loseFocus() && state === "flying") waitForPress()
+    wings()
   }, listen)
   const KEYS = new Set(["Space", "Enter", "ArrowDown", "KeyS"])
   air.addEventListener("keydown", (e) => {
     if (!KEYS.has(e.code) || e.ctrlKey || e.metaKey || e.altKey) return
     e.preventDefault()
-    if (!e.repeat) pressDown(e.code)
+    if (!e.repeat) pressDown("key", e.code)
   }, listen)
   air.addEventListener("keyup", (e) => {
     if (!KEYS.has(e.code)) return
     e.preventDefault()
-    letGo(e.code)
+    letGo("key", e.code)
   }, listen)
   // A screen reader's "activate" is a click with no pointer or key behind it: one short fold.
   air.addEventListener("click", (e) => {
-    if (e.detail !== 0 || holding.size) return
-    pressDown("click")
-    letGo("click")
+    if (e.detail !== 0 || hands.held()) return
+    pressDown("key", "click")
+    letGo("key", "click")
   }, listen)
 
   const watcher = new view.ResizeObserver(fit)
