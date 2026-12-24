@@ -35,8 +35,12 @@ export const SOUNDS = {
   land: { db: -17, gapMs: 400, bus: "world" },
   bird: { db: -39, gapMs: 2000, bus: "world" },
 
-  "card-open": { db: -22, gapMs: 120, bus: "ui" },
-  "card-close": { db: -23, gapMs: 120, bus: "ui" },
+  /** A sheet of paper moving. The music adds notes in its own key (CHIMES in music-scores.ts). */
+  "card-open": { db: -27, gapMs: 120, bus: "ui" },
+  "card-close": { db: -28, gapMs: 120, bus: "ui" },
+  "arcade-out": { db: -28, gapMs: 400, bus: "ui" },
+  "to-website": { db: -27, gapMs: 400, bus: "ui" },
+  "to-world": { db: -27, gapMs: 400, bus: "ui" },
 
   "beat:pole": beat(-20),
   "beat:printer": beat(-20),
@@ -47,7 +51,7 @@ export const SOUNDS = {
   "beat:windmill": beat(-21),
   "beat:lighthouse": beat(-20),
   /** The arcade's door slides and its sign lights up (spec 21). */
-  "beat:arcade": beat(-21),
+  "beat:arcade": beat(-27),
   /** The lever is pulled (spec 26). */
   "beat:lever": beat(-18),
   /** One notch of the rewind slider. A fast drag passes many, so its gap is short. */

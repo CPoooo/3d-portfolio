@@ -88,14 +88,26 @@ export const SCORES: Record<SoundId, readonly Score[]> = {
     ],
   ],
 
-  // A bubble, and the same bubble going back in.
+  // A sheet folds open from its edge, and rests. Then it folds away.
   "card-open": [[
-    { at: 0, len: 0.13, amp: 1, hz: [330, 590], body: "soft", attack: 0.008, fade: 2 },
-    { at: 0.05, len: 0.12, amp: 0.2, air: [900, 2600], attack: 0.03 },
+    { at: 0, len: 0.24, amp: 0.8, air: [700, 2700], attack: 0.07, fade: 1.6 },
+    { at: 0.27, len: 0.1, amp: 0.4, air: [500, 1500], attack: 0.01 },
+    { at: 0.27, len: 0.09, amp: 0.35, hz: [230, 180] },
   ]],
-  "card-close": [[
-    { at: 0, len: 0.12, amp: 1, hz: [520, 310], body: "soft", attack: 0.008, fade: 2 },
-    { at: 0, len: 0.09, amp: 0.15, air: [700, 2000], attack: 0.02 },
+  "card-close": [[{ at: 0, len: 0.2, amp: 1, air: [600, 2200], attack: 0.03, fade: 1.8 }]],
+  "arcade-out": [[
+    { at: 0.1, len: 0.4, amp: 0.7, air: [400, 1600], attack: 0.12, fade: 1.4 },
+    { at: 0.46, len: 0.1, amp: 0.45, hz: [200, 160], body: "wood", attack: 0.004 },
+  ]],
+  // Sheets slide over the page one after another, and lie down with a soft pat.
+  "to-website": [[
+    ...each([0, 0.065, 0.13, 0.195, 0.26, 0.325], (at, i) => ({ at, len: 0.1, amp: 0.5 + 0.06 * i, air: [1140 - i * 90, 3020 - i * 170], attack: 0.018, fade: 2 })),
+    { at: 0.1, len: 0.5, amp: 0.7, air: [500, 2300], attack: 0.2, fade: 1.5 },
+    { at: 0.42, len: 0.12, amp: 0.4, hz: [210, 160] },
+  ]],
+  "to-world": [[
+    ...each([0, 0.065, 0.13, 0.195, 0.26, 0.325], (at, i) => ({ at, len: 0.1, amp: 0.5 + 0.06 * i, air: [600 + i * 90, 2000 + i * 170], attack: 0.018, fade: 2 })),
+    { at: 0.1, len: 0.5, amp: 0.7, air: [500, 2300], attack: 0.2, fade: 1.5 },
   ]],
 
   // Paper lifting off its nail in the wind.
@@ -141,13 +153,10 @@ export const SCORES: Record<SoundId, readonly Score[]> = {
     { at: 0, len: 1.15, amp: 1, hz: 330, body: "bell", attack: 0.02 },
     { at: 0, len: 0.9, amp: 0.22, air: [300, 1100], attack: 0.3, fade: 1.6 },
   ]],
-  // The door slides, then three bulbs come on.
+  // The door slides. The bulbs that follow are in the music's key.
   "beat:arcade": [[
-    { at: 0, len: 0.46, amp: 0.45, air: [350, 1500], attack: 0.16, fade: 1.2 },
-    { at: 0.42, len: 0.1, amp: 0.5, hz: [230, 180], body: "wood", attack: 0.004 },
-    { at: 0.56, len: 0.3, amp: 0.75, hz: 440, body: "wood", attack: 0.006 },
-    { at: 0.7, len: 0.3, amp: 0.65, hz: 659, body: "wood", attack: 0.006 },
-    { at: 0.84, len: 0.4, amp: 0.7, hz: 554, body: "wood", attack: 0.006 },
+    { at: 0, len: 0.4, amp: 0.7, air: [450, 1900], attack: 0.12, fade: 1.3 },
+    { at: 0.32, len: 0.1, amp: 0.5, hz: [220, 170], body: "wood", attack: 0.004 },
   ]],
   // Teeth of a ratchet, then the weight comes to rest.
   "beat:lever": [[

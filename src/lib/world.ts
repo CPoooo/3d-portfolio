@@ -15,6 +15,9 @@ export type Biome = "meadow" | "mesa" | "coast"
 
 export type { Landmark }
 
+/** The arcade is a place, not a project, so it has no id of its own in the content. */
+export const ARCADE_ID = "arcade"
+
 export type PlaceKind = "about" | "resume" | "contact" | "project" | "arcade"
 
 export type PlaceLink = { label: string; href: string; external?: boolean; download?: boolean }
@@ -141,7 +144,7 @@ export function buildPlaces(
   }
 
   drafts.push({
-    id: "arcade",
+    id: ARCADE_ID,
     kind: "arcade",
     title: arcade.place.title,
     eyebrow: arcade.place.line,

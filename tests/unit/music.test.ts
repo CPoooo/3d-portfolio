@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest"
 
-import { darkness, hzOf, LAYERS, midi, mixAt, PLACES, type Voice } from "@/lib/music"
-import { beatsIn, highAt, notesFor, PIECES, readTune, scaleOf, secondsIn, TRANSITIONS, type Piece } from "@/components/world/music-scores"
+import { darkness, hzOf, LAYERS, midi, mixAt, PLACES, placeAt, type Voice } from "@/lib/music"
+import { SOUNDS } from "@/lib/sound"
+import { biomeWeights, beachAt } from "@/components/world/terrain"
+import { beatsIn, CHIMES, highAt, LOW_TIDE as p, notesFor, readTune, scaleOf, secondsIn } from "@/components/world/music-scores"
 import { drawNote, drawRoom, HELD, soundsFor } from "@/components/world/music-voices"
-import { peakOf, RATE } from "@/components/world/sound-scores"
+import { lengthOf, peakOf, RATE, SCORES } from "@/components/world/sound-scores"
 
 const UNPITCHED = new Set<Voice>(["shaker", "tap"])
 const passes = [0, 1, 2, 3]
@@ -29,7 +31,27 @@ describe("the day", () => {
   })
 })
 
-describe.each(PIECES.map((p) => [p.name, p] as const))("%s", (_, p: Piece) => {
+describe("walking about", () => {
+  const at = (x: number, z: number, now = "beach" as (typeof PLACES)[number], toArcade = 99) => placeAt({ biomes: biomeWeights(x, z), beach: beachAt(x, z), toArcade, toMiddle: Math.hypot(x, z) }, now)
+  it("finds all of the island's places, and the arcade above any of them", () => {
+    const found = new Set<string>()
+    for (let x = -20; x <= 20; x++) for (let z = -20; z <= 20; z++) found.add(at(x, z))
+    expect([...found].sort()).toEqual(["beach", "rocks", "trees"])
+    expect(at(0, 0)).toBe("beach")
+    expect(at(0, 0, "beach", 3)).toBe("arcade")
+  })
+  it("never flickers: standing still, it stays with what it chose", () => {
+    for (let x = -20; x <= 20; x += 0.5)
+      for (let z = -20; z <= 20; z += 0.5)
+        for (const near of [6.9, 8, 99])
+          for (const now of PLACES) {
+            const once = at(x, z, now, near)
+            expect(at(x, z, once, near)).toBe(once)
+          }
+  })
+})
+
+describe("Low Tide", () => {
   it("lasts 40 to 60 seconds, and every bar of its tune adds up", () => {
     expect(secondsIn(p)).toBeGreaterThan(40)
     expect(secondsIn(p)).toBeLessThan(60)
@@ -97,7 +119,7 @@ function centsOff(x: Float32Array, hz: number) {
 
 describe("the band", () => {
   const used = new Map<string, { voice: Voice; note: number }>()
-  for (const p of PIECES) for (const n of notesFor(p, 0)) used.set(`${n.voice} ${n.note}`, n)
+  for (const n of notesFor(p, 0)) used.set(`${n.voice} ${n.note}`, n)
   const notes = [...used.values()]
 
   it("plays every written note in tune", () => {
@@ -128,10 +150,12 @@ describe("the band", () => {
   })
 })
 
-describe.each(Object.entries(TRANSITIONS))("%s", (_, t) => {
-  it("is over within 1.2 s, and its last note starts inside it", () => {
-    expect(t.ms).toBeLessThanOrEqual(1200)
-    for (const n of t.notes) expect(n.at * 1000).toBeLessThan(t.ms)
-    for (const a of t.air) expect((a.at + a.len) * 1000).toBeLessThanOrEqual(t.ms + 60)
+describe.each(Object.entries(CHIMES))("%s", (id, notes) => {
+  it("is over within 1.2 s, paper and notes together", () => {
+    expect(lengthOf(SCORES[id as keyof typeof SOUNDS][0])).toBeLessThan(1.2)
+    for (const n of notes) {
+      expect(n.at).toBeLessThan(1.2)
+      expect(n.step).toBeLessThan(scaleOf(p).length)
+    }
   })
 })
