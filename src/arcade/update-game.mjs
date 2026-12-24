@@ -1,8 +1,8 @@
 /**
  * Takes the newest build of a game into the arcade, in one command:
  *
- *   node src/arcade/update-game.mjs tic-tac-toe            the newest commit on its main branch
- *   node src/arcade/update-game.mjs tic-tac-toe <commit>   that commit
+ *   npm run game tic-tac-toe            the newest commit on its main branch
+ *   npm run game tic-tac-toe <commit>   that commit
  *
  * It clones the game's own repo into a temporary folder, builds it there, copies the two built
  * files here, and records the commit and the file's hash in SOURCE.json. Nothing is changed
