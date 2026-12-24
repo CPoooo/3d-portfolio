@@ -44,6 +44,7 @@ These work today. The test in the right column fails if one stops working. Never
 | A game that won't start says so, and everything around it carries on | `arcade.spec.ts`, `arcade.test.ts` |
 | Every game starts with the keyboard alone, fits 320 × 568 and 844 × 390, and closes with no errors | `arcade-games.spec.ts` |
 | A copied game is exactly the file its own repo builds | `arcade.test.ts` |
+| No sound, and nothing of it downloaded, before a tap. The choice is remembered, and a hidden tab is silent | `sound.spec.ts` |
 | Every page shows a picture and its own address when it is shared | `paper.spec.ts` |
 
 ## What checks it
