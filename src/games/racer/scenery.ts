@@ -1,4 +1,5 @@
-import { TAU, type Vec, random } from "./math"
+import { seeded } from "@/lib/random"
+import { TAU, type Vec } from "./math"
 import { type Biome, EDGE, ROAD, type Track, at, beside } from "./tracks"
 
 /**
@@ -60,7 +61,7 @@ function blob(x: number, y: number, r: (a: number) => number, sides: number, rou
 }
 
 export function buildIsland(track: Track): Island {
-  const rnd = random(track.seed)
+  const rnd = seeded(track.seed)
   const n = track.line2d.length
   const ring = (side: number) => track.line2d.map((_, i) => beside(track, i, side))
   const mid: Vec = [0, 1].map((j) => track.line2d.reduce((s, p) => s + p[j], 0) / n) as unknown as Vec

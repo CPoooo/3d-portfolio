@@ -10,6 +10,7 @@ import { resolveMode, type Mode } from "@/lib/mode"
 import { beatEvent, say } from "@/lib/sound"
 import { otherSide, readStickSide, storeStickSide, type StickSide } from "@/lib/stick-side"
 import { approachPoint } from "@/lib/walk"
+import { storeWelcomed, welcomed } from "@/lib/welcome"
 import { buildPlaces, placeName, type Place } from "@/lib/world"
 import { WorldLabels } from "@/components/world/labels"
 import { arrive, walkTo, world, worldStore } from "@/components/world/store"
@@ -18,14 +19,12 @@ import { ModeLink } from "./mode-link"
 import { PlaceCard } from "./place-card"
 import { PlacesRail } from "./places-rail"
 import { SoundButton } from "./sound-button"
-import { TouchControls } from "./touch-controls"
 
-const WorldScene = dynamic(() => import("@/components/world/world-scene"), { ssr: false })
-/** Apart, because the website fetches this page ahead of a tap, and nobody needs these before they land. */
-const loadClock = () => import("./day-clock").then((m) => m.DayClock)
-const loadMinimap = () => import("./minimap").then((m) => m.Minimap)
-const DayClock = dynamic(loadClock, { ssr: false })
-const Minimap = dynamic(loadMinimap, { ssr: false })
+const WorldScene = dynamic(() => import("./island").then((m) => m.WorldScene), { ssr: false })
+const Minimap = dynamic(() => import("./island").then((m) => m.Minimap), { ssr: false })
+const DayClock = dynamic(() => import("./island").then((m) => m.DayClock), { ssr: false })
+const TouchControls = dynamic(() => import("./island").then((m) => m.TouchControls), { ssr: false })
+const Welcome = dynamic(() => import("./island").then((m) => m.Welcome), { ssr: false })
 
 const places = buildPlaces()
 
@@ -64,6 +63,10 @@ export function PlayPage() {
   const [sceneFailed, setSceneFailed] = useState(false)
   const surface = useRef<HTMLDivElement>(null)
   const [side, setSide] = useState(readStickSide)
+  const exit = useRef<HTMLAnchorElement>(null)
+  /** Whether this visit began with the welcome still to come: it teaches the controls, so the short hint stays away. */
+  const [firstVisit] = useState(() => !welcomed())
+  const [welcoming, setWelcoming] = useState(firstVisit)
 
   const live = mode === "play" && !sceneFailed
   const open = useMemo(() => places.find((p) => p.id === snap.open) ?? null, [snap.open])
@@ -89,10 +92,10 @@ export function PlayPage() {
     setSide(next)
   }
 
-  // Fetched while the world loads, so they are there when the explorer lands. If that fails, landing tries again.
-  useEffect(() => {
-    if (live) Promise.all([loadClock(), loadMinimap()]).catch(() => {})
-  }, [live])
+  const closeWelcome = useCallback(() => {
+    storeWelcomed()
+    setWelcoming(false)
+  }, [])
 
   // Enter or E opens the place you're standing at.
   useEffect(() => {
@@ -140,6 +143,7 @@ export function PlayPage() {
         </Link>
 
         <ModeLink
+          ref={exit}
           mode="lame"
           href="/"
           className="pointer-events-auto flex h-12 shrink-0 items-center gap-2 rounded-full bg-[oklch(0.25_0.04_250)] px-5 text-sm font-semibold text-white shadow-[0_10px_28px_-10px_rgb(20_40_80/0.6)] transition-transform active:scale-95"
@@ -152,9 +156,10 @@ export function PlayPage() {
 
       {live ? (
         <>
-          <Hint visible={snap.landed && !snap.moved} coarse={coarse} />
+          <Hint visible={!firstVisit && snap.landed && !snap.moved} coarse={coarse} />
+          {welcoming && snap.landed && <Welcome exit={exit} coarse={coarse} onDone={closeWelcome} />}
           <TouchControls surface={surface} stick={coarse && snap.landed && !open} side={side} onFlip={flipStick} />
-          {snap.landed && <DayClock touch={coarse} side={side} hidden={!!open} raised={!!near} />}
+          {snap.landed && <DayClock touch={coarse} side={side} hidden={!!open} raised={!!near} welcoming={welcoming} />}
           {snap.landed && <Minimap places={places} onPick={pick} hidden={!!open} />}
           {/* Under the button that moves the stick, beside the map. */}
           {snap.landed && (

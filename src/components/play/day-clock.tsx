@@ -18,14 +18,26 @@ import { useDial } from "./use-dial"
  * It is the same clock as the one in the square (components/world/parts/clock.tsx):
  * the same face, and the same time of day.
  */
-export function DayClock({ touch, side, hidden, raised }: { touch: boolean; side: StickSide; hidden: boolean; raised: boolean }) {
+export function DayClock({ touch, side, hidden, raised, welcoming }: {
+  touch: boolean
+  side: StickSide
+  hidden: boolean
+  raised: boolean
+  welcoming: boolean
+}) {
   const [open, setOpen] = useState(false)
   const turn = useTurn()
   if (hidden) return null
 
   if (!touch)
     return (
-      <div className="absolute bottom-[calc(max(0.75rem,env(safe-area-inset-bottom))+4.75rem)] left-6 z-30 size-40 animate-in duration-500 fade-in-0 zoom-in-90">
+      <div
+        className={cn(
+          "absolute bottom-[calc(max(0.75rem,env(safe-area-inset-bottom))+4.75rem)] left-6 z-30 size-40 animate-in duration-500 fade-in-0 zoom-in-90",
+          // A low window has no room for it under the first visit's welcome. It comes with "Got it".
+          welcoming && "[@media(max-height:50rem)]:hidden"
+        )}
+      >
         <Dial turn={turn} />
       </div>
     )

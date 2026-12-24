@@ -146,7 +146,8 @@ Where each place stands, and which landmark it has, is written by hand in `src/c
 (ease one-tap (walk :around things :always-arrives t) (open-place) (leave-to-website))         ; live. route.ts
 (arrive :from "/" :before-paint t :screen (bob cloud) (lines funny honest) (bar real-steps)
         :exits (website resume github email) :slow 6s -> (grow website))   ; live. spec 11
-(ease hint :until first-move "Move with the stick. Drag to look around. Tap a place to open it.")  ; live. desktop has its own line
+(ease welcome :first-visit once :says (controls way-out) :points loop-arrow -> website-mode-button :by paper-explorer :closes one-press)  ; live. spec 39
+(ease hint :returning t :until first-move "Move with the stick. Drag to look around. Tap a place to open it.")  ; live. desktop has its own line
 (ease fallback :reduced-motion :no-webgl :slow-device -> still-world)  ; live
 (map :corner top-right :north-up t :coast real :ground biome-blend    ; live. spec 18
      :pins accent :you arrow-heading :tap -> big-map)

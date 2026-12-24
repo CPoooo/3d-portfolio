@@ -50,7 +50,7 @@ Each line is true or false, and names what proves it. **[x]** is proven on main.
 
 Why 50 in F14: phones draw 60 times a second, and one missed frame in six is about where walking stops feeling smooth. Nobody has measured a real phone yet. The first reading on Cameron's phone goes in spec 29. If it is below 50, reaching it is the work, and lowering the number needs his yes.
 
-Not in Version 1: more islands and fast travel, the boat, a blog island and weather. The time of day came early (D37). They wait in [BACKLOG](../BACKLOG.md). Something new gets in only by replacing something.
+Not in Version 1: more islands and fast travel, the boat, a blog island and weather. The time of day came early (D38). They wait in [BACKLOG](../BACKLOG.md). Something new gets in only by replacing something.
 
 ## The schedule
 

@@ -1,7 +1,8 @@
 import { PALETTE as P } from "@/components/world/palette"
 import { EDGE_WHITE, GOLD, PAD, type Sprite, type SpriteName, cutOut } from "./art"
 import { type Camera, type Dot, chase, horizon, project, trace, whole } from "./camera"
-import { TAU, type Vec, clamp, ease, lerp, random, wrap } from "./math"
+import { seeded } from "@/lib/random"
+import { TAU, type Vec, clamp, ease, lerp, wrap } from "./math"
 import { GHOST, KART, type Pose, drawKart } from "./model"
 import { DRIFT_AT, type Thumb } from "./input"
 import { type Card, type Island, buildIsland } from "./scenery"
@@ -57,7 +58,7 @@ export function createScene(canvas: HTMLCanvasElement, still: boolean) {
   let creases: Crease[] = []
   let pops: Pop[] = []
   let lastWheels: Vec[] | null = null
-  const rnd = random(9)
+  const rnd = seeded(9)
 
   const shape = (dots: readonly Vec[] | readonly Dot[]) => {
     for (let i = 0; i < dots.length; i++) if (i) c.lineTo(dots[i][0], dots[i][1])
@@ -91,7 +92,7 @@ export function createScene(canvas: HTMLCanvasElement, still: boolean) {
   function setTrack(next: Track) {
     track = next
     island = buildIsland(track)
-    const r = random(track.seed + 1)
+    const r = seeded(track.seed + 1)
     clouds = Array.from({ length: 9 }, (_, i) => ({ a: (i / 9) * TAU + r() * 0.4, up: 0.03 + r() * 0.11, size: 0.7 + r() * 0.7 }))
     flecks = Array.from({ length: 70 }, () => {
       const [a, d, l] = [r() * TAU, 78 + r() * 90, 2.5 + r() * 4]

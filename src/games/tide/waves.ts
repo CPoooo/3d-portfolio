@@ -1,5 +1,5 @@
 import { KINDS, LANES, type Kind } from "./rules"
-import { pick, type Random } from "./random"
+import { pick, type Random } from "@/lib/random"
 
 export type Arrival = { at: number; kind: Kind; lane: number; y: number }
 

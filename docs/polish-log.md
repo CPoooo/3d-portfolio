@@ -329,9 +329,23 @@ Cameron asked for a back arrow in place of the X inside a game, so it's plain th
 
 Cameron, on dropping sand in Paper Sandbox: "might be a little too loud". It measured -30 LUFS, louder than anything else in the box by 8 dB, at a pitch the ear is sharpest at. It's -44 now, lower and softer, and it sinks further while you hold. The other materials came down with it. `tests/unit/games/sand/sound.test.ts` keeps them there.
 
-## 2026-12-24 · Session 12 · The clock that turns the day
+## 2026-12-24 · Session 12 · A welcome for first visits
 
-**Theme:** one turn of a wheel takes the island through noon, sunset, midnight and sunrise, live (D37).
+**Theme:** the first thing a new visitor learns is how to move and how to leave (spec 39, D37). Not a row in MASTER: Cameron asked for it on Dec 23 and picked the look from drawings.
+
+- **One card over the sea,** so the island, the explorer and both thumbs stay free. The paper explorer stands on it and points a looping arrow at the website button.
+- **The arrow is worked out, not drawn:** from the hand and the button, wherever they are on that screen.
+- **The explorer's cutout moved** to its own file, `paper/cutout.tsx`, so the world can use it without the rest of the website's pieces.
+- **The website got about 5 KB lighter.** It fetches the island page's own script ahead of time, for the Play link. The map, the joystick and the welcome now arrive with the island instead (`island.tsx`). That is room for the next session, which had 0.1 KB left.
+- **Browser tests now visit as someone who has closed the welcome,** except its own.
+- **Next:** 2a and 4b.
+
+### Needs Cameron
+- On a real iPhone: is anything tight around the card with Safari's bars showing?
+
+## 2026-12-24 · Session 13 · The clock that turns the day
+
+**Theme:** one turn of a wheel takes the island through noon, sunset, midnight and sunrise, live (D38).
 
 - **The sky** starts at the visitor's own hour. From 8 in the morning to 5 in the afternoon it is exactly the look it always had.
 - **Two clocks, one time.** The one in the square is a real toy you turn with a finger, and a tap walks the explorer up to it. The one in the corner is always there on a computer, and opens from the sun button on a phone. Both are cut from the same drawing.

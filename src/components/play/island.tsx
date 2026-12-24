@@ -1,0 +1,9 @@
+/**
+ * What only exists once the island runs, downloaded together with it. The website fetches the rest of
+ * this page ahead of time, for the Play link, so whatever can wait for the island belongs here.
+ */
+export { default as WorldScene } from "@/components/world/world-scene"
+export { DayClock } from "./day-clock"
+export { Minimap } from "./minimap"
+export { TouchControls } from "./touch-controls"
+export { Welcome } from "./welcome"

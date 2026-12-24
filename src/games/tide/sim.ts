@@ -2,7 +2,7 @@ import {
   BURST, CHAIN_GAP, FIRST_PEARLS, KINDS, LANES, MAX_MULTIPLIER, MAX_SAND, MUZZLE, PEARLS, PEBBLE_SPEED, UPGRADES, WALL,
   fireGap, pearlsNeeded, pebbleDamage, type Kind, type Levels, type UpgradeId,
 } from "./rules"
-import { seeded, type Random } from "./random"
+import { seeded, type Random } from "@/lib/random"
 import { lowWater, stepWater, tideTimes, turn, type TidePhase, type Water } from "./water"
 import { buildWave, toughness, type Arrival } from "./waves"
 

@@ -103,7 +103,45 @@ describe("the race", () => {
     expect(run()).toEqual(run())
   })
 
-  it("clears the water at full speed, and the water is slow if you don't", () => {
+  it("counts down three, two, one, go, and nobody moves before it", () => {
+    const race = createRace(clover)
+    const { x, y } = race.kart
+    const events = drive(race, () => ({ steer: 1, drift: true }), (r) => r.phase === "racing")
+    expect(events).toEqual([{ type: "tick", left: 2 }, { type: "tick", left: 1 }, { type: "go" }])
+    expect([race.kart.x, race.kart.y]).toEqual([x, y])
+  })
+
+  it("lets go of speed at the wall, and turns the kart back along the road", () => {
+    const race = rolling()
+    const fast = race.kart.speed
+    // Straight on, on an endless bend, ends at the outside wall.
+    const events = drive(race, () => ({ steer: -1, drift: false }), seconds(2))
+    const wall = events.filter((e) => e.type === "wall")
+    expect(wall.length).toBeGreaterThan(0)
+    expect(race.kart.speed).toBeLessThan(fast)
+    expect(race.kart.speed).toBeGreaterThan(0)
+    const along = race.travelled
+    drive(race, (r) => ({ steer: steady(r), drift: false }), seconds(1))
+    expect(race.travelled).toBeGreaterThan(along + 5)
+  })
+
+  it("wades slowly through the water when it was too slow to jump", () => {
+    const race = createRace(driftwood)
+    let slowest = Infinity
+    const events = drive(race, (r) => botInput(r), (r) => {
+      // Held back until the ramp is behind it, then left to pick up what speed it can.
+      if (!inWater(driftwood, r.kart.along) && !r.laps.length) r.kart.speed = Math.min(r.kart.speed, 7)
+      if (inWater(driftwood, r.kart.along)) {
+        expect(r.kart.offRoad).toBe(true)
+        slowest = Math.min(slowest, r.kart.speed)
+      }
+      return r.laps.length === 1
+    })
+    expect(events.filter((e) => e.type === "jump")).toEqual([])
+    expect(slowest).toBeLessThan(TOP_SPEED * 0.75)
+  })
+
+  it("clears the water at full speed", () => {
     const race = createRace(driftwood)
     let wet = false
     const events = drive(race, (r) => botInput(r), (r) => {

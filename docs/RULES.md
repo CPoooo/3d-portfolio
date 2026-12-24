@@ -30,6 +30,7 @@ These work today. The test in the right column fails if one stops working. Never
 | The camera keeps its distance: the wide opening shot plays once | `world.spec.ts`, `controls.spec.ts` |
 | A still tap walks or opens. A drag never does. One hand moves while the other looks | `joystick.test.ts`, `touch-gestures.test.ts`, `controls.spec.ts` |
 | The camera never lags behind the explorer, and never ends up inside a landmark | `camera.test.ts` |
+| A first visit is shown the controls and the way to website mode, once, clear of the joystick and the website button, and one press closes it | `welcome.spec.ts`, `loop-arrow.test.ts` |
 | The joystick can switch sides, and the side is remembered | `stick-side.test.ts`, `controls.spec.ts` |
 | The sky starts at the visitor's own hour, and never asks where they are | `sky-time.test.ts`, `sky.spec.ts` |
 | One whole turn of the clock is one whole day. Both clocks show the same time, and turning one never turns the view or walks the explorer | `clock.test.ts`, `clock.spec.ts` |
@@ -47,6 +48,7 @@ These work today. The test in the right column fails if one stops working. Never
 | Nothing of a game downloads before its cabinet opens. Closing one returns you to where you were, with nothing left running | `arcade.spec.ts` |
 | A game that won't start says so, and everything around it carries on | `arcade.spec.ts`, `arcade.test.ts` |
 | Every game starts with the keyboard alone, fits 320 × 568 and 844 × 390, and closes with no errors | `arcade-games.spec.ts` |
+| A game of this repo is silent while it's paused or switched off, and heard again after a phone call | `games/sound-switch.test.ts` |
 | A copied game is exactly the file its own repo builds | `arcade.test.ts` |
 | No sound, and nothing of it downloaded, before a tap. The choice is remembered, and a hidden tab is silent | `sound.spec.ts` |
 | Every page shows a picture and its own address when it is shared | `paper.spec.ts` |
