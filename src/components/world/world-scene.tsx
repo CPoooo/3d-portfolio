@@ -228,13 +228,13 @@ function Warmup() {
   return null
 }
 
-/** Stop rendering while the tab is hidden or the big map covers the world, so neither costs a frame. */
+/** Stop rendering while the tab is hidden or something covers the world, so neither costs a frame. */
 function PauseWhenHidden() {
   const setFrameloop = useThree((s) => s.setFrameloop)
   useEffect(() => {
     let paused = false // how the canvas starts
     const on = () => {
-      const next = document.hidden || worldStore.get().mapOpen
+      const next = document.hidden || worldStore.get().covered
       // Only on a real change: every call also sets the scene clock back to 0, which jolts whatever reads it.
       if (next === paused) return
       paused = next

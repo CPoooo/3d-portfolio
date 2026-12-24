@@ -64,11 +64,11 @@ describe("map open flag", () => {
   it("is off by default and notifies when it changes", () => {
     let calls = 0
     const off = worldStore.subscribe(() => calls++)
-    expect(worldStore.get().mapOpen).toBe(false)
-    worldStore.setMapOpen(true)
-    worldStore.setMapOpen(true)
-    expect(worldStore.get().mapOpen).toBe(true)
-    worldStore.setMapOpen(false)
+    expect(worldStore.get().covered).toBe(false)
+    worldStore.setCovered(true)
+    worldStore.setCovered(true)
+    expect(worldStore.get().covered).toBe(true)
+    worldStore.setCovered(false)
     expect(calls).toBe(2)
     off()
   })

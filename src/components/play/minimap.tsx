@@ -129,10 +129,10 @@ export function Minimap({ places, onPick, hidden }: { places: Place[]; onPick: (
   const [open, setOpenState] = useState(false)
   const setOpen = (next: boolean) => {
     setOpenState(next)
-    worldStore.setMapOpen(next)
+    worldStore.setCovered(next)
   }
   // Never leave the world paused if the map unmounts while open.
-  useEffect(() => () => worldStore.setMapOpen(false), [])
+  useEffect(() => () => worldStore.setCovered(false), [])
 
   return (
     <DialogPrimitive.Root open={open} onOpenChange={setOpen}>
