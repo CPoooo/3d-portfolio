@@ -15,6 +15,8 @@ export type LoopArrow = {
 
 /** Points along the arrow. Enough for a smooth loop at any size. */
 const STEPS = 320
+/** Ends closer together than this are on an upright phone, where the name fills the space beside the button. */
+const UPRIGHT = 300
 /** From this many px, there is room for a second loop. */
 const LONG = 560
 
@@ -33,8 +35,8 @@ export function loopArrow(from: Point, tip: Point, size: number): LoopArrow {
   const [w, h] = [tip[0] - from[0], tip[1] - from[1]]
   const long = Math.hypot(w, h) >= LONG
   const loops = long ? [0.3, 0.62] : [0.42]
-  // A loop never gets so big that it leaves the space between the two ends.
-  const radius = Math.min(long ? 52 : 34, Math.abs(w) * 0.16)
+  // A loop never gets so big that it leaves the space between the two ends. Upright phones have no open sky above it either.
+  const radius = Math.min(long ? 52 : 34, Math.abs(w) * 0.16, Math.abs(w) < UPRIGHT ? (Math.abs(h) + 44) / 4 : Infinity)
   const half = long ? 0.13 : 0.24
   // The strip moves on while it loops, which would squeeze the loop thin.
   const wide = radius + (Math.abs(w) * 2 * half * 0.6) / (2 * Math.PI)

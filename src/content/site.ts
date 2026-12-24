@@ -46,7 +46,7 @@ export const site = {
 
   /** What the paper explorer says to a first-time visitor to the island, pointing at the website button (D36). */
   welcome: {
-    line: "Normal website this way. Eventually.",
+    line: ["Normal website this way.", "Eventually."],
     aside: "Your emergency exit, if you don't want to have fun.",
   },
 

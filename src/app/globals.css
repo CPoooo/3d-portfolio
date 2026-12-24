@@ -5,6 +5,8 @@
 @custom-variant dark (&:is(.dark *));
 /* A phone held sideways: too short for the full-size corner controls. */
 @custom-variant short (@media (max-height: 500px));
+/* A small phone, or one with Safari's bars showing: the welcome needs its smaller size to stay clear of the joystick. */
+@custom-variant tight (@media (max-height: 620px), (max-width: 359px));
 
 @theme inline {
   --color-background: var(--background);
