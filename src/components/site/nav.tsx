@@ -38,6 +38,9 @@ function useActiveSection(enabled: boolean) {
 /** A button with no card under it. */
 const quiet = "inline-flex h-11 min-w-11 items-center justify-center rounded-lg font-medium hover:bg-foreground/[0.07]"
 
+/** Play is the way into the world, so it is the one sunny yellow card in the bar. */
+const playCard = "gap-2 bg-[#ffd873] px-3 text-[#1b2a44] shadow-[1px_2px_0_rgb(31_51_80/0.22)] hover:bg-[#ffe39b]"
+
 export function Nav() {
   const pathname = usePathname()
   const home = pathname === "/"
@@ -99,7 +102,7 @@ export function Nav() {
               <Mail className="size-5" />
             </a>
           )}
-          <ModeLink mode="play" href="/play" aria-label="Play: explore the work as a small 3D world" className={cn(quiet, "gap-2 px-3")}>
+          <ModeLink mode="play" href="/play" aria-label="Play: explore the work as a small 3D world" className={cn(quiet, playCard)}>
             <Gamepad2 className="size-5" />
             Play
           </ModeLink>
