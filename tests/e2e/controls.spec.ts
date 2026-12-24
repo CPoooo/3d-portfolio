@@ -26,17 +26,17 @@ test.describe("two-handed controls", () => {
     const label = page.locator(".world-label", { hasText: "Resume" })
     const x0 = await centreX(label)
     const f = fingers(page)
-    await f.down(0, [80, 420])
-    await f.slide({ 0: [[80, 420], [180, 420]] })
+    await f.down(0, [180, 420])
+    await f.slide({ 0: [[180, 420], [80, 420]] })
     await f.up(0)
-    // Looking right slides the world left.
+    // The world follows the finger: dragging left slides it left.
     await expect.poll(() => centreX(label), SLOW).toBeLessThan(x0 - 60)
     expect(await explorer(page)).toEqual(before)
     await expect(page.getByTestId("place-card")).toHaveCount(0)
     await expect(page.getByTestId("hint")).toHaveCSS("opacity", "1") // nobody walked anywhere
     // Turning again and tapping the ground straight after, with no pause, still walks there.
     const { width, height } = page.viewportSize()!
-    await f.quickTapAfterDrag([[80, 420], [120, 420]], [width * 0.3, height * 0.7])
+    await f.quickTapAfterDrag([[120, 420], [80, 420]], [width * 0.3, height * 0.7])
     await expect.poll(() => explorer(page), SLOW).not.toEqual(before)
   })
 
@@ -48,9 +48,9 @@ test.describe("two-handed controls", () => {
     // With the view untouched, up walks north on the map.
     await expect.poll(async () => Math.abs((await explorer(page)).heading), SLOW).toBeLessThan(8)
     const start = await explorer(page)
-    // The other hand lands and swipes about 90 degrees to the right while the first keeps steering.
-    await f.down(1, [40, 420])
-    await f.slide({ 1: [[40, 420], [275, 420]] })
+    // The other hand lands and swipes left, turning the view about 90 degrees to the right, while the first keeps steering.
+    await f.down(1, [275, 420])
+    await f.slide({ 1: [[275, 420], [40, 420]] })
     await f.up(1)
     await expect(page.getByTestId("touch-stick")).toHaveAttribute("data-active", "true")
     await expect.poll(async () => (await explorer(page)).heading, SLOW).toBeGreaterThan(75)
@@ -114,7 +114,7 @@ test.describe("two-handed controls", () => {
     const before = await explorer(page)
     const f = fingers(page)
     await f.down(0, at)
-    await f.slide({ 0: [at, [at[0] + 90, at[1]]] })
+    await f.slide({ 0: [at, [at[0] - 90, at[1]]] })
     await f.up(0)
     await expect.poll(() => centreX(label), SLOW).toBeLessThan(at[0] - 30)
     expect(await explorer(page)).toEqual(before)

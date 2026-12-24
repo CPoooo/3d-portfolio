@@ -89,25 +89,25 @@ describe("attached to the explorer", () => {
 })
 
 describe("turning the view", () => {
-  it("a 150 px swipe turns 60 degrees, and swiping right looks right", () => {
+  it("a 150 px swipe turns 60 degrees, and the world follows the finger: dragging right looks left", () => {
     const v = turnView({ yaw: 0, tilt: 0 }, 150, 0, "portrait")
     expect(Math.abs(v.yaw) / DEG).toBeCloseTo(60, 5)
     const p = pose({ yaw: v.yaw })
-    expect(p.aim[0]).toBeGreaterThan(0) // the camera now looks toward +x, the right
+    expect(p.aim[0]).toBeLessThan(0) // the camera now looks toward -x, the left
   })
 
-  it("swiping up looks up: the camera drops lower", () => {
-    const v = turnView({ yaw: 0, tilt: 0 }, 0, -40, "portrait")
+  it("dragging down looks up: the camera drops lower", () => {
+    const v = turnView({ yaw: 0, tilt: 0 }, 0, 40, "portrait")
     expect(pose({ tilt: v.tilt }).position[1]).toBeLessThan(pose().position[1])
   })
 
   it("stops at the pitch limits and answers at once when you swipe back", () => {
     for (const shot of ["portrait", "landscape"] as const) {
-      const low = turnView({ yaw: 0, tilt: 0 }, 0, -5000, shot)
+      const low = turnView({ yaw: 0, tilt: 0 }, 0, 5000, shot)
       expect(restingPitch(shot) + low.tilt).toBeCloseTo(PITCH_MIN)
-      const back = turnView(low, 0, 10, shot)
+      const back = turnView(low, 0, -10, shot)
       expect(back.tilt - low.tilt).toBeCloseTo(10 * Math.abs(LOOK.pitchPerPx))
-      expect(restingPitch(shot) + turnView({ yaw: 0, tilt: 0 }, 0, 5000, shot).tilt).toBeCloseTo(PITCH_MAX)
+      expect(restingPitch(shot) + turnView({ yaw: 0, tilt: 0 }, 0, -5000, shot).tilt).toBeCloseTo(PITCH_MAX)
     }
   })
 
