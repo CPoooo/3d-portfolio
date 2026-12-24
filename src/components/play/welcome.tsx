@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type RefObject } from "react"
 import { CircleDot, DoorOpen, Joystick, Keyboard, Maximize2, Mouse, MoveHorizontal, type LucideIcon } from "lucide-react"
 
-import { site } from "@/content/site"
+import { welcome } from "@/content/welcome"
 import { loopArrow, type LoopArrow } from "@/lib/loop-arrow"
 import { CutoutArt, explorer } from "@/components/site/paper/cutout"
 import { PALETTE } from "@/components/world/palette"
@@ -88,9 +88,9 @@ export function Welcome({ exit, coarse, onDone }: { exit: RefObject<HTMLElement 
           <div className="flex items-start justify-between gap-3">
             <div>
               <h2 className="text-[17px] leading-[1.3] font-bold max-[359px]:text-[15px]">
-                {site.welcome.line[0]} <span className="min-[360px]:block">{site.welcome.line[1]}</span>
+                {welcome.line[0]} <span className="min-[360px]:block">{welcome.line[1]}</span>
               </h2>
-              <p className="mt-1 text-[13px] leading-[1.25] font-medium text-balance text-muted-foreground">{site.welcome.aside}</p>
+              <p className="mt-1 text-[13px] leading-[1.25] font-medium text-balance text-muted-foreground">{welcome.aside}</p>
             </div>
             <button
               type="button"
