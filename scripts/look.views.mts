@@ -51,13 +51,22 @@ const website =
   async (page, url) => {
     // As someone who chose the website, with motion turned down, so it holds still.
     await page.emulateMedia({ reducedMotion: "reduce" })
-    await page.addInitScript(() => localStorage.setItem("cp-mode", "lame"))
+    await page.addInitScript(() => {
+      localStorage.setItem("cp-mode", "lame")
+    })
     await page.clock.setFixedTime(MOMENT)
     await page.goto(url + path, { waitUntil: "load" })
-    // The old 3D backdrop moves in real time. Spec 31 takes it out, and then this line can go too.
-    await page.addStyleTag({ content: "canvas { visibility: hidden !important }" })
     await page.evaluate(() => document.fonts.ready)
-    return page.screenshot({ animations: "disabled", fullPage })
+    // Sections fade in by script when they come into view, so take pictures until one matches the last.
+    await page.waitForLoadState("networkidle")
+    const shoot = () => page.screenshot({ animations: "disabled", fullPage })
+    for (let last = await shoot(), tries = 0; tries < 20; tries++) {
+      await page.waitForTimeout(300)
+      const next = await shoot()
+      if (next.equals(last)) return next
+      last = next
+    }
+    throw new Error(`${path} never held still`)
   }
 
 const FIXED: Record<string, Shoot> = {
