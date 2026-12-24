@@ -1,7 +1,7 @@
 import type { ArcadeHandle, ArcadeHost } from "./contract"
 import { drawScene, stageFor, type Bit, type Scene, type Stage } from "./draw"
 import { randomFrom } from "./course"
-import { speedAt, STEP, type Wind } from "./flight"
+import { LEVEL_LENGTH, levelAt, speedAt, STEP, type Wind } from "./flight"
 import { metres, newRun, press, STARS_PER_SHEET, stepRun, type Happening } from "./game"
 import { makeHands } from "./hands"
 import { hourIndex, hourName, nextPaper, paperFor, type Paper } from "./paper"
@@ -98,6 +98,7 @@ export function mount(el: HTMLElement, host: ArcadeHost): ArcadeHandle {
   let sinceDown = 0
   let noteLeft = 0
   let lastHour = 0
+  let lastLevel = 0
   let bits: Bit[] = []
   let tilt = 0
   let unfold = 1
@@ -160,6 +161,7 @@ export function mount(el: HTMLElement, host: ArcadeHost): ArcadeHandle {
     bits = []
     passedBest = false
     lastHour = 0
+    lastLevel = 0
     tilt = 0
     spill = 0
     last = 0
@@ -281,6 +283,11 @@ export function mount(el: HTMLElement, host: ArcadeHost): ArcadeHandle {
     if (hourIndex(x) !== lastHour) {
       lastHour = hourIndex(x)
       showNote(hourName(x), 1.5)
+    }
+    const level = Math.ceil(levelAt(x))
+    if (level !== lastLevel) {
+      lastLevel = level
+      showNote(`${level * LEVEL_LENGTH} m! A little trickier now`, 1.6)
     }
     if (!passedBest && best >= 20 && x > best) {
       passedBest = true
