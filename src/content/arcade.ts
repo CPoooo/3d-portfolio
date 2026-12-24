@@ -47,7 +47,8 @@ export const arcade = {
     },
   },
   frame: {
-    close: "Close",
+    backToGames: "Back to all games",
+    back: "Back",
     sound: "Sound",
     fullGame: "Open the full game",
     fullGameShort: "Full game",
