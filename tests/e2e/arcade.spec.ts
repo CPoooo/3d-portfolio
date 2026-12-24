@@ -140,10 +140,11 @@ test("nothing of the game downloads before its cabinet opens, and it stays small
 
   await openGame(page)
   await expect.poll(() => scripts.filter((s) => s.game).length).toBe(1)
-  const size = scripts.slice(before).reduce((sum, s) => sum + s.size, 0)
+  const opened = scripts.slice(before)
+  const size = opened.reduce((sum, s) => sum + s.size, 0)
   expect(size).toBeGreaterThan(0)
   // The game may weigh 40 KB, and the frame around it comes along the first time.
-  expect(size).toBeLessThanOrEqual(48 * 1024)
+  expect(size, JSON.stringify(opened)).toBeLessThanOrEqual(48 * 1024)
 })
 
 test("a game that won't load says so, and the way out still works", async ({ page }) => {
@@ -286,9 +287,10 @@ test("the world waits while a game covers it", async ({ page }) => {
 
 test("keeps the game's storage under its own prefix", async ({ page }) => {
   await openArcade(page)
+  const before = await page.evaluate(() => Object.keys(localStorage))
   await openGame(page)
   await frame(page).getByRole("radio", { name: "Hard" }).click()
-  const keys = await page.evaluate(() => Object.keys(localStorage))
+  const keys = (await page.evaluate(() => Object.keys(localStorage))).filter((k) => !before.includes(k))
   expect(keys.length).toBeGreaterThan(0)
   for (const key of keys) expect(key).toMatch(new RegExp(`^cp-arcade:(${cabinets.map((c) => c.id).join("|")}):`))
 })

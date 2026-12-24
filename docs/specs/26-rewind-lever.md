@@ -102,8 +102,8 @@ Look changes, part A: none. Part B: none. Part C: landing spot, and the lever's 
 
 ## Checks
 
-- [ ] A: `npm run look` shows no change. Every part has a proof, and a test finds its commit in git. No file in `parts/` is over 200 lines.
-- [ ] A: adding a pretend place, or removing a project, moves no other place, and no scenery outside its own circle and trail.
+- [x] A: `npm run look` shows no change. Every part has a proof, and a test finds its commit in git. No file in `parts/` is over 200 lines.
+- [x] A: adding a pretend place, or removing a project, moves no other place, and no scenery outside its own circle and trail.
 - [ ] B: running the script twice gives the same file. Changing one letter of a message in it fails the test. Every photo is 40 KB or less.
 - [ ] C: unit tests for the four rules, including the first and last stop.
 - [ ] C: with the probe, go to the first stop and count what is drawn: sea, sky, plaza, explorer, lever. Come back, and `read()` gives the same answer as before.
