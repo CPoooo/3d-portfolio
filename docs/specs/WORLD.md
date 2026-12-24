@@ -87,6 +87,8 @@ A place = a landmark + a card + a ring + a label + a **notice** + a **beat**. Co
 (place cactus     :card project  :rest (bud) :notice (open bloom) :beat (pop twirl))    ; live
 (place windmill   :card project  :notice (wind-up rotor) :beat (burst rotor))           ; live. a desert wind pump, eased speed
 (place lighthouse :card project  :notice (brighten beam) :beat (flash lamp))            ; live
+(place arcade     :card cabinets :rest (sign dim) :notice (light sign) (door ajar)
+                  :beat (slide door wide) :hold while-open)                             ; live. a games cabinet as big as a house (spec 21)
 ```
 
 The website is the same map in cut paper (spec 31, `components/site/paper/`), so a new landmark needs its paper cutout too: `cutouts.tsx`, and a type error says so.
@@ -97,7 +99,13 @@ The website is the same map in cut paper (spec 31, `components/site/paper/`), so
 (lean   :max 5deg :with mouse)                                                              ; live. the paper stage only
 ```
 
-Landmarks are handed to projects in order: house, cactus, tree, windmill, lighthouse. A sixth project starts the cycle again.
+Where each place stands, and which landmark it has, is written by hand in `src/content/map.ts`. A new place goes in `LATER_PLACES`: it clears its own circle and trail, and moves nothing else. The lighthouse stands ready for the next project.
+
+```lisp
+(island :parts src/content/parts.ts :one-file-each parts/ :proof first-commit)              ; live. spec 26 part A
+(toy-kit (fuse pieces) -> one-draw-call)                                                    ; live. parts/toy-kit.ts, for any building of many shapes
+(cabinet :frame (sign bulbs close sound?) :game shadow-root :loads when-opened)             ; live. src/arcade/
+```
 
 ## 5 · The explorer
 
