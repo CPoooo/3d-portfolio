@@ -122,6 +122,22 @@ export function createMusicEngine(ctx: BaseAudioContext, to: AudioNode, { random
     return b
   }
 
+  /** Draws the rest of a piece one note at a time between frames, so walking somewhere new never stutters. */
+  let drawTimer: ReturnType<typeof setTimeout> | undefined
+  const drawAhead = (piece: Piece) => {
+    clearTimeout(drawTimer)
+    const notes = [0, 1].flatMap((pass) => notesFor(piece, pass))
+    const step = () => {
+      const had = kept.size
+      while (notes.length && kept.size === had) {
+        const n = notes.shift()!
+        bufferFor(n.voice, n.note, (n.held * 60) / piece.bpm)
+      }
+      if (notes.length) drawTimer = setTimeout(step, 30)
+    }
+    drawTimer = setTimeout(step, 200)
+  }
+
   const sound = (buffer: AudioBuffer, at: number, amp: number, next: AudioNode, live?: Set<AudioBufferSourceNode>, end?: number) => {
     const source = ctx.createBufferSource()
     source.buffer = buffer
@@ -230,7 +246,9 @@ export function createMusicEngine(ctx: BaseAudioContext, to: AudioNode, { random
       level.gain.cancelScheduledValues(ctx.currentTime)
       if (crossing) glide(level.gain, trimOf(piece), FADE)
       else level.gain.setValueAtTime(trimOf(piece), ctx.currentTime)
-      if (live) fill(ctx.currentTime + AHEAD)
+      if (!live) return
+      fill(ctx.currentTime + AHEAD)
+      drawAhead(piece)
     },
     stop,
     place(place) {
@@ -273,6 +291,7 @@ export function createMusicEngine(ctx: BaseAudioContext, to: AudioNode, { random
     fill,
     close() {
       clearInterval(timer)
+      clearTimeout(drawTimer)
       stop()
       kept.clear()
       taste.disconnect()

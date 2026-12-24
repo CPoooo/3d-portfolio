@@ -312,8 +312,8 @@ export const TRANSITIONS: Record<TransitionId, Transition> = {
   "arcade-out": {
     ms: 700,
     air: [
-      { at: 0.1, len: 0.4, amp: 0.7, air: [400, 1600], attack: 0.12, fade: 1.4 },
-      { at: 0.46, len: 0.1, amp: 0.45, hz: [200, 160], body: "wood", attack: 0.004 },
+      { at: 0.24, len: 0.4, amp: 0.7, air: [400, 1600], attack: 0.12, fade: 1.4 },
+      { at: 0.6, len: 0.1, amp: 0.45, hz: [200, 160], body: "wood", attack: 0.004 },
     ],
     notes: [{ at: 0, step: 5, amp: 0.7, voice: "toy" }, { at: 0.12, step: 3, amp: 0.65, voice: "toy" }, { at: 0.24, step: 0, amp: 0.7, voice: "toy" }],
   },
