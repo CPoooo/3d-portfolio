@@ -270,10 +270,11 @@ A dated diary of each session. Newest entry at the bottom. The plan lives in [`d
 - **It catches real damage.** Moving the printer half a unit, adding a heavy package to `/play` and deleting the website button turned `look`, `budget` and the browser tests red, in that order.
 - **What surprised us:** the old drawing numbers missed most of each frame, because three.js reports only its last pass. A press on the way out waits behind the 3D set-up on a slow phone, which is a real bug: spec 20 has it.
 - **Cleared:** six unused files in `components/ui`, and the packages `lenis` and `motion`.
+- **Known red, not solved:** Playwright's Safari freezes for good about once in 200 openings of the world (8 in 1,380 measured), so by estimate one `iphone` run in eight fails for no fault of the change. Script, frames and pictures all stop answering, and once the browser said its page had crashed. One page at a time doesn't help (4 in 780). Leaving out the drawing may (1 in 780), but that is too few to be sure. Not known: whether a real iPhone ever does it.
 - **Next:** 2a. Nobody has reviewed this one with fresh eyes: the builder read its own diff once.
 
 ### Needs Cameron
-- The release hold in Vercel, once the checks have been green three pushes in a row. The buttons are in [spec 25](specs/archive/25-safety-net.md), part D. Until then a red check stops nothing.
+- The release hold in Vercel, once the checks have been green three pushes in a row. The buttons are in [spec 25](specs/archive/25-safety-net.md), part D. Until then a red check stops nothing. With the freeze above it would also hold about one good release in eight, so settle that first.
 
 ## 2026-12-23 · Session 9 · The arcade opens
 
