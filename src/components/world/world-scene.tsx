@@ -182,7 +182,6 @@ function CameraRig({ places }: { places: Place[] }) {
     }
     cam.position.set(...pose.position)
     cam.lookAt(...pose.aim)
-    world.lens = pose.lens
     cam.updateMatrixWorld()
   })
   return null

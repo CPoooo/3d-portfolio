@@ -20,18 +20,18 @@ test.describe("two-handed controls", () => {
     const label = page.locator(".world-label", { hasText: "Resume" })
     const x0 = await centreX(label)
     const f = fingers(page)
-    await f.down(0, [230, 420])
-    await f.slide({ 0: [[230, 420], [130, 420]] })
+    await f.down(0, [130, 420])
+    await f.slide({ 0: [[130, 420], [230, 420]] })
     await f.up(0)
     await step(page, 0.5)
-    // The island follows the finger: ground beyond the explorer, dragged left, goes left.
+    // Looking right slides the world left.
     expect(await centreX(label)).toBeLessThan(x0 - 30)
     expect(await explorer(page)).toEqual(before)
     await expect(page.getByTestId("place-card")).toHaveCount(0)
     await expect(page.getByTestId("hint")).toHaveCSS("opacity", "1") // nobody walked anywhere
     // Turning again and tapping the ground straight after, with no pause, still walks there.
     const { width, height } = page.viewportSize()!
-    await f.quickTapAfterDrag([[120, 420], [80, 420]], [width * 0.3, height * 0.7])
+    await f.quickTapAfterDrag([[80, 420], [120, 420]], [width * 0.3, height * 0.7])
     await step(page, 1)
     expect(await explorer(page)).not.toEqual(before)
   })
@@ -46,11 +46,9 @@ test.describe("two-handed controls", () => {
     // With the view untouched, up walks north on the map.
     expect(Math.abs((await explorer(page)).heading)).toBeLessThan(8)
     const start = await explorer(page)
-    // The other hand takes hold of the ground in front of the explorer and drags it right, which turns the
-    // view about 90 degrees to the right, while the first keeps steering.
-    const near = Math.round(page.viewportSize()!.height * 0.76)
-    await f.down(1, [75, near])
-    await f.slide({ 1: [[75, near], [240, near]] })
+    // The other hand lands and swipes about 90 degrees to the right while the first keeps steering.
+    await f.down(1, [30, 420])
+    await f.slide({ 1: [[30, 420], [290, 420]] })
     await f.up(1)
     await expect(page.getByTestId("touch-stick")).toHaveAttribute("data-active", "true")
     await step(page, 1)
@@ -99,10 +97,10 @@ test.describe("two-handed controls", () => {
     const before = await explorer(page)
     const f = fingers(page)
     await f.down(0, at)
-    await f.slide({ 0: [at, [at[0] + 140, at[1]]] })
+    await f.slide({ 0: [at, [at[0] + 90, at[1]]] })
     await f.up(0)
     await step(page, 0.5)
-    expect(await centreX(label)).toBeGreaterThan(at[0] + 30)
+    expect(await centreX(label)).toBeLessThan(at[0] - 30)
     expect(await explorer(page)).toEqual(before)
   })
 
