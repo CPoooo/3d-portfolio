@@ -14,6 +14,7 @@ export const cabinets: Cabinet[] = [
     silent: true, // It has its own sound settings, and one address can't mute another.
     load: () => import("./framed-site").then((m) => m.framedSite({ id: "undead-horizon", url: arcade.games.undeadHorizon.page, title: arcade.games.undeadHorizon.title })),
   },
+  { id: "tide", ...arcade.games.tide, load: () => import("@/games/tide") },
 ]
 
 /** The cabinet that plays a project, if one does. */
