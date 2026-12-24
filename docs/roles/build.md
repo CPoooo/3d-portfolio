@@ -78,4 +78,5 @@ Then report in three lines: what a visitor will notice, the commit, and the one 
 - There is no graphics card here. The world draws about one frame a second, so frame rates measured here mean nothing. So browser tests step the world by hand: use `openWorld`, `step` and `stepUntilOpen` from `tests/e2e/world.ts`. For what only real time can show, `skipPixels` keeps the real frame loop and leaves out the drawing. Never wait for the world to draw.
 - The live site can't be reached from this shell. The `live` check on GitHub asks it for you after each release.
 - `npm run check` refuses to start while something runs on port 3100, because that could be an old build. Stop it first.
+- One known false alarm: on `iphone`, a single test that sits still until its 30 s limit and ends with "browser has been closed" or "Target crashed" is the test browser freezing (log, session 8). Read the job's log before you call it that. Anything else red is yours.
 - `npm run look` takes about four minutes the first time and less after, because it keeps main's pictures. Its views are in `scripts/look.views.mts`.
