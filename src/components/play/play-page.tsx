@@ -21,11 +21,9 @@ import { PlaceCard } from "./place-card"
 import { PlacesRail } from "./places-rail"
 import { SoundButton } from "./sound-button"
 import { TouchControls } from "./touch-controls"
+import { Welcome } from "./welcome"
 
 const WorldScene = dynamic(() => import("@/components/world/world-scene"), { ssr: false })
-
-/** Only a first visit downloads it. */
-const Welcome = dynamic(() => import("./welcome").then((m) => m.Welcome), { ssr: false })
 
 const places = buildPlaces()
 
@@ -158,12 +156,7 @@ export function PlayPage() {
       {live ? (
         <>
           <Hint visible={!firstVisit && snap.landed && !snap.moved} coarse={coarse} />
-          {welcoming && snap.landed && (
-            // If its file won't download, the island carries on without it.
-            <SceneBoundary onError={() => setWelcoming(false)}>
-              <Welcome exit={exit} coarse={coarse} onDone={closeWelcome} />
-            </SceneBoundary>
-          )}
+          {welcoming && snap.landed && <Welcome exit={exit} coarse={coarse} onDone={closeWelcome} />}
           <TouchControls surface={surface} stick={coarse && snap.landed && !open} side={side} onFlip={flipStick} />
           {snap.landed && <Minimap places={places} onPick={pick} hidden={!!open} />}
           {/* Under the button that moves the stick, beside the map. */}

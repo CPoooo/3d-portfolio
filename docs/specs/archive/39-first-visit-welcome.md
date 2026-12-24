@@ -8,13 +8,13 @@ Cameron, Dec 23 and 24, 2026: a quick heads up when someone first joins, showing
 2. The card slides in over the sea, with the paper explorer standing on it. The arrow is drawn on from the explorer's hand, loops, and stops under the website button.
 3. "Got it", Enter or Escape folds it away for good. So does opening a place. Until then the world works underneath it.
 
-The words: "Normal website this way. Eventually." and, smaller, "Your emergency exit, if you don't want to have fun." They are `site.welcome` in `src/content/site.ts`. Under them, four controls: stick, drag, tap and pinch on a touch screen; WASD, click, E and scroll with a mouse.
+The words: "Normal website this way. Eventually." and, smaller, "Your emergency exit, if you don't want to have fun." They are in `src/content/welcome.ts`, away from `site.ts`, so the website doesn't download them. Under them, four controls: stick, drag, tap and pinch on a touch screen; WASD, click, E and scroll with a mouse.
 
 ## How it works
 
 - `src/lib/loop-arrow.ts` works the arrow out from where the hand and the button really are, so it fits any screen. One loop on a phone, two where there is room.
 - `src/lib/welcome.ts` remembers it was closed (`localStorage` `cp-welcome`). With storage blocked it shows each visit.
-- `src/components/play/welcome.tsx` downloads only on a first visit. If it can't, the island carries on without it.
+- `src/components/play/welcome.tsx` is part of the island's own script, about 4 KB. Loading it only when needed made the bundler cut the website's script differently, which put the website 1.3 KB over its limit.
 - Someone coming back gets the short hint from spec 17 instead, until they move.
 - Reduced motion never gets the 3D world, so never this. If the setting changes while it is up, it holds still.
 

@@ -1,6 +1,6 @@
 import { expect, test, type Locator, type Page } from "@playwright/test"
 
-import { site } from "../../src/content/site"
+import { welcome } from "../../src/content/welcome"
 import { openWorld, step, stepUntilOpen } from "./world"
 
 /** Spec 39: the first visit's heads up. Every other test visits as someone who has already closed it. */
@@ -14,9 +14,8 @@ const apart = (a: { x: number; y: number; width: number; height: number }, b: ty
 
 /** Nothing you need is under the card, and the arrow ends just below the website button. */
 async function sitsWell(page: Page, isMobile: boolean) {
-  const welcome = page.getByTestId("welcome")
   await expect(page.getByTestId("welcome-arrow")).toBeVisible()
-  await settled(welcome)
+  await settled(page.getByTestId("welcome"))
   const got = page.getByRole("button", { name: "Got it" })
   const { width, height } = page.viewportSize()!
   const sheet = await box(got.locator("xpath=ancestor::section/div[last()]"))
@@ -46,8 +45,8 @@ async function sitsWell(page: Page, isMobile: boolean) {
 
 test("greets a first visit once: the controls, the way out, and one press to close it", async ({ page, isMobile }) => {
   await openWorld(page)
-  await expect(card(page)).toContainText(site.welcome.line.join(" "))
-  await expect(card(page)).toContainText(site.welcome.aside)
+  await expect(card(page)).toContainText(welcome.line.join(" "))
+  await expect(card(page)).toContainText(welcome.aside)
   await expect(card(page)).toContainText(isMobile ? "Stick to walk" : "WASD to walk")
   await expect(page.getByTestId("hint")).toHaveCSS("opacity", "0") // one lesson at a time
   await sitsWell(page, !!isMobile)
