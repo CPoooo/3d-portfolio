@@ -24,7 +24,7 @@ test.describe("two-handed controls", () => {
     await f.slide({ 0: [[230, 420], [130, 420]] })
     await f.up(0)
     await step(page, 0.5)
-    // The island follows the finger: ground beyond the explorer, dragged left, goes left.
+    // The world goes with the finger: swiping left slides it left.
     expect(await centreX(label)).toBeLessThan(x0 - 30)
     expect(await explorer(page)).toEqual(before)
     await expect(page.getByTestId("place-card")).toHaveCount(0)
@@ -46,11 +46,9 @@ test.describe("two-handed controls", () => {
     // With the view untouched, up walks north on the map.
     expect(Math.abs((await explorer(page)).heading)).toBeLessThan(8)
     const start = await explorer(page)
-    // The other hand takes hold of the ground in front of the explorer and drags it right, which turns the
-    // view about 90 degrees to the right, while the first keeps steering.
-    const near = Math.round(page.viewportSize()!.height * 0.76)
-    await f.down(1, [75, near])
-    await f.slide({ 1: [[75, near], [240, near]] })
+    // The other hand lands and swipes left, turning the view about 90 degrees to the right, while the first keeps steering.
+    await f.down(1, [290, 420])
+    await f.slide({ 1: [[290, 420], [30, 420]] })
     await f.up(1)
     await expect(page.getByTestId("touch-stick")).toHaveAttribute("data-active", "true")
     await step(page, 1)
@@ -99,10 +97,10 @@ test.describe("two-handed controls", () => {
     const before = await explorer(page)
     const f = fingers(page)
     await f.down(0, at)
-    await f.slide({ 0: [at, [at[0] + 140, at[1]]] })
+    await f.slide({ 0: [at, [at[0] - 90, at[1]]] })
     await f.up(0)
     await step(page, 0.5)
-    expect(await centreX(label)).toBeGreaterThan(at[0] + 30)
+    expect(await centreX(label)).toBeLessThan(at[0] - 30)
     expect(await explorer(page)).toEqual(before)
   })
 
