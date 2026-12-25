@@ -9,6 +9,11 @@ import { rotorSpeed } from "@/lib/beats"
 import { matte, plastic, useMats } from "./materials"
 import { usePlaceFx, type PartProps } from "./place-fx"
 
+/** The tower's legs: how far their middles stand from the centre, how high those are, and how far each leans in. */
+const LEG = { out: 0.55, middle: 2.6, length: 5.2, lean: 0.17 }
+/** How far from the centre the legs are at a height, so a hoop there fits round them. */
+const legsAt = (y: number) => LEG.out - (y - LEG.middle) * Math.tan(LEG.lean)
+
 export function Windmill({ id, accent }: PartProps) {
   const fxr = usePlaceFx(id, "windmill")
   const rotor = useRef<THREE.Group>(null)
@@ -28,24 +33,24 @@ export function Windmill({ id, accent }: PartProps) {
       <mesh position-y={0.1} material={m.base} receiveShadow castShadow>
         <cylinderGeometry args={[1.3, 1.45, 0.2, 24]} />
       </mesh>
-      {/* Four splayed legs of a wind pump tower. */}
+      {/* Four legs of a wind pump tower, wide at the foot and leaning in to meet under the hub. */}
       {[0, 1, 2, 3].map((i) => {
         const a = (i / 4) * Math.PI * 2 + Math.PI / 4
         return (
           <mesh
             key={i}
-            position={[Math.sin(a) * 0.55, 2.6, Math.cos(a) * 0.55]}
-            rotation={[Math.cos(a) * 0.17, 0, -Math.sin(a) * 0.17]}
+            position={[Math.sin(a) * LEG.out, LEG.middle, Math.cos(a) * LEG.out]}
+            rotation={[-Math.cos(a) * LEG.lean, 0, Math.sin(a) * LEG.lean]}
             material={m.frame}
             castShadow
           >
-            <cylinderGeometry args={[0.07, 0.1, 5.2, 8]} />
+            <cylinderGeometry args={[0.07, 0.1, LEG.length, 8]} />
           </mesh>
         )
       })}
       {[1.4, 2.8, 4.1].map((y) => (
-        <mesh key={y} position-y={y} material={m.frame}>
-          <torusGeometry args={[0.95 - y * 0.12, 0.05, 8, 24]} />
+        <mesh key={y} position-y={y} rotation-x={Math.PI / 2} material={m.frame}>
+          <torusGeometry args={[legsAt(y) + 0.06, 0.05, 8, 24]} />
         </mesh>
       ))}
       <group position={[0, 5.3, 0.25]}>
