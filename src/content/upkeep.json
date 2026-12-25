@@ -4,23 +4,23 @@
     "result": "changed",
     "changes": [
       {
-        "commit": "8ce72ab8ff0e2cecdc6bc820b098e3de246b615c",
+        "commit": "98fb355af6067424e0f3b795d659be365ac78e2e",
         "text": "Switch all five games' sound on and off in one place"
       },
       {
-        "commit": "a4009ffe80dd986d01194f2577c1ce9ca0ed5046",
+        "commit": "540005d0f3fd88a3799b5e91cf4612f66af5c650",
         "text": "Keep the repeatable random numbers in one file"
       },
       {
-        "commit": "22073ee7b59f5571e009154f20a28061b54a8e7c",
+        "commit": "44b9e3835240384409f0d5d03c97f182a7fc71ba",
         "text": "Test the rules of the games that no test would have missed"
       },
       {
-        "commit": "8ab187c1142567788f6602b8228d37a3543ee00e",
+        "commit": "c75616eea2af38fd3c0cfb2a945e20833cd73bb1",
         "text": "Write down what the first code check found"
       },
       {
-        "commit": "8bfdd07601ced9f21c2317277fbc8083460469bc",
+        "commit": "8f2360359f1597dd5d948e8053c1270148f2cb41",
         "text": "Fix what a fresh reviewer found in the games' sound"
       }
     ]

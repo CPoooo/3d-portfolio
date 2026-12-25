@@ -13,7 +13,7 @@ No ugly view of the regular site on a phone.
 - [x] `document.documentElement.scrollWidth` equals the viewport width at 390px on `/`, `/projects` and a project page.
 - [x] The menu button is fully on-screen at 390px.
 - [x] Fix the causes (merge classes with `cn`; `grid-cols-1` so tracks are `minmax(0, 1fr)`) rather than hiding overflow on `<body>`.
-- [x] Shipped live on Dec 22, 2026 with the personal-copy cut (commits c27313f, eb1889a, 05c9f51).
+- [x] Shipped live on Dec 22, 2026 with the personal-copy cut (commits 1b082af, 4095096, c55e67b).
 
 ## Test plan
 `tests/e2e/smoke.spec.ts` (no-overflow check) on all three projects.

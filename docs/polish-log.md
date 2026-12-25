@@ -264,7 +264,7 @@ A dated diary of each session. Newest entry at the bottom. The plan lives in [`d
 
 **Theme:** damage to behaviour, looks or size is caught by a script before a visitor meets it (spec 25).
 
-- **Tests step the world by hand** (`/play?probe=1`), so they give the same answer every time, with no retry and no skip for a slow machine. Android on GitHub takes 3 minutes, was 12. Its red run on `7bc1079` was tests waiting for real drawing.
+- **Tests step the world by hand** (`/play?probe=1`), so they give the same answer every time, with no retry and no skip for a slow machine. Android on GitHub takes 3 minutes, was 12. Its red run on `13159a6` was tests waiting for real drawing.
 - **Walks always arrive.** The explorer saw only what was right ahead, so it wedged between things or circled rocks for good. It plans its way now (`route.ts`), and 400 random walks all arrive.
 - **`npm run look`** photographs main and a change side by side. **`npm run budget`** holds the limits in RULES. **`npm run check`** runs everything.
 - **It catches real damage.** Moving the printer half a unit, adding a heavy package to `/play` and deleting the website button turned `look`, `budget` and the browser tests red, in that order.
@@ -297,7 +297,7 @@ A dated diary of each session. Newest entry at the bottom. The plan lives in [`d
 - **The website stays inside its budget** because the server draws the signs. Sent as script they put it 1 KB over.
 - **The list of games** is tighter and has a small sign for each, so it stays easy to read on a small iPhone.
 - **Keys work at once.** The kart game ignored them until you pressed Tab, and the frame could take the keyboard back from any game that loaded quickly.
-- **Read and found sound:** the kart's last change (`ce4d040`), which nobody had reviewed.
+- **Read and found sound:** the kart's last change (`3018536`), which nobody had reviewed.
 - **Paper Weather, the glider,** joined last, after Cameron flew it on his iPhone and asked for a flash to go and for the course to get harder with distance.
 - **A red check that wasn't the site:** the two-thumb test landed its second finger on the joystick on a short iPhone. It lands higher now.
 - **Next:** 2a and 4b.

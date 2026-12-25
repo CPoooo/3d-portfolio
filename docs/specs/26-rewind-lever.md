@@ -10,8 +10,8 @@ It's the signature of Version 1 (D23) because it shows the one thing a finished 
 
 The planning session checked the real history before designing this. Two facts shape everything:
 
-1. **Old versions still run.** Five commits from October 10 to December 22 were checked out, built and photographed here, each in under a minute. That includes the first site (`038c4a9`), the ballpark (`e56953b`) and the first island (`3633d2f`).
-2. **Most of the island arrived in one commit.** `3633d2f` added the ground, sea, sky, scenery, explorer and all eight places together: 22 files. The art pass, character feel, moments, joystick, minimap and arrival screen each came later in their own. So "every tree has its own commit" would be false, and the lever must not suggest it.
+1. **Old versions still run.** Five commits from October 10 to December 22 were checked out, built and photographed here, each in under a minute. That includes the first site (`038c4a9`), the ballpark (`77f61f6`) and the first island (`6252931`).
+2. **Most of the island arrived in one commit.** `6252931` added the ground, sea, sky, scenery, explorer and all eight places together: 22 files. The art pass, character feel, moments, joystick, minimap and arrival screen each came later in their own. So "every tree has its own commit" would be false, and the lever must not suggest it.
 
 | Way to do it | True to history | On a phone | Cost | Verdict |
 | --- | --- | --- | --- | --- |
@@ -69,9 +69,9 @@ type History = {
 - The same test finds each part's commit from its proof. A part newer than the newest stop is allowed to have none yet.
 - **Hashes go in last.** Rebase, push the work, and then run the script and push its result as its own small commit.
 - `scripts/photos.mjs` checks out each stop into a temporary folder, builds it, opens it at 1280 × 800, waits for it to settle, and saves an AVIF of 40 KB or less to `public/history/`. Look at each one before keeping it.
-- **First stops:** `038c4a9` first site · `e56953b` the ballpark · `3633d2f` the island · `35d286e` art pass · `2913653` character and camera · `cd40c48` places react · `202ae1c` joystick · `129f66b` minimap · `7f41c6e` landing in the world. Then today's pieces as they land: the camera, the arcade, the lever itself.
+- **First stops:** `038c4a9` first site · `77f61f6` the ballpark · `6252931` the island · `6c3892f` art pass · `2c74fcb` character and camera · `dd9abb1` places react · `5d7e5de` joystick · `0bb5eff` minimap · `62f4933` landing in the world. Then today's pieces as they land: the camera, the arcade, the lever itself.
 - It is a selection, so the page says so, in the form "12 of 45 commits", counted from git.
-- Leave out commits whose message or photo shows something personal: `985c5be`, `406023a` and `e1525b8`.
+- Leave out commits whose message or photo shows something personal: `cb5a14c`, `c42b978` and `e1525b8`.
 - **Decisions are told, not quoted.** "Cameron turned the ballpark down and asked for a world with simple places." The only words of his at the lever are the three lines in "His words" below.
 
 **From now on, commit messages are read by visitors.** One part, one commit, one plain sentence that says what appeared and why.
@@ -85,7 +85,7 @@ type History = {
 - **The place:** a lever about as tall as the explorer, at `[0, -6.5]`, straight ahead of where visitors land. It is a real place of kind `lever`, in the list and on the map, with its own part. It opens its own panel, not the shared card. `world.test.ts` lists every place and only allows website links to `/#` and `/projects/`. Add the lever and `/history` there in a commit that names D23. Walk up and it hums forward a little. Its label says "Rewind". Tapping it plays the beat, and then rewind mode starts.
 - **Rewind mode:** the camera rises to see the whole island. The rail gives way to a slider with one notch per stop, previous and next buttons, and a card with the facts. The website button stays where it is. Walking, the joystick and the map rest until you leave.
 - **Going back:** parts fold down into the ground, highest layer first, about 60 ms apart, 1.5 s at most for one stop. The explorer, the plaza and the lever always stay, so there's somewhere to stand.
-- **The big stop:** at `3633d2f` everything left folds in one long wave, and the card says so: "All of this arrived in one commit." Before it the sea is empty, and the ballpark and the first site are photos on a board by the lever.
+- **The big stop:** at `6252931` everything left folds in one long wave, and the card says so: "All of this arrived in one commit." Before it the sea is empty, and the ballpark and the first site are photos on a board by the lever.
 - **Leaving:** a "Back to today" button, Escape, or the last notch. The island rebuilds in one sweep of 2 s at most, and everything works as before.
 - **The rules are pure**, in `src/lib/history.ts`: `partsAt(stop)`, `presenceTarget(part, stop)`, `foldDelay(part, stop)`, `stopFromSlider(x)`. The scene only follows them.
 - **Without 3D:** `/history` is a plain server-rendered page with the same stops, photos and facts, linked from the website's footer and the lever's panel. It wears the paper look from spec 31. It uses the same data, so it can't disagree.
