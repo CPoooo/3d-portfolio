@@ -11,6 +11,26 @@ import { usePlaceFx, type PartProps } from "./place-fx"
 
 const LEAVES = 7
 
+/** The crown is three balls of leaves: where each stands and how big it is. */
+const CROWN = [
+  { at: [0, 3.4, 0], r: 1.75 },
+  { at: [1.05, 2.85, 0.4], r: 1.05 },
+  { at: [-1.0, 3.0, -0.3], r: 1.0 },
+] as const
+
+/** The outermost point of the crown at a height, in one direction round the trunk. */
+function onCrown(angle: number, y: number): [number, number, number] {
+  const [dx, dz] = [Math.sin(angle), Math.cos(angle)]
+  const out = Math.max(
+    ...CROWN.map(({ at: [cx, cy, cz], r }) => {
+      const along = cx * dx + cz * dz
+      const inside = along ** 2 - cx ** 2 - cz ** 2 - (y - cy) ** 2 + r ** 2
+      return inside < 0 ? 0 : along + Math.sqrt(inside)
+    })
+  )
+  return [dx * out, y, dz * out]
+}
+
 export function BigTree({ id, accent }: PartProps) {
   const fxr = usePlaceFx(id, "tree")
   const crown = useRef<THREE.Group>(null)
@@ -19,14 +39,8 @@ export function BigTree({ id, accent }: PartProps) {
     () => ({ bark: matte(PALETTE.bark, 0.8), leaf: plastic(PALETTE.leaf, { clearcoat: 0.2, roughness: 0.6 }), light: plastic(PALETTE.leafLight, { clearcoat: 0.2, roughness: 0.6 }), fruit: plastic(accent, { clearcoat: 1, roughness: 0.25 }) }),
     accent
   )
-  const fruit = useMemo(
-    () =>
-      Array.from({ length: 9 }, (_, i) => {
-        const a = (i / 9) * Math.PI * 2
-        return [Math.sin(a) * 1.55, 3.3 + Math.sin(i * 2.3) * 0.5, Math.cos(a) * 1.55] as [number, number, number]
-      }),
-    []
-  )
+  // Half in the leaves and half out, all the way round.
+  const fruit = useMemo(() => Array.from({ length: 9 }, (_, i) => onCrown((i / 9) * Math.PI * 2, 3.3 + Math.sin(i * 2.3) * 0.5)), [])
   const leafStart = useMemo(
     () =>
       Array.from({ length: LEAVES }, (_, i) => {
@@ -63,14 +77,14 @@ export function BigTree({ id, accent }: PartProps) {
         <cylinderGeometry args={[0.3, 0.5, 2.4, 14]} />
       </mesh>
       <group ref={crown}>
-        <mesh position-y={3.4} material={m.leaf} castShadow>
-          <sphereGeometry args={[1.75, 32, 24]} />
+        <mesh position={CROWN[0].at} material={m.leaf} castShadow>
+          <sphereGeometry args={[CROWN[0].r, 32, 24]} />
         </mesh>
-        <mesh position={[1.05, 2.85, 0.4]} material={m.light} castShadow>
-          <sphereGeometry args={[1.05, 28, 20]} />
+        <mesh position={CROWN[1].at} material={m.light} castShadow>
+          <sphereGeometry args={[CROWN[1].r, 28, 20]} />
         </mesh>
-        <mesh position={[-1.0, 3.0, -0.3]} material={m.light} castShadow>
-          <sphereGeometry args={[1.0, 28, 20]} />
+        <mesh position={CROWN[2].at} material={m.light} castShadow>
+          <sphereGeometry args={[CROWN[2].r, 28, 20]} />
         </mesh>
         {fruit.map((p, i) => (
           <mesh key={i} position={p} material={m.fruit} castShadow>

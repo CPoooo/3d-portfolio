@@ -63,7 +63,8 @@ export function Lighthouse({ id, accent }: PartProps) {
         <sphereGeometry args={[0.13, 12, 10]} />
       </mesh>
       <group ref={beam} position-y={6.4}>
-        <mesh ref={beamMesh} rotation-z={-Math.PI / 2} position-x={4} material={m.beam}>
+        {/* The cone's point is in the lamp, so the light spreads as it goes out. */}
+        <mesh ref={beamMesh} rotation-z={Math.PI / 2} position-x={4} material={m.beam}>
           <coneGeometry args={[1.2, 8, 24, 1, true]} />
         </mesh>
       </group>

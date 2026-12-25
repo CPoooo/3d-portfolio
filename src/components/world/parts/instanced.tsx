@@ -29,9 +29,10 @@ export function Instanced({
   useLayoutEffect(() => {
     const m = new THREE.Matrix4()
     const q = new THREE.Quaternion()
+    const turn = new THREE.Euler()
     const c = new THREE.Color()
     items.forEach((it, i) => {
-      q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), it.r ?? 0)
+      q.setFromEuler(turn.set(it.lean ?? 0, it.r ?? 0, 0, "YXZ"))
       m.compose(new THREE.Vector3(...it.p), q, new THREE.Vector3(...it.s))
       ref.current!.setMatrixAt(i, m)
       if (color && it.color) ref.current!.setColorAt(i, c.set(it.color))

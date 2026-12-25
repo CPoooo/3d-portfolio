@@ -18,6 +18,8 @@ export type Instance = {
   p: [number, number, number]
   s: [number, number, number]
   r?: number
+  /** How far it leans over, toward where `r` turns it. */
+  lean?: number
   color?: string
   /** The place this stone or shadow belongs to. */
   owner?: string
@@ -31,6 +33,9 @@ export function padsFor(places: Spot[]): Pad[] {
 }
 
 export type Scenery = ReturnType<typeof scatter>
+
+/** A palm's trunk, before it is scaled: how tall it is, how far its top is from over its foot, and how deep it stands, so no gap shows under the raised side. */
+const PALM = { trunk: 2.6, lean: 0.55, sunk: 0.07 }
 
 const PETALS = ["#ffffff", "#ffd84a", "#ff7fa8", "#8fd0ff"]
 
@@ -80,10 +85,11 @@ export function scatter(places: Spot[], pads: Pad[]) {
   const palmTrees = sample(10, (x, z, w) => w.coast > 0.6 && beachAt(x, z) < 0.9, 1.6).map(([x, z]) => {
     const s = 0.9 + r() * 0.4
     const y = heightAt(x, z, pads)
-    const lean = r() * Math.PI * 2
-    const tx = Math.sin(lean) * 0.55 * s
-    const tz = Math.cos(lean) * 0.55 * s
-    const trunk: Instance = { p: [x + tx / 2, y + 1.3 * s, z + tz / 2], s: [s, s, s], r: lean }
+    // The trunk leans from its foot at x, z to the middle of its leaves.
+    const way = r() * Math.PI * 2
+    const tx = Math.sin(way) * PALM.lean * s
+    const tz = Math.cos(way) * PALM.lean * s
+    const trunk: Instance = { p: [x + tx / 2, y + (PALM.trunk / 2 - PALM.sunk) * s, z + tz / 2], s: [s, s, s], r: way, lean: Math.atan2(PALM.lean, PALM.trunk) }
     const fronds = Array.from({ length: 6 }, (_, f): Instance => {
       const fa = (f / 6) * Math.PI * 2 + r() * 0.3
       return { p: [x + tx + Math.sin(fa) * 0.75 * s, y + 2.55 * s, z + tz + Math.cos(fa) * 0.75 * s], s: [0.3 * s, 0.08 * s, 1.05 * s], r: fa }
@@ -108,7 +114,7 @@ export function scatter(places: Spot[], pads: Pad[]) {
 
   const flowers = sample(240, (x, z, w) => w.meadow > 0.55 || (w.coast > 0.6 && beachAt(x, z) < 0.3), 0.18).map(([x, z]): Instance => {
     const s = 0.09 + r() * 0.06
-    return { p: [x, heightAt(x, z, pads) + 0.16, z], s: [s, s, s], color: PETALS[Math.floor(r() * PETALS.length)] }
+    return { p: [x, heightAt(x, z, pads) + s * 0.9, z], s: [s, s, s], color: PETALS[Math.floor(r() * PETALS.length)] }
   }).filter((t) => kept(t.p[0], t.p[2], 0.18))
 
   const tufts = sample(520, (x, z, w) => (w.meadow > 0.4 || w.coast > 0.5) && beachAt(x, z) < 0.5, 0.12).map(([x, z]): Instance => {
@@ -127,7 +133,11 @@ export function scatter(places: Spot[], pads: Pad[]) {
     if (FIRST_PLACES.some(near)) continue
     const h = 2.5 + r2() * 3.5
     const w = 1.6 + r2() * 1.4
-    const mesa: Instance = { p: [x, heightAt(x, z, pads) + h / 2 - 0.2, z], s: [w, h, w * (0.8 + r2() * 0.4)], r: r2() * 3 }
+    const deep = w * (0.8 + r2() * 0.4)
+    const top = heightAt(x, z, pads) + h - 0.2
+    // The coast falls away under them, so each stands as deep as the lowest ground round its foot.
+    const foot = lowestRound(x, z, Math.max(w, deep) * 1.1, pads) - 0.2
+    const mesa: Instance = { p: [x, (top + foot) / 2, z], s: [w, top - foot, deep], r: r2() * 3 }
     if (!later.some(near)) mesas.push(mesa)
   }
 
@@ -155,6 +165,12 @@ export function scatter(places: Spot[], pads: Pad[]) {
       ...places.map((p) => shadow(p.position[0], p.position[1], FOOTPRINT[p.landmark] * 0.95 + 0.35, p.id)),
     ],
   }
+}
+
+/** The lowest ground on a circle. */
+function lowestRound(x: number, z: number, radius: number, pads: Pad[]) {
+  const around = Array.from({ length: 24 }, (_, i) => (i / 24) * Math.PI * 2)
+  return Math.min(...around.map((a) => heightAt(x + Math.sin(a) * radius, z + Math.cos(a) * radius, pads)))
 }
 
 /** Is a point inside a place's circle or on a trail, with `room` to spare? */
@@ -219,6 +235,6 @@ export function tall(s: Scenery): Blocker[] {
   return [
     ...blocks(s.trunks, (t) => 1.3 * t.s[0], (t) => 3.2 * t.s[0]),
     ...blocks(s.palms, (t) => 1.8 * t.s[0], (t) => 3 * t.s[0]),
-    ...blocks(s.mesas, (t) => Math.max(t.s[0], t.s[2]) * 1.1, (t) => t.s[1]),
+    ...blocks(s.mesas, (t) => Math.max(t.s[0], t.s[2]) * 1.1, (t) => t.p[1] + t.s[1] / 2),
   ]
 }

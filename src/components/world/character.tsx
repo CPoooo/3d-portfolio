@@ -320,7 +320,8 @@ export function Character({ places, pads, reduced }: { places: Place[]; pads: Pa
           <mesh position-y={0.78} material={mats.suit} castShadow>
             <capsuleGeometry args={[0.34, 0.38, 10, 24]} />
           </mesh>
-          <mesh position-y={0.74} material={mats.accent}>
+          {/* Belt */}
+          <mesh position-y={0.74} rotation-x={Math.PI / 2} material={mats.accent}>
             <torusGeometry args={[0.345, 0.05, 10, 32]} />
           </mesh>
           {/* Backpack */}

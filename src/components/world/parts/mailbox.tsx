@@ -3,7 +3,7 @@
 import { useRef } from "react"
 import { useFrame } from "@react-three/fiber"
 import { RoundedBox } from "@react-three/drei"
-import type * as THREE from "three"
+import * as THREE from "three"
 
 import { easeOutBack, letterHop, lidAngle } from "@/lib/beats"
 import { matte, plastic, useMats } from "./materials"
@@ -19,7 +19,8 @@ export function Mailbox({ id, accent }: PartProps) {
       post: matte("#a8774f", 0.85),
       box: plastic(accent),
       flag: plastic("#e8433a"),
-      dark: plastic("#2f3d55"),
+      // Both sides: it shows you its back once it has dropped open.
+      lid: plastic("#2f3d55", { side: THREE.DoubleSide }),
       hole: matte("#16202f", 1),
       paper: matte("#fffdf3", 0.9),
       stamp: plastic(accent),
@@ -28,7 +29,8 @@ export function Mailbox({ id, accent }: PartProps) {
   )
   useFrame(() => {
     const fx = fxr.current
-    if (flag.current) flag.current.rotation.z = -Math.PI / 2 + easeOutBack(fx.a, 2.2) * (Math.PI / 2)
+    // The flag lies along the box, and swings up beside it when you come near.
+    if (flag.current) flag.current.rotation.x = (1 - easeOutBack(fx.a, 2.2)) * (Math.PI / 2)
     if (lid.current) lid.current.rotation.x = lidAngle(fx.t)
     if (letter.current) {
       const h = letterHop(fx.t)
@@ -49,7 +51,7 @@ export function Mailbox({ id, accent }: PartProps) {
         </mesh>
         {/* The round lid is hinged at its bottom edge and drops open toward you. */}
         <group ref={lid} position={[0, -0.2, 0.48]}>
-          <mesh position-y={0.2} material={m.dark}>
+          <mesh position-y={0.2} material={m.lid}>
             <circleGeometry args={[0.2, 24]} />
           </mesh>
         </group>
@@ -61,7 +63,7 @@ export function Mailbox({ id, accent }: PartProps) {
             <boxGeometry args={[0.07, 0.01, 0.07]} />
           </mesh>
         </group>
-        <group ref={flag} position={[0.32, 0.05, -0.25]} rotation-z={-Math.PI / 2}>
+        <group ref={flag} position={[0.32, 0.05, -0.25]} rotation-x={Math.PI / 2}>
           <mesh position-y={0.22} material={m.flag}>
             <boxGeometry args={[0.04, 0.45, 0.06]} />
           </mesh>

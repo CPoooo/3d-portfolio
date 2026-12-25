@@ -365,3 +365,10 @@ Cameron, on dropping sand in Paper Sandbox: "might be a little too loud". It mea
 
 ### Needs Cameron
 - On a real iPhone, on the island itself: is anything too loud or too quiet?
+
+## 2026-12-24 · Session 15 · Things the right way round
+
+**Theme:** Cameron asked for every mistake like the windmill's upside-down tower. Each model was built, measured and photographed up close.
+
+- **Fixed:** the windmill's legs and hoops, the note that swung back through its pole, the mailbox's flag (it stuck straight out) and lid (it vanished when it opened), the big tree's buried fruit, the palms' trunks, the explorer's belt, two mesas and the flowers that hung above the ground, and the lighthouse's beam (no lighthouse stands on the island today).
+- **Why nothing caught them:** a wrong sign or axis still builds, and the look check only asks what changed. `tests/unit/models.test.ts` now builds a model as the site does and measures where its pieces stand (`built-model.ts`).

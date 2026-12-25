@@ -25,7 +25,8 @@ export function Pole({ id }: Pick<PartProps, "id">) {
       const t = fx.time
       const { tilt, flutter } = noteLift(fx.a, fx.t)
       note.current.rotation.z = Math.sin(t * 2.1) * flutter + Math.sin(t * 3.7) * flutter * 0.4
-      note.current.rotation.x = tilt + Math.sin(t * 1.6) * flutter * 1.2
+      // Negative swings the bottom edge out, toward you. The flutter only ever adds to that, so the paper stays clear of the pole.
+      note.current.rotation.x = -tilt - (1 + Math.sin(t * 1.6)) * flutter * 1.2
       note.current.scale.setScalar(1 + hump(fx.t) * 0.12)
     }
   })
