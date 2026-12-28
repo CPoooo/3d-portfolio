@@ -4,6 +4,7 @@ import { footprints } from "@/components/world/blockers"
 import { padsFor, scatter, solid } from "@/components/world/scatter"
 import { heightAt, SEA_LEVEL, shoreRadius } from "@/components/world/terrain"
 import { BALL_RADIUS, ballFrame, BALL_START, over, pressed, restingBall, type Ball, type BallGround, type Kicker } from "@/lib/ball"
+import { JUMP_BUFFER, jumpFrame, type Jump } from "@/lib/jump"
 import { dist, WALK_SPEED, type Vec2 } from "@/lib/walk"
 import { SWIM_RADIUS } from "@/lib/water"
 import { buildPlaces } from "@/lib/world"
@@ -87,6 +88,23 @@ describe("the beach ball", () => {
       if (landmarks.some((o) => dist(flat(ball), o.position) <= o.radius)) wrong.push(`${i}: inside a landmark, at ${ball.pos}`)
     }
     expect(wrong).toEqual([])
+  })
+
+  it("is easy to jump on: from a walk or a run, setting off two to three units short of it", () => {
+    for (const speed of [WALK_SPEED, WALK_SPEED * 1.35])
+      for (let short = 2; short < 3.2; short += 0.1) {
+        let ball: Ball = { pos: [0, BALL_RADIUS, 0], vel: [0, 0, 0] }
+        let x = -short
+        let jump: Jump = { y: 0, vy: 0, wanted: JUMP_BUFFER }
+        let landed = false
+        for (let i = 0; i < 40 && !landed; i++) {
+          jump = jumpFrame(jump, 1 / 60)
+          landed = jump.vy < 0 && over(ball, [x, 0], jump.y)
+          x += speed / 60
+          ball = ballFrame(ball, { pos: [x, 0], vel: [speed, 0], feet: jump.y }, field, 1 / 60)
+        }
+        expect(landed, `${short} short at ${speed}`).toBe(true)
+      }
   })
 
   it("holds up a landing from above, but not a walk into its side", () => {

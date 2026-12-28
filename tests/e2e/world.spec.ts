@@ -148,3 +148,23 @@ test("the beach ball rolls off ahead of whoever walks into it", async ({ page })
   })
   expect(after[0]).toBeGreaterThan(before[0] + 1)
 })
+
+test("a jump onto the beach ball throws the explorer higher than any jump", async ({ page }) => {
+  await openWorld(page)
+  await page.evaluate(() => {
+    const probe = window.__world!
+    const [x, , z] = probe.read().ball!
+    probe.walkTo([x - 3.2, z])
+    probe.step(3)
+  })
+  await page.keyboard.down("d")
+  await step(page, 0.2)
+  await page.keyboard.press("Space")
+  let top = 0
+  for (let i = 0; i < 12; i++) {
+    await step(page, 0.1)
+    top = Math.max(top, await page.evaluate(() => window.__world!.read().height))
+    if (top > 1) await page.keyboard.up("d")
+  }
+  expect(top).toBeGreaterThan(2.5)
+})

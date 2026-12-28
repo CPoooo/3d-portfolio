@@ -117,7 +117,8 @@ function step([x, y, z]: Vec3, [vx, vy, vz]: Vec3, kicker: Kicker, { ground, sea
   }
 
   let kicked = 0
-  if (y + BALL_RADIUS > kicker.feet && y - BALL_RADIUS < kicker.feet + KICKER_HEIGHT && !over({ pos: [x, y, z], vel: [vx, vy, vz] }, kicker.pos, kicker.feet)) {
+  // Feet this high are on their way over it. A jump that nudged it away first would never land on it.
+  if (kicker.feet < y - BALL_RADIUS * 0.35 && y - BALL_RADIUS < kicker.feet + KICKER_HEIGHT) {
     const way = off(kicker.pos, BALL_RADIUS + CHARACTER_RADIUS, 0.4)
     if (way) {
       const push = kicker.vel[0] * way[0] + kicker.vel[1] * way[1]
@@ -149,9 +150,10 @@ function step([x, y, z]: Vec3, [vx, vy, vz]: Vec3, kicker: Kicker, { ground, sea
   return { pos: [x, y, z] as Vec3, vel: [vx, vy, vz] as Vec3, kicked }
 }
 
-/** Are these feet above the ball, coming down on it, rather than beside it? */
+/** Do feet at this height, on their way down, land on the ball? Generous: anything over its upper half counts. */
 export function over(ball: Ball, pos: Vec2, feet: number) {
-  return feet > ball.pos[1] + BALL_RADIUS * 0.35 && dist(pos, [ball.pos[0], ball.pos[2]]) < BALL_RADIUS + CHARACTER_RADIUS * 0.5
+  const above = feet - ball.pos[1]
+  return above > 0 && above < BALL_RADIUS * 1.3 && dist(pos, [ball.pos[0], ball.pos[2]]) < BALL_RADIUS + CHARACTER_RADIUS * 0.8
 }
 
 /** Rising speed off the top of the ball: about 3 up, or nearly 5 for a jump pressed at the right moment. */
