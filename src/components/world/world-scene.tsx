@@ -1,6 +1,6 @@
 "use client"
 
-import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react"
+import { lazy, Suspense, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react"
 import { Canvas, useFrame, useThree } from "@react-three/fiber"
 import { Environment, Lightformer, PerformanceMonitor } from "@react-three/drei"
 import * as THREE from "three"
@@ -13,14 +13,17 @@ import { CLOCK, LABEL_HEIGHT, landmarkBlockers } from "./blockers"
 import { Character } from "./character"
 import { Island } from "./island"
 import { labelEls } from "./labels"
+import { LensBoundary } from "./lens/lens-boundary"
 import { heightAt as groundAt } from "./terrain"
 import { padsFor } from "./scatter"
-import { world, worldStore } from "./store"
+import { closeLens, tapAllowed, world, worldStore } from "./store"
 import { LIGHT } from "./palette"
 import { skyLights } from "./sky/live"
 
 /** Lets a test step the world by hand (spec 25). Nobody downloads it without ?probe=1. */
 const WorldProbe = lazy(() => import("./probe"))
+/** The windmill made of code (spec 40). Nobody downloads it before they press its button. */
+const CodeLens = lazy(() => import("./lens/code-lens"))
 
 export default function WorldScene({ places }: { places: Place[] }) {
   const [probing] = useState(() => new URLSearchParams(window.location.search).get("probe") === "1")
@@ -41,6 +44,8 @@ export default function WorldScene({ places }: { places: Place[] }) {
         gl.toneMapping = THREE.NeutralToneMapping
         gl.toneMappingExposure = LIGHT.exposure
       }}
+      // A tap on the sky lands on nothing. Taps on anything else go through walkTo or walkToPoint, which close the lens too.
+      onPointerMissed={() => void (tapAllowed() && closeLens())}
       style={{ touchAction: "none" }}
     >
       {probing ? (
@@ -61,9 +66,28 @@ export default function WorldScene({ places }: { places: Place[] }) {
       )}
       <Warmup />
       <World places={places} touch={touch} />
+      <LensWhenAsked />
     </Canvas>
   )
 }
+
+/** Last in the tree, so its frame runs after the camera rig's. It stays once asked for: closing it takes a moment. */
+function LensWhenAsked() {
+  const on = useSyncExternalStore(worldStore.subscribe, lensOn, lensOn)
+  const [asked, setAsked] = useState(false)
+  if (on && !asked) setAsked(true)
+  return (
+    asked && (
+      // A download that fails costs the lens, not the island.
+      <LensBoundary>
+        <Suspense fallback={null}>
+          <CodeLens />
+        </Suspense>
+      </LensBoundary>
+    )
+  )
+}
+const lensOn = () => worldStore.get().lens
 
 function World({ places, touch }: { places: Place[]; touch: boolean }) {
   const pads = useMemo(() => padsFor(places), [places])

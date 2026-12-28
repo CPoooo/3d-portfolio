@@ -10,6 +10,8 @@ const nextConfig: NextConfig = {
   headers: async () => [{ source: "/:path*", headers: securityHeaders }],
   turbopack: {
     rules: {
+      // The code lens (spec 40) shows a part's own file: `import source from "./windmill.tsx?raw"`. Vitest reads it the same way.
+      "*.tsx": { condition: { query: "?raw" }, type: "text" },
       "*.css": {
         loaders: ["@tailwindcss/turbopack"],
         as: "*.css",

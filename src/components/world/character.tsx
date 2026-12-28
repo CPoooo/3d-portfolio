@@ -94,7 +94,7 @@ export function Character({ places, pads, reduced }: { places: Place[]; pads: Pa
   // Keyboard: held keys go into the store; the frame loop reads them.
   useEffect(() => {
     const down = (e: KeyboardEvent) => {
-      if (worldStore.get().open || e.target !== document.body || e.metaKey || e.ctrlKey || e.altKey) return
+      if (worldStore.get().open || worldStore.get().part || e.target !== document.body || e.metaKey || e.ctrlKey || e.altKey) return
       if (e.key === " ") {
         e.preventDefault()
         // Held down is one jump, not many.

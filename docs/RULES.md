@@ -36,6 +36,8 @@ These work today. The test in the right column fails if one stops working. Never
 | The joystick can switch sides, and the side is remembered | `stick-side.test.ts`, `controls.spec.ts` |
 | The sky starts at the visitor's own hour, and never asks where they are | `sky-time.test.ts`, `sky.spec.ts` |
 | One whole turn of the clock is one whole day. Both clocks show the same time, and turning one never turns the view or walks the explorer | `clock.test.ts`, `clock.spec.ts` |
+| Nothing of the code lens shows or downloads before its button is pressed. The code it shows is the code that draws the piece. Closing it puts back the view and the numbers, in one tap that does nothing else | `code-lens.test.ts`, `code-lens.spec.ts` |
+| With a part's code open on an upright phone, the whole windmill stays in view above it, however long its blades | `code-lens.test.ts`, `code-lens.spec.ts` |
 | The music follows the clock as it turns | `island-sound.test.ts`, `music.test.ts` |
 | However fast the clock is spun, the light never flashes: at most 1.5 days pass in a second | `time-of-day.test.ts`, `clock.test.ts` |
 | The map lists every place as a 44 px button, and the world stops drawing behind it | `minimap.spec.ts` |

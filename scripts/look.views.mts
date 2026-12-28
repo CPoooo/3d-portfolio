@@ -98,6 +98,17 @@ const FIXED: Record<string, Shoot> = {
     await visit(page, "about")
     return overlay(page, "place-card")
   },
+  code: async (page, url) => {
+    await enter(page, url)
+    // A build from before it existed has no such button, and shows the landing spot here.
+    const pressed = await page.getByTestId("lens").click({ timeout: 5_000 }).then(() => true, () => false)
+    if (!pressed) return island(page)
+    await page.getByTestId("lens-hint").click()
+    await page.getByTestId("code-panel").waitFor()
+    await page.waitForLoadState("networkidle")
+    await page.evaluate(() => window.__world!.step(2))
+    return island(page)
+  },
   website: website("/"),
   "website-all": website("/", true),
   projects: website("/projects", true),

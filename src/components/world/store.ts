@@ -4,6 +4,7 @@
  * only to the few fields it shows (who you're standing next to, which card is open).
  * No three.js imports, so DOM components can use it cheaply.
  */
+import type { LensPartId } from "@/content/lens"
 import type { ArrivalStage } from "@/lib/arrival"
 import type { Blocker, View } from "@/lib/camera"
 import type { Vec2 } from "@/lib/walk"
@@ -17,8 +18,17 @@ type Snapshot = {
   covered: boolean
   /** How far the world has loaded, for the arrival screen (spec 11). */
   stage: ArrivalStage
+  /** The code lens is on (spec 40): the windmill can be opened up. */
+  lens: boolean
+  /** It couldn't be downloaded, so its button goes. */
+  lensFailed: boolean
+  /** The part of the windmill whose code is open. */
+  part: LensPartId | null
+  /** Numbers the visitor has changed in that code, by name. Gone when the lens closes. */
+  tuned: Readonly<Record<string, number>>
 }
 
+const UNTUNED = {}
 const realClock = () => performance.now()
 let readClock = realClock
 
@@ -31,7 +41,7 @@ export function setClock(read = realClock) {
 }
 
 const listeners = new Set<() => void>()
-let snapshot: Snapshot = { near: null, open: null, moved: false, landed: false, covered: false, stage: "page" }
+let snapshot: Snapshot = { near: null, open: null, moved: false, landed: false, covered: false, stage: "page", lens: false, lensFailed: false, part: null, tuned: UNTUNED }
 
 export const world = {
   /** Character position on the ground. */
@@ -90,6 +100,31 @@ export const worldStore = {
   markLanded: () => set({ landed: true }),
   setCovered: (covered: boolean) => set({ covered }),
   setStage: (stage: ArrivalStage) => set({ stage }),
+  /** Turn the code lens on or off. Off puts everything back, whatever was open or changed. On is a first move too, so the hint makes room. */
+  setLens(lens: boolean) {
+    // The explorer stops where it is, if the lens had sent it walking.
+    if (snapshot.part) world.target = null
+    set({ lens, part: null, tuned: UNTUNED, moved: snapshot.moved || lens })
+  },
+  failLens: () => set({ lens: false, lensFailed: true, part: null, tuned: UNTUNED }),
+  /** Show a part's code. The explorer stops where it is: the view is about to leave it. */
+  openPart(part: LensPartId) {
+    if (!snapshot.part) {
+      world.held.clear()
+      world.target = world.goal = world.pendingOpen = null
+    }
+    set({ lens: true, part })
+  },
+  tune: (name: string, value: number) => set({ tuned: { ...snapshot.tuned, [name]: value } }),
+}
+
+/** With a part's code open, a tap anywhere else closes it and does nothing more. */
+export function closeLens() {
+  if (!snapshot.part) return false
+  worldStore.setLens(false)
+  // The ground answers when the finger lifts and a place answers the click after it. That click is the same tap.
+  world.dragAt = now()
+  return true
 }
 
 /**
@@ -124,6 +159,7 @@ export function openIfDue(at = now()) {
 
 /** Ask the character to walk to a place and open it on arrival. */
 export function walkTo(id: string, target: Vec2) {
+  if (closeLens()) return
   if (world.pendingOpen) {
     // Picking the place whose beat is playing skips to its card; picking another cancels it.
     if (world.pendingOpen.id === id) return void skipBeat()
@@ -136,6 +172,7 @@ export function walkTo(id: string, target: Vec2) {
 
 /** Walk somewhere with no place to open. */
 export function walkToPoint(target: Vec2) {
+  if (closeLens()) return
   // A tap during a beat means "show me now", not "walk away".
   if (skipBeat()) return
   world.goal = null

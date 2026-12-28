@@ -29,6 +29,8 @@ export type Probe = {
   walkTo(target: Vec2): void
   /** The same path a tap on the place takes. */
   openPlace(id: string): void
+  /** Where a swipe would leave the camera, in radians round the explorer. */
+  turnTo(yaw: number): void
   /** Every place's id. */
   places(): string[]
   /** Everything the explorer walks around. */
@@ -102,6 +104,7 @@ export default function WorldProbe({ places }: { places: Place[] }) {
         if (!place) throw new Error(`No place called ${id}`)
         walkTo(id, approachPoint(place.position, place.landmark, world.pos))
       },
+      turnTo: (yaw) => void (world.view = { ...world.view, yaw }),
       places: () => places.map((p) => p.id),
       obstacles: () => footprints(places).concat(world.props).map((o) => ({ position: [...o.position], radius: o.radius })),
       clockFace() {
