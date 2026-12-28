@@ -31,6 +31,10 @@ These work today. The test in the right column fails if one stops working. Never
 | A still tap walks or opens. A drag never does. One hand moves while the other looks | `joystick.test.ts`, `touch-gestures.test.ts`, `controls.spec.ts` |
 | The camera never lags behind the explorer, and never ends up inside a landmark | `camera.test.ts` |
 | A first visit is shown the controls and the way to website mode, once, clear of the joystick and the website button, and one press closes it | `welcome.spec.ts`, `loop-arrow.test.ts` |
+| The sea has no wall: the explorer wades in, swims, and a tap brings them back | `water.test.ts`, `world.spec.ts` |
+| Holding the mouse and dragging looks around, and a click still walks. The view reaches the sky | `controls.spec.ts`, `camera.test.ts` |
+| On a phone one thumb steers while the other jumps | `controls.spec.ts` |
+| The beach ball can't be lost, stuck or thrown out of the world | `ball.test.ts` |
 | The space bar jumps, once for each press, as high on a slow screen as on a fast one | `jump.test.ts`, `models.test.ts`, `controls.spec.ts` |
 | The models are put together the right way round | `models.test.ts` |
 | The joystick can switch sides, and the side is remembered | `stick-side.test.ts`, `controls.spec.ts` |

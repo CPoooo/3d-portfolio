@@ -4,7 +4,7 @@ import { heightAt, SEA_LEVEL } from "@/components/world/terrain"
 import { againstCurrent, feetAt, FLOAT_DEPTH, OPEN_SEA, SWIM_RADIUS, waterPace, wetness } from "@/lib/water"
 import { len, type Vec2 } from "@/lib/walk"
 
-/** Spec 40: the sea is somewhere you can go. */
+/** Spec 41: the sea is somewhere you can go. */
 
 const rays = Array.from({ length: 24 }, (_, i) => (i / 24) * Math.PI * 2).map((a): Vec2 => [Math.sin(a), Math.cos(a)])
 

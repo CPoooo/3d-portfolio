@@ -8,7 +8,7 @@ import { dist, WALK_SPEED, type Vec2 } from "@/lib/walk"
 import { SWIM_RADIUS } from "@/lib/water"
 import { buildPlaces } from "@/lib/world"
 
-/** Spec 40: the beach ball, on the real island. */
+/** Spec 41: the beach ball, on the real island. */
 
 const places = buildPlaces()
 const pads = padsFor(places)
