@@ -127,7 +127,7 @@ export function TouchControls({
         ref={zone}
         aria-hidden
         data-side={side}
-        className={`absolute bottom-[calc(max(0.75rem,env(safe-area-inset-bottom))+5.25rem)] z-30 grid touch-none place-items-center rounded-full duration-200 select-none [-webkit-touch-callout:none] animate-in fade-in-0 zoom-in-90 short:bottom-[calc(max(0.75rem,env(safe-area-inset-bottom))+3.5rem)] ${side === "right" ? "right-[env(safe-area-inset-right)]" : "left-[env(safe-area-inset-left)]"}`}
+        className={`absolute bottom-[calc(max(0.75rem,env(safe-area-inset-bottom))+3.75rem)] z-30 grid touch-none place-items-center rounded-full duration-200 select-none [-webkit-touch-callout:none] animate-in fade-in-0 zoom-in-90 short:bottom-[calc(max(0.75rem,env(safe-area-inset-bottom))+3.5rem)] ${side === "right" ? "right-[env(safe-area-inset-right)]" : "left-[env(safe-area-inset-left)]"}`}
         style={{ width: BASE + CATCH * 2, height: BASE + CATCH * 2 }}
       >
         <div

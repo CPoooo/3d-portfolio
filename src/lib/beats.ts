@@ -101,14 +101,23 @@ export function noteLift(attention: number, t: number) {
 
 /* ------------------------------------------------------------ mailbox */
 
-/** The front lid drops open in the beat (radians). */
+/** How far into the beat's envelope the lid has to be before the letter starts, and the letter clear of the door before it rises. */
+const LID_OPEN = 0.25
+const LETTER_OUT = 0.6
+/** The front lid drops open in the beat (radians), ahead of the letter. */
 export function lidAngle(t: number) {
-  return hump(t) * 1.35
+  return easeOutCubic(hump(t) / LID_OPEN) * 1.35
 }
-/** A letter hops out of the box and spins once. */
+/** A letter slides out through the door (`out`), hops up and spins once, then goes back the way it came. */
 export function letterHop(t: number) {
   const h = hump(t)
-  return { y: h * 0.55, spin: easeOutCubic(t) * Math.PI * 2, show: h > 0.02 }
+  const up = clamp01((h - LETTER_OUT) / (1 - LETTER_OUT))
+  return {
+    out: clamp01((h - LID_OPEN) / (LETTER_OUT - LID_OPEN)) * 0.8,
+    y: up * 0.55,
+    spin: easeInOutCubic((t - 0.1) / 0.5) * Math.PI * 2,
+    show: h > LID_OPEN,
+  }
 }
 
 /* ------------------------------------------------------------ tree */

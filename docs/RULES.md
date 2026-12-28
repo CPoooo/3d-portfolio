@@ -31,6 +31,8 @@ These work today. The test in the right column fails if one stops working. Never
 | A still tap walks or opens. A drag never does. One hand moves while the other looks | `joystick.test.ts`, `touch-gestures.test.ts`, `controls.spec.ts` |
 | The camera never lags behind the explorer, and never ends up inside a landmark | `camera.test.ts` |
 | A first visit is shown the controls and the way to website mode, once, clear of the joystick and the website button, and one press closes it | `welcome.spec.ts`, `loop-arrow.test.ts` |
+| The space bar jumps, once for each press, as high on a slow screen as on a fast one | `jump.test.ts`, `models.test.ts`, `controls.spec.ts` |
+| The models are put together the right way round | `models.test.ts` |
 | The joystick can switch sides, and the side is remembered | `stick-side.test.ts`, `controls.spec.ts` |
 | The sky starts at the visitor's own hour, and never asks where they are | `sky-time.test.ts`, `sky.spec.ts` |
 | One whole turn of the clock is one whole day. Both clocks show the same time, and turning one never turns the view or walks the explorer | `clock.test.ts`, `clock.spec.ts` |

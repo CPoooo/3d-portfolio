@@ -23,6 +23,7 @@ import {
   type Vec2,
   type Walk,
 } from "@/lib/walk"
+import { GRAVITY, JUMP_BUFFER, jumpFrame } from "@/lib/jump"
 import { findRoute } from "@/lib/route"
 import { WALK_RADIUS, type Place } from "@/lib/world"
 import { openDelay } from "@/lib/beats"
@@ -32,7 +33,6 @@ import { arrive, openIfDue, world, worldStore } from "./store"
 import { beachAt, biomeWeights, heightAt, PALETTE, type Pad } from "./terrain"
 
 const DROP_HEIGHT = 16
-const GRAVITY = 30
 const PUFFS = 10
 
 /**
@@ -57,6 +57,8 @@ export function Character({ places, pads, reduced }: { places: Place[]; pads: Pa
     y: reduced ? 0 : DROP_HEIGHT,
     vy: 0,
     landed: reduced,
+    /** Seconds a press of the space bar is still good for. See jumpFrame. */
+    wanted: 0,
     squash: 0,
     phase: 0,
     /** The walk to `target`, planned once when a tap sets it. */
@@ -93,6 +95,12 @@ export function Character({ places, pads, reduced }: { places: Place[]; pads: Pa
   useEffect(() => {
     const down = (e: KeyboardEvent) => {
       if (worldStore.get().open || e.target !== document.body || e.metaKey || e.ctrlKey || e.altKey) return
+      if (e.key === " ") {
+        e.preventDefault()
+        // Held down is one jump, not many.
+        if (!e.repeat) state.current.wanted = JUMP_BUFFER
+        return
+      }
       if (!isMoveKey(e.key)) return
       e.preventDefault()
       world.held.add(e.key.toLowerCase())
@@ -130,6 +138,21 @@ export function Character({ places, pads, reduced }: { places: Place[]; pads: Pa
         say("land")
       }
     }
+
+    // The jump keeps its own time: a card that opens half way up doesn't leave the explorer hanging.
+    let touchedDown = false
+    if (s.landed) {
+      const jump = jumpFrame(s, dt)
+      ;({ y: s.y, vy: s.vy, wanted: s.wanted } = jump)
+      touchedDown = jump.landed
+      if (jump.left) {
+        s.stretch = 1
+        worldStore.markMoved()
+      }
+      if (jump.landed) s.settle = 1
+    }
+    const inAir = s.landed && s.y > 0
+    world.height = s.y
 
     let moving = false
     let want = 0
@@ -215,19 +238,22 @@ export function Character({ places, pads, reduced }: { places: Place[]; pads: Pa
     s.stretch = Math.max(0, s.stretch - dt * 4)
     s.settle = Math.max(0, s.settle - dt * 3.2)
     s.wave = Math.max(0, s.wave - dt * 0.7)
-    s.idleT = moving || world.speed > 0.1 || !s.landed ? 0 : s.idleT + dt
+    s.idleT = moving || world.speed > 0.1 || !s.landed || inAir ? 0 : s.idleT + dt
     const idle = idlePose(s.idleT)
 
     const speed01 = Math.min(1, world.speed / WALK_SPEED)
     // Past walking speed (the joystick's edge) the explorer runs: quicker steps, more lean.
     const run = Math.max(0, Math.min(1, (world.speed / WALK_SPEED - 1) / 0.35))
 
-    // Walk cycle.
-    const before = Math.floor(s.phase / Math.PI)
+    // Walk cycle. A foot is up while it swings forward and down while it goes back, so a step lands with that foot
+    // out in front, and the body is lowest then.
+    const steps = () => Math.floor(s.phase / Math.PI + 0.5)
+    const before = steps()
     s.phase += dt * (4 + speed01 * 7 + run * 4)
-    const planted = Math.floor(s.phase / Math.PI) !== before
+    const planted = steps() !== before && !inAir
     const swing = Math.sin(s.phase) * speed01
-    const bob = Math.abs(Math.sin(s.phase)) * 0.12 * speed01
+    const lift = Math.cos(s.phase) * 0.12 * speed01
+    const bob = Math.abs(lift)
     const breath = Math.sin(s.phase * 0.35) * 0.02 * (1 - speed01)
     s.squash = Math.max(0, s.squash - dt * 3.5)
     const sq =
@@ -248,8 +274,8 @@ export function Character({ places, pads, reduced }: { places: Place[]; pads: Pa
     }
     if (footL.current) footL.current.position.z = swing * 0.28
     if (footR.current) footR.current.position.z = -swing * 0.28
-    if (footL.current) footL.current.position.y = Math.max(0, Math.sin(s.phase)) * 0.12 * speed01
-    if (footR.current) footR.current.position.y = Math.max(0, -Math.sin(s.phase)) * 0.12 * speed01
+    if (footL.current) footL.current.position.y = Math.max(0, lift)
+    if (footR.current) footR.current.position.y = Math.max(0, -lift)
     if (handL.current) handL.current.position.z = -swing * 0.25
     if (handR.current) {
       handR.current.position.z = swing * 0.25
@@ -259,8 +285,8 @@ export function Character({ places, pads, reduced }: { places: Place[]; pads: Pa
       handR.current.position.x = -0.44 - up * 0.12 + (s.wave > 0 ? Math.sin(s.wave * 40) * 0.08 * up : 0)
     }
 
-    // Dust puffs at each footfall while walking briskly; red dust on the mesa.
-    if (planted && speed01 > 0.55 && s.landed) {
+    // Dust puffs at each footfall while walking briskly, and on landing from a jump; red dust on the mesa.
+    if ((planted && speed01 > 0.55 && s.landed) || touchedDown) {
       const p = s.puffs[s.nextPuff]
       s.nextPuff = (s.nextPuff + 1) % PUFFS
       s.stepSide = 1 - s.stepSide

@@ -129,6 +129,15 @@ describe("mailbox", () => {
     expect(Math.max(...steps.map((t) => letterHop(t).y))).toBeGreaterThan(0.3)
     expect(letterHop(1).y).toBeCloseTo(0, 6)
   })
+  it("brings the letter out through the open door, and back in the same way", () => {
+    for (const t of steps) {
+      const { out, y, spin, show } = letterHop(t)
+      if (show) expect(lidAngle(t)).toBeGreaterThan(1.3)
+      // Not clear of the box yet, so still level with the door and not turning.
+      if (out < 0.79) expect(y).toBe(0)
+      if (out < 0.79) expect(Math.abs(Math.sin(spin / 2))).toBeLessThan(0.05)
+    }
+  })
 })
 
 describe("tree", () => {

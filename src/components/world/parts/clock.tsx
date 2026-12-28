@@ -14,8 +14,8 @@ import { fuse, paintedGlow, paintedPlastic, type Piece } from "./toy-kit"
 
 /** The face's radius, and where its middle stands above the ground. It leans back to look at the camera. */
 const FACE = { radius: 0.78, height: 2.35, lean: -0.42 }
-/** How thick a sheet of its paper is, in face radii. */
-const PAPER = 0.012
+/** How thick a sheet of its paper is, in face radii. Thin, or the fifty of them stand out from the wheel when you see it from the side. */
+const PAPER = 0.004
 
 /** Stack flat sheets into one mesh, each a hair in front of the last. */
 function stack(sheets: readonly Sheet[], from = 0): Piece[] {
@@ -40,7 +40,7 @@ function shapes() {
     ]),
     // The toothed wheel is solid toy plastic; the paper on it is lit like a lamp, so the clock can be read at night.
     wheel: fuse([{ shape: wheel, color: cog.color }]),
-    turning: fuse([...stack([{ points: edge.points, color: edge.color }], -0.004), ...stack(rest, rimDepth + 0.004), ...stack(TURNING_SKY, sky)]),
+    turning: fuse([...stack([{ points: edge.points, color: edge.color }], -PAPER), ...stack(rest, rimDepth + PAPER), ...stack(TURNING_SKY, sky)]),
     still: fuse([...stack(SEA, sea), ...stack(POINTER, sea)]),
   }
 }

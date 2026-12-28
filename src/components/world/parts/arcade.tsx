@@ -105,7 +105,7 @@ function bodyPieces(accent: string): Piece[] {
       })),
     ]),
     { shape: box(DOOR.width, lintel, 0.16, 0.02), color: PALETTE.white, at: [0, 2.45 - lintel / 2, 1.25] },
-    { shape: box(DOOR.width + 0.2, 0.06, 0.9, 0.03), color: accent, at: [0, 0.27, 1.75] },
+    { shape: box(DOOR.width + 0.2, 0.06, 0.6, 0.03), color: accent, at: [0, 0.27, 1.63] },
     // The control deck is the porch over the door: a ball-top stick and four buttons.
     ...deck([
       { shape: new THREE.CylinderGeometry(0.06, 0.06, 0.5, 8), color: PALETTE.rock, at: [-0.85, 0.25, 0] },

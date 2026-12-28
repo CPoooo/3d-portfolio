@@ -83,7 +83,7 @@ A place = a landmark + a card + a ring + a label + a **notice** + a **beat**. Co
                   :notice (blink fast) (shuttle head)
                   :beat (feed sheet up-like-toast) (pop) (tip toward-you) :hold while-near) ; live
 (place mailbox    :card contact  :notice (flag-up)
-                  :beat (drop lid) (hop letter spin))                                   ; live
+                  :beat (drop lid) (letter out hop spin back))                                   ; live
 (place house      :card project  :notice (swing door) (glow windows room-light)
                   :beat (fling door) (squash house))                                    ; live
 (place tree       :card project  :notice (sway more) :beat (shake crown) (drop leaves 7))  ; live. fruit in the project's accent
@@ -119,6 +119,7 @@ Where each place stands, and which landmark it has, is written by hand in `src/c
   :speed  (ease-in ease-out coast)                                     ; live. approachSpeed/arrivalSpeed in walk.ts
   :start  (stretch)  :stop (squash)                                    ; live
   :idle   (breathe look-around hop)                                    ; live. after 3 s still
+  :jump   (space :up 1.4 :stretch t :squash t :dust t)                 ; live. jump.ts. keyboards only
   :arrive-at-place (face wave :with beat)                             ; live. the wave starts with the beat, not the card
   :run    (stick-edge quick-steps lean)                                ; live. past walk speed with the joystick
   :next   (footprints))                                                ; spec 07

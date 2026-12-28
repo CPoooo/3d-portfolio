@@ -3,13 +3,16 @@ import { beforeAll, describe, expect, it, vi } from "vitest"
 import type * as THREE from "three"
 
 import { Character } from "@/components/world/character"
+import { arcadeShapes } from "@/components/world/parts/arcade"
 import { BigTree } from "@/components/world/parts/big-tree"
+import { Clock } from "@/components/world/parts/clock"
 import { Lighthouse } from "@/components/world/parts/lighthouse"
 import { Mailbox } from "@/components/world/parts/mailbox"
 import { Pole } from "@/components/world/parts/pole"
+import { Printer } from "@/components/world/parts/printer"
 import { Windmill } from "@/components/world/parts/windmill"
 import { padsFor, scatter } from "@/components/world/scatter"
-import { worldStore } from "@/components/world/store"
+import { world, worldStore } from "@/components/world/store"
 import { heightAt } from "@/components/world/terrain"
 import { buildPlaces } from "@/lib/world"
 import { boundsOf, build, fromMiddle, meshes, pointOn } from "./built-model"
@@ -106,12 +109,85 @@ it("the big tree's fruit hangs half out of the leaves", async () => {
   for (const f of fruit) expect(Math.min(...crown.map((c) => f.at.distanceTo(c.at) - c.r))).toBeCloseTo(0, 1)
 })
 
-it("the explorer's belt goes round the waist", async () => {
-  // It listens for keys there.
-  vi.stubGlobal("window", new EventTarget())
-  const { scene } = await build(createElement(Character, { places: [], pads: [], reduced: true }))
-  const [belt] = meshes(scene, "TorusGeometry")
-  expect(liesFlat(belt)).toBe(true)
+describe("the explorer", () => {
+  // It listens for keys on the window, and only when they are pressed on the page itself.
+  const page = new EventTarget()
+  const press = (type: "keydown" | "keyup", key: string) => page.dispatchEvent(Object.assign(new Event(type), { key }))
+  beforeAll(() => {
+    vi.stubGlobal("window", page)
+    vi.stubGlobal("document", { body: page })
+    return () => vi.unstubAllGlobals()
+  })
+  const explorer = () => build(createElement(Character, { places: [], pads: [], reduced: true }))
+
+  it("wears its belt round the waist", async () => {
+    const [belt] = meshes((await explorer()).scene, "TorusGeometry")
+    expect(liesFlat(belt)).toBe(true)
+  })
+  it("lifts each boot while it swings forward, and has it down while it goes back", async () => {
+    const { scene, step } = await explorer()
+    const boot = meshes(scene, "SphereGeometry").filter((m) => m.scale.z > 1.3)[0].parent!
+    press("keydown", "w")
+    step(1)
+    let [up, down] = [0, 0]
+    for (let i = 0, was = boot.position.z; i < 120; i++) {
+      step(1 / 60)
+      if (Math.abs(boot.position.z - was) > 0.005) {
+        if (boot.position.z > was) up += Number(boot.position.y > 0)
+        else down += Number(boot.position.y > 0.03)
+      }
+      was = boot.position.z
+    }
+    press("keyup", "w")
+    expect(up).toBeGreaterThan(30)
+    expect(down).toBeLessThanOrEqual(2)
+  })
+  it("jumps on the space bar, once for each press, and carries on walking", async () => {
+    const { step } = await explorer()
+    step(0.5)
+    expect(world.height).toBe(0)
+    press("keydown", " ")
+    step(0.3)
+    expect(world.height).toBeGreaterThan(1.2)
+    step(0.5)
+    expect(world.height).toBe(0)
+    step(0.5)
+    expect(world.height).toBe(0)
+  })
+})
+
+it("the arcade's doormat lies on its step, and not over the edge", () => {
+  const at = arcadeShapes(accent).body.attributes.position
+  // The step's front edge is as far forward as anything near the ground may reach.
+  const front = Math.max(...Array.from({ length: at.count }, (_, i) => (at.getY(i) < 0.4 ? at.getZ(i) : -9)))
+  expect(front).toBeCloseTo(1.95, 2)
+})
+
+it("the printer's paper comes out of its dark slot", async () => {
+  const { scene } = await build(createElement(Printer, { id: "x", accent }))
+  const slot = boundsOf(meshes(scene, "ExtrudeGeometry").find((m) => boundsOf(m).min.z < -0.3 && boundsOf(m).min.y > 1.4)!)
+  const paper = meshes(scene, "PlaneGeometry")[0]
+  // Where the sheet passes the top of the slot, on its way up from inside.
+  const [foot, top] = [pointOn(paper, 0, -0.31, 0), pointOn(paper, 0, 0.31, 0)]
+  const { z } = foot.clone().lerp(top, (slot.max.y - foot.y) / (top.y - foot.y))
+  expect(z).toBeGreaterThan(slot.min.z)
+  expect(z).toBeLessThan(slot.max.z)
+})
+
+it("the square clock's paper lies close on its wheel, seen from the side", async () => {
+  const { scene } = await build(createElement(Clock, { pads: [] }))
+  const face = scene.getObjectByName("clock-face")!
+  face.parent!.updateMatrixWorld(true)
+  const depths: number[] = []
+  face.traverse((o) => {
+    const mesh = o as THREE.Mesh
+    if (!mesh.isMesh) return
+    mesh.geometry.computeBoundingBox()
+    depths.push(mesh.geometry.boundingBox!.max.z)
+  })
+  expect(depths).toHaveLength(3)
+  // The wheel is 0.16 thick; all the paper on it together is about as much again.
+  expect(Math.max(...depths)).toBeLessThan(0.36)
 })
 
 describe("the scenery", () => {

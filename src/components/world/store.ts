@@ -37,6 +37,8 @@ export const world = {
   /** Character position on the ground. */
   pos: [0, 0] as Vec2,
   heading: 0,
+  /** How far off the ground a jump, or the drop from the sky, has the explorer. */
+  height: 0,
   /** Where a tap asked the character to go. */
   target: null as Vec2 | null,
   /** A place to open on arrival. */

@@ -372,3 +372,11 @@ Cameron, on dropping sand in Paper Sandbox: "might be a little too loud". It mea
 
 - **Fixed:** the windmill's legs and hoops, the note that swung back through its pole, the mailbox's flag (it stuck straight out) and lid (it vanished when it opened), the big tree's buried fruit, the palms' trunks, the explorer's belt, two mesas and the flowers that hung above the ground, and the lighthouse's beam (no lighthouse stands on the island today).
 - **Why nothing caught them:** a wrong sign or axis still builds, and the look check only asks what changed. `tests/unit/models.test.ts` now builds a model as the site does and measures where its pieces stand (`built-model.ts`).
+
+## 2026-12-28 · Session 16 · Jump, a lower stick, and five small oddities
+
+**Theme:** two things Cameron noticed in use (D39), and what session 15 left for later.
+
+- **Space jumps.** The numbers are pure (`lib/jump.ts`) and the same at every frame rate. A press just before landing counts. A button that has the keyboard still gets its own Space.
+- **The joystick is 24 px lower** on an upright phone. Its catch area stops 4 px above the list, so a thumb on a place never grabs the stick.
+- **Oddities:** the mailbox's letter goes out through its door and not the roof, a boot is up while it swings forward (steps sound as it lands), the square clock's paper lies flat on its wheel, the arcade's doormat stays on its step, and the printer's paper comes out of its slot.

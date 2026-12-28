@@ -186,6 +186,23 @@ test("held sideways, the stick, the minimap and the flip button don't overlap", 
     }
 })
 
+test("the space bar jumps, and still presses a button that has the keyboard", async ({ page, isMobile }) => {
+  test.skip(isMobile, "keyboards only")
+  await openWorld(page)
+  const height = () => page.evaluate(() => window.__world!.read().height)
+  await page.keyboard.press("Space")
+  await step(page, 0.3)
+  expect(await height()).toBeGreaterThan(1)
+  await step(page, 0.5)
+  expect(await height()).toBe(0)
+  await page.getByRole("button", { name: "Open the map" }).focus()
+  await page.keyboard.press("Space")
+  await expect(page.getByTestId("world-map")).toBeVisible()
+  await page.keyboard.press("Escape")
+  await step(page, 0.1)
+  expect(await height()).toBe(0)
+})
+
 /* ---------------------------------------------------------------- helpers */
 
 const centreX = (l: ReturnType<Page["locator"]>) => l.evaluate((el) => el.getBoundingClientRect().left + el.getBoundingClientRect().width / 2)

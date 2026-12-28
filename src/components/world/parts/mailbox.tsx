@@ -35,7 +35,7 @@ export function Mailbox({ id, accent }: PartProps) {
     if (letter.current) {
       const h = letterHop(fx.t)
       letter.current.visible = fx.beating && h.show
-      letter.current.position.y = h.y
+      letter.current.position.set(0, h.y, h.out)
       letter.current.rotation.y = h.spin
     }
   })

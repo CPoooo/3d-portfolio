@@ -17,6 +17,7 @@ export type Probe = {
   read(): {
     pos: Vec2
     heading: number
+    height: number
     speed: number
     near: string | null
     open: string | null
@@ -86,6 +87,7 @@ export default function WorldProbe({ places }: { places: Place[] }) {
         return {
           pos: [...world.pos],
           heading: world.heading,
+          height: world.height,
           speed: world.speed,
           near,
           open,

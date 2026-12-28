@@ -71,7 +71,7 @@ export function Printer({ id, accent }: PartProps) {
         <meshStandardMaterial ref={led} color="#5be37a" emissive="#5be37a" emissiveIntensity={1.4} />
       </mesh>
       {/* The sheet rises out of the top slot like toast, then tips toward you. */}
-      <group ref={sheet} position={[0, 1.53, -0.02]}>
+      <group ref={sheet} position={[0, 1.53, -0.2]}>
         <group ref={slide}>
           <group position-y={SHEET_H / 2}>
             <mesh material={m.paper} castShadow>
