@@ -1,72 +1,27 @@
-# Runs on every push and pull request, so the session that wrote a change isn't the only judge of it.
-# Read-only on purpose: it holds no secrets and can't push, comment or deploy.
-name: check
-
+# Throwaway: how often does the test Safari stop giving frames, and what does the page look like then?
+name: frames
 on:
   push:
-    branches: [main]
-  pull_request:
-  # The resume job starts this itself after it publishes, because a workflow's own push starts nothing (spec 32).
-  workflow_dispatch:
-
+    branches: [tmp/frames]
 permissions:
   contents: read
-
-concurrency:
-  # One group per commit on main: with one group for the branch, GitHub cancels all but the newest waiting run.
-  group: check-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
-
 jobs:
-  code:
+  frames:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      # Actions are pinned to a commit, so a moved tag can't change what runs here.
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          # The whole history: some tests check facts on the island against the commits they name.
-          fetch-depth: 0
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
-        with:
-          node-version: 22
-          cache: npm
-      - run: npm ci
-      - run: sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils # pdftotext, for the resume's tests (spec 32)
-      - run: npm run lint
-      - run: npm run typecheck
-      - run: npm run unused
-      - run: npm test
-      - name: Known vulnerabilities in what ships
-        run: npm audit --omit=dev --audit-level=high
-
-  browser:
-    runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - { project: iphone, engine: webkit }
-          - { project: android, engine: chromium }
-          - { project: desktop, engine: chromium }
-    name: browser (${{ matrix.project }})
+        n: [1, 2, 3]
+        what:
+          - 'arcade.spec --grep "whole game by" --repeat-each=60'
+          - 'sound --grep "left it on hears" --repeat-each=100'
+          - 'arcade-games --grep "Sandbox: opens, starts" --repeat-each=130'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
-        with:
-          node-version: 22
-          cache: npm
+        with: { node-version: 22, cache: npm }
       - run: npm ci
-      - run: npx playwright install --with-deps ${{ matrix.engine }}
+      - run: npx playwright install --with-deps webkit
       - run: npm run build
-      # Sizes and drawing counts are the same on every machine, so one of the three is enough.
-      - if: matrix.project == 'desktop'
-        run: npm run budget
-      - run: npm run test:e2e -- --project=${{ matrix.project }} --reporter=list
-      - if: failure()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-        with:
-          name: playwright-${{ matrix.project }}
-          path: test-results/
-          retention-days: 7
+      - run: npx playwright test ${{ matrix.what }} --project=iphone --reporter=list | grep -v "^\s*$" | grep -vE "✓" | tail -200

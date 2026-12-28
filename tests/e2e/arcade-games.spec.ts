@@ -50,6 +50,32 @@ const start: Record<string, (page: Page, game: Locator) => Promise<void>> = {
   },
 }
 
+/** Throwaway: what the page looked like when something went wrong. */
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => {
+    const real = window.requestAnimationFrame.bind(window)
+    const f = { asked: 0, given: 0, lastAsked: 0, lastGiven: 0, log: [] as string[] }
+    ;(window as never as { __f: typeof f }).__f = f
+    window.requestAnimationFrame = (cb) => {
+      f.asked++
+      f.lastAsked = performance.now()
+      return real((t) => (f.given++, (f.lastGiven = performance.now()), cb(t)))
+    }
+    const note = (s: string) => f.log.push(`${Math.round(performance.now())} ${s}`)
+    window.addEventListener("error", (e) => note(e.message))
+    for (const t of ["keydown", "keyup", "focusout", "focusin", "blur", "focus", "visibilitychange"]) window.addEventListener(t, (e) => note(`${t} ${(e as KeyboardEvent).key ?? ""}`), true)
+  })
+})
+test.afterEach(async ({ page }, info) => {
+  if (info.status === info.expectedStatus) return
+  const ask = <T,>(p: Promise<T>) => Promise.race([p.catch(String), new Promise((r) => setTimeout(() => r("no answer"), 4000))])
+  const read = () => page.evaluate(() => ({ now: performance.now(), hidden: document.hidden, focus: document.hasFocus(), timeline: document.timeline.currentTime, anims: document.getAnimations().map((a) => a.playState).join(), ...(window as never as { __f: object }).__f }))
+  const a = await ask(read())
+  const own = await ask(page.evaluate(() => Promise.race([new Promise((r) => requestAnimationFrame(() => r("frame"))), new Promise((r) => setTimeout(() => r("none"), 2500))])))
+  const shot = await ask(page.screenshot().then(() => "shot"))
+  console.log("STALL", info.title, JSON.stringify(a), "own", own, "shot", shot, JSON.stringify(await ask(read())))
+})
+
 const SMALLEST_TAP = 44
 const box = (page: Page) => page.getByTestId("arcade-game")
 /** The game is on screen and the keyboard is inside it. */
