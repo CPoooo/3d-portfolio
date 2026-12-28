@@ -116,3 +116,35 @@ test("in real time: land, walk with the keys, open a card", async ({ page }) => 
   await page.keyboard.press("Enter")
   await expect(page.getByTestId("place-card").getByRole("heading", { name: places[0].title })).toBeVisible()
 })
+
+test("the sea is somewhere to go: wade in, swim out, and come back by a tap", async ({ page }) => {
+  await openWorld(page)
+  const swim = await page.evaluate(() => {
+    const probe = window.__world!
+    const go = (to: [number, number]) => {
+      probe.walkTo(to)
+      for (let t = 0; t < 20; t += 0.25) {
+        probe.step(0.25)
+        if (probe.read().speed === 0) break
+      }
+      return probe.read()
+    }
+    return { out: go([6, 29]), back: go([4, 16]) }
+  })
+  expect(swim.out.pos[1]).toBeGreaterThan(28)
+  expect(swim.out.wet).toBe(1)
+  expect(swim.back.pos[1]).toBeLessThan(17)
+  expect(swim.back.wet).toBe(0)
+})
+
+test("the beach ball rolls off ahead of whoever walks into it", async ({ page }) => {
+  await openWorld(page)
+  const [before, after] = await page.evaluate(() => {
+    const probe = window.__world!
+    const start = probe.read().ball!
+    probe.walkTo([start[0] + 1, start[2]])
+    probe.step(2)
+    return [start, probe.read().ball!]
+  })
+  expect(after[0]).toBeGreaterThan(before[0] + 1)
+})

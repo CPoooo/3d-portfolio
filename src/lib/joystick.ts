@@ -2,7 +2,7 @@
  * Touch joystick (spec 17): pure maths for a flat 2D thumbstick.
  * The knob slides inside its base (never tilts); the angle steers, the distance sets speed.
  */
-import type { Vec2 } from "./walk"
+import { RUN, type Vec2 } from "./walk"
 
 /** Base radius in CSS px: how far the knob's centre can travel. */
 export const STICK_RANGE = 52
@@ -12,7 +12,7 @@ export const STICK_DEAD = 0.14
 export const STICK_SLOP = 10
 /** Speed as a multiple of WALK_SPEED: a nudge walks slowly, the edge runs. */
 export const STICK_MIN_SPEED = 0.28
-export const STICK_MAX_SPEED = 1.35
+export const STICK_MAX_SPEED = RUN
 
 export type Stick = {
   /** Knob offset from the base centre in px, clamped to the range. */

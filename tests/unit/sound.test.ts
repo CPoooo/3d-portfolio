@@ -75,7 +75,7 @@ describe("how loud", () => {
     expect(LEVER_DB).toBeLessThan(CEILING_DB - 10)
   })
   it("keeps the waves and the birds well behind the footsteps (Cameron, Dec 22)", () => {
-    for (const ground of ["grass", "sand", "rock"] as const) {
+    for (const ground of ["grass", "sand", "rock", "water"] as const) {
       expect(WAVES_DB).toBeLessThanOrEqual(SOUNDS[`step:${ground}`].db - 9)
       expect(SOUNDS.bird.db).toBeLessThanOrEqual(SOUNDS[`step:${ground}`].db - 15)
     }

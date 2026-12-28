@@ -8,32 +8,41 @@ import {
   angleDelta,
   approachSpeed,
   arrivalSpeed,
-  clampToIsland,
   damp,
   dist,
   idlePose,
   inputVector,
   isMoveKey,
+  len,
   nearestPlace,
   reach,
   resolveCollisions,
+  RUN,
   viewToGround,
   walkFrame,
   WALK_SPEED,
   type Vec2,
   type Walk,
 } from "@/lib/walk"
-import { GRAVITY, JUMP_BUFFER, jumpFrame } from "@/lib/jump"
+import { over, pressed, SPRING, SPRING_TIMED } from "@/lib/ball"
+import { GRAVITY, jumpFrame } from "@/lib/jump"
 import { findRoute } from "@/lib/route"
 import { WALK_RADIUS, type Place } from "@/lib/world"
 import { openDelay } from "@/lib/beats"
 import { beatEvent, groundUnder, say } from "@/lib/sound"
+import { againstCurrent, feetAt, SWIM_FROM, SWIM_RADIUS, waterPace, wetness } from "@/lib/water"
 import { footprints } from "./blockers"
-import { arrive, openIfDue, world, worldStore } from "./store"
-import { beachAt, biomeWeights, heightAt, PALETTE, type Pad } from "./terrain"
+import { arrive, askToJump, openIfDue, world, worldStore } from "./store"
+import { beachAt, biomeWeights, heightAt, PALETTE, SEA_LEVEL, type Pad } from "./terrain"
+import { Wake } from "./wake"
 
 const DROP_HEIGHT = 16
-const PUFFS = 10
+const DUST = { pale: "#fff7ea", red: "#f1b98c", water: "#eafcff" }
+const PUFFS = 18
+/** Drops thrown up by a jump into the sea. */
+const SPLASH_DROPS = 8
+/** Wet enough for a splash and not a footprint. */
+const WADING = 0.12
 
 /**
  * The visitor's explorer: a small, faceless astronaut-ish figure, built from
@@ -57,8 +66,6 @@ export function Character({ places, pads, reduced }: { places: Place[]; pads: Pa
     y: reduced ? 0 : DROP_HEIGHT,
     vy: 0,
     landed: reduced,
-    /** Seconds a press of the space bar is still good for. See jumpFrame. */
-    wanted: 0,
     squash: 0,
     phase: 0,
     /** The walk to `target`, planned once when a tap sets it. */
@@ -75,7 +82,11 @@ export function Character({ places, pads, reduced }: { places: Place[]; pads: Pa
     wave: 0,
     wasOpen: false,
     stepSide: 0,
-    puffs: Array.from({ length: PUFFS }, () => ({ t: 1, x: 0, y: 0, z: 0, dark: false })),
+    puffs: Array.from({ length: PUFFS }, () => ({ t: 1, x: 0, y: 0, z: 0, vx: 0, vz: 0, up: 0.35, color: DUST.pale })),
+    /** 0 on foot, 1 swimming, eased. */
+    swim: 0,
+    /** Seconds of waves gone by, for bobbing on them. */
+    waves: 0,
     nextPuff: 0,
   })
 
@@ -98,10 +109,10 @@ export function Character({ places, pads, reduced }: { places: Place[]; pads: Pa
       if (e.key === " ") {
         e.preventDefault()
         // Held down is one jump, not many.
-        if (!e.repeat) state.current.wanted = JUMP_BUFFER
+        if (!e.repeat) askToJump()
         return
       }
-      if (!isMoveKey(e.key)) return
+      if (e.key !== "Shift" && !isMoveKey(e.key)) return
       e.preventDefault()
       world.held.add(e.key.toLowerCase())
     }
@@ -142,14 +153,23 @@ export function Character({ places, pads, reduced }: { places: Place[]; pads: Pa
     // The jump keeps its own time: a card that opens half way up doesn't leave the explorer hanging.
     let touchedDown = false
     if (s.landed) {
-      const jump = jumpFrame(s, dt)
-      ;({ y: s.y, vy: s.vy, wanted: s.wanted } = jump)
+      const jump = jumpFrame({ y: s.y, vy: s.vy, wanted: world.jump }, dt)
+      ;({ y: s.y, vy: s.vy } = jump)
+      world.jump = jump.wanted
       touchedDown = jump.landed
       if (jump.left) {
         s.stretch = 1
         worldStore.markMoved()
       }
       if (jump.landed) s.settle = 1
+      // The beach ball is a springboard. A jump pressed on the way down goes higher.
+      if (world.ball && s.vy < 0 && over(world.ball, world.pos, world.feet + s.y)) {
+        s.vy = world.jump > 0 ? SPRING_TIMED : SPRING
+        world.jump = 0
+        s.stretch = 1
+        world.ball = { ...pressed(world.ball), squash: 1 }
+        say("ball")
+      }
     }
     const inAir = s.landed && s.y > 0
     world.height = s.y
@@ -169,7 +189,7 @@ export function Character({ places, pads, reduced }: { places: Place[]; pads: Pa
         worldStore.markMoved()
         // Up is always away from the camera, also while the other hand is turning it.
         s.dir = viewToGround(input, world.view.yaw)
-        want = useKeys ? WALK_SPEED : WALK_SPEED * world.stick.speed
+        want = WALK_SPEED * (useKeys ? (world.held.has("shift") ? RUN : 1) : world.stick.speed)
       } else if (world.target) {
         want = arrivalSpeed(dist(world.pos, world.target))
       }
@@ -179,18 +199,21 @@ export function Character({ places, pads, reduced }: { places: Place[]; pads: Pa
 
     if (s.landed && !worldStore.get().open) {
       const solid = obstacles.concat(world.props)
+      // Water slows them down, unless they are jumping over it.
+      const pace = world.speed * (inAir ? 1 : waterPace(world.wet))
       const slide = (step: number) =>
-        clampToIsland(resolveCollisions([world.pos[0] + s.dir[0] * step, world.pos[1] + s.dir[1] * step], solid), WALK_RADIUS)
+        againstCurrent(world.pos, resolveCollisions([world.pos[0] + s.dir[0] * step, world.pos[1] + s.dir[1] * step], solid))
       let next: Vec2 = world.pos
       if (want > 0 && !world.target) {
-        next = slide(world.speed * dt)
+        next = slide(pace * dt)
         moving = true
       } else if (world.target) {
         if (world.target !== s.target) {
           s.target = world.target
-          s.walk = { route: findRoute(world.pos, world.target, solid, WALK_RADIUS), stuck: 0 }
+          // By land where it can: the sea is only searched as far as the walk's own two ends.
+          s.walk = { route: findRoute(world.pos, world.target, solid, Math.max(WALK_RADIUS, len(world.pos), len(world.target)) + 0.01), stuck: 0 }
         }
-        const step = walkFrame(world.pos, s.walk, world.speed, solid, WALK_RADIUS, dt)
+        const step = walkFrame(world.pos, s.walk, pace, solid, SWIM_RADIUS, dt)
         const dx = step.toward[0] - world.pos[0]
         const dz = step.toward[1] - world.pos[1]
         const l = Math.hypot(dx, dz)
@@ -201,7 +224,7 @@ export function Character({ places, pads, reduced }: { places: Place[]; pads: Pa
         if (step.done) world.target = null
       } else if (world.speed > 0.05) {
         // Coasting to a stop after the keys are released.
-        next = slide(world.speed * dt)
+        next = slide(pace * dt)
       }
 
       if (next !== world.pos) {
@@ -259,8 +282,15 @@ export function Character({ places, pads, reduced }: { places: Place[]; pads: Pa
     const sq =
       Math.sin(s.squash * Math.PI) * 0.28 + Math.sin(s.settle * Math.PI) * 0.1 - Math.sin(s.stretch * Math.PI) * 0.08
 
-    const ground = heightAt(world.pos[0], world.pos[1], pads)
-    g.position.set(world.pos[0], ground + s.y + idle.hop, world.pos[1])
+    const bottom = heightAt(world.pos[0], world.pos[1], pads)
+    const ground = feetAt(bottom, SEA_LEVEL)
+    world.feet = ground
+    world.wet = wetness(bottom, SEA_LEVEL)
+    const inWater = world.wet > WADING && !inAir
+    s.swim += ((world.wet > SWIM_FROM && !inAir ? 1 : 0) - s.swim) * damp(7, dt)
+    s.waves += dt
+    const float = s.swim * (0.1 + Math.sin(s.waves * 1.9) * 0.07)
+    g.position.set(world.pos[0], ground + s.y + idle.hop * (1 - s.swim) + float, world.pos[1])
     g.rotation.y = world.heading
     if (head.current) {
       head.current.rotation.y += (idle.look - head.current.rotation.y) * damp(6, dt)
@@ -269,35 +299,54 @@ export function Character({ places, pads, reduced }: { places: Place[]; pads: Pa
     }
     if (body.current) {
       body.current.position.y = bob + breath
-      body.current.rotation.x = speed01 * 0.16 + run * 0.12
+      // Swimming, they lie into it, and sit up again when they stop.
+      body.current.rotation.x = (speed01 * 0.16 + run * 0.12) * (1 - s.swim) + s.swim * speed01 * 0.5
       body.current.scale.set(1 + sq * 0.6, 1 - sq, 1 + sq * 0.6)
     }
     if (footL.current) footL.current.position.z = swing * 0.28
     if (footR.current) footR.current.position.z = -swing * 0.28
     if (footL.current) footL.current.position.y = Math.max(0, lift)
     if (footR.current) footR.current.position.y = Math.max(0, -lift)
-    if (handL.current) handL.current.position.z = -swing * 0.25
+    // On foot the hands swing. In deep water they reach out ahead in turn and pull back.
+    const stroke = (way: number) => way * swing * 0.25 * (1 - s.swim) + s.swim * (0.3 + way * Math.sin(s.phase) * 0.3 * (0.35 + speed01))
+    if (handL.current) {
+      handL.current.position.z = stroke(-1)
+      handL.current.position.y = 0.78 + s.swim * (0.22 + Math.max(0, -Math.cos(s.phase)) * 0.35 * speed01)
+    }
     if (handR.current) {
-      handR.current.position.z = swing * 0.25
+      handR.current.position.z = stroke(1)
       // A little wave on arrival: the hand rises, waggles, and drops back.
       const up = Math.sin(Math.min(1, s.wave * 1.4) * Math.PI * 0.5)
-      handR.current.position.y = 0.78 + up * 0.85
+      handR.current.position.y = 0.78 + up * 0.85 + s.swim * (0.22 + Math.max(0, Math.cos(s.phase)) * 0.35 * speed01)
       handR.current.position.x = -0.44 - up * 0.12 + (s.wave > 0 ? Math.sin(s.wave * 40) * 0.08 * up : 0)
     }
 
     // Dust puffs at each footfall while walking briskly, and on landing from a jump; red dust on the mesa.
-    if ((planted && speed01 > 0.55 && s.landed) || touchedDown) {
-      const p = s.puffs[s.nextPuff]
+    // In the sea they are drops, and a jump into it throws up a ring of them.
+    const puffAt = (x: number, y: number, z: number, color: string, up = 0.35, vx = 0, vz = 0) => {
+      Object.assign(s.puffs[s.nextPuff], { t: 0, x, y, z, color, up, vx, vz })
       s.nextPuff = (s.nextPuff + 1) % PUFFS
+    }
+    if (touchedDown && world.wet > WADING) {
+      for (let i = 0; i < SPLASH_DROPS; i++) {
+        const a = (i / SPLASH_DROPS) * Math.PI * 2 + s.phase
+        puffAt(world.pos[0] + Math.sin(a) * 0.4, SEA_LEVEL, world.pos[1] + Math.cos(a) * 0.4, DUST.water, 1 + (i % 3) * 0.3, Math.sin(a) * 1.5, Math.cos(a) * 1.5)
+      }
+      say("splash")
+    } else if ((planted && speed01 > 0.55 && s.landed) || touchedDown) {
       s.stepSide = 1 - s.stepSide
       const side = s.stepSide ? 0.18 : -0.18
-      p.t = 0
-      p.x = world.pos[0] + Math.cos(world.heading) * side - Math.sin(world.heading) * 0.15
-      p.z = world.pos[1] - Math.sin(world.heading) * side - Math.cos(world.heading) * 0.15
-      p.y = ground + 0.08
-      const land = biomeWeights(p.x, p.z)
-      p.dark = land.mesa > 0.5
-      say("step", groundUnder(land, beachAt(p.x, p.z)))
+      const x = world.pos[0] + Math.cos(world.heading) * side - Math.sin(world.heading) * 0.15
+      const z = world.pos[1] - Math.sin(world.heading) * side - Math.cos(world.heading) * 0.15
+      if (inWater) {
+        puffAt(x, SEA_LEVEL, z, DUST.water, 0.7, Math.sin(world.heading) * 0.8, Math.cos(world.heading) * 0.8)
+        // A stroke takes two kicks.
+        if (s.swim < 0.5 || s.stepSide) say("step", "water")
+      } else {
+        const land = biomeWeights(x, z)
+        puffAt(x, ground + 0.08, z, land.mesa > 0.5 ? DUST.red : DUST.pale)
+        say("step", groundUnder(land, beachAt(x, z)))
+      }
     }
     if (dust.current) {
       const { m, c } = scratch
@@ -305,9 +354,13 @@ export function Character({ places, pads, reduced }: { places: Place[]; pads: Pa
         const p = s.puffs[i]
         p.t = Math.min(1, p.t + dt * 1.9)
         const k = p.t < 1 ? (1 - p.t) * (0.12 + p.t * 0.28) : 0
-        m.makeScale(k, k * 0.8, k).setPosition(p.x, p.y + p.t * 0.35, p.z)
+        p.x += p.vx * dt * (1 - p.t)
+        p.z += p.vz * dt * (1 - p.t)
+        // Dust hangs in the air. Water comes down again.
+        const rise = p.color === DUST.water ? 4 * p.t * (1 - p.t) : p.t
+        m.makeScale(k, k * 0.8, k).setPosition(p.x, p.y + rise * p.up, p.z)
         dust.current.setMatrixAt(i, m)
-        dust.current.setColorAt(i, c.set(p.dark ? "#f1b98c" : "#fff7ea"))
+        dust.current.setColorAt(i, c.set(p.color))
       }
       dust.current.instanceMatrix.needsUpdate = true
       if (dust.current.instanceColor) dust.current.instanceColor.needsUpdate = true
@@ -317,14 +370,14 @@ export function Character({ places, pads, reduced }: { places: Place[]; pads: Pa
       shadow.current.position.set(world.pos[0], ground + 0.03, world.pos[1])
       const k = 1 / (1 + s.y * 0.12)
       shadow.current.scale.setScalar(k)
-      ;(shadow.current.material as THREE.MeshBasicMaterial).opacity = 0.32 * k
+      ;(shadow.current.material as THREE.MeshBasicMaterial).opacity = 0.32 * k * (1 - Math.min(1, world.wet / WADING))
     }
 
     if (marker.current) {
       const t = world.target
       marker.current.visible = !!t
       if (t) {
-        marker.current.position.set(t[0], heightAt(t[0], t[1], pads) + 0.05, t[1])
+        marker.current.position.set(t[0], Math.max(heightAt(t[0], t[1], pads), SEA_LEVEL) + 0.05, t[1])
         marker.current.scale.setScalar(0.85 + Math.sin(s.phase * 1.4) * 0.1)
       }
     }
@@ -340,6 +393,7 @@ export function Character({ places, pads, reduced }: { places: Place[]; pads: Pa
 
   return (
     <>
+      <Wake />
       <group ref={root} scale={1.18}>
         <group ref={body}>
           {/* Suit */}

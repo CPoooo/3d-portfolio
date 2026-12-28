@@ -14,7 +14,7 @@ import { Character } from "./character"
 import { Island } from "./island"
 import { labelEls } from "./labels"
 import { LensBoundary } from "./lens/lens-boundary"
-import { heightAt as groundAt } from "./terrain"
+import { heightAt as groundAt, SEA_LEVEL } from "./terrain"
 import { padsFor } from "./scatter"
 import { closeLens, tapAllowed, world, worldStore } from "./store"
 import { LIGHT } from "./palette"
@@ -158,14 +158,14 @@ const CLOCK_LEAN = 0.55
 const visitingClock = () =>
   world.target ? world.target === CLOCK.stand : !world.goal && world.speed < 0.5 && dist(world.pos, CLOCK.stand) < 0.5
 /** Easing rates (per second) for the deliberate moves. The follow itself has none: see camera.ts. */
-const EASE = { zoom: 14, lean: 6, frame: 4 } as const
+const EASE = { zoom: 14, lean: 6, frame: 4, base: 9 } as const
 /** Longest step the easing takes in one frame, so a slow frame can't jump. */
 const MAX_STEP = 1 / 20
 
 /**
  * Spec 07: puts the camera where cameraPose says, every frame, from where the
  * explorer is right now. It runs after Character in the tree, so it always
- * sees this frame's position. Only zoom, lean and place framing ease.
+ * sees this frame's position. Only zoom, lean, place framing and the height of the ground ease.
  */
 function CameraRig({ places }: { places: Place[] }) {
   const landmarks = useMemo(() => landmarkBlockers(places), [places])
@@ -193,6 +193,9 @@ function CameraRig({ places }: { places: Place[] }) {
     const k = damp(EASE.frame, dt)
     e.frame = [e.frame[0] + (shift[0] - e.frame[0]) * k, e.frame[1] + (shift[1] - e.frame[1]) * k]
 
+    // Up and down with the ground, but not with a jump, and never under the sea.
+    world.base += (Math.max(world.feet, SEA_LEVEL) - world.base) * damp(EASE.base, dt)
+
     const pose = cameraPose({
       pos: world.pos,
       yaw: view.yaw,
@@ -203,6 +206,7 @@ function CameraRig({ places }: { places: Place[] }) {
       shot,
       frame: e.frame,
       blockers: world.tall.length ? landmarks.concat(world.tall) : landmarks,
+      base: world.base,
     })
     if (cam.fov !== pose.fov) {
       cam.fov = pose.fov

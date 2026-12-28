@@ -23,6 +23,16 @@ export function toMap([x, z]: Vec2, size = MAP_SIZE, extent = MAP_EXTENT): Vec2 
   return [size / 2 + x * scale, size / 2 + z * scale]
 }
 
+/** How far from the map's edge its arrow stays. */
+const ARROW_ROOM = 6
+
+/** A map point, held on the round map: out at sea the arrow waits at its edge, still pointing the right way. */
+export function onMap([px, py]: Vec2, size = MAP_SIZE): Vec2 {
+  const [x, y] = [px - size / 2, py - size / 2]
+  const k = Math.min(1, (size / 2 - ARROW_ROOM) / (Math.hypot(x, y) || 1))
+  return [size / 2 + x * k, size / 2 + y * k]
+}
+
 /** Map point to world ground point (the inverse of toMap). */
 export function fromMap([px, py]: Vec2, size = MAP_SIZE, extent = MAP_EXTENT): Vec2 {
   const scale = (2 * extent) / size

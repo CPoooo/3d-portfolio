@@ -203,6 +203,51 @@ test("the space bar jumps, and still presses a button that has the keyboard", as
   expect(await height()).toBe(0)
 })
 
+test("Shift runs", async ({ page, isMobile }) => {
+  test.skip(isMobile, "keyboards only")
+  await openWorld(page)
+  const speed = () => page.evaluate(() => window.__world!.read().speed)
+  await page.keyboard.down("s")
+  await step(page, 0.5)
+  const walk = await speed()
+  await page.keyboard.down("Shift")
+  await step(page, 0.3)
+  expect(await speed()).toBeCloseTo(walk * 1.35, 1)
+  await page.keyboard.up("Shift")
+  await step(page, 0.3)
+  expect(await speed()).toBeCloseTo(walk, 1)
+  await page.keyboard.up("s")
+})
+
+for (const turned of [false, true])
+  test(`the jump button jumps while the other thumb steers${turned ? ", held sideways" : ""}, and covers nothing`, async ({ page, isMobile }) => {
+    test.skip(!isMobile, "phones only")
+    const vp = page.viewportSize()!
+    if (turned) await page.setViewportSize({ width: Math.max(vp.width, vp.height), height: Math.min(vp.width, vp.height) })
+    await openWorld(page)
+    const button = page.getByRole("button", { name: "Jump" })
+    const mine = (await button.boundingBox())!
+    expect(Math.min(mine.width, mine.height)).toBeGreaterThanOrEqual(44)
+    for (const other of [page.getByTestId("touch-stick"), page.getByTestId("sun-button"), page.getByRole("navigation", { name: "Places" })]) {
+      const b = (await other.boundingBox())!
+      expect(mine.x + mine.width <= b.x || b.x + b.width <= mine.x || mine.y + mine.height <= b.y || b.y + b.height <= mine.y).toBe(true)
+    }
+    const [x, y] = await stickCentre(page)
+    const f = fingers(page)
+    await f.down(0, [x + 45, y])
+    await step(page, 0.2)
+    await f.down(1, [mine.x + mine.width / 2, mine.y + mine.height / 2])
+    await step(page, 0.25)
+    const seen = await page.evaluate(() => window.__world!.read())
+    expect(seen.height).toBeGreaterThan(1)
+    expect(seen.speed).toBeGreaterThan(5)
+    // Held down, it is one jump. The stick never let go.
+    await step(page, 1)
+    expect(await page.evaluate(() => window.__world!.read().height)).toBe(0)
+    await expect(page.getByTestId("touch-stick")).toHaveAttribute("data-active", "true")
+    await f.up(0, 1)
+  })
+
 /* ---------------------------------------------------------------- helpers */
 
 const centreX = (l: ReturnType<Page["locator"]>) => l.evaluate((el) => el.getBoundingClientRect().left + el.getBoundingClientRect().width / 2)
