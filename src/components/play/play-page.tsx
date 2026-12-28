@@ -22,6 +22,7 @@ import { SoundButton } from "./sound-button"
 
 const WorldScene = dynamic(() => import("./island").then((m) => m.WorldScene), { ssr: false })
 const Minimap = dynamic(() => import("./island").then((m) => m.Minimap), { ssr: false })
+const LensButton = dynamic(() => import("./island").then((m) => m.LensButton), { ssr: false })
 const DayClock = dynamic(() => import("./island").then((m) => m.DayClock), { ssr: false })
 const TouchControls = dynamic(() => import("./island").then((m) => m.TouchControls), { ssr: false })
 const Welcome = dynamic(() => import("./island").then((m) => m.Welcome), { ssr: false })
@@ -71,6 +72,8 @@ export function PlayPage() {
   const live = mode === "play" && !sceneFailed
   const open = useMemo(() => places.find((p) => p.id === snap.open) ?? null, [snap.open])
   const near = places.find((p) => p.id === snap.near) ?? null
+  /** Something is being read, so what only helps with walking steps aside. */
+  const reading = !!open || !!snap.part
 
   /** Open the place the explorer is standing at. */
   const enter = useCallback((p: Place) => {
@@ -101,7 +104,7 @@ export function PlayPage() {
   useEffect(() => {
     if (!live) return
     const onKey = (e: KeyboardEvent) => {
-      if (worldStore.get().open || e.target !== document.body) return
+      if (worldStore.get().open || worldStore.get().part || e.target !== document.body) return
       const id = worldStore.get().near
       if (id && (e.key === "Enter" || e.key.toLowerCase() === "e")) {
         e.preventDefault()
@@ -122,7 +125,7 @@ export function PlayPage() {
         <SceneBoundary onError={() => setSceneFailed(true)}>
           <div ref={surface} className="absolute inset-0 isolate z-0 touch-none select-none [-webkit-touch-callout:none] animate-in fade-in-0 duration-700" data-testid="world-canvas">
             <WorldScene places={places} />
-            {snap.landed && <WorldLabels places={places} />}
+            {snap.landed && !snap.part && <WorldLabels places={places} />}
           </div>
         </SceneBoundary>
       )}
@@ -158,21 +161,22 @@ export function PlayPage() {
         <>
           <Hint visible={!firstVisit && snap.landed && !snap.moved} coarse={coarse} />
           {welcoming && snap.landed && <Welcome exit={exit} coarse={coarse} onDone={closeWelcome} />}
-          <TouchControls surface={surface} stick={coarse && snap.landed && !open} side={side} onFlip={flipStick} />
-          {snap.landed && <DayClock touch={coarse} side={side} hidden={!!open} raised={!!near} welcoming={welcoming} />}
-          {snap.landed && <Minimap places={places} onPick={pick} hidden={!!open} />}
+          <TouchControls surface={surface} stick={coarse && snap.landed && !reading} side={side} onFlip={flipStick} />
+          {snap.landed && <DayClock touch={coarse} side={side} hidden={reading} raised={!!near} welcoming={welcoming} />}
+          {snap.landed && <Minimap places={places} onPick={pick} hidden={reading} />}
           {/* Under the button that moves the stick, beside the map. */}
           {snap.landed && (
             <SoundButton
-              className={`pointer-events-auto absolute top-[calc(max(0.75rem,env(safe-area-inset-top))+6.75rem)] right-[6.75rem] z-40 grid size-11 animate-in place-items-center rounded-full bg-white/90 text-[oklch(0.35_0.05_250)] shadow-[0_8px_22px_-12px_rgb(20_40_80/0.55)] ring-1 ring-black/5 backdrop-blur-xl transition-opacity duration-500 fade-in-0 active:scale-95 sm:right-36 short:sm:right-[7.5rem] ${open ? "pointer-events-none opacity-0" : "opacity-100"}`}
+              className={`pointer-events-auto absolute top-[calc(max(0.75rem,env(safe-area-inset-top))+6.75rem)] right-[6.75rem] z-40 grid size-11 animate-in place-items-center rounded-full bg-white/90 text-[oklch(0.35_0.05_250)] shadow-[0_8px_22px_-12px_rgb(20_40_80/0.55)] ring-1 ring-black/5 backdrop-blur-xl transition-opacity duration-500 fade-in-0 active:scale-95 sm:right-36 short:sm:right-[7.5rem] ${reading ? "pointer-events-none opacity-0" : "opacity-100"}`}
             />
           )}
+          {snap.landed && !welcoming && !open && <LensButton />}
           <main
             id="main"
             className="pointer-events-none absolute inset-x-0 bottom-0 z-30 flex flex-col items-center gap-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
           >
             <h1 className="sr-only">{site.name}&apos;s work, as places in a small 3D world</h1>
-            {near && !open && (
+            {near && !reading && (
               <button
                 type="button"
                 onClick={() => enter(near)}
@@ -188,7 +192,7 @@ export function PlayPage() {
                 </kbd>
               </button>
             )}
-            <PlacesRail places={places} current={near?.id ?? null} onPick={pick} />
+            {!snap.part && <PlacesRail places={places} current={near?.id ?? null} onPick={pick} />}
           </main>
         </>
       ) : (

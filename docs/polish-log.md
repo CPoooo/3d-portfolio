@@ -381,3 +381,19 @@ Cameron, on dropping sand in Paper Sandbox: "might be a little too loud". It mea
 - **The joystick is 24 px lower** on an upright phone. Its catch area stops 4 px above the list, so a thumb on a place never grabs the stick.
 - **Oddities:** the mailbox's letter goes out through its door and not the roof, a boot is up while it swings forward (steps sound as it lands), the square clock's paper lies flat on its wheel, the arcade's doormat stays on its step, and the printer's paper comes out of its slot.
 - **Two red checks on `iphone` that had a cause.** The tic-tac-toe test read the "status" while the frame's loading line was still up beside the game's own, which failed 8 runs in 180. And the first tap's sound could stay silent on a slow download: Safari wants the sound started inside the tap, so `sound-switch.ts` now does.
+
+## 2026-12-28 · Session 17 · The windmill made of code
+
+**Theme:** Cameron's own idea (D40, spec 40): touch a thing and it turns into the code that draws it.
+
+- **The `</>` button** by the map puts a dotted edge round the windmill. A tap on it sends the code up the tower and opens a panel with that part's real lines, one short sentence and the numbers to play with.
+- **The shown text is the file itself.** Next's bundler hands over `windmill.tsx` as text as well as code (`?raw` in `next.config.ts`), so the two can't drift. Pieces are tied to their lines by `name`. Unit tests hold both.
+- **Changing a number changes the real windmill,** through `useTuned`, on that screen, until it closes.
+- **The camera rig wasn't touched.** The lens's frame runs after it and moves the camera on from there, so letting go hands the view back exactly.
+- **What surprised me:** a step of the test world that draws nothing doesn't tell three.js where new things stand, so a tap misses them. Draw one frame first.
+- **A second reader found eight small things,** all fixed: the walking keys were dead after a click on the cross, one tap could close the code and also open a place, and a failed download would have taken the island down.
+- **`npm run look` with Chromium 158** can't take three photographs at once here ("Unable to capture screenshot"). With `AT_ONCE` at 1 it ran through. The same but for the new button and the new view.
+- **Next:** trees and grass the same way, only if Cameron likes this one.
+
+### Needs Cameron
+- On a real iPhone: does it stay smooth while the code climbs?

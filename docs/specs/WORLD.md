@@ -102,6 +102,13 @@ The website is the same map in cut paper (spec 31, `components/site/paper/`), so
 (lean   :max 5deg :with mouse)                                                              ; live. the paper stage only
 ```
 
+```lisp
+(code-lens windmill :off nothing-changes :on (dotted-edge) :tap (climb code) (panel lines one-short-line) ; live. spec 40, components/world/lens/
+           :numbers (change the real thing) :close (view explorer numbers as-they-were))
+```
+
+A piece's `name` in its part file is what ties it to its lines (`src/content/lens.ts`).
+
 Where each place stands, and which landmark it has, is written by hand in `src/content/map.ts`. A new place goes in `LATER_PLACES`: it clears its own circle and trail, and moves nothing else. The lighthouse stands ready for the next project.
 
 ```lisp
@@ -187,6 +194,8 @@ Cut things, one line each, so nobody brings them back by accident.
 ---
 
 ## Changelog
+
+- **Dec 28, 2026 · the code lens.** Added: `(code-lens windmill)`. No new kind of shader: a plain material, a canvas of text and two clipping planes.
 
 - **Dec 24, 2026 · the clock.** Added: `(day :turn)` with four looks and everything between them (sky, sun, moon, stars, sea, clouds, light), the clock in the square and its twin in the corner (one drawing, `clock-face.ts`), and lamps that come on after dark: the windows, the arcade's sign and the lighthouse.
 
