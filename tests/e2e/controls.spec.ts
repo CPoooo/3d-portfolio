@@ -203,6 +203,27 @@ test("the space bar jumps, and still presses a button that has the keyboard", as
   expect(await height()).toBe(0)
 })
 
+test("dragging with the mouse looks around, up at the sky too, and a click still walks", async ({ page, isMobile }) => {
+  test.skip(isMobile, "a mouse only")
+  await openWorld(page)
+  const seen = () => page.evaluate(() => window.__world!.read())
+  const start = await seen()
+  await page.mouse.move(700, 400)
+  await page.mouse.down()
+  await page.mouse.move(800, 500, { steps: 6 })
+  await page.mouse.move(900, 860, { steps: 6 })
+  await page.mouse.up()
+  await step(page, 0.5)
+  const turned = await seen()
+  expect(Math.abs(turned.camera.yaw - start.camera.yaw)).toBeGreaterThan(0.8)
+  expect(turned.camera.pitch).toBeLessThan(0.15)
+  expect(turned.pos).toEqual(start.pos)
+  await page.waitForTimeout(400)
+  await page.mouse.click(620, 640)
+  await step(page, 1)
+  expect((await seen()).pos).not.toEqual(start.pos)
+})
+
 test("Shift runs", async ({ page, isMobile }) => {
   test.skip(isMobile, "keyboards only")
   await openWorld(page)

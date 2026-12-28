@@ -19,7 +19,8 @@ const CATCH = 20
  * Two-handed touch controls (spec 17): one thumb on the joystick moves, and the
  * other hand, anywhere else on the world, turns the camera. Two fingers off the
  * stick zoom. touch-gestures.ts decides which finger does what; this feeds it
- * pointer events and writes the answers to the world store. Mice are left alone.
+ * pointer events and writes the answers to the world store. A mouse is one more
+ * finger: hold its button and drag to look around.
  */
 export function TouchControls({
   surface,
@@ -57,7 +58,7 @@ export function TouchControls({
     }
 
     const down = (e: PointerEvent) => {
-      if (e.pointerType === "mouse") return
+      if (e.pointerType === "mouse" && e.button) return
       const target = e.target as Node | null
       if (zone.current?.contains(target)) {
         const r = zone.current.getBoundingClientRect()
@@ -73,7 +74,11 @@ export function TouchControls({
         apply(gestures.down(e.pointerId, e.clientX, e.clientY, "world"))
       }
     }
-    const move = (e: PointerEvent) => apply(gestures.move(e.pointerId, e.clientX, e.clientY))
+    const move = (e: PointerEvent) => {
+      // A mouse button let go outside the window is never reported.
+      if (e.pointerType === "mouse" && !e.buttons) return void gestures.up(e.pointerId)
+      apply(gestures.move(e.pointerId, e.clientX, e.clientY))
+    }
     const up = (e: PointerEvent) => {
       const lifted = gestures.up(e.pointerId)
       if (lifted?.was === "steer") {

@@ -216,7 +216,7 @@ function Hint({ visible, coarse }: { visible: boolean; coarse: boolean }) {
     >
       <p className="flex items-center gap-2.5 rounded-3xl max-sm:max-w-xs bg-white px-4 py-2.5 text-sm font-medium text-balance shadow-[0_8px_24px_-12px_rgb(20_40_80/0.5)] backdrop-blur-xl">
         <Icon className="size-4 shrink-0 text-[oklch(0.62_0.17_250)]" />
-        {coarse ? "Move with the stick. Drag to look around. Tap a place to open it." : "Click to walk, or use WASD. Shift runs, Space jumps. Click a place to open it."}
+        {coarse ? "Move with the stick. Drag to look around. Tap a place to open it." : "Click to walk, or use WASD. Drag to look around. Click a place to open it."}
       </p>
     </div>
   )
