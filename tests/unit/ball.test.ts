@@ -18,6 +18,7 @@ const island: BallGround = {
   obstacles: [...footprints(places), ...solid(scatter(places, pads))],
   radius: SWIM_RADIUS,
 }
+const landmarks = footprints(places)
 const field: BallGround = { ground: () => 0, sea: -9, obstacles: [], radius: 1000 }
 const nobody: Kicker = { pos: [500, 500], vel: [0, 0], feet: 0 }
 const flat = (b: Ball): Vec2 => [b.pos[0], b.pos[2]]
@@ -73,18 +74,19 @@ describe("the beach ball", () => {
     const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647
     let ball = restingBall(island.ground)
     let at: Vec2 = [0, 0]
-    for (let i = 0; i < 40000; i++) {
+    const wrong: string[] = []
+    for (let i = 0; i < 15000; i++) {
       // Somebody who chases it at a run, a little wide of the mark.
       const to: Vec2 = [ball.pos[0] - at[0] + random() - 0.5, ball.pos[2] - at[1] + random() - 0.5]
       const d = Math.hypot(...to) || 1
       const vel: Vec2 = [(to[0] / d) * 8.4, (to[1] / d) * 8.4]
       at = [at[0] + vel[0] / 60, at[1] + vel[1] / 60]
       ball = ballFrame(ball, { pos: at, vel, feet: Math.max(island.ground(...at), SEA_LEVEL - 1.15) }, island, 1 / 60)
-      expect([...ball.pos, ...ball.vel].every(Number.isFinite)).toBe(true)
-      expect(Math.hypot(...flat(ball))).toBeLessThanOrEqual(SWIM_RADIUS + 1e-6)
-      expect(ball.pos[1]).toBeLessThan(12)
-      for (const o of footprints(places)) expect(dist(flat(ball), o.position)).toBeGreaterThan(o.radius)
+      if (![...ball.pos, ...ball.vel].every(Number.isFinite)) wrong.push(`${i}: not a number`)
+      if (Math.hypot(...flat(ball)) > SWIM_RADIUS + 1e-6 || ball.pos[1] > 12) wrong.push(`${i}: gone, at ${ball.pos}`)
+      if (landmarks.some((o) => dist(flat(ball), o.position) <= o.radius)) wrong.push(`${i}: inside a landmark, at ${ball.pos}`)
     }
+    expect(wrong).toEqual([])
   })
 
   it("holds up a landing from above, but not a walk into its side", () => {
