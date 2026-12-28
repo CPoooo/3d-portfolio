@@ -22,6 +22,8 @@ function start() {
   // Inside the tap itself: Safari refuses a context made after the import answers.
   const mine: Playing = { ctx: new AudioContext() }
   playing = mine
+  // And started here too. Asked again once the code is here, a slow download has used the tap up, and the first tap stays silent.
+  mine.ctx.resume().catch(() => {})
   import("./island-sound").then(
     (m) => {
       // Turned off again before it arrived.

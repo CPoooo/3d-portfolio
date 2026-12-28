@@ -21,7 +21,13 @@ const press = (target: Locator, hasTouch: boolean) => (hasTouch ? target.tap() :
 
 async function openGame(page: Page) {
   await cabinet(page).click()
+  await started(page)
+}
+
+/** The board is there a moment before the frame takes its own loading line away, and both are a "status". */
+async function started(page: Page) {
   await expect(cells(page)).toHaveCount(9)
+  await expect(frame(page).getByText(words.loading)).toHaveCount(0)
 }
 
 /** Waits for your turn or the end. True while there is a move to make. */
@@ -47,7 +53,7 @@ test("a whole game by keyboard only", async ({ page }) => {
   await openArcade(page)
   await cabinet(page).focus()
   await page.keyboard.press("Enter")
-  await expect(cells(page)).toHaveCount(9)
+  await started(page)
   // The dialog takes the keyboard a moment after it opens. A Tab before that would start from the page behind.
   await expect(frame(page)).toBeFocused()
 
@@ -273,7 +279,7 @@ test("a project with a cabinet offers to play it from its own card", async ({ pa
   await openArcade(page)
   const slug = cabinets.find((c) => c.id === "tic-tac-toe")!.project!
   await page.locator(`#project-${slug}`).getByRole("button", { name: arcade.play }).click()
-  await expect(cells(page)).toHaveCount(9)
+  await started(page)
   // Opened from a project, the arrow goes back to that project, so it doesn't promise the list of games.
   await frame(page).getByRole("button", { name: words.back, exact: true }).click()
   await expect(page.locator(`#project-${slug}`).getByRole("button", { name: arcade.play })).toBeFocused()
