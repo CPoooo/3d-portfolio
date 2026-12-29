@@ -190,7 +190,7 @@ export function Folk({ ground, spots, shade }: { ground: (x: number, z: number) 
       if (look) me.bursting[id] = landed && !who && dist(at[id], visitor.pos) < DOTS_WITHIN && news(id)
       const spot = me.bursting[id] && !who ? onScreen(id, camera, size, mesh) : null
       const shown = !!spot && spot.ahead
-      el.style.opacity = shown ? "1" : "0"
+      if (shown !== me.dotted[id]) el.style.opacity = (me.dotted[id] = shown) ? "1" : "0"
       if (shown) el.style.transform = `translate3d(${spot.x.toFixed(1)}px, ${spot.y.toFixed(1)}px, 0) translate(-50%, -100%)`
     }
   })
@@ -262,6 +262,7 @@ function begin(spots: Spots) {
     hit: each(() => false as boolean),
     mouth: each(() => 0),
     bursting: each(() => false as boolean),
+    dotted: each(() => false as boolean),
     shadow: [0, 0] as Vec2,
     sees: { visitor, shade: spots.pim, shadow: null, hit: false, talking: false, obstacles: [] } as PimSees,
     magsSees: { visitor, at: at.mags, talking: false, finished: false },

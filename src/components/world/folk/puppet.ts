@@ -92,17 +92,23 @@ export function buildPuppet<Name extends string>(limbs: Limb<Name>[]): Puppet<Na
   const pose = () => {
     top.updateMatrixWorld()
     for (const span of spans) {
+      // Plain numbers all the way: Safari makes a real array for every [x, y, z] in a loop this hot.
       const e = span.joint.matrixWorld.elements
-      for (let i = span.from * 3; i < span.to * 3; i += 3) {
-        const [x, y, z] = [from[i], from[i + 1], from[i + 2]]
-        points[i] = e[0] * x + e[4] * y + e[8] * z + e[12]
-        points[i + 1] = e[1] * x + e[5] * y + e[9] * z + e[13]
-        points[i + 2] = e[2] * x + e[6] * y + e[10] * z + e[14]
-        const [u, v, w] = [was[i], was[i + 1], was[i + 2]]
+      const e0 = e[0], e1 = e[1], e2 = e[2]
+      const e4 = e[4], e5 = e[5], e6 = e[6]
+      const e8 = e[8], e9 = e[9], e10 = e[10]
+      const e12 = e[12], e13 = e[13], e14 = e[14]
+      const end = span.to * 3
+      for (let i = span.from * 3; i < end; i += 3) {
+        const x = from[i], y = from[i + 1], z = from[i + 2]
+        points[i] = e0 * x + e4 * y + e8 * z + e12
+        points[i + 1] = e1 * x + e5 * y + e9 * z + e13
+        points[i + 2] = e2 * x + e6 * y + e10 * z + e14
+        const u = was[i], v = was[i + 1], w = was[i + 2]
         // The shader makes these unit length again.
-        normals[i] = e[0] * u + e[4] * v + e[8] * w
-        normals[i + 1] = e[1] * u + e[5] * v + e[9] * w
-        normals[i + 2] = e[2] * u + e[6] * v + e[10] * w
+        normals[i] = e0 * u + e4 * v + e8 * w
+        normals[i + 1] = e1 * u + e5 * v + e9 * w
+        normals[i + 2] = e2 * u + e6 * v + e10 * w
       }
     }
     position.needsUpdate = true
