@@ -200,7 +200,7 @@ export function GuideLayer({ places, pads }: { places: Place[]; pads: Pad[] }) {
           if (px + w > stick.left && px - w < stick.right && py + 14 > stick.top && py < stick.bottom) py = py < (stick.top + stick.bottom) / 2 ? stick.top - 18 : stick.bottom + 18
         }
         px = Math.min(size.width - w, Math.max(w, px))
-        py = Math.min(size.height - 90, Math.max(over ? 178 : 60, py))
+        py = Math.min(size.height - 90, Math.max(over ? (size.height < 500 ? 64 : 178) : 60, py))
         // Whoever is nearer keeps the spot.
         const clash = boxes.some(([bx, by]) => Math.abs(bx - px) < w * 1.7 && Math.abs(by - py) < 30)
         const show = wants && !clash && tmp.v.z < 1 ? Math.min(1, seat.show * 1.7) * Math.abs(seat.seen * 2 - 1) : 0
