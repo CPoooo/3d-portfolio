@@ -13,28 +13,32 @@ import {
   newMags,
   newOtto,
   newPim,
+  newStare,
   newVisitor,
   newWatch,
   ottoToday,
   ranPast,
   STAIR_RUN,
+  stare,
+  STARE,
   stepMags,
   stepOtto,
   stepPim,
   TALK_LEAVE,
   TALK_REACH,
   watch,
+  type Lens,
   type PimSees,
 } from "@/lib/folk"
 import { phaseAt } from "@/lib/sky-time"
 import { bubbleSpot, clearOf } from "@/lib/talk"
 import { timeOfDay } from "@/lib/time-of-day"
-import { damp, dist, type Obstacle, type Vec2 } from "@/lib/walk"
+import { angleDelta, damp, dist, type Obstacle, type Vec2 } from "@/lib/walk"
 import { buildPlaces } from "@/lib/world"
 import { footprints } from "../blockers"
 import { paintedPlastic } from "../parts/toy-kit"
 import { skyLights } from "../sky/live"
-import { tapAllowed, walkToPoint, world, worldStore } from "../store"
+import { now, tapAllowed, walkToPoint, world, worldStore } from "../store"
 import { magsPuppet, ottoPuppet, pimPuppet } from "./models"
 import { poseMags, poseOtto, posePim } from "./poses"
 import { screen } from "./screen"
@@ -49,6 +53,8 @@ const TOO_FAR = 60
 /** Dots show from this close, and are looked at again this often, in seconds. */
 const DOTS_WITHIN = 17
 const DOTS_EVERY = 0.4
+/** No frames for this long, in ms: another tab, or a game in front. The island had stopped, and they noticed. */
+const AWAY = 8000
 
 export type Spots = Record<FolkId, Vec2> & {
   /** Which way Otto climbs, as a heading. */
@@ -91,6 +97,9 @@ export function Folk({ ground, spots, shade }: { ground: (x: number, z: number) 
     const turn = timeOfDay.get()
     const talk = talkStore.get()
 
+    const time = now()
+    if (landed && time - me.lastFrame > AWAY) noticed("came-back")
+    me.lastFrame = time
     if (landed) {
       me.scene.wet = world.wet
       me.scene.squash = world.ball?.squash ?? 0
@@ -111,6 +120,16 @@ export function Folk({ ground, spots, shade }: { ground: (x: number, z: number) 
     }
     me.sinceLine = talk.parts === me.parts ? me.sinceLine + dt : 0
     me.parts = talk.parts
+
+    // Is anybody still there? `seen` is from the frame before, which is near enough.
+    const { open, covered, part } = worldStore.get()
+    const quiet = landed && visitor.speed < 0.1 && visitor.height < 0.05 && !talk.who && !open && !covered && !part && !(hit.pim || hit.mags || hit.otto)
+    if (stare(me.stare, quiet, me.seen, dt)) noticed("stared")
+    me.seen = false
+    const all = me.stare.at >= 0 && me.stare.at < STARE
+    sees.lens = all ? toLens(me.lens.pim, mesh.pim, "pim", me.pim.heading, camera) : null
+    me.magsSees.lens = all ? toLens(me.lens.mags, mesh.mags, "mags", me.mags.heading, camera) : null
+    me.ottoSees.lens = me.stare.at >= 0 ? toLens(me.lens.otto, mesh.otto, "otto", me.ottoSees.heading, camera) : null
 
     // The scenery is replaced whole when the island is built again.
     if (me.props !== world.props) {
@@ -181,6 +200,7 @@ export function Folk({ ground, spots, shade }: { ground: (x: number, z: number) 
       style.setProperty("--tail", `${(tail ?? 0).toFixed(1)}px`)
       style.setProperty("--tail-shown", tail === null ? "0" : "1")
     }
+    if (quiet) me.seen = FOLK_IDS.some((id) => dist(at[id], visitor.pos) < DOTS_WITHIN && onScreen(id, camera, size, mesh).ahead)
     me.dotsT += dt
     const look = me.dotsT > DOTS_EVERY
     if (look) me.dotsT = 0
@@ -244,6 +264,13 @@ function onScreen(id: FolkId, camera: THREE.Camera, { width, height }: { width: 
   return spot
 }
 
+/** How far round and up the camera is from where this one's head is. Written into `out`. */
+function toLens(out: Lens, { position: p }: THREE.Mesh, id: FolkId, heading: number, { position: c }: THREE.Camera) {
+  out.yaw = angleDelta(heading, Math.atan2(c.x - p.x, c.z - p.z))
+  out.up = Math.atan2(c.y - p.y - HEAD[id] * 0.75, Math.hypot(c.x - p.x, c.z - p.z))
+  return out
+}
+
 /** Everything that changes from frame to frame, made once. */
 function begin(spots: Spots) {
   const visitor = newVisitor()
@@ -263,10 +290,15 @@ function begin(spots: Spots) {
     mouth: each(() => 0),
     bursting: each(() => false as boolean),
     dotted: each(() => false as boolean),
+    lastFrame: now(),
+    stare: newStare(),
+    lens: each((): Lens => ({ yaw: 0, up: 0 })),
+    /** One of them is close and on the screen. */
+    seen: false,
     shadow: [0, 0] as Vec2,
     sees: { visitor, shade: spots.pim, shadow: null, hit: false, talking: false, obstacles: [] } as PimSees,
-    magsSees: { visitor, at: at.mags, talking: false, finished: false },
-    ottoSees: { visitor, at: at.otto, heading: spots.ottoFaces ?? 0.9, hit: false },
+    magsSees: { visitor, at: at.mags, talking: false, finished: false, lens: null as Lens | null },
+    ottoSees: { visitor, at: at.otto, heading: spots.ottoFaces ?? 0.9, hit: false, lens: null as Lens | null },
     props: null as Obstacle[] | null,
     parts: null as readonly string[] | null,
     sinceLine: 9,

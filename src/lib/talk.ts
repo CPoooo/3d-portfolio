@@ -2,7 +2,8 @@
  * Which line comes next (spec 41, stage 5), and where its bubble goes. Pure: no React, no three.js.
  *
  * What a visitor just did comes first, then hello, then anything older they did, then the hour, then
- * small talk. Nobody says a line twice until they have run out. It is all forgotten when the page closes.
+ * small talk. Every third time, something is wrong with them. Nobody says a line twice until they have
+ * run out. It is all forgotten when the page closes.
  */
 import { FOLK, NOTICED, type FolkId, type Line, type Noticed } from "@/content/folk"
 import type { Phase } from "./sky-time"
@@ -13,14 +14,17 @@ export const FRESH_MS = 40_000
 /** Something the visitor did: how often, when last, and whether this one has had its answer since. */
 type Deed = { times: number; at: number; answered: boolean }
 
-/** What one of them knows and has said this visit. */
-export type Memory = { deeds: Partial<Record<Noticed, Deed>>; said: Set<Line>; last: Line | null; met: boolean }
+/** What one of them knows and has said this visit. `calm` is how many ordinary things in a row. */
+export type Memory = { deeds: Partial<Record<Noticed, Deed>>; said: Set<Line>; last: Line | null; met: boolean; calm: number }
 
-export const newMemory = (): Memory => ({ deeds: {}, said: new Set(), last: null, met: false })
+export const newMemory = (): Memory => ({ deeds: {}, said: new Set(), last: null, met: false, calm: 0 })
 
 export function remember(memory: Memory, what: Noticed, at: number) {
   memory.deeds[what] = { times: (memory.deeds[what]?.times ?? 0) + 1, at, answered: false }
 }
+
+/** Ordinary things said before the next crack shows. */
+export const CALM = 2
 
 /** What is so right now. */
 export type Now = { at: number; phase: Phase; stairs: number }
@@ -31,26 +35,31 @@ export const STAIRS = 170
 const isDeed = (when: Line["when"]): when is Noticed => (NOTICED as readonly string[]).includes(when)
 
 /** How soon a line's turn comes, lowest first, or null when it doesn't fit now. */
-function turnOf(line: Line, { deeds, met }: Memory, { at, phase, stairs }: Now): number | null {
+function turnOf(line: Line, { deeds, met, calm }: Memory, { at, phase, stairs }: Now): number | null {
   const { when, times = 1 } = line
   if (isDeed(when)) {
     const deed = deeds[when]
     if (!deed || deed.times < times) return null
-    if (deed.answered) return 5
-    return at - deed.at <= FRESH_MS ? 0 : 2
+    if (deed.answered) return 6
+    return at - deed.at <= FRESH_MS ? 0 : 3
   }
   if (when === "hello") return met ? null : 1
-  if (when === phase) return 3
+  // Late in the queue on a calm day, and near the front once they have kept it together long enough.
+  if (when === "crack") return !met ? null : calm >= CALM ? 2 : 7
+  if (when === phase) return 4
   if (when !== "any") return null
   // Before the first stair there is nothing to count.
-  return stairs < 1 && line.says.some((part) => part.includes("{stairs}")) ? null : 4
+  return stairs < 1 && line.says.some((part) => part.includes("{stairs}")) ? null : 5
 }
 
 /** Every line that fits now, whether or not it has been said. */
 export function fitting(who: FolkId, memory: Memory, now: Now): Line[] {
   const { lines } = FOLK[who]
   if (who === "otto" && now.stairs >= STAIRS) return lines.filter((l) => l.when === "at-the-top")
-  return lines.filter((l) => turnOf(l, memory, now) !== null)
+  const fits = lines.filter((l) => turnOf(l, memory, now) !== null)
+  // Whoever counts what is left has to have a few left, after this one.
+  const few = fits.filter((l) => !memory.said.has(l)).length < 4
+  return few ? fits.filter((l) => !l.says[0].includes("{left}")) : fits
 }
 
 /** Has something just happened that this one is bursting to mention? Shown as dots over their head. */
@@ -80,12 +89,16 @@ export function nextLine(who: FolkId, memory: Memory, now: Now, random: () => nu
   memory.said.add(line)
   memory.last = line
   memory.met = true
+  memory.calm = line.when === "crack" ? 0 : memory.calm + 1
   if (isDeed(line.when)) memory.deeds[line.when]!.answered = true
   return line
 }
 
-/** The words as they are said today. */
-export const spoken = (line: Line, stairs: number) => line.says.map((part) => part.replace("{stairs}", String(stairs)))
+/** The words as they are said today. `left` is how many lines are still unsaid. */
+export const spoken = (line: Line, stairs: number, left = 0) => line.says.map((part) => part.replace("{stairs}", String(stairs)).replace("{left}", String(left)))
+
+/** How many lines this one could still say now without repeating any. */
+export const unsaid = (who: FolkId, memory: Memory, now: Now) => fitting(who, memory, now).filter((l) => !memory.said.has(l)).length
 
 /** Milliseconds before the second part follows on its own: time to read the first, and a beat. A press brings it sooner. */
 export const pauseAfter = (part: string) => 700 + part.length * 36

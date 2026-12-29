@@ -17,7 +17,7 @@ const WORD = 0.045
  * mean they saw what you just did.
  */
 export function TalkBubble({ side, touch }: { side: StickSide; touch: boolean }) {
-  const { who, parts, more, count } = useSyncExternalStore(talkStore.subscribe, talkStore.get, talkStore.get)
+  const { who, parts, more, crack, count } = useSyncExternalStore(talkStore.subscribe, talkStore.get, talkStore.get)
 
   useEffect(() => {
     screen.touch = touch
@@ -71,7 +71,8 @@ export function TalkBubble({ side, touch }: { side: StickSide; touch: boolean })
             className="pointer-events-auto relative block min-h-14 min-w-44 animate-in rounded-[1.4rem] bg-white pt-5 pr-11 pb-3 pl-4 text-left text-[15px] leading-snug font-semibold text-pretty text-[oklch(0.25_0.04_250)] shadow-[0_16px_40px_-14px_rgb(20_40_80/0.6)] ring-1 ring-black/5 duration-200 select-none fade-in-0 zoom-in-90 active:scale-[0.98]"
           >
             <span className="absolute -top-3 left-3 rounded-full px-3 py-1 text-[13px] leading-none font-bold text-white" style={{ background: FOLK[who].color }}>
-              {FOLK[who].name}
+              {/* For a moment you see what is written on the back. */}
+              {crack ? <span aria-hidden className="font-mono text-xs">{`folk.${who}`}</span> : FOLK[who].name}
             </span>
             {parts.map((part, i) => (
               <span key={i} className={i ? "mt-1.5 block" : "block"}>
