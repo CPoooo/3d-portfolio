@@ -210,10 +210,10 @@ test("dragging with the mouse looks around, up at the sky too, and a click still
   const start = await seen()
   await page.mouse.move(700, 400)
   await page.mouse.down()
-  // Straight down first: turned further, the windmill stands at the lens, and the camera rises over it.
+  // Straight down first: turned further, the windmill stands at the lens. The palms here hold it a little higher than open ground would.
   await page.mouse.move(700, 800, { steps: 8 })
   await step(page, 0.5)
-  expect((await seen()).camera.pitch).toBeLessThan(0.15)
+  expect((await seen()).camera.pitch).toBeLessThan(start.camera.pitch - 0.25)
   await page.mouse.move(900, 800, { steps: 6 })
   await page.mouse.up()
   await step(page, 0.5)
