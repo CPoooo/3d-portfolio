@@ -45,4 +45,5 @@ export const PARTS = [
   { id: "clock", layer: 7, proof: { path: "src/components/world/parts/clock.tsx", text: "export function Clock(" } },
   { id: "beach-ball", layer: 8, proof: { path: "src/components/world/parts/beach-ball.tsx", text: "export function BeachBall(" } },
   { id: "arcade", layer: 8, proof: { path: "src/components/world/parts/arcade.tsx", text: "export function Arcade(" } },
+  { id: "piano", layer: 8, proof: { path: "src/components/world/parts/piano.tsx", text: "export function Piano(" } },
 ] as const satisfies readonly Part[]

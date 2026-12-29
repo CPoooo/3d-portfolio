@@ -1,4 +1,6 @@
-# 41 · The piano
+# 42 · The piano
+
+**Status:** built on `build/piano`, waiting for its turn on main
 
 Cameron, Dec 23, 2026: "Can we also build a piano on the island that will open up a pretty cutesy style in the same design pattern we have established for a playable in game piano. On touch screen in iOS or android and keyboard for desktop". On Dec 28 they picked the Paper Roll from three drawings, and added: "It should play the piano live if that punchcard works", with "the option to zoom in and have a more iOS Style (or desktop) piano only Hovering interface."
 
@@ -18,17 +20,24 @@ A coral upright stands in the clearing between the house and the big tree. You p
 - `paper.ts`: the roll is a canvas with real holes. The sky is an element behind it.
 - `index.ts`, `style.ts`, `icons.ts`: the page.
 
-## Still to do, in this order
+## On the island
 
-1. Join it: a cabinet in `registry.ts`, its words in `src/content/arcade.ts`, a sign, a line in `arcade-games.spec.ts`, a case in `sound-switch.test.ts`.
-2. The frame: add `float?(on)` to `ArcadeHost`. While it is on, the frame drops its sign, its backdrop and its colour, and keeps only the back arrow and the sound button.
-3. Sound is off until a visitor asks for it. Pressing Play on the piano is asking.
-4. The model at `[-11, -7]`, turned 0.62 rad, in LATER_PLACES. One press on Play opens it, with no list first.
-5. The island's music fades out while the piano is open.
+- **It is a place** like the others: `parts/piano.tsx`, one line in LATER_PLACES, a card with one button. The website lists it with the games. Moving it is changing its two numbers in `content/map.ts`.
+- **Where:** `[-8, -9.2]`, between the house and the big tree. The drawing had it at `[-11, -7]`, where the camera of a visitor standing at the keys looks over the house's roof. From here nothing is in the way, and a computer's first view has all of it. Its trail goes `by` a point, because the note on its pole stands in the straight way there.
+- **The frame** has one new wish it can grant, `float(on)`: the sign, the bulbs, the shade and the colour go, and the back arrow and the sound button stay. Behind it the card, the names and the buttons go too (`bare` in the world's store) and the island runs on. On the website the page behind stays shaded.
+- **Sound:** a cabinet marked `aloud` starts with sound on, whatever was chosen for the island, and doesn't change that choice. `hushed` in the store takes the island's music to silence.
+
+**Look changes:** landing, every place, map, website, website-all.
+
+## Later
+
+The island's piano softly plays your roll once as you walk away. Drawn, not built.
 
 ## Checks
 
 - [x] Unit: every key is found from its own middle, the roll reads back what was played at any frame rate, a tune waits for each note, every note is in tune and starts and ends silent (`games/piano.test.ts`).
 - [x] By hand in Chromium, 390 x 844, 844 x 390, 320 x 568 and 1440 x 900: five fingers, a slide, a cancelled touch, letters, the pedal, playing back, learning, the floating view, Escape.
-- [ ] Lint, types with the whole project, and the browser tests.
+- [x] The whole project: lint, types, unused code, unit tests, size, and the browser tests on Chromium. `piano.spec.ts` holds the visit, the floating view and the way back.
+- [x] Weight: 195 of 201 draw calls and 290,000 of 331,000 triangles at the landing spot. **Six draw calls are left** for what comes next.
+- [ ] Safari's engine, on GitHub.
 - [ ] A real iPhone: the delay from finger to sound, the ring switch, and whether it is beautiful.

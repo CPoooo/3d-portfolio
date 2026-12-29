@@ -185,10 +185,13 @@ function crowds(x: number, z: number, room: number, places: readonly Spot[], seg
 function trail(place: Spot, r: () => number, pads: Pad[]) {
   const end = approachPoint(place.position, place.landmark, [0, 0])
   const len = Math.hypot(...end)
-  const start: Vec2 = [(end[0] / len) * 3.1, (end[1] / len) * 3.1]
-  const bow = LATER_PLACES.find((l) => l.id === place.id)?.bow ?? (place.position[0] > 0 ? 1 : -1)
+  const later = LATER_PLACES.find((l) => l.id === place.id)
+  const toward = later?.by ?? end
+  const out = 3.1 / Math.hypot(...toward)
+  const start: Vec2 = [toward[0] * out, toward[1] * out]
+  const bow = later?.bow ?? (place.position[0] > 0 ? 1 : -1)
   const bend = bow * Math.min(2.2, len * 0.12)
-  const ctrl: Vec2 = [(start[0] + end[0]) / 2 + (-end[1] / len) * bend, (start[1] + end[1]) / 2 + (end[0] / len) * bend]
+  const ctrl: Vec2 = later?.by ?? [(start[0] + end[0]) / 2 + (-end[1] / len) * bend, (start[1] + end[1]) / 2 + (end[0] / len) * bend]
   const n = Math.max(2, Math.round(Math.hypot(end[0] - start[0], end[1] - start[1]) / 0.95))
   const stones: Instance[] = []
   const segs: [Vec2, Vec2][] = []

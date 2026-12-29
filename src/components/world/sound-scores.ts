@@ -175,6 +175,12 @@ export const SCORES: Record<SoundId, readonly Score[]> = {
     { at: 0, len: 0.4, amp: 0.7, air: [450, 1900], attack: 0.12, fade: 1.3 },
     { at: 0.32, len: 0.1, amp: 0.5, hz: [220, 170], body: "wood", attack: 0.004 },
   ]],
+  // Paper climbs over its rod, tooth by tooth, and the stool takes a weight.
+  "beat:piano": [[
+    ...each([0, 0.08, 0.16, 0.24, 0.32], (at, i) => ({ at, len: 0.1, amp: 0.5 + i * 0.06, air: [600 + i * 70, 2100 + i * 120], attack: 0.02, fade: 1.8 })),
+    ...each([0.04, 0.12, 0.2, 0.28], (at, i) => ({ at, len: 0.05, amp: 0.22, hz: [420 + i * 20, 380], body: "wood", attack: 0.003 }) as const),
+    { at: 0.46, len: 0.14, amp: 0.6, hz: [250, 200], body: "wood", attack: 0.005 },
+  ]],
   // Teeth of a ratchet, then the weight comes to rest.
   "beat:lever": [[
     ...each([0, 0.09, 0.17, 0.24], (at, i) => ({ at, len: 0.06, amp: 0.4 + i * 0.08, hz: [360 - i * 16, 290], body: "wood", attack: 0.003 }) as const),
