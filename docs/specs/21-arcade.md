@@ -6,6 +6,8 @@ There is a bright little arcade on the island. You walk up, its sign lights, and
 
 Decided: D11, D15, D21, D23.
 
+**May change:** `arcade-games.spec.ts`, because every new game adds its own way to start there.
+
 ## Part A · The frame every game uses
 
 The site owns the frame. The game owns what is inside it and knows nothing about React, Next.js or the island. The same frame holds the playable projects in spec 27.
