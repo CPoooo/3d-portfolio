@@ -20,7 +20,7 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps webkit
       - run: |
-          for v in old:a3d512b live:c66375a next:00401783582fcd90507fadebe2a8ec121fe279a4; do
+          for v in old:a3d512b live:c66375a next:1281e948a8cbde8eca33918bc6ea6556b9a78303; do
             git worktree add -q --detach b/${v%%:*} ${v##*:}
             cp -al node_modules b/${v%%:*}/node_modules
             (cd b/${v%%:*} && npm run build > /dev/null)
