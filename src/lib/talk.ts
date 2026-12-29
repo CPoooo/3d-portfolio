@@ -99,7 +99,8 @@ export function clearOf(width: number, height: number, touch: boolean): Box {
   // Sideways on a phone the map and the stick are at the sides, and there is no room to spare above.
   if (height < 500) return { left: 196, right: width - 196, top: 64, bottom: height - (touch ? 76 : 66) }
   if (width < 640) return { left: 12, right: width - 12, top: 190, bottom: height - (touch ? 226 : 84) }
-  return { left: 24, right: width - 24, top: 88, bottom: height - (touch ? 226 : 150) }
+  // The dial stands on the left and the map on the right.
+  return { left: 200, right: width - 160, top: 88, bottom: height - (touch ? 226 : 150) }
 }
 
 /**
