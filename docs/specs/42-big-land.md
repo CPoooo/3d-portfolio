@@ -17,13 +17,14 @@ Cameron, Dec 28, 2026: "I want that thing to be fucking crazy." Eleven times the
 - [x] **The stream carries** whoever steps in down to the sea.
 - [x] **Twenty-four sparks** to find, one for each hour. Found ones are kept on the visitor's own device. Find them all and the glider turns gold.
 - [x] **The map** widens to the whole island as the explorer leaves the plaza. The big one has a button to change over, and shows which sparks are left.
+- [x] **Pim, Mags and Otto live here** (spec 41, stage 5, built on its own branch). Pim is by the plaza. Mags is on top of the Needle, beside the ring. Otto is on the stair the date says, close to the edge, so others can get by. Cameron read all 48 lines and said to use them.
 - [x] **Taps still take you anywhere.** `lib/wayfinder.ts` plans long walks on a coarse grid that knows what is too steep, and `lib/route.ts` the last steps between its corners. A tap on the Needle walks up it.
 
 ## How it is drawn
 
 `land.ts` holds one height for each spot. It is worked out once on a grid of 1.5, and everything shares that grid: the mesh, the feet, the surf and the shore on the map (`shoreline.ts`), and the shallows in the sea. So what you see is what you stand on.
 
-What grows there (`land-scatter.ts`) is drawn by `herd.tsx`: one call for what is near, with shadows, and one plainer for what is far and in view. The landing view costs what it did before (195 calls, 296,000 triangles). To make the room, the plaza's trees, clouds, printer and cactus were drawn in fewer pieces.
+What grows there (`land-scatter.ts`) is drawn by `herd.tsx`: one call for what is near, with shadows, and one plainer for what is far and in view. The landing view costs what it did before (under 201 calls and 331,000 triangles, Pim included). To make the room, the plaza's trees, clouds, printer and cactus were drawn in fewer pieces.
 
 A tree between the lens and the explorer turns into a fine sieve there (`see-through.ts`), so nobody loses themselves in the woods.
 

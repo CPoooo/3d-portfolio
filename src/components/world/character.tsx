@@ -37,6 +37,8 @@ import { openDelay } from "@/lib/beats"
 import { beatEvent, groundUnder, say } from "@/lib/sound"
 import { againstCurrent, feetAt, OPEN_SEA, SWIM_FROM, swimHand, tide, waterPace, wetness } from "@/lib/water"
 import { footprints } from "./blockers"
+import { folkSolid } from "./folk/solid"
+import { noticed } from "./folk/talk-store"
 import { arrive, askToJump, now, openIfDue, world, worldStore } from "./store"
 import { Glider } from "./glider"
 import { landAt, landWeights, onNeedle, sandAt, streamAt, wayUp } from "./land"
@@ -113,6 +115,8 @@ export function Character({ places, pads, reduced }: { places: Place[]; pads: Pa
     nextPuff: 0,
     /** Seconds a walk has made no headway against a cliff. */
     walled: 0,
+    /** They stood on top of the Needle a frame ago. */
+    onTop: false,
     /** Corners of a long walk still to plan the last steps to: route.ts finds the way round trees to each in turn. */
     legs: [] as Vec2[],
   })
@@ -199,6 +203,7 @@ export function Character({ places, pads, reduced }: { places: Place[]; pads: Pa
         if (world.gliding) {
           s.dir = [Math.sin(world.heading), Math.cos(world.heading)]
           worldStore.markGlided()
+          noticed("glided")
           say("glide")
         }
       }
@@ -274,7 +279,7 @@ export function Character({ places, pads, reduced }: { places: Place[]; pads: Pa
 
     if (s.landed && !worldStore.get().open) {
       const feet = world.feet + s.y
-      const everything = obstacles.concat(world.props)
+      const everything = obstacles.concat(world.props, folkSolid)
       const solid = everything.filter(
         ({ position: [x, z], top }) => Math.abs(x - world.pos[0]) < CLOSE && Math.abs(z - world.pos[1]) < CLOSE && feet < (top ?? world.feet + HOUSE_HIGH)
       )
@@ -358,6 +363,10 @@ export function Character({ places, pads, reduced }: { places: Place[]; pads: Pa
         s.y = stood.y
         world.pos = stood.pos
       }
+
+      const onTop = s.y === 0 && onNeedle(...world.pos) === 1
+      if (onTop && !s.onTop) noticed("reached-top")
+      s.onTop = onTop
 
       const near = nearestPlace(world.pos, places)
       worldStore.setNear(near?.id ?? null)

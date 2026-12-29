@@ -8,6 +8,7 @@
  * plays a tune. All original (D11).
  */
 import type { SoundId } from "@/lib/sound"
+import { FOLK_VOICES } from "./folk/voices"
 
 /* ------------------------------------------------------------ the notation */
 
@@ -50,6 +51,9 @@ const each = <T,>(items: readonly T[], make: (item: T, i: number) => Layer): Lay
 
 /** One or more takes of each sound. Steps have four, so a walk never sounds like a loop. */
 export const SCORES: Record<SoundId, readonly Score[]> = {
+  "voice:pim": FOLK_VOICES.pim,
+  "voice:mags": FOLK_VOICES.mags,
+  "voice:otto": FOLK_VOICES.otto,
   // Blades brushing a boot, over a soft heel.
   "step:grass": [0, 1, 2, 3].map((i) => [
     { at: 0, len: 0.09 + i * 0.008, amp: 0.7, air: [500, 2300 + i * 180], attack: 0.012 },

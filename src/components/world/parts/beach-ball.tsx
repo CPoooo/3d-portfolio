@@ -10,6 +10,7 @@ import { keepNear, LAND_MIDDLE } from "@/lib/coast"
 import { SWIM_OUT } from "@/lib/water"
 import type { Place } from "@/lib/world"
 import { footprints } from "../blockers"
+import { folkSolid } from "../folk/solid"
 import { PALETTE } from "../palette"
 import { world, worldStore } from "../store"
 import { landAt } from "../land"
@@ -75,7 +76,7 @@ export function BeachBall({ places, pads }: { places: Place[]; pads: Pad[] }) {
         {
           ground: (x, z) => landAt(x, z, pads),
           sea: SEA_LEVEL,
-          obstacles: obstacles.concat(world.props),
+          obstacles: obstacles.concat(world.props, folkSolid),
           home: LAND_MIDDLE,
           hold: (at) => keepNear(at, SWIM_OUT),
         },

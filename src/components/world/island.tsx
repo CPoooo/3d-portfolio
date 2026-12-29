@@ -1,9 +1,13 @@
 "use client"
 
-import { useLayoutEffect, useMemo } from "react"
+import { useCallback, useLayoutEffect, useMemo } from "react"
 import { useFrame } from "@react-three/fiber"
 
+import { ottoStairs } from "@/lib/folk"
+import { STAIRS } from "@/lib/talk"
+import type { Vec2 } from "@/lib/walk"
 import { BIOMES, type Place } from "@/lib/world"
+import { Folk } from "./folk"
 import { PALETTE } from "./palette"
 import { BeachBall } from "./parts/beach-ball"
 import { Clock } from "./parts/clock"
@@ -34,6 +38,7 @@ import { plantWilds } from "./land-scatter"
 import { Places } from "./places"
 import { scatter, solid, tall } from "./scatter"
 import { world } from "./store"
+import { landAt, NEEDLE, walkway } from "./land"
 import type { Pad } from "./terrain"
 import { wind } from "./wind"
 
@@ -44,12 +49,35 @@ const ARMS = [
   { color: PALETTE.seaShallow, angle: BIOMES.coast.center },
 ]
 
+/** How far off the middle of the walkway Otto keeps, toward its edge, so others can get by. */
+const KEEPS_OUT = 0.85
+/** Pim by the plaza, Mags on top of the Needle beside the ring, and Otto on whichever stair the date says. */
+function folkSpots(today: Date) {
+  const { angle, radius } = walkway((ottoStairs(today) + 0.5) / STAIRS)
+  const r = radius + KEEPS_OUT
+  return {
+    pim: [3, 6] as Vec2,
+    mags: [NEEDLE.at[0] + 2.9, NEEDLE.at[1] + 2.6] as Vec2,
+    otto: [NEEDLE.at[0] + Math.sin(angle) * r, NEEDLE.at[1] + Math.cos(angle) * r] as Vec2,
+    // Along the walkway, up.
+    ottoFaces: angle + Math.PI / 2,
+  }
+}
+/** Until the Needle's shadow moves (stage 3 of spec 41): a slow circle round the plaza, clockwise, through Pim's own spot at noon. */
+const shade = (turn: number): Vec2 => {
+  const a = Math.PI - 0.464 + turn * Math.PI * 2
+  return [Math.sin(a) * 6.7, -Math.cos(a) * 6.7]
+}
+
 /** The whole island, part by part. src/content/parts.ts says what each part is and when it came. */
 export function Island({ places, pads }: { places: Place[]; pads: Pad[] }) {
   const scenery = useMemo(() => scatter(places, pads), [places, pads])
   const planted = useMemo(() => plantWilds(pads), [pads])
   const stones = useMemo(() => scenery.stones.concat(planted.stones), [scenery, planted])
   const mesas = useMemo(() => scenery.mesas.concat(planted.mesas), [scenery, planted])
+
+  const spots = useMemo(() => folkSpots(new Date()), [])
+  const ground = useCallback((x: number, z: number) => landAt(x, z, pads), [pads])
 
   useLayoutEffect(() => {
     world.props = solid(scenery).concat(planted.solid)
@@ -92,6 +120,7 @@ export function Island({ places, pads }: { places: Place[]; pads: Pad[] }) {
       <Springs pads={pads} />
       <Sparks pads={pads} />
       <Places places={places} pads={pads} />
+      <Folk ground={ground} spots={spots} shade={shade} />
     </>
   )
 }

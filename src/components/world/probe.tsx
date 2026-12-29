@@ -10,6 +10,7 @@ import { approachPoint, type Obstacle, type Vec2 } from "@/lib/walk"
 import { OPEN_SEA } from "@/lib/water"
 import type { Place } from "@/lib/world"
 import { footprints } from "./blockers"
+import { folkSolid } from "./folk/solid"
 import { screenDial } from "./parts/clock"
 import { setClock, walkTo, walkToPoint, world, worldStore } from "./store"
 
@@ -114,7 +115,7 @@ export default function WorldProbe({ places }: { places: Place[] }) {
       },
       turnTo: (yaw) => void (world.view = { ...world.view, yaw }),
       places: () => places.map((p) => p.id),
-      obstacles: () => footprints(places).concat(world.props).map((o) => ({ position: [...o.position], radius: o.radius })),
+      obstacles: () => footprints(places).concat(world.props, folkSolid).map((o) => ({ position: [...o.position], radius: o.radius })),
       clockFace() {
         const { scene, camera, gl } = get()
         // Steps that draw nothing leave every object where it was when something last did.

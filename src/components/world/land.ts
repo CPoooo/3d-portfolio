@@ -112,9 +112,9 @@ export function wayUp(from: Vec2, to: Vec2): Vec2[] | null {
     const { angle, radius } = walkway(t)
     return [NEEDLE.at[0] + Math.sin(angle) * (radius + out), NEEDLE.at[1] + Math.cos(angle) * (radius + out)]
   }
-  // In at its foot from outside, so as not to walk into the side of it.
+  // In at its foot from outside, so as not to walk into the side of it. Then close to the wall, past anyone who is slower.
   const way: Vec2[] = start === 0 ? [spot(0.004, 3.4)] : []
-  for (let t = start + 0.012; t < goal; t += 0.012) way.push(spot(t))
+  for (let t = start + 0.012; t < goal; t += 0.012) way.push(spot(t, -0.75))
   return [...way, to]
 }
 

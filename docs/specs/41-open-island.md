@@ -18,7 +18,7 @@ Measured on main before this: 43 units across, 7 seconds on foot, with 0.7 betwe
 2. **The big land.** Hills, a canyon, a cove and a stream round today's island, which keeps every place where it is. One thing to play. The phone check. (Spec 42)
 3. **The needle.** The climb (in stage 2 already), the moving sun, the shadow, the hour stones, a lamp at night.
 4. ~~**Glide,** spring pads, the slide down the stream.~~ In stage 2 already.
-5. **The others** who live there, and talking to them. Cameron reads every line first.
+5. ~~**The others** who live there, and talking to them. Cameron reads every line first.~~ In stage 2 already: Pim, Mags and Otto.
 6. **Home,** and changing how the explorer looks, there or anywhere.
 7. **Finds,** sounds, and the jetty the boat will leave from.
 

@@ -43,6 +43,10 @@ export const SOUNDS = {
   glide: { db: -20, gapMs: 300, bus: "world" },
   /** A spark is found. */
   spark: { db: -19, gapMs: 80, bus: "world" },
+  /** The islanders, a few blips with each thing they say. */
+  "voice:pim": { db: -25, gapMs: 60, bus: "world" },
+  "voice:mags": { db: -25, gapMs: 60, bus: "world" },
+  "voice:otto": { db: -24, gapMs: 60, bus: "world" },
   /** The explorer lands after the drop from the sky. */
   land: { db: -17, gapMs: 400, bus: "world" },
   bird: { db: -39, gapMs: 2000, bus: "world" },
