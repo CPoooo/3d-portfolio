@@ -1,4 +1,5 @@
 /** Gliding (spec 42), as pure numbers: a second press of jump in the air opens the glider. */
+import { inland, LAND_MIDDLE } from "./coast"
 import { angleDelta, type Vec2 } from "./walk"
 
 /** Along the ground, in units a second. Quicker than a run. */
@@ -25,4 +26,12 @@ export function glideTurn(way: Vec2, steer: Vec2 | null, dt: number): Vec2 {
   const off = angleDelta(heading, Math.atan2(steer[0], steer[1]))
   const to = heading + Math.sign(off) * Math.min(Math.abs(off), TURN * dt)
   return [Math.sin(to), Math.cos(to)]
+}
+
+/** This far out over the sea the wind turns the glider round, whoever is steering. */
+const WIND_FROM = 14
+
+/** The way back to land for a glider that has gone too far out, or null. */
+export function windHome(at: Vec2): Vec2 | null {
+  return -inland(at) > WIND_FROM ? [LAND_MIDDLE[0] - at[0], LAND_MIDDLE[1] - at[1]] : null
 }

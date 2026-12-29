@@ -26,7 +26,7 @@ import {
 } from "@/lib/walk"
 import { over, pressed, SPRING, SPRING_TIMED } from "@/lib/ball"
 import { footing } from "@/lib/footing"
-import { GLIDE_FROM, GLIDE_SPEED, glideFrame, glideTurn } from "@/lib/glide"
+import { GLIDE_FROM, GLIDE_SPEED, glideFrame, glideTurn, windHome } from "@/lib/glide"
 import { inland } from "@/lib/coast"
 import { GRAVITY, jumpFrame } from "@/lib/jump"
 import { findRoute } from "@/lib/route"
@@ -35,7 +35,7 @@ import type { Place } from "@/lib/world"
 import { SPRINGS } from "@/content/sparks"
 import { openDelay } from "@/lib/beats"
 import { beatEvent, groundUnder, say } from "@/lib/sound"
-import { againstCurrent, feetAt, OPEN_SEA, SWIM_FROM, waterPace, wetness } from "@/lib/water"
+import { againstCurrent, feetAt, OPEN_SEA, SWIM_FROM, swimHand, tide, waterPace, wetness } from "@/lib/water"
 import { footprints } from "./blockers"
 import { arrive, askToJump, now, openIfDue, world, worldStore } from "./store"
 import { Glider } from "./glider"
@@ -76,12 +76,14 @@ export function Character({ places, pads, reduced }: { places: Place[]; pads: Pa
   const footR = useRef<THREE.Group>(null)
   const handL = useRef<THREE.Group>(null)
   const handR = useRef<THREE.Group>(null)
+  const armL = useRef<THREE.Mesh>(null)
+  const armR = useRef<THREE.Mesh>(null)
   const shadow = useRef<THREE.Mesh>(null)
   const marker = useRef<THREE.Mesh>(null)
   const puff = useRef<THREE.Mesh>(null)
   const head = useRef<THREE.Group>(null)
   const dust = useRef<THREE.InstancedMesh>(null)
-  const scratch = useMemo(() => ({ m: new THREE.Matrix4(), c: new THREE.Color() }), [])
+  const scratch = useMemo(() => ({ m: new THREE.Matrix4(), c: new THREE.Color(), shoulder: new THREE.Vector3(), reach: new THREE.Vector3(), up: new THREE.Vector3(0, 1, 0) }), [])
 
   const state = useRef({
     y: reduced ? 0 : DROP_HEIGHT,
@@ -264,7 +266,7 @@ export function Character({ places, pads, reduced }: { places: Place[]; pads: Pa
       }
     }
     if (world.gliding) {
-      s.dir = glideTurn(s.dir, steer, dt)
+      s.dir = glideTurn(s.dir, windHome(world.pos) ?? steer, dt)
       want = GLIDE_SPEED
     }
     // Speed eases up and down (spec 07): a quick start, a slightly quicker stop.
@@ -278,8 +280,11 @@ export function Character({ places, pads, reduced }: { places: Place[]; pads: Pa
       )
       // Water slows them down, unless they are jumping over it.
       const pace = world.speed * (inAir ? 1 : waterPace(world.wet))
-      const slide = (step: number) =>
-        againstCurrent(world.pos, resolveCollisions([world.pos[0] + s.dir[0] * step, world.pos[1] + s.dir[1] * step], solid))
+      const slide = (step: number) => {
+        const to = resolveCollisions([world.pos[0] + s.dir[0] * step, world.pos[1] + s.dir[1] * step], solid)
+        // Up in the air there is no current. The wind looks after that (windHome).
+        return world.gliding ? to : againstCurrent(world.pos, to)
+      }
       let next: Vec2 = world.pos
       if (world.gliding || (want > 0 && !world.target)) {
         next = slide(pace * dt)
@@ -329,9 +334,11 @@ export function Character({ places, pads, reduced }: { places: Place[]; pads: Pa
         const dz = next[1] - world.pos[1]
         if (Math.hypot(dx, dz) > 1e-4) world.heading += angleDelta(world.heading, Math.atan2(dx, dz)) * damp(14, dt)
       }
-      // The stream takes them along, standing or walking.
+      // The stream takes them along, standing or walking, and the sea brings them back.
       const flow = inAir ? null : streamAt(...world.pos)
       if (flow) next = [next[0] + flow[0] * STREAM_PACE * dt, next[1] + flow[1] * STREAM_PACE * dt]
+      const home = inAir ? null : tide(world.pos)
+      if (home) next = [next[0] + home[0] * dt, next[1] + home[1] * dt]
 
       if (next !== world.pos) {
         // Uphill, along a wall, or off an edge.
@@ -418,27 +425,39 @@ export function Character({ places, pads, reduced }: { places: Place[]; pads: Pa
       head.current.rotation.x += ((s.wave > 0 ? -0.18 : 0) - head.current.rotation.x) * damp(6, dt)
     }
     if (body.current) {
-      body.current.position.y = bob + breath
-      // Swimming, they lie into it, and sit up again when they stop.
-      body.current.rotation.x = (speed01 * 0.16 + run * 0.12) * (1 - s.swim) + s.swim * speed01 * 0.5
+      // Swimming, they lie flat on the water with their back out of it, and sit up again when they stop.
+      const flat = s.swim * speed01
+      body.current.position.y = bob * (1 - s.swim) + breath + flat * 0.62
+      body.current.position.z = -flat * 0.6
+      body.current.rotation.x = (speed01 * 0.16 + run * 0.12) * (1 - s.swim) + flat * 1.05
       body.current.scale.set(1 + sq * 0.6, 1 - sq, 1 + sq * 0.6)
     }
     if (footL.current) footL.current.position.z = swing * 0.28
     if (footR.current) footR.current.position.z = -swing * 0.28
     if (footL.current) footL.current.position.y = Math.max(0, lift)
     if (footR.current) footR.current.position.y = Math.max(0, -lift)
-    // On foot the hands swing. In deep water they reach out ahead in turn and pull back.
-    const stroke = (way: number) => way * swing * 0.25 * (1 - s.swim) + s.swim * (0.3 + way * Math.sin(s.phase) * 0.3 * (0.35 + speed01))
-    if (handL.current) {
-      handL.current.position.z = stroke(-1)
-      handL.current.position.y = 0.78 + s.swim * (0.22 + Math.max(0, -Math.cos(s.phase)) * 0.35 * speed01)
-    }
-    if (handR.current) {
-      handR.current.position.z = stroke(1)
-      // A little wave on arrival: the hand rises, waggles, and drops back.
-      const up = Math.sin(Math.min(1, s.wave * 1.4) * Math.PI * 0.5)
-      handR.current.position.y = 0.78 + up * 0.85 + s.swim * (0.22 + Math.max(0, Math.cos(s.phase)) * 0.35 * speed01)
-      handR.current.position.x = -0.44 - up * 0.12 + (s.wave > 0 ? Math.sin(s.wave * 40) * 0.08 * up : 0)
+    // On foot the hands swing. In deep water they pull the explorer along in turn, on arms that show only there.
+    const up = Math.sin(Math.min(1, s.wave * 1.4) * Math.PI * 0.5)
+    for (const [hand, arm, side] of [[handL, armL, 1], [handR, armR, -1]] as const) {
+      if (!hand.current || !arm.current) continue
+      const [out, high, ahead] = swimHand(s.phase * 0.55 + (side > 0 ? 0 : Math.PI), speed01)
+      // A little wave on arrival: the right hand rises, waggles, and drops back.
+      const lifted = side < 0 ? up * (1 - s.swim) : 0
+      const waggle = lifted && s.wave > 0 ? Math.sin(s.wave * 40) * 0.08 * lifted : 0
+      hand.current.position.set(
+        side * (0.44 + lifted * 0.12) + waggle + s.swim * side * (out - 0.44),
+        0.78 + lifted * 0.85 + s.swim * (high - 0.78),
+        -side * swing * 0.25 * (1 - s.swim) + s.swim * ahead
+      )
+      arm.current.visible = s.swim > 0.05
+      if (arm.current.visible) {
+        const { shoulder, reach, up } = scratch
+        shoulder.set(side * 0.27, 1.02, 0)
+        reach.subVectors(hand.current.position, shoulder)
+        arm.current.position.copy(shoulder).addScaledVector(reach, 0.5)
+        arm.current.scale.set(s.swim, reach.length(), s.swim)
+        arm.current.quaternion.setFromUnitVectors(up, reach.normalize())
+      }
     }
 
     // Dust puffs at each footfall while walking briskly, and on landing from a jump; red dust on the mesa.
@@ -539,6 +558,13 @@ export function Character({ places, pads, reduced }: { places: Place[]; pads: Pa
           </mesh>
           </group>
           </group>
+          {/* Arms, for swimming only. A hand by itself on the water looks like something lost. */}
+          <mesh ref={armL} material={mats.suit} visible={false}>
+            <cylinderGeometry args={[0.085, 0.11, 1, 12]} />
+          </mesh>
+          <mesh ref={armR} material={mats.suit} visible={false}>
+            <cylinderGeometry args={[0.085, 0.11, 1, 12]} />
+          </mesh>
           {/* Hands */}
           <group ref={handL} position={[0.44, 0.78, 0]}>
             <mesh material={mats.suit} castShadow>

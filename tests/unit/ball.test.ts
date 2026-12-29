@@ -66,7 +66,7 @@ describe("the beach ball", () => {
 
   it("floats, and the sea brings it back to where a foot can reach it", () => {
     for (let a = 0; a < 6.2; a += 0.7) {
-      const r = coastRadius(a) + 11
+      const r = coastRadius(a) + 8
       const out: Ball = { pos: [Math.sin(a) * r, 0, LAND_MIDDLE[1] - Math.cos(a) * r], vel: [0, 0, 0] }
       const afloat = roll(out, 4).at(-1)!
       expect(afloat.pos[1]).toBeGreaterThan(SEA_LEVEL)

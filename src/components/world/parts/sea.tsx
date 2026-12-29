@@ -56,7 +56,7 @@ const seaFragment = /* glsl */ `
 /** The ground under the water, as a picture: white where it is shallow. */
 function chart(pads: Pad[]) {
   const row = FACETS + 1
-  const shallow = Uint8Array.from(heights(pads), (y) => 255 * Math.min(1, Math.max(0, (y + 2.9) / 1.7)))
+  const shallow = Uint8Array.from(heights(pads), (y) => 255 * Math.min(1, Math.max(0, (y + 3.2) / 2)))
   const map = new THREE.DataTexture(shallow, row, row, THREE.RedFormat)
   map.magFilter = map.minFilter = THREE.LinearFilter
   map.unpackAlignment = 1

@@ -28,8 +28,8 @@ test.describe("the big land", () => {
     expect(top).toBeGreaterThan(5)
     const hint = page.getByTestId("glide-hint")
     await expect(hint).toContainText("again to glide")
-    // Past the top of the throw, where the glider is worth having.
-    for (let i = 0; i < 20; i++) await step(page, 0.05)
+    // Near the top of the throw, where the glider is worth having.
+    for (let i = 0; i < 11; i++) await step(page, 0.05)
     await jump(page, !!hasTouch)
     const from = (await read(page)).pos
     await step(page, 1)
