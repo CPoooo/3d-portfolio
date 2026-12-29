@@ -1,0 +1,28 @@
+# Throwaway: pictures of a branch, never merged.
+name: frames
+on:
+  push:
+    branches: [tmp/open-island-frames]
+permissions:
+  contents: read
+jobs:
+  frames:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps webkit
+      - run: |
+          for v in old:a3d512b live:c66375a next:00401783582fcd90507fadebe2a8ec121fe279a4; do
+            git worktree add -q --detach b/${v%%:*} ${v##*:}
+            cp -al node_modules b/${v%%:*}/node_modules
+            (cd b/${v%%:*} && npm run build > /dev/null)
+          done
+      - run: node scripts/frames.mts
