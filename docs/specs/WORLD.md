@@ -6,7 +6,7 @@ This file is the world's design language. Like Lisp, it starts with a few small 
 
 **How it grows.** A build session records the forms it added, changed or removed. A director session tends the language itself: it adds a form, polishes one, and cuts one into the Graveyard with a line on why (`docs/roles/director.md`).
 
-Then keep `MASTER.md` and the sub-specs in step. Status tags: `live` (shipped and on screen), `spec` (written, not built), `idea` (worth trying).
+Then keep `MASTER.md` and the sub-specs in step. Status tags: `live` (shipped and on screen), `built` (finished on a branch, waiting to join), `spec` (written, not built), `idea` (worth trying). Whoever joins a piece turns its `built` into `live`.
 
 ---
 
@@ -132,7 +132,7 @@ Where each place stands, and which landmark it has, is written by hand in `src/c
   :start  (stretch)  :stop (squash)                                    ; live
   :idle   (breathe look-around hop)                                    ; live. after 3 s still
   :jump   ((space button-on-phones) :up 1.4 :stretch t :squash t :dust t) ; live. jump.ts
-  :swim   (wade float stroke rings drops :current from-32-to-40)       ; live. water.ts. no wall
+  :swim   (wade float stroke rings drops :arms front-crawl :current 4-to-9-off-the-shore)       ; live. water.ts. no wall
   :arrive-at-place (face wave :with beat)                             ; live. the wave starts with the beat, not the card
   :run    ((stick-edge shift) quick-steps lean)                        ; live. 1.35 times a walk
   :next   (footprints))                                                ; spec 07
@@ -169,20 +169,44 @@ Where each place stands, and which landmark it has, is written by hand in `src/c
 (map big :tap-pin walk-and-open :tap-ground walk :list buttons)       ; live
 ```
 
-## 8 · Sound (all synthesized, muted by default)
+## 8 · Sound (all synthesized, off until one tap)
 
 ```lisp
-(sound footstep :surface (grass sand rock))   ; spec 09
-(sound ambience (waves birds wind))           ; spec 09
-(sound ui (pop open close))                   ; spec 09
-(sound printer (whirr))                       ; spec 09
+(sound footstep :surface (grass sand rock water))        ; live. spec 09
+(sound ambience (waves birds wind))                      ; live
+(sound ui (pop open close)) (sound printer (whirr))      ; live
+(music slow-boat :parts (guitar bass hand-drums steel-pan) :follows (place hour) :ducks for-games)   ; live. spec 33
+(voice islander :blips t :words never)                   ; built. a few notes each, in their own register
 ```
 
-## 9 · Ideas
+## 9 · Sundial Island
+
+The home island as it grows (specs 41 to 47). Where each piece stands is in MASTER.
+
+```lisp
+(land big :height one-for-each-spot :home (unchanged within 20) :parts (meadow woods hills canyon cove islet)) ; built. land.ts
+(needle :walkway (turns 2.75) :top ring :each-turn inside-the-one-below)              ; built. the climb
+(needle :shadow tells-the-real-hour :stones 12 :lamp night)                          ; spec
+(glider :open jump-in-the-air :steer stick :fold jump-again :gold all-sparks)        ; built
+(spring-pad :count 8) (stream :carries downhill) (spark :count 24 :kept on-device)    ; built
+(footing :wall slide-along :ledge fall-from-there :hurts never)                       ; built
+(tree :between lens-and-explorer -> fine-sieve)                                       ; built. see-through.ts
+(islander :wants one-thing :notices what-you-did :says (two short lines) :repeats never)   ; built. talk.ts
+(islander pim :is hermit-crab :in teacup :wants shade)                                ; built
+(islander mags :is pelican :wants (never admit not-flying))                           ; built
+(islander otto :is snail :climbs one-stair-a-day :wants (nobody mentions stairs))     ; built
+(boat :paper t :deck folds-out :sail cut-by-hand :plane folds-into -> home)           ; built. spec 46
+(chart :rises-from sea :sheet paper :ribbon to-where-you-go)                          ; built
+(way edges :arrows one-for-each-place :button hides-them) (way compass :glass t :aboard) ; spec
+```
+
+Rule: an islander is "they", and never explains a joke.
+
+## 10 · Ideas
 
 They live in [`../BACKLOG.md`](../BACKLOG.md). A form with the tag `idea` above may be used by a spec, and then becomes `spec`.
 
-## 10 · Graveyard
+## 11 · Graveyard
 
 Cut things, one line each, so nobody brings them back by accident.
 

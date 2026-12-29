@@ -1,13 +1,15 @@
 # Backlog
 
-Ideas that are not in Version 1, and bets about what would lift the site. Being here is not approval. Something moves into Version 1 only by replacing something in it.
+Ideas nobody is building, and bets about what would lift the site. Being here is not approval. What is being built is in [MASTER](specs/MASTER.md).
 
-## Asked for by Cameron, after Version 1
+## Asked for by Cameron, nobody on it
 
-1. The themed islands and fast travel between them (D16): an arcade island, a GitHub island, a blog island, and an island of things that are fun on a phone. Nothing on them is about work.
-2. The boat: free sailing round the islands with its own sea camera, then the arcade's fishing game from its deck: `mount(el, host, { from: "boat" })` (D16, D35).
-3. More arcade games, all original (D11, D35).
+1. Phone, Arcade and Commit Island, with something to do on each (D16). They are drawn, and the boat sails to cut-outs of them. Nothing on them is about work.
+2. A blog about building with agents, with this site as the example.
+3. The arcade's fishing game from the boat's deck: `mount(el, host, { from: "boat" })` (D35). The deck has a small fishing game of its own.
 4. Sand you can drop on the website's text.
+5. The piano softly plays your tune once as you walk away. Drawn.
+6. Trees and grass that turn into their own code, as the windmill does (D40).
 
 ## Bets
 
@@ -18,7 +20,6 @@ A director session fills these in. The next one writes down what happened.
 
 ## Ideas, one line each
 
-- A line of glowing stones leads to the nearest place you haven't opened yet.
 - A gust you can see crosses the meadow now and then.
 - A soft rain shower drifts across the island.
 - A visible mark on places you've already opened.

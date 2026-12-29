@@ -8,6 +8,17 @@ Rules for this file: quote Cameron exactly when his words are the source (a "…
 
 | # | Date | Decision | Source |
 | --- | --- | --- | --- |
+| D53 | Dec 29 | Down to one gate is dropped as the showpiece (it was D44): it was clever and it didn't grab him. Three new ideas are with him, each something a visitor does with a finger in the first five seconds: draw it and it gets up, shake the island, pull the loose thread. | he played it, and found it boring |
+| D52 | Dec 23 | Anything on the site that isn't finished carries a small "building" sign with a link to its code, if a stranger can open it. | his choice |
+| D51 | Dec 28 | Nothing reaches visitors before every check has passed, and the resume's own job goes the same way. Changes D3: going live still needs no asking, but it isn't a push to main any more. | his yes to three upgrades |
+| D50 | Dec 28 | You can swim, but only in the pale water near the shore. The open sea is for the boat. | he had swum too far out |
+| D49 | Dec 22 | A new look, place or piece is drawn first, as two or three options on one sheet each, and he picks. | he liked how the first islands were designed |
+| D48 | Dec 23 | The camera is settled: the world goes with the finger, at one fixed speed. No piece changes its direction or its speed unless Cameron asks. | his word, once it felt right |
+| D47 | Dec 24 | Twelve small, needless details go on the island, all of them, the easiest to join first: butterfly, soft serve, ants, fish stall, kites, lemonade press, postcards, dominoes, skipping stones, parting grass, paper hats, golf. | picked from sixteen drawings |
+| D46 | Dec 28 | Pim, Mags and Otto keep their 48 lines as written, and get 19 stranger ones, in which it dawns on them what they are. Their names show above them only when you are near, and never as buttons. | he read them, and met them on his phone |
+| D45 | Dec 28 | The boat comes with this build and not after the other islands (changes D16 and D22). It has a map that rises out of the sea, a deck that folds out, paint and a sail you cut yourself, and one tap flies you home from anywhere, on foot too. Coloured arrows along the edges of the screen point the way, and one button hides them. | picked from one sheet, then asked for the arrows after sailing it |
+| ~~D44~~ | Dec 28 | ~~The showpiece is Down to one gate. You reach it through the arcade's big screen, where the real game is running, and fly in without a cut.~~ Dropped by D53. | picked from three pieces, then from three ways in |
+| D43 | Dec 28 | The piano is the Paper Roll with the warm sound. It plays back what you played, and can float on its own over the island. | picked from three drawings, then from three sounds by ear |
 | D42 | Dec 28 | The big land comes with the climb up the Needle, the glider and the springs in one stage, not three, and with 24 sparks to find. The one thing to play is the whole island. The three who live there came from their own branch, after Cameron had read every line. | "I want that thing to be fucking crazy" |
 | D41 | Dec 28 | The home island opens up: much bigger and freer, with a real sun and a few characters, before the boat and before endless worlds. Of three drawn islands it is Sundial Island (spec 41). | "The hub needs to get way closer to feeling open and free. Large", "Right now I feel restricted on the island" and "Build the island that will allow the most character and user interactive immersion and playability" |
 | D40 | Dec 24 | Something on the island can turn into the very code that draws it, with a button to ask for it and nothing changed until then. The windmill is first. On a phone the windmill stays big while flipping through its parts, with almost no words. | "It's simply turns into the code that renders said item … Don't make it annoying and get the way", then "I would like to see more of the windmill … Not much explanation at all really please" and "Put it on the island" |
@@ -25,10 +36,10 @@ Rules for this file: quote Cameron exactly when his words are the source (a "…
 | D28 | Dec 22 | Website mode becomes a cut-paper version of the same island: completely flat pieces in a space with depth. The old space background and its planet go. All art original. | "it's like a cut paper version of the same map that's fire … the way it's like three dimensional but he's completely flat is really amazing" |
 | D27 | Dec 22 | After Version 1, one automatic run stays, and visitors can see that it happened. | "some thing that runs automatically that it's somehow cool, and is noticed the fact that it did run automatically" |
 | D26 | Dec 22 | Four kinds of session, in balance: build, director (finds and removes), caretaker, security. Checks run on every push and on the live site. | "Use a well-thought-out balance of all of these" and "Not afraid to remove the slow or weird or wrong abstracted!" |
-| D25 | Dec 22 | Finish Version 1 today if it can be done, with no nightly builds left over. | "I just want to see if we can somehow get it done today" |
+| ~~D25~~ | Dec 22 | ~~Finish Version 1 today if it can be done, with no nightly builds left over.~~ It wasn't done that day, and since D41 the island comes first. | "I just want to see if we can somehow get it done today" |
 | D24 | Dec 22 | Build all of Version 1 now, sessions back to back in the background.  | "Run them all now today … I want you to complete the entirety of it." |
 | D23 | Dec 22 | The rewind lever, projects you can play and Cameron's own games in the arcade are approved. Read from "complete the entirety of it", said after he was shown all three, not from a yes to each one. | same message |
-| D22 | Dec 22 | Kart racer, fishing and blog island wait until after Version 1. | same reading as D23 |
+| ~~D22~~ | Dec 22 | ~~Kart racer, fishing and blog island wait until after Version 1.~~ D35 brought the games in, and the blog island is turned down below. | same reading as D23 |
 | D21 | Dec 22 | Tic-tac-toe is rebuilt, bigger and with settings, and is playable in the arcade. | "We should make the tic-tac-toe playable as well … it's a minimax algorithm, but we need to have it have settings" |
 | D20 | Dec 22 | Specs give direction first, so tests confirm a design that was thought through, with no regressions. | "actually having … an arrow of direction to know where to go, so your test succeed because you want them to without regression as well" |
 | D19 | Dec 22 | The live address is https://3d-portfolio-beta-lemon.vercel.app. | Cameron's message |
@@ -47,11 +58,26 @@ Rules for this file: quote Cameron exactly when his words are the source (a "…
 | D6 | Dec 22 | The concept: a polished 3D world with simple places that hold the work, a résumé printer, and an about note on a pole. | "simple location likes a houses or a tree or cactus … make it look polished like Wii sports style" |
 | D5 | Dec 22 | Nothing personal about Cameron in the world. No baseball theme. | "Do not add any customizations about me at all in there please." |
 | D4 | Dec 22 | Personal copy at a bare minimum everywhere. | "Make that minimum please" |
-| D3 | Dec 22 | Checked work goes live without asking. | "just go live" |
+| D3 | Dec 22 | Checked work goes live without asking (how it gets there: D51). | "just go live" |
 | D2 | Dec 22 | Gorgeous on iPhone, Android, tablet and desktop. | "there should not be an ugly view of us ever" |
 | D1 | Dec 22 | Every word is true. | "no made up facts" |
 
+## Turned down
+
+So that nobody draws them again. Each lost to something named above, or was cut for the reason given.
+
+- **Other home islands** (D41): the Tide Ring, which used up the boat's fun, and Stack Town, the heaviest on phones and at odds with the camera. Today's island five times bigger was only a longer walk.
+- **Blog island** (Dec 22): left out.
+- **Other pianos** (D43): the Grin and the Boardwalk.
+- **Down to one gate** (D53), a game running on 16,134 logic gates, and every way into it. The code stays on `build/down-to-one-gate`.
+- **Four small details** (D47): a big beach ball, a moon tide, sandcastles and swappable textures.
+- **Low Tide,** the first music (D36): clean, and sounded like a daycare.
+- **A Rust or WASM site** (D13), **Preview links for each branch** (Dec 24) and **the Axum Todo API** (D29).
+
 ## Tensions to watch
+
+- **The island against its own limits.** D41 to D47 together, the boat included, weigh more than a phone's first visit may (MASTER, "What it weighs"). Pieces load later or get lighter. The limits don't move.
+- **Things to do against finding the work.** Every new toy stands between a visitor and the projects. The website button, the list of places and the resume stay one tap away.
 
 - **D5 against the rewind lever.** The history includes the rejected ballpark, which is baseball. It appears only as a photo of a past version, on the lever's stop for that commit, never as part of the world.
 - **D5 against his own words.** Settled by D31: the four lines he chose are allowed, and D5 holds for everything else. See specs [26](specs/26-rewind-lever.md) and [28](specs/28-true-words.md).

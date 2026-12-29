@@ -63,7 +63,7 @@ If a push or a merge is refused, stop and report it. Don't look for another way 
 In the last commit of the pull request:
 
 - the spec: tick each check you proved. When all are ticked, move the file to `specs/archive/`
-- MASTER: your row's status and the next row's, any finished-state line that is now proven, and anything the next row needs to know
+- MASTER: your piece's line under "Every piece, and where it stands" (always: it is the only place that says what is live), your row's status and the next row's, any finished-state line that is now proven, and anything the next row needs to know
 - WORLD: the names you added, changed or removed
 - RULES: a row for new behaviour a visitor can now count on, with its test
 - the log: at most fifteen lines. What changed, proof, what surprised you, what's next, and "Needs Cameron"
