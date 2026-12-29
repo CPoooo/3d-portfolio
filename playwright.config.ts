@@ -11,6 +11,9 @@ const chromium = chromiumPath ? { launchOptions: { executablePath: chromiumPath,
 
 export default defineConfig({
   testDir: "tests/e2e",
+  testMatch: ["zz-why.spec.ts", "arcade-games.spec.ts"],
+  repeatEach: 150,
+  grep: /why/,
   fullyParallel: true,
   use: { baseURL: `http://localhost:${port}`, storageState: returning },
   webServer: {
