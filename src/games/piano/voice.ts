@@ -9,27 +9,19 @@
  */
 export const RATE = 32000
 
-export type Tone = {
-  /** How far up the overtones reach. 1 is an ordinary upright, less is felt in front of the strings. */
-  bright: number
+/** A soft upright. Cameron chose it by ear on Dec 28, over a felt piano and a brighter one. */
+const TONE = {
+  /** How far the overtones reach, against an ordinary upright. */
+  bright: 1,
   /** The hammer landing, against the note. */
-  knock: number
-  /** How long notes ring. */
-  ring: number
+  knock: 0.8,
   /** How far apart the strings of one note are, in cents. */
-  sway: number
-  /** Milliseconds for the hammer to let go. Felt takes longer. */
-  soft: number
-  /** How much of the room is heard. */
-  room: number
+  sway: 0.7,
+  /** Milliseconds for the hammer to let go. */
+  soft: 2.2,
 }
-
-export const TONES = {
-  warm: { bright: 1, knock: 0.8, ring: 1, sway: 0.7, soft: 2.2, room: 0.2 },
-  felt: { bright: 0.6, knock: 1.5, ring: 0.85, sway: 0.9, soft: 6, room: 0.26 },
-  bright: { bright: 1.75, knock: 0.7, ring: 1.05, sway: 1.1, soft: 1.2, room: 0.15 },
-} as const satisfies Record<string, Tone>
-export type ToneName = keyof typeof TONES
+/** How much of the room is heard. */
+export const ROOM = 0.2
 
 export const hzOf = (note: number) => 440 * 2 ** ((note - 69) / 12)
 
@@ -82,15 +74,15 @@ export const lengthOf = (note: number) => 7.5 * 2 ** (-Math.max(0, note - 48) / 
 const KNOCKS = [[92, 1, 0.2], [147, 0.8, 0.16], [233, 0.6, 0.12], [371, 0.4, 0.09], [587, 0.22, 0.06], [940, 0.12, 0.04]] as const
 
 /** One note, struck firmly. A softer one is this through a filter, which is also what a softer hammer does. */
-export function drawNote(note: number, tone: Tone): Stereo {
+export function drawNote(note: number): Stereo {
   const n = Math.ceil(lengthOf(note) * RATE)
   const out: Stereo = [new Float32Array(n), new Float32Array(n)]
   // Tuners stretch the ends of a piano a little, because of the stiffness.
   const f0 = hzOf(note + 0.0000016 * (note - 60) ** 3)
   const stiff = stiffness(note)
-  const reach = (380 + 0.4 * f0) * tone.bright
-  const falls = (0.8 * (f0 / 261) ** 0.72) / tone.ring
-  const apart = 2 ** (tone.sway / 1200)
+  const reach = (380 + 0.4 * f0) * TONE.bright
+  const falls = 0.8 * (f0 / 261) ** 0.72
+  const apart = 2 ** (TONE.sway / 1200)
   // Low notes come from the left, as they do from the stool.
   const side = Math.max(-0.42, Math.min(0.42, (note - 62) / 60))
   const lean = noise(note + 5)
@@ -100,7 +92,7 @@ export function drawNote(note: number, tone: Tone): Stereo {
     const strike = 0.12 + 0.88 * Math.abs(Math.sin(Math.PI * h * 0.121))
     const amp = strike * Math.exp(-(((hz - f0) / reach) ** 0.88)) * board(hz) * (1 + 0.18 * lean())
     if (amp < 2e-4) continue
-    const fall = falls + (0.95 * ((hz / 1000) ** 1.15 - (f0 / 1000) ** 1.15)) / tone.ring
+    const fall = falls + 0.95 * ((hz / 1000) ** 1.15 - (f0 / 1000) ** 1.15)
     ring(out, hz / apart, amp * 0.5, fall, 0.86 - side, 0.42 - side * 0.4)
     ring(out, hz * apart, amp * 0.42, fall * 1.12, 0.42 - side * 0.4, 0.86 + side * 0.3)
     ring(out, hz * (1 + 0.00012 * lean()), amp * 0.17, fall * 0.27, 0.7 - side * 0.6, 0.7 + side * 0.6)
@@ -114,19 +106,19 @@ export function drawNote(note: number, tone: Tone): Stereo {
 
   // The hammer: the case knocks, and there is a breath of felt.
   const high = Math.max(0, (note - 48) / 48)
-  for (const [hz, amp, gone] of KNOCKS) ring(out, hz * (1 + 0.03 * lean()), amp * tone.knock * (0.02 + 0.018 * high), 6.9 / gone, 0.8, 0.8)
+  for (const [hz, amp, gone] of KNOCKS) ring(out, hz * (1 + 0.03 * lean()), amp * TONE.knock * (0.02 + 0.018 * high), 6.9 / gone, 0.8, 0.8)
   const breath = noise(note + 90)
-  const k = 1 - Math.exp((-2 * Math.PI * (900 + 1500 * tone.bright)) / RATE)
+  const k = 1 - Math.exp((-2 * Math.PI * (900 + 1500 * TONE.bright)) / RATE)
   let a = 0
   let b = 0
   for (let i = 0; i < 0.03 * RATE; i++) {
     a += (breath() - a) * k
     b += (a - b) * k
-    const puff = b * tone.knock * 0.05 * Math.exp(-i / (0.005 * RATE))
+    const puff = b * TONE.knock * 0.05 * Math.exp(-i / (0.005 * RATE))
     out[0][i] += puff
     out[1][i] += puff
   }
-  const attack = Math.round((tone.soft / 1000) * RATE)
+  const attack = Math.round((TONE.soft / 1000) * RATE)
   const tail = Math.round(0.4 * RATE)
   for (const channel of out) {
     for (let i = 0; i < attack; i++) channel[i] *= 0.5 - 0.5 * Math.cos((Math.PI * i) / attack)

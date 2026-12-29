@@ -1,5 +1,5 @@
 import { gameAudio, type Speaker } from "../audio"
-import { drawNote, drawRoom, lengthOf, RATE, TONES, type ToneName } from "./voice"
+import { drawNote, drawRoom, lengthOf, RATE, ROOM } from "./voice"
 import { HIGHEST, LOWEST } from "./keys"
 
 /** One note in three is drawn. The two beside it are the same strings, wound a half step tighter or looser. */
@@ -12,10 +12,10 @@ const MOST = 40
 
 type Ringing = { note: number; out: GainNode; source: AudioBufferSourceNode; held: boolean }
 
-export function createSound(on: boolean, tone: ToneName) {
+export function createSound(on: boolean) {
   const drawn = new Map<number, AudioBuffer>()
   let ringing: Ringing[] = []
-  let desk: { dry: AudioNode; room: GainNode } | null = null
+  let desk: { dry: AudioNode; room: AudioNode } | null = null
   let drawing = 0
 
   /** Rounds off the top of a big chord instead of letting it crackle. */
@@ -43,7 +43,7 @@ export function createSound(on: boolean, tone: ToneName) {
     air.copyToChannel(right, 1)
     hall.buffer = air
     const room = ctx.createGain()
-    room.gain.value = TONES[tone].room
+    room.gain.value = ROOM
     room.connect(hall).connect(top)
     desk = { dry, room }
   }
@@ -54,7 +54,7 @@ export function createSound(on: boolean, tone: ToneName) {
     const at = drawnFor(note)
     let buffer = drawn.get(at)
     if (!buffer) {
-      const [left, right] = drawNote(at, TONES[tone])
+      const [left, right] = drawNote(at)
       buffer = new AudioBuffer({ length: Math.ceil(lengthOf(at) * RATE), numberOfChannels: 2, sampleRate: RATE })
       buffer.copyToChannel(left, 0)
       buffer.copyToChannel(right, 1)
@@ -77,8 +77,8 @@ export function createSound(on: boolean, tone: ToneName) {
       if (session) session.type = "playback"
       audio.wake()
     },
-    /** Draw every string, nearest the middle first, without holding the page up. Says how far it is. */
-    prepare(told?: (done: number) => void) {
+    /** Draw every string, nearest the middle first, without holding the page up. */
+    prepare() {
       const mine = ++drawing
       const all: number[] = []
       for (let n = drawnFor(LOWEST); n <= drawnFor(HIGHEST); n += EVERY) all.push(n)
@@ -86,20 +86,12 @@ export function createSound(on: boolean, tone: ToneName) {
       return new Promise<void>((done) => {
         const next = (i: number) => {
           if (mine !== drawing) return done()
-          told?.(i / all.length)
           if (i === all.length) return done()
           sampleOf(all[i])
           setTimeout(next, 0, i + 1)
         }
         next(0)
       })
-    },
-    setTone(next: ToneName, told?: (done: number) => void) {
-      if (next === tone) return Promise.resolve()
-      tone = next
-      drawn.clear()
-      if (desk) desk.room.gain.value = TONES[tone].room
-      return this.prepare(told)
     },
     /** The sound's own clock, or null when nothing can be heard. */
     clock: () => audio.live()?.ctx.currentTime ?? null,

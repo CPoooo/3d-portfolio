@@ -12,7 +12,7 @@ A coral upright stands in the clearing between the house and the big tree. You p
 
 - `keys.ts`, pure: where each key is, which one a finger is on, how many to show, and the letters.
 - `roll.ts`, pure: writes playing down as holes, reads it back, and waits for the visitor in a tune they are learning. The paper stops when nobody plays.
-- `voice.ts`, pure: one struck string by arithmetic. Three tones to choose from until Cameron picks one: then the other two go.
+- `voice.ts`, pure: one struck string by arithmetic: a soft upright, which Cameron chose by ear over a felt and a brighter one.
 - `sound.ts`: plays it through `games/audio.ts`. One note in three is drawn, and its neighbours are wound a half step.
 - `tunes.ts`: Slow Boat (the island's music), Lantern Hour and Crab Walk, all original.
 - `paper.ts`: the roll is a canvas with real holes. The sky is an element behind it.
@@ -20,16 +20,15 @@ A coral upright stands in the clearing between the house and the big tree. You p
 
 ## Still to do, in this order
 
-1. Cameron picks the tone by ear, on their iPhone. Delete the other two and `setTone`.
-2. Join it: a cabinet in `registry.ts`, its words in `src/content/arcade.ts`, a sign, a line in `arcade-games.spec.ts`, a case in `sound-switch.test.ts`.
-3. The frame: add `float?(on)` to `ArcadeHost`. While it is on, the frame drops its sign, its backdrop and its colour, and keeps only the back arrow and the sound button.
-4. Sound is off until a visitor asks for it. Pressing Play on the piano is asking.
-5. The model at `[-11, -7]`, turned 0.62 rad, in LATER_PLACES. One press on Play opens it, with no list first.
-6. The island's music fades out while the piano is open.
+1. Join it: a cabinet in `registry.ts`, its words in `src/content/arcade.ts`, a sign, a line in `arcade-games.spec.ts`, a case in `sound-switch.test.ts`.
+2. The frame: add `float?(on)` to `ArcadeHost`. While it is on, the frame drops its sign, its backdrop and its colour, and keeps only the back arrow and the sound button.
+3. Sound is off until a visitor asks for it. Pressing Play on the piano is asking.
+4. The model at `[-11, -7]`, turned 0.62 rad, in LATER_PLACES. One press on Play opens it, with no list first.
+5. The island's music fades out while the piano is open.
 
 ## Checks
 
-- [x] Unit: every key is found from its own middle, the roll reads back what was played at any frame rate, a tune waits for each note, every tone is in tune and starts and ends silent (`games/piano.test.ts`).
+- [x] Unit: every key is found from its own middle, the roll reads back what was played at any frame rate, a tune waits for each note, every note is in tune and starts and ends silent (`games/piano.test.ts`).
 - [x] By hand in Chromium, 390 x 844, 844 x 390, 320 x 568 and 1440 x 900: five fingers, a slide, a cancelled touch, letters, the pedal, playing back, learning, the floating view, Escape.
 - [ ] Lint, types with the whole project, and the browser tests.
 - [ ] A real iPhone: the delay from finger to sound, the ring switch, and whether it is beautiful.
