@@ -48,4 +48,6 @@ Check the earlier bets against what really happened, and write the result beside
 
 ## Hand over
 
+Your changes to these files reach main by a pull request too, as step 5 of [`build.md`](build.md) says.
+
 Turn defects into rows in MASTER, placed by how much they hurt, ahead of new work if they break a line in RULES. Add a log entry of at most fifteen lines. Report in four lines: the moment you'd remember, the worst thing you found, your best bet, and what you'd cut.

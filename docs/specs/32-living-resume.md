@@ -16,7 +16,7 @@ Cameron: "every time I update my résumé and automatically that is the new one 
 2. Compare the **text** of the two (`pdftotext -layout`), because Google writes different bytes each time. If they differ, he's still typing. Stop, and look again next hour.
 3. Compare the text with the PDF on the site. If it's the same, stop.
 4. Check that it is safe to publish (below).
-5. Replace `public/Cameron-Pool-Resume.pdf` and commit it with the message "Update the résumé PDF from Cameron's Doc". Vercel puts it live. The address of the PDF never changes.
+5. Replace `public/Cameron-Pool-Resume.pdf` and commit it with the message "Update the résumé PDF from Cameron's Doc". That commit goes to a branch of its own, where the job starts `check.yml` and waits for it. Only when every check has passed does the same commit go to main, and Vercel puts it live. The address of the PDF never changes.
 
 **Safe to publish means all of these.** Otherwise change nothing, keep the last good PDF, and fail the job, so that GitHub emails Cameron:
 
@@ -36,8 +36,8 @@ A version that waits, or is refused, turns the run red once a day (8:53 AM in Ar
 
 ## Things that will bite
 
-- A push made with a workflow's own token doesn't start `check.yml`. If Vercel's release hold is on, the new PDF would wait for ever. Add `workflow_dispatch` to `check.yml` and have this job start it after its push, on `main`. It needs `contents: write` and `actions: write`, in this workflow only.
-- Another session may push at the same moment. Rebase and try once more, and otherwise leave it to the next hour. Never force.
+- A push made with a workflow's own token doesn't start `check.yml`, so this job starts it itself (`workflow_dispatch`), on its own branch and before main. It does that because GitHub's lock on main, once Cameron switches it on, takes only a commit that has already passed. It needs `contents: write` and `actions: write`, in this workflow only.
+- Another session may reach main while the checks run. Then the commit goes on top of their work and is checked again, three times at most. Never force.
 - GitHub switches scheduled jobs off in a public repo after 60 days without activity. The weekly caretaker's commit prevents it. The caretaker also checks that this job ran in the last day.
 - The Doc's address stays out of this repo and out of the job's log. It lives in the GitHub secret `RESUME_DOC_ID`, which GitHub hides in logs. With no secret set, the job says "not set up yet" and passes.
 
@@ -62,6 +62,10 @@ Look changes: none.
 - [ ] On a branch: with the Doc's sharing off, the job fails, says why in one sentence without the address, and the PDF is unchanged.
 - [x] Unit: a new line under any heading waits, and only the tick box lets it through.
 - [ ] After Cameron's steps: the live PDF's text matches the Doc.
+
+## Changes to locked files
+
+**May change:** `.github/workflows/resume.yml`, because the job is this spec, and `.github/workflows/check.yml`, because this job starts it and its note says when.
 
 ## Out of scope
 
