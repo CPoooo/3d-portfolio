@@ -6,7 +6,7 @@ import { CUP_FOOT, CUP_RIDE, CUP_RIM, type MagsLimb, type OttoLimb, type PimLimb
 
 const mix = (a: number, b: number, t: number) => a + (b - a) * t
 /** Eyelids: wide open, their usual look, and shut. */
-const LID = { open: -1.25, usual: -0.62, shut: 0.95 }
+const LID = { open: -1.25, usual: -0.62, shut: 0.95, stare: -1.5 }
 /** A blink every few seconds, never at the same time as anyone else's. */
 const blink = (t: number, every: number, length = 0.16) => {
   const at = t % every
@@ -39,8 +39,8 @@ export function posePim({ limbs: l, pose }: Puppet<PimLimb>, p: Pim, talk: numbe
   const lookAbout = Math.sin(p.time * 4.6) * p.peek
   const under = CUP_FOOT + TEA_LEVEL - 0.75
   l.eyes.position.set(0, mix(0.6 + bob, mix(under, CUP_FOOT + CUP_RIM - 0.36, p.peek), d), mix(0.55, 0.02, d))
-  l.eyes.rotation.set(-talk * 0.06, lookAbout * 0.7 + Math.sin(p.time * 0.7) * 0.12 * out, Math.sin(p.time * 1.3) * 0.03)
-  l.lids.rotation.x = mix(mix(LID.usual, LID.open, Math.max(p.peek, p.slosh * 0.9)), LID.shut, blink(p.time, 3.7))
+  l.eyes.rotation.set(mix(-talk * 0.06, -p.gazeUp, p.gaze), mix(lookAbout * 0.7 + Math.sin(p.time * 0.7) * 0.12 * out, p.gazeYaw, p.gaze), Math.sin(p.time * 1.3) * 0.03 * (1 - p.gaze), "YXZ")
+  l.lids.rotation.x = mix(mix(mix(LID.usual, LID.open, Math.max(p.peek, p.slosh * 0.9)), LID.shut, blink(p.time, 3.7)), LID.stare, p.gaze)
 
   const small = mix(1, 0.2, d)
   LEGS.forEach((name, i) => {
@@ -70,11 +70,13 @@ export function poseMags({ limbs: l, pose }: Puppet<MagsLimb>, m: Mags, talk: nu
   l.legL.rotation.x = dangle * (0.35 + Math.sin(m.time * 15) * 0.3)
   l.legR.rotation.x = dangle * (0.35 - Math.sin(m.time * 15) * 0.3)
 
-  l.neck.rotation.set(m.pitch * 0.35 + m.crouch * 0.25, m.yaw * 0.35, 0)
-  l.head.rotation.set(m.pitch * 0.65, m.yaw * 0.65, Math.sin(m.time * 0.9) * 0.04)
+  // The neck does a third of the looking. In a stare it's all head, however far round that is.
+  const g = m.gaze
+  l.neck.rotation.set(mix(m.pitch * 0.35 + m.crouch * 0.25, 0, g), mix(m.yaw * 0.35, m.gazeYaw * 0.35, g), 0, "YXZ")
+  l.head.rotation.set(mix(m.pitch * 0.65, -m.gazeUp, g), mix(m.yaw * 0.65, m.gazeYaw * 0.65, g), Math.sin(m.time * 0.9) * 0.04 * (1 - g), "YXZ")
   l.jaw.rotation.x = 0.03 + talk * (0.12 + 0.12 * Math.sin(m.time * 14)) + dangle * 0.18
   l.jaw.scale.y = 1 + Math.sin(m.time * 1.7) * 0.04
-  l.lids.scale.y = 1 - 0.92 * blink(m.time, 4.3)
+  l.lids.scale.y = mix(1 - 0.92 * blink(m.time, 4.3), 1.18, g)
   l.scarf.rotation.set(0, m.yaw * 0.25, m.scarf * Math.sin(m.time * 9) * 0.12)
 
   // The left wing goes up to the brow by way of the back. The right one comes round to the scarf.
@@ -97,8 +99,8 @@ export function poseOtto({ limbs: l, pose }: Puppet<OttoLimb>, o: Otto, talk: nu
   // Stalks go down first, then the rest follows.
   const down = Math.min(1, h * 3)
   l.eyes.scale.set(1, 1 - down * 0.7, 1)
-  l.eyes.rotation.set(down * 0.4, o.yaw * 0.45, Math.sin(o.time * 0.7) * 0.05)
-  l.lids.rotation.x = mix(mix(LID.usual + 0.12, LID.shut, down), LID.shut, blink(o.time, 7.5, 0.9))
+  l.eyes.rotation.set(mix(down * 0.4, -o.gazeUp, o.gaze), o.yaw * 0.45, Math.sin(o.time * 0.7) * 0.05, "YXZ")
+  l.lids.rotation.x = mix(mix(mix(LID.usual + 0.12, LID.shut, down), LID.shut, blink(o.time, 7.5, 0.9)), LID.stare, o.gaze * (1 - down))
   l.shell.rotation.set(ripple, 0, Math.sin(o.time * 0.8) * 0.012)
   l.shell.position.y = mix(0.3, 0.2, h)
   l.flag.rotation.set(Math.sin(o.time * 2.1) * 0.05, Math.sin(o.time * 3.3) * 0.16, 0)

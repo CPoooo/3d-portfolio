@@ -5,7 +5,7 @@ import { forget, leave, nearest, news, next, noticed, onVoice, talkStore, talkTi
 import { setClock } from "@/components/world/store"
 import { seeded } from "@/lib/random"
 import { PHASES } from "@/lib/sky-time"
-import { bubbleSpot, clearOf, fitting, FRESH_MS, hasNews, newMemory, nextLine, pauseAfter, remember, spoken, STAIRS, type Now } from "@/lib/talk"
+import { bubbleSpot, CALM, clearOf, fitting, FRESH_MS, hasNews, newMemory, nextLine, pauseAfter, plateSpot, remember, spoken, STAIRS, unsaid, type Now } from "@/lib/talk"
 
 const everyLine = FOLK_IDS.flatMap((id) => FOLK[id].lines.map((line) => ({ id, line })))
 const noon: Now = { at: 0, phase: "day", stairs: 5 }
@@ -13,7 +13,7 @@ const first = () => 0
 
 describe("the lines", () => {
   it("fit the bubble: one or two parts, at most 60 characters each, however many stairs", () => {
-    for (const { line } of everyLine) for (const part of spoken(line, STAIRS)) expect(part.length, part).toBeLessThanOrEqual(60)
+    for (const { line } of everyLine) for (const part of spoken(line, STAIRS, 99)) expect(part.length, part).toBeLessThanOrEqual(60)
   })
 
   it("are never written twice", () => {
@@ -28,9 +28,10 @@ describe("the lines", () => {
     }
   })
 
-  it("mostly answer what the visitor did, or the hour", () => {
-    const answers = everyLine.filter(({ line }) => ([...NOTICED, ...PHASES] as string[]).includes(line.when))
-    expect(answers.length / everyLine.length).toBeGreaterThanOrEqual(0.6)
+  it("mostly answer what the visitor did, or the hour, when nothing is wrong with them", () => {
+    const calm = everyLine.filter(({ line }) => line.when !== "crack")
+    const answers = calm.filter(({ line }) => ([...NOTICED, ...PHASES] as string[]).includes(line.when))
+    expect(answers.length / calm.length).toBeGreaterThanOrEqual(0.6)
   })
 
   it("cover every moment: somebody has an answer to everything, and everybody always has something to say", () => {
@@ -88,8 +89,54 @@ describe("which line is next", () => {
     const later = { ...noon, at: FRESH_MS + 1 }
     expect(nextLine("pim", stale, later, first).when).toBe("hello")
     expect(nextLine("pim", stale, later, first).when).toBe("ball-hit-me")
+    // Two ordinary things in a row is as many as Pim can manage.
+    expect(nextLine("pim", stale, later, first).when).toBe("crack")
     // Said once is answered. The hour comes next, not the other line about the ball.
     expect(nextLine("pim", stale, later, first).when).toBe("day")
+  })
+
+  it("keeps it together for two lines at a time, until there is nothing ordinary left to say", () => {
+    for (const id of FOLK_IDS) {
+      const memory = newMemory()
+      const cracks = FOLK[id].lines.filter((l) => l.when === "crack").length
+      const ordinary = fitting(id, memory, noon).length
+      const odd = Array.from({ length: cracks + ordinary }, () => nextLine(id, memory, noon, first).when === "crack")
+      // Pim's count of what is left is only for when there is something left.
+      expect(odd.filter(Boolean).length, id).toBeGreaterThanOrEqual(cracks - (id === "pim" ? 1 : 0))
+      const together = Math.floor(ordinary / CALM) * (CALM + 1)
+      for (let i = 0; i < Math.min(together, cracks * (CALM + 1)); i++) expect(odd[i], `${id} ${i}`).toBe(i % (CALM + 1) === CALM)
+    }
+  })
+
+  it("still answers what just happened first, however bad it gets", () => {
+    const memory = newMemory()
+    for (let i = 0; i < CALM; i++) nextLine("mags", memory, noon, first)
+    remember(memory, "swam", 0)
+    expect(nextLine("mags", memory, { ...noon, at: 10 }, first).when).toBe("swam")
+    expect(nextLine("mags", memory, { ...noon, at: 10 }, first).when).toBe("crack")
+  })
+
+  it("counts what is left and is right about it", () => {
+    let counted = 0
+    for (let visit = 0; visit < 200; visit++) {
+      const memory = newMemory()
+      const random = seeded(visit)
+      for (let turn = 0; turn < 30; turn++) {
+        const line = nextLine("pim", memory, noon, random)
+        if (!line.says[0].includes("{left}")) continue
+        counted++
+        const left = unsaid("pim", memory, noon)
+        expect(spoken(line, 5, left)[0]).toBe(`I've got ${left} things left to say. I counted.`)
+        expect(left).toBeGreaterThan(1)
+        // Pim says exactly that many more before one comes round again.
+        const after = new Set<Line>()
+        for (let i = 0; i < left; i++) after.add(nextLine("pim", memory, noon, random))
+        expect(after.size).toBe(left)
+        expect(after.has(line)).toBe(false)
+        break
+      }
+    }
+    expect(counted).toBeGreaterThan(150)
   })
 
   it("answers the later of two things first", () => {
@@ -193,6 +240,22 @@ describe("a conversation", () => {
     expect(hasNews("pim", newMemory(), noon)).toBe(false)
   })
 
+  it("goes without the voice when something is wrong", () => {
+    at(0)
+    const heard = vi.fn<(who: FolkId) => void>()
+    onVoice(heard)
+    for (let i = 0; i <= CALM; i++) {
+      leave()
+      expect(talkStore.get().crack).toBe(false)
+      heard.mockClear()
+      talkTo("pim")
+    }
+    expect(talkStore.get().crack).toBe(true)
+    next()
+    expect(talkStore.get().parts.join(" ")).not.toContain("{")
+    expect(heard).not.toHaveBeenCalled()
+  })
+
   it("is heard once for each part", () => {
     at(0)
     const heard = vi.fn<(who: FolkId) => void>()
@@ -232,5 +295,22 @@ describe("the bubble", () => {
     expect(bubbleSpot(700, 500, 300, 100, clear)).toEqual({ left: 550, top: 388, tail: 150 })
     expect(bubbleSpot(-300, 500, 300, 100, clear).tail).toBeNull()
     expect(bubbleSpot(700, 20, 300, 100, clear).tail).toBeNull()
+  })
+})
+
+describe("the name over a head", () => {
+  const clear = clearOf(390, 844, true)
+  it("sits right above the head, and stays where a thumb can reach it once you can talk", () => {
+    const over = { x: 200, y: 400, behind: false }
+    expect(plateSpot(over, 80, 46, clear)).toEqual(plateSpot(over, 80, 46, null))
+    for (const behind of [false, true])
+      for (let x = -300; x <= 700; x += 100)
+        for (let y = -300; y <= 1200; y += 100) {
+          const { left, top } = plateSpot({ x, y, behind }, 80, 46, clear)
+          expect(left).toBeGreaterThanOrEqual(clear.left)
+          expect(left + 80).toBeLessThanOrEqual(clear.right)
+          expect(top).toBeGreaterThanOrEqual(clear.top)
+          expect(top + 46).toBeLessThanOrEqual(clear.bottom)
+        }
   })
 })

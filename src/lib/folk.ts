@@ -35,6 +35,57 @@ const hump = (t: number, from: number, length: number) => (t <= from || t >= fro
 /** Like hump, but it gets there quickly and stays a while. */
 const hold = (t: number, from: number, length: number) => clamp(Math.min(t - from, from + length - t) / 0.35, 0, 1)
 
+/* ------------------------------------------------------------- the stare */
+
+/** Seconds of nobody moving before it happens, and seconds from then until it can again. */
+export const STILL_FOR = 40
+export const STARE_AGAIN = 240
+/** How long two of them look at you, and how long Otto does, who is still on the way round when the others are done. */
+export const STARE = 3.2
+export const OTTO_STARE = 7
+
+/** `at` is how far into a stare they are, or -1. */
+export type Stare = { still: number; rest: number; at: number }
+export const newStare = (): Stare => ({ still: 0, rest: 0, at: -1 })
+
+/**
+ * Stand about for long enough and all three stop in the middle of whatever it was and look at the lens:
+ * not at the explorer, at whoever is holding the phone. Then nothing happened. True as it's over.
+ * `quiet`: standing still, nothing said, nothing open. `seen`: one of them is close and on the screen.
+ */
+export function stare(s: Stare, quiet: boolean, seen: boolean, dt: number) {
+  s.rest = Math.max(0, s.rest - dt)
+  if (s.at >= 0) {
+    s.at += dt
+    const before = s.at - dt < STARE
+    // A step breaks it off, for Otto as well.
+    if (s.at < OTTO_STARE && quiet) return before && s.at >= STARE
+    s.at = -1
+    return before
+  }
+  s.still = quiet ? s.still + dt : 0
+  if (s.still > STILL_FOR && seen && s.rest === 0) {
+    s.at = s.still = 0
+    s.rest = STARE_AGAIN
+  }
+  return false
+}
+
+/** Where the lens is from somebody's eyes: how far round from straight ahead, and how far up. */
+export type Lens = { yaw: number; up: number }
+/** They all look at it like this: as far round as it takes, with nothing else moving. */
+const STARE_SNAP = 16
+/** Nobody's neck goes further round than this. It's already too far. */
+const NECK = 2.7
+
+function look(o: { gaze: number; gazeYaw: number; gazeUp: number }, lens: Lens | null, dt: number) {
+  o.gaze += ((lens ? 1 : 0) - o.gaze) * damp(lens ? STARE_SNAP : 9, dt)
+  if (!lens) return
+  o.gazeYaw = clamp(lens.yaw, -NECK, NECK)
+  o.gazeUp = lens.up
+}
+const noGaze = { gaze: 0, gazeYaw: 0, gazeUp: 0 }
+
 /* ------------------------------------------------------------------- Pim */
 
 /** Pim's own pace, and the one for when the shade has gone without them. Both slower than a visitor's walk. */
@@ -84,6 +135,10 @@ export type Pim = {
   /** Seconds of getting nowhere, and the way round once that has gone on too long. */
   stuck: number
   route: Vec2[]
+  /** 1 while staring at the lens, and where it is. */
+  gaze: number
+  gazeYaw: number
+  gazeUp: number
   time: number
 }
 
@@ -102,6 +157,7 @@ export const newPim = (home: Vec2): Pim => ({
   borrowing: false,
   stuck: 0,
   route: [],
+  ...noGaze,
   time: 0,
 })
 
@@ -114,9 +170,13 @@ export type PimSees = {
   hit: boolean
   talking: boolean
   obstacles: Obstacle[]
+  lens?: Lens | null
 }
 
-export function stepPim(p: Pim, { visitor, shade, shadow, hit, talking, obstacles }: PimSees, dt: number) {
+export function stepPim(p: Pim, { visitor, shade, shadow, hit, talking, obstacles, lens = null }: PimSees, dt: number) {
+  look(p, lens, dt)
+  // Not even the legs. One of them may be in the air.
+  if (lens) return
   p.time += dt
   const away = dist(p.pos, visitor.pos)
   if (hit || (away < STARTLE && isRunning(visitor))) p.indoors = INDOORS
@@ -194,10 +254,14 @@ export type Mags = {
   /** Seconds since somebody walked in on the flapping. */
   caught: number
   practice: number
+  /** 1 while staring at the lens, and where it is. */
+  gaze: number
+  gazeYaw: number
+  gazeUp: number
   time: number
 }
 
-export const newMags = (heading = 0.5): Mags => ({ heading, yaw: 0, pitch: 0, wings: 0, brow: 0, scarf: 0, crouch: 0, hop: 0, caught: 99, practice: 0, time: 0 })
+export const newMags = (heading = 0.5): Mags => ({ heading, yaw: 0, pitch: 0, wings: 0, brow: 0, scarf: 0, crouch: 0, hop: 0, caught: 99, practice: 0, ...noGaze, time: 0 })
 
 export type MagsSees = {
   visitor: Visitor
@@ -205,9 +269,13 @@ export type MagsSees = {
   talking: boolean
   /** The awkward part has been said, so it's time to look at something else. */
   finished: boolean
+  lens?: Lens | null
 }
 
-export function stepMags(m: Mags, { visitor, at, talking, finished }: MagsSees, dt: number) {
+export function stepMags(m: Mags, { visitor, at, talking, finished, lens = null }: MagsSees, dt: number) {
+  look(m, lens, dt)
+  // Mid hop, if that's how it falls. Nobody comes down until it's over.
+  if (lens) return
   m.time += dt
   m.caught += dt
   const away = dist(at, visitor.pos)
@@ -297,12 +365,24 @@ export type Otto = {
   /** 0 out, 1 in the shell. */
   hidden: number
   hiding: number
+  /** 1 while staring at the lens, or on the way round to it, and how high it is. */
+  gaze: number
+  gazeYaw: number
+  gazeUp: number
   time: number
 }
 
-export const newOtto = (): Otto => ({ yaw: 0, hidden: 0, hiding: 0, time: 0 })
+export const newOtto = (): Otto => ({ yaw: 0, hidden: 0, hiding: 0, ...noGaze, time: 0 })
 
-export function stepOtto(o: Otto, { visitor, at, heading, hit }: { visitor: Visitor; at: Vec2; heading: number; hit: boolean }, dt: number) {
+type OttoSees = { visitor: Visitor; at: Vec2; heading: number; hit: boolean; lens?: Lens | null }
+
+export function stepOtto(o: Otto, { visitor, at, heading, hit, lens = null }: OttoSees, dt: number) {
+  look(o, lens, dt)
+  // Everyone else is already looking. Otto is doing what they can.
+  if (lens) {
+    o.yaw += clamp(o.gazeYaw - o.yaw, -EYES * dt, EYES * dt)
+    return
+  }
   o.time += dt
   o.hiding = hit ? HIDES_FOR : Math.max(0, o.hiding - dt)
   o.hidden = clamp(o.hidden + (o.hiding > 0 ? dt / GOING_IN : -dt / COMING_OUT), 0, 1)

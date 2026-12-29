@@ -6,12 +6,14 @@ import { FOLK_IDS, type FolkId, type Noticed } from "@/content/folk"
 import { Folk } from "@/components/world/folk"
 import { magsPuppet, ottoPuppet, pimPuppet } from "@/components/world/folk/models"
 import { poseMags, poseOtto, posePim } from "@/components/world/folk/poses"
+import { makeWay } from "@/components/world/folk/screen"
 import { forget, news, talkStore, talkTo } from "@/components/world/folk/talk-store"
 import { FOLK_VOICES } from "@/components/world/folk/voices"
 import { footprints } from "@/components/world/blockers"
+import { labelEls } from "@/components/world/labels"
 import { padsFor, scatter, solid } from "@/components/world/scatter"
 import { lengthOf, peakOf, render } from "@/components/world/sound-scores"
-import { world, worldStore } from "@/components/world/store"
+import { setClock, world, worldStore } from "@/components/world/store"
 import { heightAt } from "@/components/world/terrain"
 import { BALL_RADIUS } from "@/lib/ball"
 import {
@@ -21,11 +23,17 @@ import {
   newMags,
   newOtto,
   newPim,
+  newStare,
   newVisitor,
   newWatch,
   ottoStairs,
   ottoToday,
+  OTTO_STARE,
   ranPast,
+  stare,
+  STARE,
+  STARE_AGAIN,
+  STILL_FOR,
   stepMags,
   stepOtto,
   stepPim,
@@ -277,6 +285,87 @@ describe("what they notice", () => {
   })
 })
 
+describe("the stare", () => {
+  /** When each stare starts and when it's over, for a visitor who is quiet when `quiet` says so. */
+  const play = (seconds: number, quiet: (t: number) => boolean, seen: (t: number) => boolean = () => true) => {
+    const s = newStare()
+    const [starts, overs]: number[][] = [[], []]
+    run(seconds, (t) => {
+      const was = s.at
+      if (stare(s, quiet(t), seen(t), DT)) overs.push(t)
+      if (was < 0 && s.at >= 0) starts.push(t)
+    })
+    return { starts, overs, s }
+  }
+
+  it("comes to somebody who stands about, and not again for minutes", () => {
+    const { starts, overs } = play(STILL_FOR + STARE_AGAIN + 30, () => true)
+    expect(starts).toHaveLength(2)
+    expect(starts[0]).toBeCloseTo(STILL_FOR, 1)
+    expect(overs[0] - starts[0]).toBeCloseTo(STARE, 1)
+    expect(starts[1] - starts[0]).toBeCloseTo(STARE_AGAIN, 0)
+  })
+
+  it("never comes to anybody on the move, and waits until it would be seen", () => {
+    expect(play(200, (t) => t % 30 > 1).starts).toEqual([])
+    expect(play(100, () => true, (t) => t > 70).starts[0]).toBeCloseTo(70, 1)
+  })
+
+  it("breaks off at the first step, once", () => {
+    const { overs, s } = play(STILL_FOR + 10, (t) => t < STILL_FOR + 1)
+    expect(overs).toHaveLength(1)
+    expect(overs[0]).toBeCloseTo(STILL_FOR + 1, 1)
+    expect(s.at).toBe(-1)
+  })
+
+  it("stops all of them dead with their eyes on the lens, apart from Otto, who is still turning", () => {
+    const lens = { yaw: 2.4, up: 0.3 }
+    const visitor = { pos: [1, 4] as Vec2, speed: 0, height: 0 }
+    const pim = newPim([0, 0])
+    const mags = newMags()
+    const otto = newOtto()
+    const s = sees({ visitor, shade: [-6, 0] })
+    run(1, () => stepPim(pim, s, DT))
+    const before = { time: pim.time, walked: pim.walked, x: pim.pos[0] }
+    run(STARE, () => {
+      stepPim(pim, { ...s, lens }, DT)
+      stepMags(mags, { visitor, at: [0, 0], talking: false, finished: false, lens }, DT)
+      stepOtto(otto, { visitor, at: [0, 0], heading: 0, hit: false, lens }, DT)
+    })
+    expect({ time: pim.time, walked: pim.walked, x: pim.pos[0] }).toEqual(before)
+    for (const who of [pim, mags]) {
+      expect(who.gaze).toBeGreaterThan(0.99)
+      expect(who.gazeYaw).toBe(lens.yaw)
+    }
+    expect(otto.yaw).toBeGreaterThan(1)
+    expect(otto.yaw).toBeLessThan(lens.yaw - 0.8)
+    run(OTTO_STARE - STARE, () => stepOtto(otto, { visitor, at: [0, 0], heading: 0, hit: false, lens }, DT))
+    expect(otto.yaw).toBeCloseTo(lens.yaw, 1)
+    // And then nothing happened.
+    run(1, () => stepPim(pim, s, DT))
+    expect(pim.gaze).toBeLessThan(0.01)
+    expect(pim.time).toBeGreaterThan(before.time)
+  })
+
+  it("points the eyes the right way, whoever they belong to", () => {
+    for (const yaw of [-2.4, -0.8, 0, 1.6]) {
+      const [up, ahead] = [0.4, new THREE.Vector3()]
+      const g = { gaze: 1, gazeYaw: yaw, gazeUp: up }
+      const [pim, mags, otto] = [pimPuppet(), magsPuppet(), ottoPuppet()]
+      posePim(pim, { ...newPim([0, 0]), ...g }, 0)
+      poseMags(mags, { ...newMags(), ...g }, 0)
+      poseOtto(otto, { ...newOtto(), ...g, yaw }, 0, 0)
+      for (const eyes of [pim.limbs.eyes, mags.limbs.head, otto.limbs.eyes]) {
+        eyes.updateWorldMatrix(true, false)
+        ahead.set(0, 0, 1).transformDirection(eyes.matrixWorld)
+        expect(Math.cos(Math.atan2(ahead.x, ahead.z) - yaw)).toBeGreaterThan(0.97)
+        expect(Math.asin(ahead.y)).toBeCloseTo(up, 0)
+        expect(ahead.y).toBeGreaterThan(0.2)
+      }
+    }
+  })
+})
+
 describe("the models", () => {
   const box = (g: THREE.BufferGeometry) => new THREE.Box3().setFromBufferAttribute(g.attributes.position as THREE.BufferAttribute)
   /** Where a limb's points are. */
@@ -341,6 +430,25 @@ describe("the models", () => {
   })
 })
 
+describe("the words on the page", () => {
+  const element = (left: number, top: number, width: number, height: number) =>
+    ({ style: { visibility: "" }, getBoundingClientRect: () => ({ left, top, right: left + width, bottom: top + height }) }) as unknown as HTMLElement
+
+  it("have place names step aside, and come back when there is room", () => {
+    const [near, far] = [element(100, 100, 80, 28), element(300, 100, 80, 28)]
+    labelEls.set("near", near)
+    labelEls.set("far", far)
+    const hidden = () => [near, far].map((el) => el.style.visibility)
+    makeWay([element(150, 90, 200 - 60, 20)])
+    expect(hidden()).toEqual(["hidden", ""])
+    makeWay([element(340, 90, 60, 20)])
+    expect(hidden()).toEqual(["", "hidden"])
+    makeWay([])
+    expect(hidden()).toEqual(["", ""])
+    labelEls.clear()
+  })
+})
+
 describe("on the island", () => {
   const start = { pos: [...world.pos] as Vec2, ball: world.ball }
   afterEach(async () => {
@@ -382,6 +490,31 @@ describe("on the island", () => {
     }
     const far = await build(createElement(Folk, { ground: () => 0, spots: { ...SPOTS, mags: [0, -90] }, shade: () => SPOTS.pim }))
     expect(meshOf(far.scene, "mags").visible).toBe(false)
+  })
+
+  it("stare at whoever stands about, and noticed when the page went away", async () => {
+    worldStore.markLanded()
+    // In front of the lens, which stands at [0, 5] in here.
+    const spots = { ...SPOTS, mags: [0, -5] as Vec2 }
+    world.pos = [1.8, -5]
+    const { step } = await build(createElement(Folk, { ground: () => 0, spots, shade: () => SPOTS.pim }))
+    step(STILL_FOR - 1)
+    expect(FOLK_IDS.filter(news)).toEqual([])
+    step(1.5 + STARE)
+    expect(FOLK_IDS.filter(news)).toEqual(["pim", "mags", "otto"])
+    talkTo("mags")
+    expect(talkStore.get().parts[0]).toBe("We weren't all looking at something.")
+    forget()
+    let time = 0
+    setClock(() => time)
+    step(0.1)
+    time += 1000
+    step(0.1)
+    expect(FOLK_IDS.filter(news)).toEqual([])
+    time += 60_000
+    step(0.1)
+    expect(FOLK_IDS.filter(news)).toEqual(["pim", "mags", "otto"])
+    setClock()
   })
 
   it("say who is near, and answer the ball that hit them", async () => {

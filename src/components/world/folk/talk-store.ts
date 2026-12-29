@@ -4,7 +4,7 @@
  * No three.js imports.
  */
 import { FOLK_IDS, type FolkId, type Noticed } from "@/content/folk"
-import { hasNews, newMemory, nextLine, pauseAfter, remember, spoken, type Memory, type Now } from "@/lib/talk"
+import { hasNews, newMemory, nextLine, pauseAfter, remember, spoken, unsaid, type Memory, type Now } from "@/lib/talk"
 import { ottoStairs } from "@/lib/folk"
 import { phaseAt } from "@/lib/sky-time"
 import { timeOfDay } from "@/lib/time-of-day"
@@ -18,11 +18,13 @@ type Snapshot = {
   parts: readonly string[]
   /** There is a second part to come. */
   more: boolean
+  /** Something is wrong with them: this is one of the lines about what they are. */
+  crack: boolean
   /** Goes up with every line, so the same words twice still count as new. */
   count: number
 }
 
-const QUIET = { who: null, parts: [] as readonly string[], more: false }
+const QUIET = { who: null, parts: [] as readonly string[], more: false, crack: false }
 const listeners = new Set<() => void>()
 let snapshot: Snapshot = { near: null, ...QUIET, count: 0 }
 let waiting: { part: string; due: number } | null = null
@@ -57,10 +59,12 @@ export function talkTo(id: FolkId | null) {
   if (!id) return
   if (snapshot.who === id) return next()
   const at = nowIs()
-  const [first, second] = spoken(nextLine(id, memories[id], at, Math.random), at.stairs)
+  const line = nextLine(id, memories[id], at, Math.random)
+  const [first, second] = spoken(line, at.stairs, unsaid(id, memories[id], at))
   waiting = second ? { part: second, due: now() + pauseAfter(first) } : null
-  set({ who: id, parts: [first], more: !!second, count: snapshot.count + 1 })
-  heard(id)
+  set({ who: id, parts: [first], more: !!second, crack: line.when === "crack", count: snapshot.count + 1 })
+  // They go quiet for these. The words arrive without the voice.
+  if (!snapshot.crack) heard(id)
 }
 
 /** The second part, now. With nothing left to say, that's goodbye. */
@@ -70,7 +74,7 @@ export function next() {
   const { part } = waiting
   waiting = null
   set({ parts: [...snapshot.parts, part], more: false })
-  heard(snapshot.who)
+  if (!snapshot.crack) heard(snapshot.who!)
 }
 
 export function leave() {

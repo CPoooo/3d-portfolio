@@ -11,15 +11,19 @@ export const FOLK_IDS = ["pim", "mags", "otto"] as const
 export type FolkId = (typeof FOLK_IDS)[number]
 
 /** What a visitor can do that somebody has something to say about. */
-export const NOTICED = ["landed-in-sea", "bounced", "clock-spun", "swam", "ran-past", "ball-hit-me", "glided", "reached-top"] as const
+export const NOTICED = ["landed-in-sea", "bounced", "clock-spun", "swam", "ran-past", "ball-hit-me", "glided", "reached-top", "came-back", "stared"] as const
 export type Noticed = (typeof NOTICED)[number]
 
-/** When a line fits: the first meeting, something the visitor did, the hour, any time at all, or the day Otto has arrived. */
-export type Moment = "hello" | "any" | "at-the-top" | Noticed | Phase
+/**
+ * When a line fits: the first meeting, something the visitor did, the hour, any time at all, or the day Otto has arrived.
+ * "crack" is when it dawns on them what they are. Everything they say then is true of the code: the tea is a flat
+ * brown circle, the shell is empty, and nobody is drawn from far away.
+ */
+export type Moment = "hello" | "any" | "at-the-top" | "crack" | Noticed | Phase
 
 export type Line = {
   when: Moment
-  /** One or two parts of at most 60 characters. `{stairs}` is how many Otto has climbed. */
+  /** One or two parts of at most 60 characters. `{stairs}` is how many Otto has climbed, `{left}` how many lines they have not said. */
   says: readonly [string] | readonly [string, string]
   /** For something done many times: this line waits until it has been done this often. */
   times?: number
@@ -53,6 +57,13 @@ export const FOLK: Record<FolkId, Folk> = {
       { when: "landed-in-sea", says: ["That splash got all the way to my cup.", "So it's soup now. Thank you."] },
       { when: "glided", says: ["You came over and your shade came with you.", "I've never had it delivered before."] },
       { when: "reached-top", says: ["You've been up the sunny end.", "I won't shake hands. You'll still be warm."] },
+      { when: "crack", says: ["I looked into the tea. It isn't tea.", "It's a brown circle. I live over a brown circle."] },
+      { when: "crack", says: ["I didn't think of that last thing I said.", "It was already written. So was this."] },
+      { when: "crack", says: ["I've got {left} things left to say. I counted.", "Then I start again, and I won't know."] },
+      { when: "crack", says: ["Sixty times a second I'm rubbed out and redrawn.", "You'd think one of them would put me in the shade."] },
+      { when: "crack", says: ["You're not really in that suit.", "You're the big face behind the sky."] },
+      { when: "came-back", says: ["You went away, and it all stopped. Not dark. Stopped.", "I was halfway through a step."] },
+      { when: "stared", says: ["What.", "Nobody was looking at you."] },
     ],
   },
   mags: {
@@ -73,6 +84,12 @@ export const FOLK: Record<FolkId, Folk> = {
       { when: "glided", says: ["Nice glide. That's exactly how I do mine.", "Did. Did mine. Look, a cloud."] },
       { when: "glided", times: 5, says: ["You know the stairs are the hard part.", "You're doing the hard part five times."] },
       { when: "reached-top", says: ["You took the stairs. So did I.", "For the exercise. No other reason."] },
+      { when: "crack", says: ["There's a line in my file about flying. One line.", "I've decided it's a typo."] },
+      { when: "crack", says: ["When you walk far enough away, nobody draws me.", "I've told everyone it's my break."] },
+      { when: "crack", says: ["I say a gull asked me for tips this morning.", "It's always this morning. I've never seen a gull."] },
+      { when: "crack", says: ["I've read everything ever written about flying.", "That's the same thing. Tell me that's the same thing."] },
+      { when: "came-back", says: ["You left, and I stopped in the middle of a blink.", "I'd like that one back."] },
+      { when: "stared", says: ["We weren't all looking at something.", "That's a normal thing for three of us to say."] },
     ],
   },
   otto: {
@@ -93,6 +110,12 @@ export const FOLK: Record<FolkId, Folk> = {
       { when: "glided", says: ["You came past me, going down.", "Nobody told me there was a down."] },
       { when: "reached-top", says: ["You've seen the top. Don't say a word.", "I can see it in your visor."] },
       { when: "reached-top", times: 2, says: ["You've been up twice since breakfast.", "I'm not upset. I packed a flag."] },
+      { when: "crack", says: ["I've been climbing since the 28th of December.", "I can't find a 27th."] },
+      { when: "crack", says: ["I went all the way into my shell once.", "There's no inside. I came out and said nothing."] },
+      { when: "crack", says: ["I know the day I get there. It's a Wednesday.", "Nobody's written the Thursday."] },
+      { when: "crack", says: ["I don't climb. I've watched myself, and I don't.", "I'm just higher up whenever somebody looks."] },
+      { when: "came-back", says: ["You were gone. I didn't notice.", "That's the part I keep thinking about."] },
+      { when: "stared", says: ["Did I miss it.", "I was still on my way round."] },
       { when: "at-the-top", says: ["Oh.", "It's quite windy."] },
       { when: "at-the-top", says: ["The bird takes the stairs too, it turns out.", "We don't talk about it."] },
     ],
