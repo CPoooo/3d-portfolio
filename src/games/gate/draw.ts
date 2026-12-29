@@ -7,13 +7,9 @@
  * itself up in it.
  */
 import { PALETTE as P } from "@/components/world/palette"
+import { COLOURS } from "./colours"
 import type { Layout } from "./layout"
 
-/** The game's sixteen colours, in its own order (game/game.rs): the island's. */
-export const COLOURS = [
-  P.skyMid, P.skyHorizon, P.sunDisc, P.cloud, P.seaDeep, P.seaShallow, P.sand, P.wetSand,
-  P.mesa, P.mesaLight, P.white, P.visor, P.accent, P.rock, "#9fa4ad", P.leaf,
-]
 const rgb = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
 const vec3 = (hex: string) => `vec3(${rgb(hex).map((v) => v.toFixed(4)).join(",")})`
 const NAVY = vec3(P.visor)

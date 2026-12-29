@@ -3,6 +3,7 @@
 import { useEffect, useState, type ReactNode } from "react"
 import { Gamepad2 } from "lucide-react"
 
+import { door } from "@/components/world/big-screen/door"
 import { worldStore } from "@/components/world/store"
 import { arcade } from "@/content/arcade"
 import { readSound } from "@/lib/sound"
@@ -24,6 +25,8 @@ function Playable({ back, children }: { back: string; children: (play: (cabinet:
   const [sound, setSound] = useState(() => readSound())
 
   const play = (cabinet: Cabinet) => {
+    // On the island it is already playing, on the arcade's big screen.
+    if (cabinet.id === "gate" && door.flyIn?.()) return
     setPlaying(cabinet)
     setBroken(null)
     if (Frame) return

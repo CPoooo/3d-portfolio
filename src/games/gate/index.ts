@@ -2,7 +2,8 @@ import type { ArcadeHandle, ArcadeHost } from "@/arcade/contract"
 import { seeded } from "@/lib/random"
 import { Computer, PICTURE, TICKS_A_PICTURE } from "./computer"
 import { along, between, BOARD, clock, depthOf, findVisor, nest, SCREEN, stopsFor, type Free, type Nest, type View } from "./dive"
-import { COLOURS, Drawing, MEMORY, type Camera } from "./draw"
+import { COLOURS } from "./colours"
+import { Drawing, MEMORY, type Camera } from "./draw"
 import { lay, OUTSIDE, PIN, wireId } from "./layout"
 import { outside } from "./outside"
 import { CARD, STYLE } from "./style"
@@ -29,26 +30,45 @@ const LOOK_AT_IT = 2.2
 /** One second of no drawing means the tab was away. */
 const LONGEST_FRAME = 0.05
 
-export function mount(el: HTMLElement, host: ArcadeHost): ArcadeHandle {
+/** What the island gives when the game is already playing on its big screen, and the visitor flies into that. */
+export type Around = {
+  /** The computer behind the screen. It goes on from where it is, broken gates and all. */
+  computer: Computer
+  /** A picture of the island round the screen, seen so that the game's pixels fall exactly on this view of them. */
+  backdrop(view: View): HTMLCanvasElement
+}
+export type Inside = ArcadeHandle & {
+  /** Where the game's picture will be on this screen, for the island to fly to. */
+  view(): View
+  /** The island has flown there: go on from it. */
+  arrive(): void
+  /** Comes back up to the picture. Then the island can fly away from it. */
+  rise(): Promise<void>
+}
+
+export const mount = (el: HTMLElement, host: ArcadeHost): ArcadeHandle => open(el, host)
+export const enter = (el: HTMLElement, host: ArcadeHost, around: Around): Inside => open(el, host, around)
+
+function open(el: HTMLElement, host: ArcadeHost, around?: Around): Inside {
   const shadow = el.shadowRoot ?? el.attachShadow({ mode: "open" })
-  shadow.innerHTML = `<style>${STYLE}</style><div class="root" tabindex="-1">
-${outside()}
+  shadow.innerHTML = `<style>${STYLE}</style><div class="root${around ? " around waiting" : ""}" tabindex="-1">
+${around ? "" : outside()}
 <canvas class="inside" role="img" aria-label="${WORDS.screen}"></canvas>
 <div class="names" aria-hidden="true"></div>
 <header><p class="line" aria-live="polite"></p><div class="clock"></div></header>
-<div class="rail" role="slider" tabindex="0" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0" aria-label="${WORDS.rail}"><i></i>${[20, 40, 60, 80].map((y) => `<u style="top:${y}%"></u>`).join("")}<b></b></div>
+<div class="rail" role="slider" tabindex="0" aria-orientation="vertical" aria-valuemin="${around ? AT.screen : AT.beach}" aria-valuemax="${AT.gate}" aria-valuenow="${around ? AT.screen : AT.beach}" aria-label="${around ? WORDS.railInside : WORDS.rail}"><i></i>${(around ? [25, 50, 75] : [20, 40, 60, 80]).map((y) => `<u style="top:${y}%"></u>`).join("")}<b></b></div>
 <div class="card" hidden><div><strong></strong><span></span></div><button class="pill break" type="button">${WORDS.break}</button></div>
-<footer><canvas class="small" width="128" height="96" aria-hidden="true"></canvas><button class="jump" type="button">${WORDS.jump}</button><div class="side"><button class="pill up" type="button" hidden>${WORDS.up}</button><button class="pill mend" type="button" hidden>${WORDS.mend}</button></div></footer></div>`
+<footer><canvas class="small" width="128" height="96" aria-hidden="true"></canvas><button class="jump" type="button">${WORDS.jump}</button><div class="side"><button class="pill up" type="button" hidden>${WORDS.up}</button><button class="pill mend" type="button" hidden>${WORDS.mend}</button></div></footer>${around ? `<button class="back" type="button" aria-label="${WORDS.back}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg></button>` : ""}</div>`
 
   const off = new AbortController()
   let playing: Playing | undefined
   let paused = false
   // Building sixteen thousand gates takes a moment, in steps, so that the page never stands still for long.
   const ready = (async () => {
-    const computer = await soon(() => new Computer())
+    const computer = around?.computer ?? (await soon(() => new Computer()))
     const chip = await soon(() => lay(computer.cpu.circuit))
     if (off.signal.aborted) return
-    playing = play(shadow, host, computer, chip, off.signal)
+    playing = await soon(() => play(shadow, host, computer, chip, off.signal, around))
     playing.pause(paused)
   })()
 
@@ -64,19 +84,25 @@ ${outside()}
       playing?.end()
       shadow.innerHTML = ""
     },
+    view: () => playing!.view(),
+    arrive: () => playing?.arrive(),
+    rise: async () => playing?.rise(),
   }
 }
 
 const soon = <T>(work: () => T) => new Promise<T>((done, fail) => setTimeout(() => { try { done(work()) } catch (error) { fail(error) } }))
 
-type Playing = { pause(on: boolean): void; end(): void }
+type Playing = Pick<Inside, "view" | "arrive" | "rise"> & { pause(on: boolean): void; end(): void }
 type Point = { x: number; y: number }
 
-function play(shadow: ShadowRoot, host: ArcadeHost, computer: Computer, chip: ReturnType<typeof lay>, signal: AbortSignal): Playing {
+function play(shadow: ShadowRoot, host: ArcadeHost, computer: Computer, chip: ReturnType<typeof lay>, signal: AbortSignal, around?: Around): Playing {
   const find = <T extends Element = HTMLElement>(selector: string) => shadow.querySelector(selector) as unknown as T
   const root = find(".root")
   const canvas = find<HTMLCanvasElement>(".inside")
-  const beach = find<SVGElement>(".outside")
+  /** What stands round the picture: the beach, or the island as it was when the visitor flew in from it. */
+  let beach: SVGElement | HTMLCanvasElement | null = find<SVGElement>(".outside")
+  /** The view that island was seen from. */
+  let seenFrom: View | undefined
   const rail = find(".rail")
   const thumb = find(".rail b")
   const line = find(".line")
@@ -119,13 +145,25 @@ function play(shadow: ShadowRoot, host: ArcadeHost, computer: Computer, chip: Re
     canvas.height = Math.round(size.height * dots)
     plan()
     if (!roaming) camera = along(stops, depth)
+    if (seenFrom) lookAround()
   }
   const resizing = new ResizeObserver(measure)
+  /** Takes the island's picture again, for the screen as it is now. */
+  function lookAround() {
+    seenFrom = stops[AT.screen]
+    const next = around!.backdrop(seenFrom)
+    next.className = "outside"
+    if (beach) beach.replaceWith(next)
+    else root.prepend(next)
+    beach = next
+  }
 
   // ---- The camera: on the path down, or wherever two fingers put it
 
-  let depth: number = AT.beach
-  let goal: number = AT.beach
+  /** From the island there is no beach above the screen. */
+  const TOP = around ? AT.screen : AT.beach
+  let depth: number = TOP
+  let goal: number = TOP
   let roaming = false
   let camera: View = { x: 0, y: 0, scale: 1 }
   /** Where the roaming ended, while the camera eases back onto the path. */
@@ -133,16 +171,18 @@ function play(shadow: ShadowRoot, host: ArcadeHost, computer: Computer, chip: Re
   let glide: (Point & { left: number }) | undefined
 
   function dive(to: number) {
-    goal = Math.max(AT.beach, Math.min(AT.gate, to))
+    goal = Math.max(TOP, Math.min(AT.gate, to))
     if (roaming) back = { from: camera, done: 0 }
     roaming = false
     glide = undefined
   }
   function roam(view: View) {
     roaming = true
-    const scale = Math.max(stops[AT.beach].scale * 0.7, Math.min(stops[AT.gate].scale * 1.6, view.scale))
+    const scale = Math.max(stops[TOP].scale * 0.7, Math.min(stops[AT.gate].scale * 1.6, view.scale))
     camera = { ...view, scale }
-    depth = goal = depthOf(stops, scale)
+    depth = goal = Math.max(TOP, depthOf(stops, scale))
+    // Zoomed out of the picture altogether: that is the way back to the island.
+    if (around && scale < stops[TOP].scale * 0.8) host.exit()
   }
   const worldAt = (p: Point): Point => ({ x: camera.x + (p.x - size.width / 2) / camera.scale, y: camera.y + (p.y - size.height / 2) / camera.scale })
 
@@ -191,14 +231,17 @@ function play(shadow: ShadowRoot, host: ArcadeHost, computer: Computer, chip: Re
   })
   function slide(e: PointerEvent) {
     const r = rail.getBoundingClientRect()
-    const to = ((e.clientY - r.top) / r.height) * AT.gate
+    const to = TOP + ((e.clientY - r.top) / r.height) * (AT.gate - TOP)
     dive(Math.abs(to - Math.round(to)) < 0.08 ? Math.round(to) : to) // the stops catch it
   }
 
   const STEPS: Record<string, number> = { ArrowDown: 0.25, ArrowRight: 0.25, ArrowUp: -0.25, ArrowLeft: -0.25, PageDown: 1, PageUp: -1, End: AT.gate, Home: -AT.gate }
-  const isOther = (e: Event) => [breaker, upButton, mender].includes(e.target as HTMLButtonElement)
+  const leave = around && find<HTMLButtonElement>(".back")
+  if (leave) on(leave, "click", () => host.exit())
+  const isOther = (e: Event) => [breaker, upButton, mender, leave].includes(e.target as HTMLButtonElement)
   on(root, "keydown", (e) => {
-    if (e.key in STEPS) {
+    if (around && e.key === "Escape") host.exit()
+    else if (e.key in STEPS) {
       e.preventDefault()
       dive(goal + STEPS[e.key])
     } else if ((e.key === " " || e.key === "Enter") && !isOther(e)) {
@@ -345,7 +388,7 @@ function play(shadow: ShadowRoot, host: ArcadeHost, computer: Computer, chip: Re
     set(line, said?.text ?? (lost ? (chosen < 0 ? WORDS.tapAny : WORDS.dare) : lines[Math.round(depth)]))
     set(ticks, WORDS.clock(now))
     ticks.style.opacity = depth > AT.chip - 0.4 ? "1" : "0"
-    thumb.style.top = `${(depth / AT.gate) * 100}%`
+    thumb.style.top = `${((depth - TOP) / (AT.gate - TOP)) * 100}%`
     const deep = depth.toFixed(1)
     if (rail.getAttribute("aria-valuenow") !== deep) {
       rail.setAttribute("aria-valuenow", deep)
@@ -451,11 +494,17 @@ function play(shadow: ShadowRoot, host: ArcadeHost, computer: Computer, chip: Re
     drawing.begin(engine.ram)
 
     const { x, y, scale } = camera
-    beach.style.transform = `translate(${size.width / 2 - x * scale}px, ${size.height / 2 - y * scale}px) scale(${scale})`
-    beach.style.visibility = scale >= stops[AT.pixels].scale ? "hidden" : "visible"
+    if (beach) {
+      beach.style.transform = seenFrom
+        ? `translate(${(seenFrom.x - x) * scale}px, ${(seenFrom.y - y) * scale}px) scale(${scale / seenFrom.scale})`
+        : `translate(${size.width / 2 - x * scale}px, ${size.height / 2 - y * scale}px) scale(${scale})`
+      const [halfWidth, halfHeight] = [size.width / 2 / scale, size.height / 2 / scale]
+      const covered = x > halfWidth && x < PICTURE.width - halfWidth && y > halfHeight && y < PICTURE.height - halfHeight
+      beach.style.visibility = covered || depth > AT.chip ? "hidden" : "visible"
+    }
 
     const world: Camera = { x, y, scale: scale * dots }
-    drawing.sheet(world, SCREEN, MEMORY.picture, PICTURE.height, 1, smooth(9, 14, scale) * (1 - smooth(50, 80, scale)))
+    drawing.sheet(world, SCREEN, MEMORY.picture, PICTURE.height, arrived, smooth(9, 14, scale) * (1 - smooth(50, 80, scale)))
 
     const across = Math.min(size.width, size.height)
     const board = (chip.width + BOARD.gap + BOARD.sheet) * home.unit * scale
@@ -477,6 +526,17 @@ function play(shadow: ShadowRoot, host: ArcadeHost, computer: Computer, chip: Re
     drawing.chip(own, chosen, shown)
   }
 
+  /** How much of the picture is ours and not the island's: the stick in front of its screen fades instead of vanishing. */
+  let arrived = around ? 0 : 1
+  let leaving: (() => void) | undefined
+  /** On the way out, waits for the picture to be back in its place, and then for the stick to be back before it. */
+  function settle(dt: number) {
+    if (!leaving) return void (arrived = Math.min(1, arrived + dt * 5))
+    if (roaming || back || Math.abs(depth - AT.screen) > 0.004) return
+    arrived = Math.max(0, arrived - dt * 7)
+    if (arrived === 0) leaving()
+  }
+
   let request = 0
   let last = 0
   function frame(now: number) {
@@ -486,15 +546,28 @@ function play(shadow: ShadowRoot, host: ArcadeHost, computer: Computer, chip: Re
     fly(dt)
     run(dt)
     follow()
+    settle(dt)
     draw()
     words(dt, speed())
   }
 
-  for (let i = 0; i < 3; i++) computer.picture(random)
+  if (!around) for (let i = 0; i < 3; i++) computer.picture(random)
   measure()
   resizing.observe(root)
-  jump.focus({ preventScroll: true })
+  if (!around) jump.focus({ preventScroll: true })
   return {
+    view: () => stops[AT.screen],
+    arrive() {
+      lookAround()
+      root.classList.remove("waiting")
+      jump.focus({ preventScroll: true })
+    },
+    rise() {
+      root.classList.add("waiting")
+      choose(-1)
+      dive(AT.screen)
+      return new Promise((done) => (leaving = done))
+    },
     pause(on) {
       cancelAnimationFrame(request)
       if (on) return press(false)

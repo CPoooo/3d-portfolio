@@ -45,7 +45,7 @@ describe("the game on the gates", () => {
   /**
    * The digest was made by a separate RISC-V emulator that runs instructions and knows nothing
    * of gates: where the program is and all 31 registers, before each instruction. If the game
-   * changes, make it again (see docs/specs/42-down-to-one-gate.md).
+   * changes, make it again (see docs/specs/45-down-to-one-gate.md).
    */
   it("agrees with a separate emulator on every register for the whole first picture", () => {
     const { cpu, engine } = new Computer()

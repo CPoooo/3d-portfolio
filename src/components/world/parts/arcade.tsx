@@ -6,6 +6,7 @@ import * as THREE from "three"
 
 import { arcadeDoor } from "@/lib/beats"
 import { damp } from "@/lib/walk"
+import { BigScreen } from "../big-screen/big-screen"
 import { PALETTE } from "../palette"
 import { skyLights } from "../sky/live"
 import { usePlaceFx, type PartProps } from "./place-fx"
@@ -185,7 +186,9 @@ export function Arcade({ id, accent }: PartProps) {
     <group>
       <mesh geometry={g.body} material={m.painted} castShadow receiveShadow />
       <instancedMesh ref={leaves} args={[g.leaf, m.painted, 2]} receiveShadow />
-      <mesh geometry={g.screen} material={m.screen} position={[0, 4.01, 0.83]} rotation-x={SCREEN_LEAN} />
+      <group position={[0, 4.01, 0.83]} rotation-x={SCREEN_LEAN}>
+        <BigScreen still={<mesh geometry={g.screen} material={m.screen} />} />
+      </group>
       <mesh ref={sign} geometry={g.sign} material={m.sign} />
     </group>
   )

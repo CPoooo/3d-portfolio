@@ -34,6 +34,14 @@ button{pointer-events:auto;border:0;cursor:pointer;font:inherit;color:inherit}
 .card div{flex:1;min-width:0;font-size:15px;line-height:1.25}
 .card strong{display:block}
 .card .pill{box-shadow:none}
+.around{background:none}
+.around .outside{inset:0;width:100%;height:100%}
+.around header{padding:0 66px;top:max(10px,env(safe-area-inset-top))}
+.around footer{bottom:max(16px,env(safe-area-inset-bottom))}
+.back{position:absolute;left:max(12px,env(safe-area-inset-left));top:max(10px,env(safe-area-inset-top));width:44px;height:44px;padding:9px;border-radius:50%;background:${P.white};box-shadow:${SHADOW}}
+.back svg{display:block;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.around header,.around footer,.around .rail,.around .back{transition:opacity .25s}
+.waiting header,.waiting footer,.waiting .rail,.waiting .back{opacity:0}
 [hidden]{display:none!important}
 button:focus-visible,.rail:focus-visible{outline:3px solid ${P.seaDeep};outline-offset:3px}
 @container (min-width:760px) and (min-height:560px){.rail{right:20px;top:90px;bottom:90px}.small{width:176px}}

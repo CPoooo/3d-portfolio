@@ -6,8 +6,7 @@
  */
 import { Circuit, constant, down, fan, flip, pad, up, ONE, ZERO, type Bus, type Wire } from "./hdl"
 
-/** Reading any address with bit 30 set and bit 31 clear reads the button. */
-const BUTTON_ADDRESS = 0x4000_0000
+/** Where a program starts. Reading any address with bit 30 set and bit 31 clear, like 0x4000_0000, reads the button. */
 export const START = 0x8000_0000
 
 export type Cpu = {

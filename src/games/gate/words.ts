@@ -6,6 +6,8 @@ export const WORDS = {
   mend: "Mend it",
   break: "Break it",
   rail: "How deep to go: the beach at the top, one gate at the bottom",
+  railInside: "How deep to go: the game at the top, one gate at the bottom",
+  back: "Back to the island",
   screen: "The game, and inside it the computer that runs it",
   stops: (gates: number) => [
     "One button. Tap it.",
