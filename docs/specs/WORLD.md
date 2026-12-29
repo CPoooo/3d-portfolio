@@ -115,6 +115,10 @@ Where each place stands, and which landmark it has, is written by hand in `src/c
 (island :parts src/content/parts.ts :one-file-each parts/ :proof first-commit)              ; live. spec 26 part A
 (toy-kit (fuse pieces) -> one-draw-call)                                                    ; live. parts/toy-kit.ts, for any building of many shapes
 (toy beach-ball :kick t :bounce-on (3 5) :floats t :comes-back t)                           ; live. ball.ts, parts/beach-ball.tsx
+(toys :list src/content/toys.ts :one-file-each toys/ :loads (after landing, within 30) :clear circle :walk-round footprint) ; live. scatter.ts and blockers.ts read the list
+(toy butterfly :comes (still 10 s) :from nearest-flower :colour its-flower :lands helmet :leaves (first step)) ; live. butterfly.ts
+(toy soft-serve :rope (buckles by itself) :lever (hold slide raise) :lens leans-in :cone (stands 120 s) melts)  ; live. soft-serve.ts
+(stall :counter t :awning (pink sea sun violet) :fuse with-your-machine)                    ; live. toys/stall.ts, for every stall to come
 (cabinet :frame (sign bulbs close sound?) :game shadow-root :loads when-opened)             ; live. src/arcade/
 ```
 

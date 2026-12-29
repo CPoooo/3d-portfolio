@@ -53,10 +53,16 @@ async function frame(browser: Browser, url: string) {
   const page = await browser.newPage({ viewport: VIEWPORT })
   await page.goto(`${url}/play?probe=1`)
   await page.waitForFunction(() => window.__world?.read().stage === "ready")
+  // The toys come after the landing, and are part of every frame from then on.
+  await page.evaluate(() => window.__world!.step(4))
+  await page.waitForFunction(() => {
+    window.__world!.step(1 / 60)
+    return window.__world!.find("soft-serve")
+  })
   const draws = await page.evaluate(() => {
     const world = window.__world!
     // The first frames also build the light around the island, once. The second drawn frame is every frame after.
-    world.step(4, true)
+    world.step(1 / 60, true)
     world.step(1 / 60, true)
     return world.draws()
   })
