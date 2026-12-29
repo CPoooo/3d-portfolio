@@ -1,16 +1,16 @@
-# Master plan: Version 1
+# Master plan
 
-This file says where the site is going, what finished means, and what comes next. It is the only place that holds status.
+Where the site is going, what stands where, and what comes next. It is the only place that holds status.
 
 | File | Holds | Who follows it |
 | --- | --- | --- |
-| **MASTER.md** (this) | Direction: the finished state and the order to get there | everyone, first |
+| **MASTER.md** (this) | Direction, the state of every piece, and the order | everyone, first |
 | [`../RULES.md`](../RULES.md) | What must never break, the limits, and how each is proven | everyone |
 | [`../roles/`](../roles/) | One short prompt per kind of session: build, director, caretaker, security | the session doing that job |
 | `NN-name.md` here | One piece: outcome, design, checks, risks | the session building it |
 | [`WORLD.md`](WORLD.md) | The names of everything in the world | anyone touching the world |
 | [`../DECISIONS.md`](../DECISIONS.md) | What Cameron decided, in his words | anyone about to change direction |
-| [`../BACKLOG.md`](../BACKLOG.md) | Ideas and bets that are not in Version 1 | director sessions |
+| [`../BACKLOG.md`](../BACKLOG.md) | Ideas and bets nobody is building | director sessions |
 | [`../polish-log.md`](../polish-log.md) | What each session did | the next session reads the newest entry |
 | [`archive/`](archive/) | Finished specs. History, not instructions | code comments point here by number |
 
@@ -18,13 +18,85 @@ If two files disagree: Cameron's newest words, then DECISIONS, then this file, t
 
 ## The direction, in a sentence
 
-A stranger lands on a small, beautiful island on their phone, plays with real work instead of reading about it, pulls a lever that shows the island being directed into existence commit by commit, and leaves knowing who built it and how to hire him.
+A stranger lands on a beautiful island on their phone, wants to see what is over the hill, plays with real work instead of reading about it, and leaves knowing who built it and how to hire him.
 
 Three feelings, in order: *this is lovely*, *wait, it actually works*, *who is this guy?*
 
-## Version 1 is finished when
+**Since Dec 28 the island leads** (D41): bigger, freer, with someone to meet and something to do wherever you go. What is left of Version 1 comes after it, and is listed further down so that it isn't forgotten.
 
-Each line is true or false, and names what proves it. **[x]** is proven on main.
+## Every piece, and where it stands
+
+**The rule that keeps this true: whoever joins a piece to main changes its row here in the same pull request.** One line, nothing else to remember. States: **live**, **joining** (finished, waiting its turn), **building**, **next**, **waiting** (on what), **parked**.
+
+Places are ground units from the middle of the plaza: right, then toward the camera.
+
+### On the island
+
+| Piece | What a visitor gets | Where | State | Spec |
+| --- | --- | --- | --- | --- |
+| Home plaza | The places that hold the work: resume printer, note on a pole, mailbox, and one landmark for each project | 0, 0 | live | [01](archive/01-places.md), [08](archive/08-place-interactions.md) |
+| Arcade | Seven games in one frame | 2, -17.5 | live | [21](21-arcade.md) |
+| Clock and sky | Turn the day by hand. Light, sea, lamps and music follow | -2, 3 | live | D38 |
+| Music and sound | Slow Boat, a sound for each surface, off until one tap | everywhere | live | [33](33-music.md), [09](09-sound.md) |
+| Windmill made of code | Touch it and it turns into the code that draws it | 14.7, 2.8 | live | [40](40-code-lens.md) |
+| Off the edge | Swim, run, jump, look up at the sky, kick a beach ball | the shore | live | [41](41-open-island.md), stage 1 |
+| Butterfly and soft-serve cart | Stand still and it lands on you. Pour ice cream that coils by itself | 6, 5 | joining, `build/butterfly-and-cart` | 47 toys, to be written from the branch |
+| Big land | Eleven times the ground: hills, woods, a canyon, a stream, a cove, a tower to climb, a glider, spring pads and 24 sparks | north of the plaza, 160 long | joining, `build/open-island-2`. Then Cameron's phone check | 41, 42 |
+| Pim, Mags and Otto | Three who live there, notice what you do and answer | plaza, tower top, tower stairs | joining, with the big land. Stranger lines on `build/41-folk-odd`, once Cameron has read them | 41, stage 5 |
+| Piano | Play it, and a paper roll writes down what you played and plays it back | -8, -9.2 | joining, `build/piano` | 44 |
+| Down to one gate | A game that runs on 16,134 logic gates. Go in and break one | the arcade's list, then its big screen | joining, `build/down-to-one-gate`. The way in through the screen: building | 45 |
+| The Needle | A shadow that tells the visitor's own time, hour stones, a lamp at night | 0, -64 | building. Joins after the phone check | 43 |
+| Boat | Sail, unfold a deck, a map that rises out of the sea, paint it, and fly home from anywhere | south-east beach | building, `build/boat` | 46 |
+| Ten small details | Ants, fish stall, kites, lemonade press, postcards, dominoes, skipping stones, parting grass, paper hats, golf | all over | building, easiest first (D47) | 47 |
+| Changing your look | Hats, suit colours, a visor. Kept on the visitor's own device | anywhere | next, after the Needle | 41, stage 6 |
+| Building sign | A paper sign on anything unfinished, with a link to its code (D52) | where needed | next. Two or three drawings first | none yet |
+| Phone, Arcade and Commit Island | Somewhere to sail to | the open sea | waiting on the boat. Drawn, and nobody builds them yet | none yet |
+
+### Around it
+
+| Piece | State | Spec |
+| --- | --- | --- |
+| Website, cut from paper | live | [31](archive/31-paper-website.md) |
+| Resume that follows its own document | live. The first real edit is still to be watched | [32](32-living-resume.md) |
+| Kinder kart steering | joining, `build/game-racer` | 21 |
+| Checks before live, a player who tries each piece, and locks | joining, `build/three-upgrades` | [roles](../roles/) |
+
+### What it weighs
+
+Every piece passes the limits in RULES alone. **Together they don't:** measured piece by piece on Dec 28, everything marked joining and the boat add up to about 577 KB of script (limit 560) and 194 draw calls (limit 201), before the Needle and the ten details. So:
+
+- Nothing raises a limit. The boat loads after landing, or when someone nears the beach.
+- A new detail adds no draw call to the landing view, and loads by distance.
+- [20](20-load-speed.md) (a faster start) makes the room, and has been next since Dec 23. It goes before the boat.
+
+## The order onto main
+
+One piece at a time, each with every check green on the newest main.
+
+1. Butterfly and cart
+2. Kart steering
+3. Checks before live
+4. **Big land, with Pim, Mags and Otto**
+5. **Cameron's phone check.** Smooth at the landing view, on the hill below the tower, and gliding from its top? By eye, until row 2a brings the frame rate panel. If not, the land shrinks before anything is added
+6. Piano
+7. Down to one gate
+8. A faster start
+9. Boat
+10. The Needle
+11. The small details, two at a time
+
+6 and 7 may pass 5, because they don't stand on the new land.
+
+**What to settle on the way**
+
+- The cart and Pim want the same spot, and E would answer both. Whoever joins second moves one, and hides the talk button beside a toy.
+- The boat rebases on the big land's branch, and takes its sea and its coast from there.
+- One map at a time: the corner map on foot, the glass compass aboard. The arrows serve both. The boat's Home button is stage 6's Home.
+- Specs are numbered as in the table above: 42 is the big land, and the others take their own number when they join.
+
+## What is left of Version 1
+
+Each line is true or false, and names what proves it. **[x]** is proven on main. As of Dec 28 no session is on the open ones: the island leads.
 
 | | Statement | Proof |
 | --- | --- | --- |
@@ -45,68 +117,35 @@ Each line is true or false, and names what proves it. **[x]** is proven on main.
 | [ ] F14 | On Cameron's iPhone and one Android phone, `/play?stats=1` shows a middle frame rate of 50 or more over a 30-second walk, with no second below 30. Low Power Mode is off, because it caps Safari at 30. | the phone check, spec 29 |
 | [ ] F15 | Three developers who had never seen it tried it cold, and it passed the test in spec 29. | the stranger check, run by Cameron |
 | [ ] F16 | A small robot shows when the site last looked after itself and what changed, from the real history. | spec 30 |
-| [ ] F19 | The résumé PDF follows Cameron's own Google Doc by itself, and a bad or unfinished version never replaces a good one. | spec 32 |
+| [ ] F19 | The resume PDF follows Cameron's own Google Doc by itself, and a bad or unfinished version never replaces a good one. Live since Dec 28; proven once the first real edit has gone through. | spec 32 |
 | [ ] F17 | Every check on GitHub is green, no spec has an open item, and Cameron has said "that's Version 1". | GitHub, and his words |
 
-Why 50 in F14: phones draw 60 times a second, and one missed frame in six is about where walking stops feeling smooth. Nobody has measured a real phone yet. The first reading on Cameron's phone goes in spec 29. If it is below 50, reaching it is the work, and lowering the number needs his yes.
+Why 50 in F14: phones draw 60 times a second, and one missed frame in six is about where walking stops feeling smooth. Nobody has measured a real phone yet, and the panel that shows the number (`?stats=1`) isn't built: it is part of row 2a. The first reading on Cameron's phone goes in spec 29. If it is below 50, reaching it is the work, and lowering the number needs his yes.
 
-Not in Version 1: more islands and fast travel, the boat, a blog island and weather. The time of day came early (D38). They wait in [BACKLOG](../BACKLOG.md). Something new gets in only by replacing something.
+**Three of these are built and have waited since Dec 22:** the lever's history (`build/26b-history`), the Todo API panel (`build/27-playable-todo-api`) and the gardener (`build/30-gardener`). Their branches are about 150 commits behind, so each needs a rebase and a fresh look before it joins.
 
-## The schedule
-
-Goal (D25): finish Version 1 on Dec 22 and leave no nightly builds behind. The main chat starts the next row that is ready with: "Follow the prompt in this row, for this item."
-
-This table is the only place that holds status: `running`, `next`, `waiting`, `done` with its commit, or `dropped` with a reason. **Prepared on a branch** means the parts that need nothing else were started early, in new files only, and not merged. The session for that row starts by rebasing that branch on main, checks it against the spec like any other work, and connects it. "Must be true first" still holds before it merges. The history branch has no parts in it, because row 3 writes those. The session that finishes a row updates its own status and marks the next row.
-
-| # | Status | Role | Item | Must be true first | True after |
+| Row | Status | Role | Item | Must be true first | True after |
 | --- | --- | --- | --- | --- | --- |
-| 0 | done | build | [07](07-character-and-camera.md), [17](17-touch-joystick.md) Camera and controls | | F6. The framing everything else is judged in is settled |
-| 1a | done | [build](../roles/build.md) | [25](archive/25-safety-net.md) Safety net | 0 is on main | GitHub is green on all three kinds of device. Damage to behaviour, looks or size is caught before a visitor sees it |
-| 1b | done | [build](../roles/build.md) | [31](archive/31-paper-website.md) **The website, cut from paper** | nothing. It can start now | F18. What employers read looks like the island, and the old 3D background is gone |
-| 2a | next. Moved behind the arcade: Cameron said "Arcade first" (Dec 23) | [build](../roles/build.md) | [20](20-load-speed.md) The world starts faster | 1a: size and looks are measured by a script. 1b: the old website 3D is gone | F7. Later features have a budget to stay inside |
-| 2b | waiting | [build](../roles/build.md) | [32](32-living-resume.md) A résumé that keeps itself current | 1a | F19, once Cameron has done its three steps |
-| 3 | done | [build](../roles/build.md) | [26](26-rewind-lever.md) part A: the island in named parts, the map pinned | 1a: pictures prove the split changed nothing | A new building is one new file, and adding it moves nothing else |
-| 4a | done, with Undead Horizon playable inside it. Five more games joined on Dec 23 and 24 (D35) | [build](../roles/build.md) | [21](21-arcade.md) parts A and B: the arcade, with tic-tac-toe in it | 3 | F8 and F11, and the frame that 6b and 8a reuse |
-| 4b | next, prepared on `build/26b-history` | [build](../roles/build.md) | [26](26-rewind-lever.md) part B: the history from git, and photos | 3 | Facts and photos for every stop, checked against git |
-| 5 | waiting | [director](../roles/director.md) | First look, rows 0 to 4 | 4a and 4b are merged | Fresh eyes on the foundations. First bets |
-| 6a | waiting | [build](../roles/build.md) | [26](26-rewind-lever.md) part C: the lever | 4b | F9 |
-| 6b | waiting, prepared on `build/27-playable-todo-api` | [build](../roles/build.md) | [27](27-playable-projects.md) The Todo API you can play with | 4a | F10 |
-| 7 | waiting | [caretaker](../roles/caretaker.md) | Whatever rows 0 to 6 left untidy | 6a and 6b are merged | Same behaviour, simpler code. The first real entry for the gardener |
-| 8a | done with 4a: the experiment said yes | [build](../roles/build.md) | [21](21-arcade.md) part C: Undead Horizon inside the arcade | 7 | F11 at its best |
-| 8b | waiting | [build](../roles/build.md) | [30](30-gardener.md) The gardener | 7: there is a real entry to show | F16 |
-| 9 | done early with the music (D36). The lever, gardener and Todo API add their own sounds when they join | [build](../roles/build.md) | [09](09-sound.md) Sound, [33](33-music.md) Music | nothing | F12 |
-| 10 | next | [build](../roles/build.md) | [28](28-true-words.md) True words | 1b is on main | F13, and Cameron's line on the pole |
-| 11 | waiting | [director](../roles/director.md) | Second look, with everything in | 9 | The whole is judged by someone who didn't build it |
+| 2a | next | [build](../roles/build.md) | [20](20-load-speed.md) The world starts faster | the big land is on main | F7, and room for the boat |
+| 10 | next | build | [28](28-true-words.md) True words. The note on the pole still lacks the line Cameron chose (D31) | nothing | F13 |
+| 4b, 6a | waiting | build | [26](26-rewind-lever.md) The rewind lever: its history, then the lever. Two more of the four lines live here | 2a | F9 |
+| 6b | waiting | build | [27](27-playable-projects.md) The Todo API you can play with | 2a | F10 |
+| 8b | waiting | build | [30](30-gardener.md) The gardener | 2a | F16 |
+| 11 | waiting | [director](../roles/director.md) | A cold look at the whole island. None has been done yet | the big land, piano and boat are live | Judged by someone who didn't build it |
 | 12 | waiting | [security](../roles/security.md) | The audit before Version 1 | 11 | Known exposure, fixed or listed |
-| 13 | waiting | [build](../roles/build.md) | [29](29-finish.md) Finishing touches | 11 and 12 | No rule is broken. Ready for people |
+| 13 | waiting | build | [29](29-finish.md) Finishing touches | 11, 12 | Ready for people |
 | 14 | waiting | Cameron | [29](29-finish.md) The phone check and the stranger check | 13 | F14, F15, F17 |
 
-Row 10 can run in any earlier gap. It runs alone, because it shares files with 1b and 6b.
+**Two at once.** Pieces are built side by side on branches of their own, in new files wherever they can, with one page of joining notes. Only one joins at a time. The one that joins second rebases and runs every check again.
 
-**Two at once.** Rows with the same number and a different letter may run side by side. They were cut so that they share no source files:
-
-| Pair | The first one owns | The second one owns |
-| --- | --- | --- |
-| 1a, 1b | `src/components/world/`, `src/lib/`, `scripts/`, `budgets.json`, `.github/`, `package.json`, `play.spec.ts`, `minimap.spec.ts` | `src/app/` (`/play`'s own page only to move it), `src/components/site/`, deleting `src/components/three/`, `projects.ts`, `README.md`, `website.spec.ts` |
-| 2a, 2b | `src/`, `budgets.json`, `next.config.ts` | `.github/workflows/`, `scripts/resume.mjs`, `src/lib/resume.ts` and its test, `docs/roles/caretaker.md` |
-| 4a, 4b | `src/arcade/`, one new part, `src/content/map.ts`, `src/content/arcade.ts`, `parts.ts` | `src/content/history*`, `scripts/`, `public/history/` |
-| 6a, 6b | `src/components/world/`, `src/lib/history.ts`, `src/content/map.ts`, `parts.ts`, `/history` | `src/playable/`, `place-card.tsx`, `projects.ts` |
-| 8a, 8b | `src/arcade/` | one new part, `src/content/map.ts`, `parts.ts`, `src/content/upkeep.json`, the footer |
-
-Each works in its own clone, on a branch named `build/NN-name`. **a** merges first, except that **1b** may merge whenever it is ready. The one that merges second rebases, runs the full check again, and merges. Only then does it touch the shared documents (this file, the log, WORLD, RULES, DECISIONS). If either needs a file the other owns, it waits for that merge. Everything not in this table runs alone.
-
-**For every row that draws:** the landing spot has room for 27 more draw calls and 34,000 more triangles. The arcade, the lever and the gardener together want about that many calls and 19,500 triangles (measured on their branches), so row 2a should make room before 4a.
-
-**What beats the schedule:**
+**What beats the order:**
 
 1. Main is red, or the live check failed: the next session fixes that and nothing else.
-2. A build session says it fought the code: bring the caretaker forward.
-3. A director finds a broken rule: that becomes the next build.
-4. A role has nothing worth doing: it says so and ends early.
+2. A piece makes the island stutter on a real phone: it goes back before anything is added.
+3. A build session says it fought the code: bring the [caretaker](../roles/caretaker.md) forward.
+4. A director finds a broken rule: that becomes the next build.
 
-**If time or budget runs short,** drop 9 first, which waives F12. Never drop 12, the security audit, once 4a is live. Mark a dropped row `dropped`, and its F line "waived by Cameron" with the date, only after he has said so.
-
-**After Version 1:** one automatic session stays, a [caretaker](../roles/caretaker.md) once a week. The gardener on the island shows what it did. The small résumé job (spec 32) also runs by itself, with no AI in it. No other scheduled builds.
+**After the big push,** one job a week, taking turns: the island, security, the smallest details, code, ideas. The resume follows its document by itself, with no AI in it.
 
 **When a database arrives.** There is none, so there is no migration job. The day one is added: each change is a numbered file that is never edited after it ships, it runs on a copy of real data first, the old code keeps working while it runs, and the way back is written before the way forward.
 

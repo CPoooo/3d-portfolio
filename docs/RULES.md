@@ -5,7 +5,7 @@ What must stay true whatever is being built, for every kind of session. A sessio
 ## Always
 
 1. **Every word is true.** Facts come from `src/content`, the résumé PDF or public code. If a fact is missing, leave it out and put it under "Needs Cameron" in the log.
-2. **Nothing personal about Cameron in the world**, and no baseball theme (D5). The only exceptions are the four lines he chose himself (D31). No other quotes of his go on the site.
+2. **Nothing personal about Cameron in the world**, and no baseball theme (D5): not in the world, not on the front page, and not in the site's description. The only exceptions are the four lines he chose himself (D31). No other quotes of his go on the site.
    **Nothing about Cameron's work, anywhere** (D32): the site, the resume, this repo, commit messages, any other repo or demo. Only that he is a Software Engineer at Knowledge Based Systems, Inc., "RAG", and the technologies and frameworks he uses. No project, client, colleague or product names, and no hints at them.
 3. **The look stays** (D12). Build on it. A restyle needs Cameron.
 4. **Website mode is always one tap away and always complete.**
@@ -65,7 +65,7 @@ These work today. The test in the right column fails if one stops working. Never
 
 | Check | When | Can a session wave it through? |
 | --- | --- | --- |
-| Lint, types, unit tests, known vulnerabilities, and the browser tests on Safari's engine, Android and desktop (`.github/workflows/check.yml`) | every push | It can't fake the result. Until Cameron turns on the release hold (spec 25), a red result reaches visitors, so check it after every push |
+| Lint, types, unit tests, known vulnerabilities, and the browser tests on Safari's engine, Android and desktop (`.github/workflows/check.yml`) | every push | It can't fake the result. A push straight to main reaches visitors before this ends, so pieces join by pull request once it is green (D51) |
 | The live site: pages, projects, link previews, sitemap (`live.yml`, `npm run live`) | after each release | no |
 | Leaked secrets (GitHub's own scanning and push protection, already on) | every push | no |
 | Size, unused code, and before-and-after pictures | `npm run check` and every push. The pictures are `npm run look`, for sessions only: GitHub's machines draw too slowly | no |
