@@ -59,6 +59,9 @@ These work today. The test in the right column fails if one stops working. Never
 | A game of this repo is silent while it's paused or switched off, and heard again after a phone call | `games/sound-switch.test.ts` |
 | A copied game is exactly the file its own repo builds | `arcade.test.ts` |
 | No sound, and nothing of it downloaded, before a tap. The choice is remembered, and a hidden tab is silent | `sound.spec.ts` |
+| A butterfly lands only on someone who has stood still for ten seconds, and leaves at their first step | `butterfly.test.ts`, `toys.spec.ts` |
+| The soft serve coils because of how far it falls, never goes through its cone, and works with one finger or the keyboard alone. Closing it gives back the view | `soft-serve.test.ts`, `toys.spec.ts` |
+| A toy clears its own circle and moves nothing else on the island | `toys.test.ts` |
 | Every page shows a picture and its own address when it is shared | `paper.spec.ts` |
 
 ## What checks it
