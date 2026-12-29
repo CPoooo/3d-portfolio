@@ -6,12 +6,16 @@ import type { Input } from "./sim"
  * one drifts, and lifting off lets the fold go. Pure, so it's tested without a
  * browser. Distances are in CSS pixels.
  */
-export const FULL_STEER = 42
-export const DRIFT_AT = 60
+export const FULL_STEER = 50
+/** Above 1, so the first part of a slide steers finely and the rest catches up. */
+const FINE = 1.3
+/** Less than this is a thumb at rest. */
+const STILL = 3
+export const DRIFT_AT = 66
 /** Sliding back to here ends a drift, the same as lifting off. */
 export const DRIFT_END = 26
 /** The start point follows a thumb that slides further, so turning back is always quick. */
-export const REACH = 82
+export const REACH = 88
 
 export type Thumb = { down: boolean; anchor: number; x: number; drifting: -1 | 0 | 1 }
 export const thumb = (): Thumb => ({ down: false, anchor: 0, x: 0, drifting: 0 })
@@ -42,7 +46,8 @@ export function thumbInput(t: Thumb): Input {
     const tight = clamp(((d * t.drifting - DRIFT_END) / (REACH - 6 - DRIFT_END)) * 2 - 1, -1, 1)
     return { steer: tight * t.drifting, drift: true }
   }
-  return { steer: Math.abs(d) < 3 ? 0 : clamp(d / FULL_STEER, -1, 1), drift: false }
+  if (Math.abs(d) < STILL) return { steer: 0, drift: false }
+  return { steer: Math.sign(d) * Math.min(Math.abs(d) / FULL_STEER, 1) ** FINE, drift: false }
 }
 
 const KEYS: Record<string, "left" | "right" | "drift"> = {

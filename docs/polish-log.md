@@ -427,3 +427,11 @@ Cameron, on dropping sand in Paper Sandbox: "might be a little too loud". It mea
 
 ### Needs Cameron
 - On a real iPhone: does it stay smooth while pouring?
+## 2026-12-28 · Cornerfold drives more kindly
+
+**Theme:** Cameron liked the kart game but found the driving "kind of hard". He tried this version on his iPhone before it joined: "Feels right".
+
+- **Changed:** drifts hold the bend instead of cutting into the grass, the road nudges a kart back from its edge, and small slides or taps make small turns. The timing of the gold fold is unchanged.
+- **Measured** with stand-in players who react late and wobble: a beginner spent 19 to 27% of a race off the road, and now 3 to 8%. Steering alone still can't win gold, and full lock still ends in the edge. New tests hold both.
+- **Medals:** gold and silver ask for a little more, because everyone is quicker. Bronze and saved best laps stay.
+- **Turn it down or up:** `DRIFT_HELP` in `src/games/racer/sim.ts`.
