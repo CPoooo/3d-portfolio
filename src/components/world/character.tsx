@@ -46,8 +46,6 @@ import { PALETTE, SEA_LEVEL, type Pad } from "./terrain"
 import { Wake } from "./wake"
 
 const DROP_HEIGHT = 16
-/** Seconds the opening shot has the island to itself. */
-const DROP_AFTER = 0.5
 const DUST = { pale: "#fff7ea", red: "#f1b98c", water: "#eafcff" }
 const PUFFS = 18
 /** Drops thrown up by a jump into the sea. */
@@ -92,7 +90,6 @@ export function Character({ places, pads, reduced }: { places: Place[]; pads: Pa
   const state = useRef({
     y: reduced ? 0 : DROP_HEIGHT,
     vy: 0,
-    waited: 0,
     landed: reduced,
     squash: 0,
     phase: 0,
@@ -183,9 +180,7 @@ export function Character({ places, pads, reduced }: { places: Place[]; pads: Pa
 
     // Arrival: a drop from the sky with a squash and a dust ring on landing.
     // It waits for the arrival screen to clear, so nobody misses it (spec 11).
-    // The first moment is the island's: the whole of it, before the camera comes in (openingPose).
-    if (!s.landed && worldStore.get().stage === "ready") s.waited += Math.min(delta, 1 / 4) // the opening shot's own time, so a slow phone waits no longer
-    if (!s.landed && s.waited > DROP_AFTER) {
+    if (!s.landed && worldStore.get().stage === "ready") {
       s.vy -= GRAVITY * dt
       s.y += s.vy * dt
       if (s.y <= 0) {
