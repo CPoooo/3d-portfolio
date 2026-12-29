@@ -32,6 +32,7 @@ import { openDelay } from "@/lib/beats"
 import { beatEvent, groundUnder, say } from "@/lib/sound"
 import { againstCurrent, feetAt, SWIM_FROM, SWIM_RADIUS, waterPace, wetness } from "@/lib/water"
 import { footprints } from "./blockers"
+import { folkSolid } from "./folk/solid"
 import { arrive, askToJump, openIfDue, world, worldStore } from "./store"
 import { beachAt, biomeWeights, heightAt, PALETTE, SEA_LEVEL, type Pad } from "./terrain"
 import { Wake } from "./wake"
@@ -198,7 +199,7 @@ export function Character({ places, pads, reduced }: { places: Place[]; pads: Pa
     world.speed = approachSpeed(world.speed, want, dt)
 
     if (s.landed && !worldStore.get().open) {
-      const solid = obstacles.concat(world.props)
+      const solid = obstacles.concat(world.props, folkSolid)
       // Water slows them down, unless they are jumping over it.
       const pace = world.speed * (inAir ? 1 : waterPace(world.wet))
       const slide = (step: number) =>

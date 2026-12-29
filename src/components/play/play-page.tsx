@@ -24,10 +24,14 @@ const WorldScene = dynamic(() => import("./island").then((m) => m.WorldScene), {
 const Minimap = dynamic(() => import("./island").then((m) => m.Minimap), { ssr: false })
 const LensButton = dynamic(() => import("./island").then((m) => m.LensButton), { ssr: false })
 const DayClock = dynamic(() => import("./island").then((m) => m.DayClock), { ssr: false })
+const TalkBubble = dynamic(() => import("./island").then((m) => m.TalkBubble), { ssr: false })
+const TalkKeys = dynamic(() => import("./island").then((m) => m.TalkKeys), { ssr: false })
 const TouchControls = dynamic(() => import("./island").then((m) => m.TouchControls), { ssr: false })
 const Welcome = dynamic(() => import("./island").then((m) => m.Welcome), { ssr: false })
 
 const places = buildPlaces()
+
+const speak = (who: "pim" | "mags" | "otto") => say(`voice:${who}`)
 
 /** On narrow phones the Open button shares its row with the joystick, so it keeps to the other side and wraps. */
 const BESIDE_STICK: Record<StickSide, string> = {
@@ -171,6 +175,8 @@ export function PlayPage() {
             />
           )}
           {snap.landed && !welcoming && !open && <LensButton />}
+          {snap.landed && !reading && <TalkBubble side={side} touch={coarse} />}
+          {snap.landed && <TalkKeys hidden={!!near || reading} onSpeak={speak} />}
           <main
             id="main"
             className="pointer-events-none absolute inset-x-0 bottom-0 z-30 flex flex-col items-center gap-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]"

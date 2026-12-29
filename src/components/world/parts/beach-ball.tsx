@@ -9,6 +9,7 @@ import { say } from "@/lib/sound"
 import { SWIM_RADIUS } from "@/lib/water"
 import type { Place } from "@/lib/world"
 import { footprints } from "../blockers"
+import { folkSolid } from "../folk/solid"
 import { PALETTE } from "../palette"
 import { world, worldStore } from "../store"
 import { heightAt, SEA_LEVEL, type Pad } from "../terrain"
@@ -67,7 +68,7 @@ export function BeachBall({ places, pads }: { places: Place[]; pads: Pad[] }) {
       const { kicked, ...next } = ballFrame(
         ball,
         { pos: [x, z], vel, feet: world.feet + world.height },
-        { ground: (x, z) => heightAt(x, z, pads), sea: SEA_LEVEL, obstacles: obstacles.concat(world.props), radius: SWIM_RADIUS },
+        { ground: (x, z) => heightAt(x, z, pads), sea: SEA_LEVEL, obstacles: obstacles.concat(world.props, folkSolid), radius: SWIM_RADIUS },
         dt
       )
       world.ball = { ...next, squash: Math.max(0, ball.squash - dt * 4) }
