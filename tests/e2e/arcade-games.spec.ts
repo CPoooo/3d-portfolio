@@ -28,10 +28,16 @@ const start: Record<string, (page: Page, game: Locator) => Promise<void>> = {
     await expect(game.locator(".bar")).toBeVisible()
   },
   sand: async (page, game) => {
-    const sand = () => game.locator("canvas.world").evaluate((c: HTMLCanvasElement) => c.toDataURL())
-    const before = await sand()
+    // The keyboard's hand starts in the open air, a third of the way down. The scene moves by itself, so only sand there counts.
+    const sandAtHand = (frames: number) =>
+      game.locator("canvas.world").evaluate(async (c: HTMLCanvasElement, frames) => {
+        const poured = () => c.getContext("2d")!.getImageData(c.width / 2, c.height / 3, 1, 1).data[3] > 0
+        for (let i = 0; i < frames && !poured(); i++) await new Promise(requestAnimationFrame)
+        return poured()
+      }, frames)
+    expect(await sandAtHand(0)).toBe(false)
     await page.keyboard.down("Space")
-    await expect.poll(sand).not.toBe(before)
+    expect(await sandAtHand(30)).toBe(true)
     await page.keyboard.up("Space")
   },
   fishing: async (page, game) => {
@@ -50,6 +56,16 @@ const start: Record<string, (page: Page, game: Locator) => Promise<void>> = {
   },
 }
 
+/**
+ * The frame has finished opening and the game is drawing. Without a graphics card, the first picture behind the blur
+ * can take more than 5 seconds, so what a game must do soon is counted in its frames and not in seconds.
+ */
+const settled = (page: Page) =>
+  frame(page).evaluate(async (el) => {
+    await Promise.all(el.getAnimations().map((a) => a.finished))
+    for (let i = 0; i < 3; i++) await new Promise(requestAnimationFrame)
+  })
+
 const SMALLEST_TAP = 44
 const box = (page: Page) => page.getByTestId("arcade-game")
 /** The game is on screen and the keyboard is inside it. */
@@ -65,6 +81,7 @@ for (const c of cabinets.filter((c) => c.id in start)) {
     for (let visit = 0; visit < 2; visit++) {
       await cabinetButton(page, c.title).click()
       await holdsKeys(page)
+      await settled(page)
       await start[c.id](page, box(page))
       const sound = frame(page).getByRole("button", { name: arcade.frame.sound })
       await sound.click()
