@@ -31,6 +31,8 @@ export const chart = {
   /** Where the pull is settling, or null while fingers hold it. */
   goal: 0 as 0 | 1 | null,
   pinchedAt: -Infinity,
+  /** Fingers on the screen. Two of them hold the view where it is. */
+  fingers: 0,
   /** Where the pull was when the fingers came down. */
   held: 0,
   picked: null as Dest | null,
@@ -60,7 +62,7 @@ export const chartStore = {
 const RISE_AT = 2
 /** Pull per doubling of the pinch. */
 const PULL = 0.85
-/** Seconds without a pinch before it settles. */
+/** Milliseconds without a turn of the wheel before it settles. */
 const HELD = 140
 /** Moved this far, up or down, it carries on by itself; less, and it goes back. */
 const COMMIT = 0.2
@@ -106,7 +108,7 @@ export const busy = () => flying() || chart.pull > 0.12
 const SETTLE = 6.5
 
 export function stepChart(dt: number) {
-  if (chart.goal === null && now() - chart.pinchedAt > HELD) {
+  if (chart.goal === null && chart.fingers < 2 && now() - chart.pinchedAt > HELD) {
     if (chart.held > 0.5 ? chart.pull > 1 - COMMIT : chart.pull > COMMIT) openChart()
     else closeChart()
   }

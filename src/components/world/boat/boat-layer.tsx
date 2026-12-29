@@ -104,6 +104,7 @@ export function BoatLayer({ places, pads }: { places: Place[]; pads: Pad[] }) {
       tilt: world.view.tilt,
       zoom: zoom.current,
       aboard: sea.blend,
+      base: world.base,
       shot,
       blockers: world.tall.length ? landmarks.concat(world.tall) : landmarks,
     })
@@ -152,6 +153,9 @@ const NO_STICK = { dir: [0, 0] as [number, number], speed: 0 }
 export function atSea() {
   return sea.blend > 0 || chart.pull > 0
 }
+
+/** Carried by the boat or the plane: the sea below is not one they are standing in. */
+export const carried = () => sea.aboard || flying()
 
 /** This frame's rising view, for the paper that has to line up with it. */
 export const rise = { now: null as ReturnType<typeof riseAt> | null }

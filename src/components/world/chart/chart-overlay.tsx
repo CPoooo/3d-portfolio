@@ -27,7 +27,29 @@ export function ChartOverlay() {
       frame = requestAnimationFrame(look)
     }
     look()
-    return () => cancelAnimationFrame(frame)
+    const down = new Set<number>()
+    const count = (e: PointerEvent) => {
+      if (e.pointerType !== "touch") return
+      if (e.type === "pointerdown") down.add(e.pointerId)
+      else down.delete(e.pointerId)
+      chart.fingers = down.size
+    }
+    // Fingers lifted while the page was away are never reported.
+    const away = () => {
+      down.clear()
+      chart.fingers = 0
+    }
+    const kinds = ["pointerdown", "pointerup", "pointercancel"] as const
+    kinds.forEach((k) => window.addEventListener(k, count, true))
+    window.addEventListener("blur", away)
+    document.addEventListener("visibilitychange", away)
+    return () => {
+      cancelAnimationFrame(frame)
+      kinds.forEach((k) => window.removeEventListener(k, count, true))
+      window.removeEventListener("blur", away)
+      document.removeEventListener("visibilitychange", away)
+      away()
+    }
   }, [])
   return near ? <Sheet /> : null
 }

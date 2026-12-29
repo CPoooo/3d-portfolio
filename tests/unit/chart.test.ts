@@ -25,7 +25,7 @@ beforeEach(() => {
   clock = 0
   setClock(() => clock)
   travel.trip = null
-  Object.assign(chart, { pull: 0, goal: 0, picked: null, course: null, track: [], seen: new Set<Dest>(["home"]) })
+  Object.assign(chart, { pull: 0, goal: 0, fingers: 0, picked: null, course: null, track: [], seen: new Set<Dest>(["home"]) })
   Object.assign(world, { pos: [0, 3], heading: 0, zoom: 1, height: 0, target: null, goal: null })
   world.view = { yaw: 0.7, tilt: 0 }
   sea.water.coasts = [home, ...others]
@@ -212,6 +212,17 @@ describe("opening the chart", () => {
     expect(chart.pull).toBe(0)
     zoomBy(2.6)
     zoomBy(1.2)
+    settle(2)
+    expect(chart.pull).toBe(1)
+  })
+
+  it("waits for as long as two fingers hold it", () => {
+    chart.fingers = 2
+    zoomBy(2.6)
+    const { pull } = chart
+    settle(3)
+    expect(chart.pull).toBe(pull)
+    chart.fingers = 0
     settle(2)
     expect(chart.pull).toBe(1)
   })

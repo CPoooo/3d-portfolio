@@ -36,7 +36,7 @@ Walk to the boat on the south-east beach and press "Get in the boat" (or E). The
 `travel/` knows nothing about boats or charts, so any island can use it alone. Four lines:
 
 1. `<PaperPlane pads={pads} />` before `Character`, and `<FlightCamera />` after whatever moves the camera.
-2. In `Character`: no walking while `flying()`, and `ride(g, pads)` after the figure is placed.
+2. In `Character`: no walking while `flying()`, `world.wet` 0 while it, and `ride(g, pads)` after the figure is placed.
 3. `<HomeButton />` wherever it should always be on screen (H works too), and one `<CloudWipe />` last on the page.
 4. `setHome({ pos, heading })` once, from the island that owns the front door. Today it is the plaza.
 
@@ -50,7 +50,7 @@ One thing differs from land on purpose. On land the view stays where you leave i
 
 ## Joining it
 
-These are all the edits. They were applied to a copy of main (`f1e22e2`, Dec 28) and tried there. From the repo root:
+These are all the edits. They were applied to a copy of main (`4d12b4a`, Dec 28) and tried there. From the repo root:
 
 ```
 sed -n '/^```diff$/,/^```$/p' HANDOVER.md | sed '1d;$d' | git apply
@@ -62,6 +62,7 @@ If the files have moved on by then, make the same lines by hand:
 - In `Character`, walking stops while `sea.aboard`, and `carry(g)` comes right after the figure is placed.
 - In `CameraRig`, the early return goes after its easing and before it touches the camera.
 - `PaperPlane` goes before `BoatLayer`, `FlightCamera` after `CameraRig`, `ride(g, pads)` after `carry(g)`, and `busy()` stops walking while the map is up or the plane has you.
+- `world.wet` is 0 while `carried()`, so nobody swims in the boat or under the plane.
 - Pinch and wheel call `zoomBy` instead of setting `world.zoom`, so zooming right out becomes the map.
 - `parts/sea.tsx` takes its shallows from `shoreGlow` (every coast's real shape) and fades from `seaEye`, which is the plaza on land and the boat at sea. The sky, clouds and far hills sit in `AtEye` for the same reason. On land all of it draws as before.
 - `BoatPrompt` goes where the "Open" button goes, when no place is near, no card is open and no part of the windmill is being read. It loads with the island, not with the page.
@@ -83,7 +84,7 @@ index 818e8f4..54934a9 100644
  export { LensButton } from "./lens-button"
  export { Minimap } from "./minimap"
 diff --git a/src/components/play/play-page.tsx b/src/components/play/play-page.tsx
-index 3351e2a..2ebdaad 100644
+index 1db1e86..69fd160 100644
 --- a/src/components/play/play-page.tsx
 +++ b/src/components/play/play-page.tsx
 @@ -23,6 +23,10 @@ import { SoundButton } from "./sound-button"
@@ -116,7 +117,7 @@ index 3351e2a..2ebdaad 100644
            </main>
          </>
 diff --git a/src/components/play/touch-controls.tsx b/src/components/play/touch-controls.tsx
-index 11145e8..80a96c1 100644
+index 8773e88..8d5e3b4 100644
 --- a/src/components/play/touch-controls.tsx
 +++ b/src/components/play/touch-controls.tsx
 @@ -7,7 +7,7 @@ import { shotFor, turnView } from "@/lib/camera"
@@ -128,7 +129,7 @@ index 11145e8..80a96c1 100644
  import { now, world } from "@/components/world/store"
  
  const KNOB = 48
-@@ -53,7 +53,7 @@ export function TouchControls({
+@@ -54,7 +54,7 @@ export function TouchControls({
        }
        world.dragAt = now()
        if (g.kind === "look") world.view = turnView(world.view, g.dx, g.dy, shotFor(window.innerWidth, window.innerHeight))
@@ -138,21 +139,21 @@ index 11145e8..80a96c1 100644
  
      const down = (e: PointerEvent) => {
 diff --git a/src/components/world/character.tsx b/src/components/world/character.tsx
-index e20ddae..70e363d 100644
+index 366d872..b626bfd 100644
 --- a/src/components/world/character.tsx
 +++ b/src/components/world/character.tsx
-@@ -29,6 +29,10 @@ import { WALK_RADIUS, type Place } from "@/lib/world"
- import { openDelay } from "@/lib/beats"
+@@ -32,6 +32,10 @@ import { openDelay } from "@/lib/beats"
  import { beatEvent, groundUnder, say } from "@/lib/sound"
+ import { againstCurrent, feetAt, SWIM_FROM, SWIM_RADIUS, waterPace, wetness } from "@/lib/water"
  import { footprints } from "./blockers"
-+import { carry } from "./boat/boat-layer"
++import { carried, carry } from "./boat/boat-layer"
 +import { sea } from "./boat/sail-store"
 +import { busy } from "./chart/chart-store"
 +import { ride } from "./travel/paper-plane"
- import { arrive, openIfDue, world, worldStore } from "./store"
- import { beachAt, biomeWeights, heightAt, PALETTE, type Pad } from "./terrain"
- 
-@@ -156,7 +160,7 @@ export function Character({ places, pads, reduced }: { places: Place[]; pads: Pa
+ import { arrive, askToJump, openIfDue, world, worldStore } from "./store"
+ import { beachAt, biomeWeights, heightAt, PALETTE, SEA_LEVEL, type Pad } from "./terrain"
+ import { Wake } from "./wake"
+@@ -176,7 +180,7 @@ export function Character({ places, pads, reduced }: { places: Place[]; pads: Pa
  
      let moving = false
      let want = 0
@@ -161,25 +162,33 @@ index e20ddae..70e363d 100644
        // Keys win over the touch joystick; either one steers directly.
        const keys = inputVector(world.held)
        const useKeys = !!(keys[0] || keys[1])
-@@ -177,7 +181,7 @@ export function Character({ places, pads, reduced }: { places: Place[]; pads: Pa
+@@ -197,7 +201,7 @@ export function Character({ places, pads, reduced }: { places: Place[]; pads: Pa
      // Speed eases up and down (spec 07): a quick start, a slightly quicker stop.
      world.speed = approachSpeed(world.speed, want, dt)
  
 -    if (s.landed && !worldStore.get().open) {
 +    if (s.landed && !sea.aboard && !busy() && !worldStore.get().open) {
        const solid = obstacles.concat(world.props)
-       const slide = (step: number) =>
-         clampToIsland(resolveCollisions([world.pos[0] + s.dir[0] * step, world.pos[1] + s.dir[1] * step], solid), WALK_RADIUS)
-@@ -262,6 +266,8 @@ export function Character({ places, pads, reduced }: { places: Place[]; pads: Pa
-     const ground = heightAt(world.pos[0], world.pos[1], pads)
-     g.position.set(world.pos[0], ground + s.y + idle.hop, world.pos[1])
+       // Water slows them down, unless they are jumping over it.
+       const pace = world.speed * (inAir ? 1 : waterPace(world.wet))
+@@ -285,13 +289,15 @@ export function Character({ places, pads, reduced }: { places: Place[]; pads: Pa
+     const bottom = heightAt(world.pos[0], world.pos[1], pads)
+     const ground = feetAt(bottom, SEA_LEVEL)
+     world.feet = ground
+-    world.wet = wetness(bottom, SEA_LEVEL)
++    world.wet = carried() ? 0 : wetness(bottom, SEA_LEVEL)
+     const inWater = world.wet > WADING && !inAir
+     s.swim += ((world.wet > SWIM_FROM && !inAir ? 1 : 0) - s.swim) * damp(7, dt)
+     s.waves += dt
+     const float = s.swim * (0.1 + Math.sin(s.waves * 1.9) * 0.07)
+     g.position.set(world.pos[0], ground + s.y + idle.hop * (1 - s.swim) + float, world.pos[1])
      g.rotation.y = world.heading
 +    carry(g)
 +    ride(g, pads)
      if (head.current) {
        head.current.rotation.y += (idle.look - head.current.rotation.y) * damp(6, dt)
        // Glance up at the card's landmark while waving.
-@@ -314,6 +320,7 @@ export function Character({ places, pads, reduced }: { places: Place[]; pads: Pa
+@@ -367,6 +373,7 @@ export function Character({ places, pads, reduced }: { places: Place[]; pads: Pa
      }
  
      if (shadow.current) {
@@ -188,7 +197,7 @@ index e20ddae..70e363d 100644
        const k = 1 / (1 + s.y * 0.12)
        shadow.current.scale.setScalar(k)
 diff --git a/src/components/world/island.tsx b/src/components/world/island.tsx
-index bae3e8b..c3dbb10 100644
+index 42cb6a3..afb5165 100644
 --- a/src/components/world/island.tsx
 +++ b/src/components/world/island.tsx
 @@ -4,6 +4,7 @@ import { useLayoutEffect, useMemo } from "react"
@@ -197,9 +206,9 @@ index bae3e8b..c3dbb10 100644
  import { BIOMES, type Place } from "@/lib/world"
 +import { AtEye } from "./boat/sea-eye"
  import { PALETTE } from "./palette"
+ import { BeachBall } from "./parts/beach-ball"
  import { Clock } from "./parts/clock"
- import { Clouds } from "./parts/clouds"
-@@ -56,8 +57,12 @@ export function Island({ places, pads }: { places: Place[]; pads: Pad[] }) {
+@@ -57,8 +58,12 @@ export function Island({ places, pads }: { places: Place[]; pads: Pad[] }) {
    return (
      <>
        <Sky />
@@ -315,7 +324,7 @@ index a79bd39..3de64d4 100644
    )
  }
 diff --git a/src/components/world/world-scene.tsx b/src/components/world/world-scene.tsx
-index e0d8156..aba30d5 100644
+index f7129b2..e8ace22 100644
 --- a/src/components/world/world-scene.tsx
 +++ b/src/components/world/world-scene.tsx
 @@ -10,7 +10,10 @@ import { declutter, type LabelBox } from "@/lib/declutter"
@@ -341,16 +350,16 @@ index e0d8156..aba30d5 100644
        <WheelZoom />
        <LabelProjector places={places} pads={pads} />
      </>
-@@ -204,6 +210,8 @@ function CameraRig({ places }: { places: Place[] }) {
-       frame: e.frame,
+@@ -208,6 +214,8 @@ function CameraRig({ places }: { places: Place[] }) {
        blockers: world.tall.length ? landmarks.concat(world.tall) : landmarks,
+       base: world.base,
      })
 +    // The zoom and framing above keep easing, so the land camera is ready when you step ashore.
 +    if (atSea()) return
      if (cam.fov !== pose.fov) {
        cam.fov = pose.fov
        cam.updateProjectionMatrix()
-@@ -224,7 +232,7 @@ function WheelZoom() {
+@@ -228,7 +236,7 @@ function WheelZoom() {
    useEffect(() => {
      const wheel = (e: WheelEvent) => {
        e.preventDefault()

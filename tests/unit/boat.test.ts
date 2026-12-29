@@ -21,7 +21,7 @@ import {
   followBoat,
   LOOK_HOLD,
   lookTo,
-  SEA_PITCH,
+  SEA_PITCH, SEA_PITCH_MIN,
   seaPose,
   SHOW_TURN,
   takeOver,
@@ -41,7 +41,7 @@ import {
 } from "@/components/world/boat/sail-store"
 import { world } from "@/components/world/store"
 import { heightAt, SEA_LEVEL, shoreRadius, type Pad } from "@/components/world/terrain"
-import { cameraPose, PITCH_MAX, PITCH_MIN, restingPitch } from "@/lib/camera"
+import { cameraPose, PITCH_MAX, restingPitch } from "@/lib/camera"
 import { readStick } from "@/lib/joystick"
 import { angleDelta, FOOTPRINT, WALK_SPEED, ZOOM_MAX, ZOOM_MIN, type Vec2 } from "@/lib/walk"
 import { buildPlaces, WALK_RADIUS } from "@/lib/world"
@@ -505,21 +505,21 @@ describe("the sea camera", () => {
       }
   })
 
-  it("tilts over the same range as on land and answers at once at both ends", () => {
+  it("tilts as far up as on land, stops above the waves, and answers at once at both ends", () => {
     for (const shot of ["portrait", "landscape"] as const) {
       expect(SEA_PITCH[shot]).toBeLessThan(restingPitch(shot))
       expect(clampSeaTilt(9, shot) + SEA_PITCH[shot]).toBeCloseTo(PITCH_MAX)
-      expect(clampSeaTilt(-9, shot) + SEA_PITCH[shot]).toBeCloseTo(PITCH_MIN)
+      expect(clampSeaTilt(-9, shot) + SEA_PITCH[shot]).toBeCloseTo(SEA_PITCH_MIN)
       // The land clamp inside cameraPose agrees, so no swipe is swallowed.
       const arm = (p: ReturnType<typeof pose>) => Math.atan2(p.position[1], Math.hypot(p.position[0], p.position[2]))
       expect(arm(pose([0, 0], 0, { shot, tilt: clampSeaTilt(9, shot) }))).toBeCloseTo(PITCH_MAX)
-      expect(arm(pose([0, 0], 0, { shot, tilt: clampSeaTilt(-9, shot) }))).toBeCloseTo(PITCH_MIN)
+      expect(arm(pose([0, 0], 0, { shot, tilt: clampSeaTilt(-9, shot) }))).toBeCloseTo(SEA_PITCH_MIN)
     }
   })
 
   it("never goes under the highest wave", () => {
     for (const shot of ["portrait", "landscape"] as const)
-      expect(pose([0, 60], 0, { shot, zoom: ZOOM_MIN, tilt: -9 }).position[1]).toBeGreaterThan(SEA_LEVEL + SWELL_MAX + 1)
+      expect(pose([0, 60], 0, { shot, zoom: ZOOM_MIN, tilt: clampSeaTilt(-9, shot) }).position[1]).toBeGreaterThan(SEA_LEVEL + SWELL_MAX + 1)
   })
 })
 

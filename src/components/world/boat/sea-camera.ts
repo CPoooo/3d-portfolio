@@ -13,7 +13,7 @@
  * 3. Keep sailing without touching the view and it takes its place behind the
  *    boat again, once and smoothly.
  */
-import { cameraPose, PITCH_MAX, PITCH_MIN, restingPitch, type Blocker, type Pose, type Shot } from "@/lib/camera"
+import { cameraPose, PITCH_MAX, restingPitch, type Blocker, type Pose, type Shot } from "@/lib/camera"
 import { angleDelta, type Vec2 } from "@/lib/walk"
 import type { Boat } from "./boat"
 
@@ -21,6 +21,8 @@ const DEG = Math.PI / 180
 
 /** Resting angle above the water. Lower than on land: at sea the view is the horizon and what's on it. */
 export const SEA_PITCH: Record<Shot, number> = { portrait: 27 * DEG, landscape: 22 * DEG }
+/** On land the view can go right down to the grass. Out here that would put the camera in a wave. */
+export const SEA_PITCH_MIN = 14 * DEG
 /** Further back than on land by this much, because the boat is longer than the explorer. */
 export const SEA_BACK = 1.12
 
@@ -79,16 +81,17 @@ export function followBoat(view: SeaView, boat: Boat, moving: boolean, dt: numbe
 
 /** Keep the tilt inside the camera's range, so swiping back always answers at once. */
 export function clampSeaTilt(tilt: number, shot: Shot) {
-  return Math.min(PITCH_MAX - SEA_PITCH[shot], Math.max(PITCH_MIN - SEA_PITCH[shot], tilt))
+  return Math.min(PITCH_MAX - SEA_PITCH[shot], Math.max(SEA_PITCH_MIN - SEA_PITCH[shot], tilt))
 }
 
 /** The camera for a boat here. `aboard` runs from 0 (exactly the land camera) to 1 while you step in or out. */
-export function seaPose(input: { pos: Vec2; yaw: number; tilt: number; zoom: number; aboard: number; shot: Shot; blockers: readonly Blocker[] }): Pose {
-  const { aboard, shot, tilt, ...rest } = input
+export function seaPose(input: { pos: Vec2; yaw: number; tilt: number; zoom: number; aboard: number; /** Height of the ground the land camera stands on. */ base?: number; shot: Shot; blockers: readonly Blocker[] }): Pose {
+  const { aboard, shot, tilt, base = 0, ...rest } = input
   return cameraPose({
     ...rest,
     shot,
     tilt: tilt + (SEA_PITCH[shot] - restingPitch(shot)) * aboard,
+    base: base * (1 - aboard),
     lean: 1 + (SEA_BACK - 1) * aboard,
     intro: 1,
     frame: NO_SHIFT,
