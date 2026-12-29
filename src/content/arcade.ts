@@ -54,6 +54,10 @@ export const arcade = {
       title: "Piano",
       line: "Play it, and its paper plays you back.",
     },
+    gate: {
+      title: "Down to one gate",
+      line: "A little game, and the 16,134 gates that run it. Find yours.",
+    },
   },
   frame: {
     backToGames: "Back to all games",

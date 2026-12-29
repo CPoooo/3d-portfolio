@@ -20,6 +20,7 @@ export const cabinets: Cabinet[] = [
   { id: "cornerfold", ...arcade.games.cornerfold, load: () => import("@/games/racer") },
   { id: "flyer", ...arcade.games.flyer, load: () => import("@/games/flyer") },
   { id: "piano", ...arcade.games.piano, aloud: true, load: () => import("@/games/piano") },
+  { id: "gate", ...arcade.games.gate, silent: true, load: () => import("@/games/gate") },
 ]
 
 export const cabinetById = (id: string) => cabinets.find((c) => c.id === id)

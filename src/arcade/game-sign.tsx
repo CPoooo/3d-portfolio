@@ -13,6 +13,7 @@ const SIGNS: Record<string, { paper: string; fill?: string; line?: string }> = {
   flyer: { paper: PALETTE.cloudShade, fill: "M4 10L21 3l-6 17-3.5-6.5z", line: "M2.5 15.5h3M3.5 19.5h4" },
   piano: { paper: "#ff9f92", fill: "M3 20v-9h18v9z", line: "M7 11V3.5h10V11M8.5 11v5M12 11v5M15.5 11v5" },
   cornerfold: { paper: PALETTE.grassLight, fill: "M3 15l3-5h7l6 3v3H3z", line: "M7 18a1.5 1.5 0 1 0 .01 0M16 18a1.5 1.5 0 1 0 .01 0" },
+  gate: { paper: PALETTE.wetSand, fill: "M7 5h4.5a7 7 0 0 1 0 14H7z", line: "M2.5 9H7M2.5 15H7M19 12a1.2 1.2 0 1 0 2.4 0a1.2 1.2 0 1 0-2.4 0" },
 }
 
 /** A sign for every cabinet, by its id. */

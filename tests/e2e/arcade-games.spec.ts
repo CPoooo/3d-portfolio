@@ -18,6 +18,7 @@ const WORDS: Record<string, string> = {
   cornerfold: "Your ghost is waiting",
   flyer: "Snagged on a pine",
   piano: "The paper remembers it",
+  gate: "It never heard you.",
 }
 
 /** Starts a game with nothing but the keyboard, and sees that it has begun. */
@@ -69,6 +70,12 @@ const start: Record<string, (page: Page, game: Locator) => Promise<void>> = {
     // The note is on the paper now.
     await expect(game.locator(".play")).toBeEnabled()
   },
+  gate: async (page, game) => {
+    await page.keyboard.press("Space")
+    await page.keyboard.press("End")
+    await expect(game.locator(".rail")).toHaveAttribute("aria-valuenow", "5.0")
+    await expect(game.locator(".names b").first()).toBeVisible()
+  },
 }
 
 /**
@@ -90,7 +97,8 @@ const holdsKeys = (page: Page) =>
 for (const c of cabinets.filter((c) => c.id in start)) {
   test(`${c.title}: opens, starts by keyboard, and closes with nothing left, twice`, async ({ page }) => {
     const problems: string[] = []
-    page.on("console", (m) => ["error", "warning"].includes(m.type()) && problems.push(m.text()))
+    // Chromium itself warns about its speed when it draws WebGL without a graphics card, as here. That says nothing of the game.
+    page.on("console", (m) => ["error", "warning"].includes(m.type()) && !m.text().includes("GL Driver Message (OpenGL, Performance") && problems.push(m.text()))
     page.on("pageerror", (e) => problems.push(e.message))
     await openArcade(page)
     for (let visit = 0; visit < 2; visit++) {
@@ -99,7 +107,8 @@ for (const c of cabinets.filter((c) => c.id in start)) {
       await settled(page)
       await start[c.id](page, box(page))
       const sound = frame(page).getByRole("button", { name: arcade.frame.sound })
-      await sound.click()
+      if (c.silent) await expect(sound).toHaveCount(0)
+      else await sound.click()
       await holdsKeys(page)
       await page.keyboard.press("Escape")
       await expect(frame(page)).toHaveCount(0)
