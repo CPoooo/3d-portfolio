@@ -5,7 +5,7 @@ You are one session in a chain, building Cameron Pool's portfolio. You remember 
 ## 1. Find your bearings
 
 1. Read [`specs/MASTER.md`](../specs/MASTER.md), [`RULES.md`](../RULES.md), the newest entry in [`polish-log.md`](../polish-log.md), and `git log --oneline -15`.
-2. Run `npm ci`, then `npm run check`. If main is broken, fixing it is your whole session.
+2. Run `git config core.hooksPath .claude/git` to switch the locks on ([`AGENTS.md`](../../AGENTS.md) says what they hold), then `npm ci`, then `npm run check`. If main is broken, fixing it is your whole session.
 3. Take the row your brief names. If it names none, take the first row in MASTER's schedule marked "next". Read its spec to the end. Check "Must be true first" yourself. Read the code it names.
 4. This Next.js version differs from what you know. Read the guide in `node_modules/next/dist/docs/` before you use a framework API.
 
@@ -25,8 +25,8 @@ If the spec is wrong or contradicts itself, fix the spec first, in its own commi
 ## 3. Build
 
 - Pure logic and its unit tests first, then the component, then the browser test.
-- Commit each part when it works, with one plain sentence that says what appeared and why. The rewind lever shows these messages to visitors. Never leave main unable to build.
-- If your row has a letter, work on a branch named `build/NN-name` and follow "Two at once" in MASTER.
+- Commit each part when it works, with one plain sentence that says what appeared and why. The rewind lever shows these messages to visitors. Never leave a commit that can't build.
+- Work on a branch from the start, named `build/NN-name`. If your row has a letter, follow "Two at once" in MASTER too.
 - Don't add anything the spec doesn't ask for. Put the idea in [`BACKLOG.md`](../BACKLOG.md) in one line.
 - Unfinished work that visitors would see stays unreachable until it is good.
 
@@ -39,22 +39,28 @@ A failure means your picture of the code is wrong somewhere. Find where before y
 3. Decide what is wrong: the code, the test or the design. Fix that thing, once.
 4. If the fix doesn't work, undo it completely, and go back to step 2 with a different sentence.
 
-**After two wrong sentences, stop guessing.** Go back to the last commit that worked, and read the code around it from the start. After a third, stop the piece: push nothing of it to main, save it on a branch named `wip/NN-name`, and hand over what you know.
+**After two wrong sentences, stop guessing.** Go back to the last commit that worked, and read the code around it from the start. After a third, stop the piece: merge nothing of it, save it on a branch named `wip/NN-name`, and hand over what you know.
 
-Never get to green by skipping, loosening, retrying or adding a wait. A test that sometimes fails is a bug in the test or the code, with a cause like any other. Never loosen a test named under "Protected behaviour" in RULES, `budgets.json` or anything in `.github/` to pass. The only edits allowed there are the ones your spec names. If one is wrong, say so and stop.
+Never get to green by skipping, loosening, retrying or adding a wait. A test that sometimes fails is a bug in the test or the code, with a cause like any other. Never loosen a test named under "Protected behaviour" in RULES, `budgets.json` or anything in `.github/` to pass. The only edits allowed there are the ones your spec names, on a line that starts with `**May change:**` and gives each file in backticks with the reason. A lock reads that line. Adding a check to a protected test needs no line; taking one out does. If one is wrong, say so and stop.
 
-## 5. Before you push
+## 5. Before it goes live
+
+Vercel puts every change to main in front of visitors within a minute, so nothing reaches main until every check has passed on it.
 
 1. `npm run check` passes from a clean start.
 2. Look at the pictures from `npm run look` at phone and desktop size. Let a view change only if your part's `Look changes` line names it. Anything else that changed is a failure.
 3. Start a fresh subagent that hasn't seen your work. Give it only the spec and the diff, and ask it to find where they disagree. Don't tell it the checks pass. Fix what it finds.
-4. Rebase on main, run the check again, and push. Vercel puts main live. Then watch the commit's checks on GitHub until each one ends: `gh api repos/CPoooo/3d-portfolio/commits/main/check-runs --jq '.check_runs[]|[.name,.status,.conclusion]|@tsv'`. Red means your session isn't over.
+4. Merge the newest main into your branch, run the check again, push the branch and open a pull request: `gh api repos/CPoooo/3d-portfolio/pulls -f base=main -f head=build/NN-name -f title=… -f body=…`.
+5. Wait until all four checks have passed on your last commit: `code`, `browser (iphone)`, `browser (android)` and `browser (desktop)`. If your session can be told about a pull request, use that and don't keep asking. To look once: `gh api repos/CPoooo/3d-portfolio/commits/$(git rev-parse HEAD)/check-runs --jq '.check_runs[]|[.name,.status,.conclusion]|@tsv'`. Red is yours to fix on the branch.
+6. If a visitor can see or use the piece, have it played while the pull request is open: once per finished piece, by a fresh agent that gets [`player.md`](player.md), the preview's address and one sentence saying what was added, and nothing else. A grade under its pass line sends the piece back.
+7. If main has moved since your checks ran, go back to 4. Then merge exactly the commit that passed, one pull request at a time: `gh api -X PUT repos/CPoooo/3d-portfolio/pulls/N/merge -f merge_method=merge -f sha=$(git rev-parse HEAD)`. Always a merge commit: other methods give the commits new hashes, and the island shows commits by their hash.
+8. Watch main's own checks and the `live` check end. Red there means your session isn't over.
 
-If a push is refused, stop and report it. Don't look for another way in.
+If a push or a merge is refused, stop and report it. Don't look for another way in.
 
 ## 6. Hand over
 
-In one last commit:
+In the last commit of the pull request:
 
 - the spec: tick each check you proved. When all are ticked, move the file to `specs/archive/`
 - MASTER: your row's status and the next row's, any finished-state line that is now proven, and anything the next row needs to know
@@ -74,7 +80,7 @@ Then report in three lines: what a visitor will notice, the commit, and the one 
 ## Where things run
 
 - Unit tests and builds run anywhere. Browser tests here use Chromium from the `@sparticuz/chromium` package, installed in a folder outside the repo: run `node -e "require('@sparticuz/chromium').default.executablePath().then(console.log)"` there once, then set `PW_CHROMIUM_PATH=/tmp/chromium`.
-- Safari's engine can't be installed here, but GitHub runs the `iphone` tests on it after each push. That is close to an iPhone and still not one, so only a real phone proves feel and frame rate.
+- Safari's engine can't be installed here, but GitHub runs the `iphone` tests on it for every pull request. That is close to an iPhone and still not one, so only a real phone proves feel and frame rate.
 - There is no graphics card here. The world draws about one frame a second, so frame rates measured here mean nothing. So browser tests step the world by hand: use `openWorld`, `step` and `stepUntilOpen` from `tests/e2e/world.ts`. For what only real time can show, `skipPixels` keeps the real frame loop and leaves out the drawing. Never wait for the world to draw.
 - The live site can't be reached from this shell. The `live` check on GitHub asks it for you after each release.
 - `npm run check` refuses to start while something runs on port 3100, because that could be an old build. Stop it first.
