@@ -28,6 +28,7 @@ async function sitsWell(page: Page, isMobile: boolean) {
   if (isMobile && width > height) await expect(page.getByTestId("sun-button")).toBeHidden()
   else others.push(page.getByTestId(isMobile ? "sun-button" : "day-clock"))
   if (isMobile) others.push(page.getByTestId("touch-stick"), page.getByRole("button", { name: /Move the joystick/ }))
+  if (isMobile && height > width) others.push(page.getByRole("button", { name: "Jump" }))
   for (const other of others) expect(apart(sheet, await box(other)), `${other} at ${width} x ${height}`).toBe(true)
   expect((await box(got)).height).toBeGreaterThanOrEqual(44)
   // The joke takes two lines, never three.

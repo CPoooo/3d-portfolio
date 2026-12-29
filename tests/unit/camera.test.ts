@@ -8,6 +8,7 @@ import {
   INTRO_SECONDS,
   liftOver,
   LOOK,
+  LOOK_UP,
   openingShot,
   PITCH_MAX,
   PITCH_MIN,
@@ -101,10 +102,10 @@ describe("turning the view", () => {
     expect(pose({ tilt: v.tilt }).position[1]).toBeLessThan(pose().position[1])
   })
 
-  it("stops at the pitch limits and answers at once when you swipe back", () => {
+  it("stops at the limits and answers at once when you swipe back", () => {
     for (const shot of ["portrait", "landscape"] as const) {
       const low = turnView({ yaw: 0, tilt: 0 }, 0, 5000, shot)
-      expect(restingPitch(shot) + low.tilt).toBeCloseTo(PITCH_MIN)
+      expect(restingPitch(shot) + low.tilt).toBeCloseTo(PITCH_MIN - LOOK_UP)
       const back = turnView(low, 0, -10, shot)
       expect(back.tilt - low.tilt).toBeCloseTo(10 * Math.abs(LOOK.pitchPerPx))
       expect(restingPitch(shot) + turnView({ yaw: 0, tilt: 0 }, 0, -5000, shot).tilt).toBeCloseTo(PITCH_MAX)
@@ -113,7 +114,54 @@ describe("turning the view", () => {
 
   it("re-clamps when a phone rotates to a shot with a different resting pitch", () => {
     const low = clampTilt(-Infinity, "portrait")
-    expect(restingPitch("landscape") + clampTilt(low, "landscape")).toBeCloseTo(PITCH_MIN)
+    expect(restingPitch("landscape") + clampTilt(low, "landscape")).toBeCloseTo(PITCH_MIN - LOOK_UP)
+  })
+})
+
+describe("looking up", () => {
+  /** Degrees above level at the top of the screen, and how low the explorer's chest is on it (-1 is the bottom edge). */
+  const seen = (shot: "portrait" | "landscape", tilt: number) => {
+    const p = pose({ shot, tilt })
+    const cam = new THREE.PerspectiveCamera(p.fov, shot === "portrait" ? 390 / 844 : 1.6)
+    cam.position.set(...p.position)
+    cam.lookAt(...p.aim)
+    cam.updateMatrixWorld()
+    const top = new THREE.Vector3(0, 1, 0.5).unproject(cam).sub(cam.position)
+    return { sky: Math.atan2(top.y, Math.hypot(top.x, top.z)) / DEG, chest: new THREE.Vector3(0, 1, 0).project(cam).y }
+  }
+
+  it("shows twice as much sky as it used to, with the explorer still above the buttons", () => {
+    // Before D41 the top of the screen was at most 16 degrees above level on a phone, and 11 on a computer.
+    const [phone, computer] = [seen("portrait", clampTilt(-9, "portrait")), seen("landscape", clampTilt(-9, "landscape"))]
+    expect(phone.sky).toBeGreaterThan(32)
+    expect(computer.sky).toBeGreaterThan(26)
+    expect(phone.chest).toBeGreaterThan(-0.65)
+    expect(computer.chest).toBeGreaterThan(-0.8)
+  })
+
+  it("rises evenly all the way, with no jump where the camera stops going down", () => {
+    for (const shot of ["portrait", "landscape"] as const) {
+      let last = seen(shot, clampTilt(9, shot)).sky
+      for (let tilt = clampTilt(9, shot); tilt > clampTilt(-9, shot); tilt -= 0.25 * DEG) {
+        const { sky } = seen(shot, tilt)
+        expect(sky).toBeGreaterThanOrEqual(last - 1e-6)
+        expect(sky - last).toBeLessThan(0.6)
+        last = sky
+      }
+    }
+  })
+
+  it("leaves every view there was before exactly as it was", () => {
+    // Taken from the camera as it stood before D41.
+    expect(pose({ shot: "portrait" }).aim[1]).toBeCloseTo(1.5, 9)
+    expect(pose({ shot: "landscape", tilt: -10 * DEG }).aim[1]).toBeCloseTo(1.5, 9)
+  })
+
+  it("stands on the ground the explorer stands on", () => {
+    const [low, high] = [pose(), pose({ base: 7 })]
+    expect(high.position[1] - low.position[1]).toBeCloseTo(7)
+    expect(high.aim[1] - low.aim[1]).toBeCloseTo(7)
+    expect(high.position[2]).toBe(low.position[2])
   })
 })
 

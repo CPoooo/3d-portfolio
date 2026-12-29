@@ -8,6 +8,8 @@ import type { Landmark } from "@/content/map"
 export type Vec2 = [number, number]
 
 export const WALK_SPEED = 6.2
+/** A run, as a multiple of WALK_SPEED: the edge of the joystick, or Shift on a keyboard. */
+export const RUN = 1.35
 /** Landmark footprint radius the character can't walk through. */
 export const FOOTPRINT: Record<Landmark, number> = {
   pole: 0.45,

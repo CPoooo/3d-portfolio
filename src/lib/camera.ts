@@ -39,8 +39,10 @@ export function restingPitch(shot: Shot) {
   return SHOTS[shot].pitch
 }
 
-/** Low enough to see the sky, high enough to clear the trees. */
-export const PITCH_MIN = 20 * DEG
+/** As low as the camera itself goes: a little over the grass. */
+export const PITCH_MIN = 6 * DEG
+/** A swipe that carries on past the lowest camera tips the view up by as much as this, and the explorer sinks a little on the screen. */
+export const LOOK_UP = 8 * DEG
 /** Nearly overhead, but never so steep that "up" on the stick stops meaning anything. */
 export const PITCH_MAX = 65 * DEG
 
@@ -57,7 +59,7 @@ export type View = { yaw: number; tilt: number }
 
 export function clampTilt(tilt: number, shot: Shot) {
   const rest = restingPitch(shot)
-  return Math.min(PITCH_MAX - rest, Math.max(PITCH_MIN - rest, tilt))
+  return Math.min(PITCH_MAX - rest, Math.max(PITCH_MIN - LOOK_UP - rest, tilt))
 }
 
 /** Turn the view by a swipe of (dx, dy) screen pixels. */
@@ -106,6 +108,10 @@ export function liftOver(pos: Vec2, yaw: number, pitch: number, distance: number
 
 /** Height of the point the camera looks at: about the explorer's chest. */
 const AIM_HEIGHT = 1.5
+/** The height that keeps its place on the screen as the camera goes low. */
+const CHEST = 1
+/** Below this pitch the point it looks at would run off to the horizon, so the view is aimed by angle instead. */
+const LOW = 20 * DEG
 /** The opening shot starts this much further out and higher, then settles as the explorer lands. */
 const INTRO_FAR = 1.3
 const INTRO_LIFT = 5 * DEG
@@ -153,23 +159,33 @@ export type PoseInput = {
   /** Sideways shift of the aim toward a place being approached (see frameShift). */
   frame: Vec2
   blockers: readonly Blocker[]
+  /** The height the explorer stands at, eased. The camera and what it looks at go up and down with it. */
+  base?: number
 }
 
 export type Pose = { position: Vec3; aim: Vec3; fov: number }
 
 /** Where the camera is and what it looks at, for this explorer position and view. */
-export function cameraPose({ pos, yaw, tilt, zoom, lean, intro, shot, frame, blockers }: PoseInput): Pose {
+export function cameraPose({ pos, yaw, tilt, zoom, lean, intro, shot, frame, blockers, base = 0 }: PoseInput): Pose {
   const { fov, distance, pitch: rest, ahead } = SHOTS[shot]
   const scale = clampZoom(zoom) * lean
   const opening = 1 - intro
   const arm = distance * scale * (1 + opening * INTRO_FAR)
-  const pitch = liftOver(pos, yaw, rest + clampTilt(tilt, shot) + opening * INTRO_LIFT, arm, blockers)
+  const wanted = rest + clampTilt(tilt, shot)
+  const pitch = liftOver(pos, yaw, Math.max(PITCH_MIN, wanted) + opening * INTRO_LIFT, arm, blockers)
   const [bx, bz] = viewToGround([0, 1], yaw)
   const flat = arm * Math.cos(pitch)
-  const lead = leadAt(pitch, arm, ahead, rest, distance)
+  const height = arm * Math.sin(pitch)
+  const steep = Math.max(pitch, LOW)
+  const lead = leadAt(steep, arm, ahead, rest, distance)
+  // How far below level the view points at this pitch, or at LOW, which the lower ones take their framing from.
+  const down = Math.atan2(arm * Math.sin(steep) - AIM_HEIGHT, arm * Math.cos(steep) + lead)
+  const chest = (at: number) => Math.atan2(arm * Math.sin(at) - CHEST, arm * Math.cos(at))
+  const up = Math.max(0, PITCH_MIN - wanted)
+  const view = down + (chest(pitch) - chest(steep)) - up
   return {
-    position: [pos[0] + bx * flat, arm * Math.sin(pitch), pos[1] + bz * flat],
-    aim: [pos[0] - bx * lead + frame[0], AIM_HEIGHT, pos[1] - bz * lead + frame[1]],
+    position: [pos[0] + bx * flat, base + height, pos[1] + bz * flat],
+    aim: [pos[0] - bx * lead + frame[0], base + height - Math.tan(view) * (flat + lead), pos[1] - bz * lead + frame[1]],
     fov,
   }
 }

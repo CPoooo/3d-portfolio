@@ -397,3 +397,18 @@ Cameron, on dropping sand in Paper Sandbox: "might be a little too loud". It mea
 
 ### Needs Cameron
 - On a real iPhone: does it stay smooth while the code climbs?
+
+## 2026-12-28 · Session 18 · Off the edge
+
+**Theme:** Cameron felt restricted on the island, and picked a much bigger one from three drawings (D41, spec 41). This is stage 1, on today's island: nothing holds you in any more.
+
+- **The sea** can be waded and swum. A current far out takes the place of the invisible wall.
+- **The view** goes down to the grass and up at the sky, and on a computer it turns with a drag of the mouse. Until now it couldn't turn there at all.
+- **Shift runs,** phones have a jump button, and a beach ball rolls, floats and works as a springboard.
+- **The camera's old views didn't move:** the new pose was compared with the old one at 1,656 settings and never differed by more than rounding.
+- **What surprised me:** two explorers left standing by earlier tests shared one press of the space bar. A test now takes its models away (`clearModels`).
+- **Checked on GitHub, not here:** this session had no browser, so the browser tests and the pictures were made there, from a branch.
+- **Next:** stage 2, the big land.
+
+### Needs Cameron
+- On a real iPhone: does the jump button sit well under the thumb?

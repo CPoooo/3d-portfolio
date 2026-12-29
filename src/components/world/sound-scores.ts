@@ -68,6 +68,23 @@ export const SCORES: Record<SoundId, readonly Score[]> = {
     { at: 0, len: 0.04, amp: 0.35, air: [900, 3000], attack: 0.003 },
     { at: 0.03 + i * 0.005, len: 0.05, amp: 0.18, air: [1400, 3600], attack: 0.006 },
   ]),
+  // A shin through shallow water: a push, then what drips off it.
+  "step:water": [0, 1, 2, 3].map((i) => [
+    { at: 0, len: 0.15, amp: 0.8, air: [380, 1500 + i * 130], attack: 0.03, fade: 1.8 },
+    { at: 0.05 + i * 0.008, len: 0.08, amp: 0.45, hz: [420 + i * 60, 760 + i * 70], attack: 0.01, fade: 2 },
+    { at: 0.11, len: 0.06, amp: 0.25, hz: [900 + i * 90, 1250 + i * 90], attack: 0.008, fade: 2 },
+  ]),
+  // A round plop, the water it throws up, and the last drops coming down.
+  splash: [[
+    { at: 0, len: 0.2, amp: 0.8, hz: [460, 250], attack: 0.006 },
+    { at: 0.01, len: 0.5, amp: 0.8, air: [420, 2400], attack: 0.03, fade: 2.2 },
+    ...each([0.2, 0.29, 0.35, 0.46, 0.58], (at, i) => ({ at, len: 0.07, amp: 0.26 - i * 0.03, hz: [780 + ((i * 310) % 520), 1150 + ((i * 310) % 520)] as const, attack: 0.008, fade: 2 })),
+  ]],
+  // Thin plastic, full of air: a hollow bonk that wobbles.
+  ball: [[
+    { at: 0, len: 0.2, amp: 1, hz: [430, 300], body: "soft", attack: 0.004, fade: 2.4, wobble: 26 },
+    { at: 0, len: 0.05, amp: 0.3, air: [700, 2400], attack: 0.003 },
+  ]],
   land: [[
     { at: 0, len: 0.24, amp: 0.9, hz: [380, 190], attack: 0.006 },
     { at: 0, len: 0.32, amp: 0.6, air: [350, 1900], attack: 0.02 },

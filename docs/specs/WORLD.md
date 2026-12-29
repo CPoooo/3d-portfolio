@@ -114,6 +114,7 @@ Where each place stands, and which landmark it has, is written by hand in `src/c
 ```lisp
 (island :parts src/content/parts.ts :one-file-each parts/ :proof first-commit)              ; live. spec 26 part A
 (toy-kit (fuse pieces) -> one-draw-call)                                                    ; live. parts/toy-kit.ts, for any building of many shapes
+(toy beach-ball :kick t :bounce-on (3 5) :floats t :comes-back t)                           ; live. ball.ts, parts/beach-ball.tsx
 (cabinet :frame (sign bulbs close sound?) :game shadow-root :loads when-opened)             ; live. src/arcade/
 ```
 
@@ -126,9 +127,10 @@ Where each place stands, and which landmark it has, is written by hand in `src/c
   :speed  (ease-in ease-out coast)                                     ; live. approachSpeed/arrivalSpeed in walk.ts
   :start  (stretch)  :stop (squash)                                    ; live
   :idle   (breathe look-around hop)                                    ; live. after 3 s still
-  :jump   (space :up 1.4 :stretch t :squash t :dust t)                 ; live. jump.ts. keyboards only
+  :jump   ((space button-on-phones) :up 1.4 :stretch t :squash t :dust t) ; live. jump.ts
+  :swim   (wade float stroke rings drops :current from-32-to-40)       ; live. water.ts. no wall
   :arrive-at-place (face wave :with beat)                             ; live. the wave starts with the beat, not the card
-  :run    (stick-edge quick-steps lean)                                ; live. past walk speed with the joystick
+  :run    ((stick-edge shift) quick-steps lean)                        ; live. 1.35 times a walk
   :next   (footprints))                                                ; spec 07
 ```
 
@@ -137,7 +139,8 @@ Where each place stands, and which landmark it has, is written by hand in `src/c
 ```lisp
 (camera follow :attached no-spring :back 15% :horizon in-shot :portrait higher)  ; live. locked to the explorer, never trails
 (camera establish :wide-to-close 2.6s)                                      ; live. plays once, during the drop
-(camera look :drag anywhere-off-the-stick :150px 60deg :pitch 20..65)       ; live
+(camera look :drag (finger anywhere-off-the-stick) (mouse held) :pitch 6..65 :then-up 8) ; live
+(camera base :on the-explorers-ground :not-with jumps)                      ; live
 (camera zoom :pinch :wheel :range 0.6..3)                                   ; live
 (camera lift :over tall-things :when at-the-lens)                           ; live
 (camera frame-place :only when-asked-or-card-open)                          ; live

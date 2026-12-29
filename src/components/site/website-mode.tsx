@@ -42,7 +42,6 @@ export function Intro() {
           <h1 className="font-heading text-[clamp(2.6rem,6.4vw,5rem)] leading-[0.95] tracking-[-0.03em]">{site.name}</h1>
           <p className="mt-2 md:mt-3 md:text-lg">
             <span className="font-bold">{site.role}</span>
-            {site.availability.open && <span> · {site.availability.label}</span>}
           </p>
           <p className="mt-3 leading-relaxed text-pretty md:mt-5 md:text-xl">
             {site.headline} <span>{site.subline}</span>

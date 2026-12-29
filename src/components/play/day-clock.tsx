@@ -1,13 +1,14 @@
 "use client"
 
 import { useState, useSyncExternalStore } from "react"
-import { XIcon } from "lucide-react"
+import { ArrowUpFromLine, XIcon } from "lucide-react"
 
 import { POINTER, RIM, SEA, svgPath, TURNING_SKY, type Sheet } from "@/lib/clock-face"
 import { phaseAt, wrapTurn, type Phase } from "@/lib/sky-time"
 import type { StickSide } from "@/lib/stick-side"
 import { timeOfDay } from "@/lib/time-of-day"
 import { cn } from "@/lib/utils"
+import { askToJump } from "@/components/world/store"
 import { useDial } from "./use-dial"
 
 /**
@@ -17,6 +18,8 @@ import { useDial } from "./use-dial"
  *
  * It is the same clock as the one in the square (components/world/parts/clock.tsx):
  * the same face, and the same time of day.
+ *
+ * On a touch screen the jump button stands beside it, under the hand that isn't on the joystick.
  */
 export function DayClock({ touch, side, hidden, raised, welcoming }: {
   touch: boolean
@@ -43,6 +46,7 @@ export function DayClock({ touch, side, hidden, raised, welcoming }: {
     )
 
   const left = side === "right"
+  const row = left ? "flex-row" : "flex-row-reverse"
   return (
     <div
       className={cn(
@@ -61,6 +65,7 @@ export function DayClock({ touch, side, hidden, raised, welcoming }: {
           <Dial turn={turn} />
         </div>
       )}
+      <div className={cn("flex items-end gap-2", row)}>
       <button
         type="button"
         data-testid="sun-button"
@@ -71,7 +76,26 @@ export function DayClock({ touch, side, hidden, raised, welcoming }: {
       >
         {open ? <XIcon className="size-5" /> : <Hour phase={phaseAt(turn)} />}
       </button>
+      <JumpButton />
+      </div>
     </div>
+  )
+}
+
+/** Jumps as the finger lands, not as it lifts, and leaves the joystick's own finger alone. */
+function JumpButton() {
+  return (
+    <button
+      type="button"
+      data-testid="jump-button"
+      aria-label="Jump"
+      onPointerDown={askToJump}
+      // From a keyboard or a screen reader there is no finger, only the click.
+      onClick={(e) => e.detail === 0 && askToJump()}
+      className="pointer-events-auto grid size-14 touch-none place-items-center rounded-full bg-[oklch(0.2_0.03_250/0.5)] text-white ring-2 ring-white/30 backdrop-blur-md select-none [-webkit-touch-callout:none] active:scale-90 active:bg-[oklch(0.2_0.03_250/0.75)]"
+    >
+      <ArrowUpFromLine className="size-6" strokeWidth={2.5} />
+    </button>
   )
 }
 

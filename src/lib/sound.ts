@@ -14,7 +14,7 @@ import type { Biome, Landmark } from "./world"
 
 /* ------------------------------------------------------------ the list */
 
-export type Ground = "grass" | "sand" | "rock"
+export type Ground = "grass" | "sand" | "rock" | "water"
 
 export type SoundRule = {
   /** Loudest sample, in dB below full scale. Matched by ear-weighted loudness, not by peak alone. */
@@ -31,6 +31,12 @@ export const SOUNDS = {
   "step:grass": { db: -21, gapMs: 120, bus: "world" },
   "step:sand": { db: -24, gapMs: 120, bus: "world" },
   "step:rock": { db: -20, gapMs: 120, bus: "world" },
+  /** Wading, and each stroke of a swim. */
+  "step:water": { db: -24, gapMs: 120, bus: "world" },
+  /** Into the sea from a jump. */
+  splash: { db: -18, gapMs: 400, bus: "world" },
+  /** The beach ball, off a foot or under one. */
+  ball: { db: -19, gapMs: 180, bus: "world" },
   /** The explorer lands after the drop from the sky. */
   land: { db: -17, gapMs: 400, bus: "world" },
   bird: { db: -39, gapMs: 2000, bus: "world" },

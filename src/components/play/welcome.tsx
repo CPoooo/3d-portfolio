@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react"
-import { ArrowUpFromLine, CircleDot, DoorOpen, Joystick, Keyboard, Maximize2, Mouse, MoveHorizontal, type LucideIcon } from "lucide-react"
+import { ArrowUpFromLine, ChevronsUp, CircleDot, Joystick, Keyboard, Maximize2, Mouse, MoveHorizontal, type LucideIcon } from "lucide-react"
 
 import { welcome } from "@/content/welcome"
 import { loopArrow, type LoopArrow } from "@/lib/loop-arrow"
@@ -25,8 +25,9 @@ const TOUCH: Control[] = [
 const KEYS: Control[] = [
   { icon: Keyboard, words: "WASD to walk" },
   { icon: ArrowUpFromLine, words: "Space to jump" },
+  { icon: ChevronsUp, words: "Shift to run" },
   { icon: CircleDot, words: "Click to go there" },
-  { icon: DoorOpen, words: "E to open a place" },
+  { icon: MoveHorizontal, words: "Drag to look" },
   { icon: Mouse, words: "Scroll to zoom" },
 ]
 
