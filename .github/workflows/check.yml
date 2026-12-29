@@ -6,7 +6,7 @@ on:
   push:
     branches: [main]
   pull_request:
-  # The resume job starts this itself after it publishes, because a workflow's own push starts nothing (spec 32).
+  # The resume job starts this itself before it publishes, because a workflow's own push starts nothing (spec 32).
   workflow_dispatch:
 
 permissions:
@@ -37,6 +37,7 @@ jobs:
       - run: npm run typecheck
       - run: npm run unused
       - run: npm test
+      - run: node --test .claude/locks.test.mjs # breaks each lock's rule once, and sees it hold
       - name: Known vulnerabilities in what ships
         run: npm audit --omit=dev --audit-level=high
 
