@@ -25,6 +25,7 @@ export function Sky() {
   const haze = useRef<THREE.Fog>(null)
   const stars = useRef<THREE.Points>(null)
   const shown = useRef<number | null>(null)
+  const round = useRef<THREE.Group>(null)
 
   useEffect(
     () => () => {
@@ -34,7 +35,9 @@ export function Sky() {
     [scene]
   )
 
-  useFrame((_, dt) => {
+  useFrame(({ camera }, dt) => {
+    // The sky is as far away from everywhere on the island.
+    round.current!.position.set(camera.position.x, 0, camera.position.z)
     // Every frame: drei's Environment puts the intensity back to 1 whenever the page around it re-renders.
     scene.environmentIntensity = skyLights.reflections
 
@@ -64,8 +67,10 @@ export function Sky() {
       <hemisphereLight ref={hemi} />
       {/* From behind the island: lifts edges off the background, like studio lighting. */}
       <directionalLight ref={rim} position={[-18, 14, -26]} />
-      <Dome />
-      <Stars points={stars} />
+      <group ref={round}>
+        <Dome />
+        <Stars points={stars} />
+      </group>
     </>
   )
 }

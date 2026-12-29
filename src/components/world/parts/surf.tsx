@@ -9,7 +9,8 @@ import { useFrame } from "@react-three/fiber"
 import * as THREE from "three"
 
 import { skyUniforms } from "../sky/live"
-import { SEA_LEVEL, shoreRadius, type Pad } from "../terrain"
+import { shorelines } from "../shoreline"
+import { SEA_LEVEL, type Pad } from "../terrain"
 
 const foamFragment = /* glsl */ `
   uniform float uTime;
@@ -32,35 +33,39 @@ const foamFragment = /* glsl */ `
   }
 `
 
-/** Foam along the real coastline. */
+/** Foam along the real coastline, the cove and its islet included. */
 export function Surf({ pads }: { pads: Pad[] }) {
   const foam = useMemo(() => {
-    // Find where the ground meets the water at each angle, so the surf hugs the real coastline.
-    const segs = 192
     const across = 5
     const inner = -0.7
     const outer = 2.6
     const pos: number[] = []
     const uv: number[] = []
     const idx: number[] = []
-    for (let j = 0; j <= segs; j++) {
-      const a = (j / segs) * Math.PI * 2
-      const sx = Math.sin(a)
-      const sz = -Math.cos(a)
-      const shore = shoreRadius(a, pads)
-      for (let i = 0; i <= across; i++) {
-        const t = i / across
-        const r = shore + inner + (outer - inner) * t
-        pos.push(sx * r, 0, sz * r)
-        uv.push(j / segs, t)
+    for (const shore of shorelines(pads)) {
+      const n = shore.length
+      const first = pos.length / 3
+      // Once round to its own start, so the last strip closes on the first.
+      for (let j = 0; j <= n; j++) {
+        const [x, z] = shore[j % n]
+        const [a, b] = [shore[(j + n - 2) % n], shore[(j + 2) % n]]
+        const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1
+        const [ox, oz] = [(b[1] - a[1]) / l, -(b[0] - a[0]) / l]
+        for (let i = 0; i <= across; i++) {
+          const t = i / across
+          const r = inner + (outer - inner) * t
+          pos.push(x + ox * r, 0, z + oz * r)
+          // The foam's pattern was drawn for a shore of 143, and fits into this one a whole number of times.
+          uv.push((j / n) * Math.max(1, Math.round((n * 1.3) / 143)), t)
+        }
       }
+      for (let j = 0; j < n; j++)
+        for (let i = 0; i < across; i++) {
+          const a0 = first + j * (across + 1) + i
+          const b0 = first + (j + 1) * (across + 1) + i
+          idx.push(a0, b0, a0 + 1, a0 + 1, b0, b0 + 1)
+        }
     }
-    for (let j = 0; j < segs; j++)
-      for (let i = 0; i < across; i++) {
-        const a0 = j * (across + 1) + i
-        const b0 = (j + 1) * (across + 1) + i
-        idx.push(a0, b0, a0 + 1, a0 + 1, b0, b0 + 1)
-      }
     const g = new THREE.BufferGeometry()
     g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3))
     g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2))

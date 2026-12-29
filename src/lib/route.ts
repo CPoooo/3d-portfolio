@@ -22,9 +22,10 @@ type Wall = { at: Vec2; radius: number }
 /**
  * Corners to walk through, in order, ending at `target`. Just the target when
  * the way is clear. When nothing leads there (it's inside something), the way
- * to the nearest spot that can be reached comes first.
+ * to the nearest spot that can be reached comes first. It searches `inside`, or that far round the middle.
  */
-export function findRoute(from: Vec2, target: Vec2, obstacles: readonly Obstacle[], radius: number): Vec2[] {
+export function findRoute(from: Vec2, target: Vec2, obstacles: readonly Obstacle[], inside: number | ((at: Vec2) => boolean)): Vec2[] {
+  const within = typeof inside === "number" ? (at: Vec2) => len(at) <= inside : inside
   let route = [target]
   for (const { grid, room } of TRIES) {
     // Whatever the explorer is pressed against, or asked to walk up to, gives way that much.
@@ -32,7 +33,7 @@ export function findRoute(from: Vec2, target: Vec2, obstacles: readonly Obstacle
       at: o.position,
       radius: Math.min(o.radius + CHARACTER_RADIUS + room, dist(o.position, from) - 1e-3, dist(o.position, target) - 1e-3),
     }))
-    const end = search(from, target, walls, radius, grid)
+    const end = search(from, target, walls, within, grid)
     const found = clear(end.at, target, walls)
     route = pullTight(end, target, found, walls)
     if (found) break
@@ -52,7 +53,7 @@ function clear(a: Vec2, b: Vec2, walls: readonly Wall[]) {
 }
 
 /** A* over a grid laid out from `from`. Stops at the first point that can see the target, or at the nearest it can get. */
-function search(from: Vec2, target: Vec2, walls: readonly Wall[], radius: number, grid: number): Node {
+function search(from: Vec2, target: Vec2, walls: readonly Wall[], inside: (at: Vec2) => boolean, grid: number): Node {
   const start: Node = { at: from, cost: 0, guess: 0, prev: null, done: false }
   const nodes = new Map<string, Node | null>([["0,0", start]])
   const queue = [start]
@@ -69,7 +70,7 @@ function search(from: Vec2, target: Vec2, walls: readonly Wall[], radius: number
       const key = `${Math.round((at[0] - from[0]) / grid)},${Math.round((at[1] - from[1]) / grid)}`
       let next = nodes.get(key)
       if (next === undefined) {
-        next = len(at) <= radius && clear(at, at, walls) ? { at, cost: Infinity, guess: 0, prev: null, done: false } : null
+        next = inside(at) && clear(at, at, walls) ? { at, cost: Infinity, guess: 0, prev: null, done: false } : null
         nodes.set(key, next)
         if (next) queue.push(next)
       }

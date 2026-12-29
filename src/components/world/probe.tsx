@@ -5,7 +5,8 @@ import { advance, useFrame, useThree } from "@react-three/fiber"
 
 import type { ArrivalStage } from "@/lib/arrival"
 import type { Vec3 } from "@/lib/camera"
-import { approachPoint, clampToIsland, type Obstacle, type Vec2 } from "@/lib/walk"
+import { keepNear } from "@/lib/coast"
+import { approachPoint, type Obstacle, type Vec2 } from "@/lib/walk"
 import { OPEN_SEA } from "@/lib/water"
 import type { Place } from "@/lib/world"
 import { footprints } from "./blockers"
@@ -105,7 +106,7 @@ export default function WorldProbe({ places }: { places: Place[] }) {
           camera: { yaw: Math.atan2(dx, dz), pitch: Math.asin(dy / distance), distance },
         }
       },
-      walkTo: (target) => walkToPoint(clampToIsland(target, OPEN_SEA)),
+      walkTo: (target) => walkToPoint(keepNear(target, OPEN_SEA)),
       openPlace(id) {
         const place = places.find((p) => p.id === id)
         if (!place) throw new Error(`No place called ${id}`)

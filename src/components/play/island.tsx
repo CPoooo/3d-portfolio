@@ -4,6 +4,7 @@
  */
 export { default as WorldScene } from "@/components/world/world-scene"
 export { DayClock } from "./day-clock"
+export { GlideHint, SparkCount } from "./finds"
 export { LensButton } from "./lens-button"
 export { Minimap } from "./minimap"
 export { TouchControls } from "./touch-controls"

@@ -2,11 +2,14 @@ import { describe, expect, it } from "vitest"
 
 import { footprints } from "@/components/world/blockers"
 import { padsFor, scatter, solid } from "@/components/world/scatter"
-import { heightAt, SEA_LEVEL, shoreRadius } from "@/components/world/terrain"
+import { landAt } from "@/components/world/land"
+import { plantWilds } from "@/components/world/land-scatter"
+import { SEA_LEVEL } from "@/components/world/terrain"
 import { BALL_RADIUS, ballFrame, BALL_START, over, pressed, restingBall, type Ball, type BallGround, type Kicker } from "@/lib/ball"
 import { JUMP_BUFFER, jumpFrame, type Jump } from "@/lib/jump"
+import { coastRadius, inland, keepNear, LAND_MIDDLE } from "@/lib/coast"
+import { SWIM_OUT } from "@/lib/water"
 import { dist, WALK_SPEED, type Vec2 } from "@/lib/walk"
-import { SWIM_RADIUS } from "@/lib/water"
 import { buildPlaces } from "@/lib/world"
 
 /** Spec 41: the beach ball, on the real island. */
@@ -14,13 +17,14 @@ import { buildPlaces } from "@/lib/world"
 const places = buildPlaces()
 const pads = padsFor(places)
 const island: BallGround = {
-  ground: (x, z) => heightAt(x, z, pads),
+  ground: (x, z) => landAt(x, z, pads),
   sea: SEA_LEVEL,
-  obstacles: [...footprints(places), ...solid(scatter(places, pads))],
-  radius: SWIM_RADIUS,
+  obstacles: [...footprints(places), ...solid(scatter(places, pads)), ...plantWilds(pads).solid],
+  home: LAND_MIDDLE,
+  hold: (at) => keepNear(at, SWIM_OUT),
 }
 const landmarks = footprints(places)
-const field: BallGround = { ground: () => 0, sea: -9, obstacles: [], radius: 1000 }
+const field: BallGround = { ground: () => 0, sea: -9, obstacles: [], home: [0, 0], hold: (at) => at }
 const nobody: Kicker = { pos: [500, 500], vel: [0, 0], feet: 0 }
 const flat = (b: Ball): Vec2 => [b.pos[0], b.pos[2]]
 
@@ -62,11 +66,12 @@ describe("the beach ball", () => {
 
   it("floats, and the sea brings it back to where a foot can reach it", () => {
     for (let a = 0; a < 6.2; a += 0.7) {
-      const out: Ball = { pos: [Math.sin(a) * 34, 0, -Math.cos(a) * 34], vel: [0, 0, 0] }
+      const r = coastRadius(a) + 11
+      const out: Ball = { pos: [Math.sin(a) * r, 0, LAND_MIDDLE[1] - Math.cos(a) * r], vel: [0, 0, 0] }
       const afloat = roll(out, 4).at(-1)!
       expect(afloat.pos[1]).toBeGreaterThan(SEA_LEVEL)
       const back = roll(afloat, 60).at(-1)!
-      expect(Math.hypot(...flat(back))).toBeLessThan(shoreRadius(a, pads) + 3)
+      expect(inland(flat(back))).toBeGreaterThan(-3)
     }
   })
 
@@ -84,7 +89,7 @@ describe("the beach ball", () => {
       at = [at[0] + vel[0] / 60, at[1] + vel[1] / 60]
       ball = ballFrame(ball, { pos: at, vel, feet: Math.max(island.ground(...at), SEA_LEVEL - 1.15) }, island, 1 / 60)
       if (![...ball.pos, ...ball.vel].every(Number.isFinite)) wrong.push(`${i}: not a number`)
-      if (Math.hypot(...flat(ball)) > SWIM_RADIUS + 1e-6 || ball.pos[1] > 12) wrong.push(`${i}: gone, at ${ball.pos}`)
+      if (inland(flat(ball)) < -SWIM_OUT - 1e-6 || ball.pos[1] > 12) wrong.push(`${i}: gone, at ${ball.pos}`)
       if (landmarks.some((o) => dist(flat(ball), o.position) <= o.radius)) wrong.push(`${i}: inside a landmark, at ${ball.pos}`)
     }
     expect(wrong).toEqual([])

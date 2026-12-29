@@ -13,7 +13,9 @@ import { Flowers } from "./parts/flowers"
 import { GrassTufts } from "./parts/grass-tufts"
 import { Ground } from "./parts/ground"
 import { GroundShadows } from "./parts/ground-shadows"
+import { Land } from "./parts/land"
 import { Mesas } from "./parts/mesas"
+import { Needle } from "./parts/needle"
 import { Palms } from "./parts/palms"
 import { Plaza } from "./parts/plaza"
 import { Rocks } from "./parts/rocks"
@@ -21,9 +23,14 @@ import { Sea } from "./parts/sea"
 import { Signpost } from "./parts/signpost"
 import { Sky } from "./parts/sky"
 import { SmallCacti } from "./parts/small-cacti"
+import { Sparks } from "./parts/sparks"
+import { Springs } from "./parts/springs"
+import { Stream } from "./parts/stream"
 import { Surf } from "./parts/surf"
 import { Trails } from "./parts/trails"
 import { Trees } from "./parts/trees"
+import { Wilds } from "./parts/wilds"
+import { plantWilds } from "./land-scatter"
 import { Places } from "./places"
 import { scatter, solid, tall } from "./scatter"
 import { world } from "./store"
@@ -40,15 +47,17 @@ const ARMS = [
 /** The whole island, part by part. src/content/parts.ts says what each part is and when it came. */
 export function Island({ places, pads }: { places: Place[]; pads: Pad[] }) {
   const scenery = useMemo(() => scatter(places, pads), [places, pads])
+  const planted = useMemo(() => plantWilds(pads), [pads])
+  const mesas = useMemo(() => scenery.mesas.concat(planted.mesas), [scenery, planted])
 
   useLayoutEffect(() => {
-    world.props = solid(scenery)
-    world.tall = tall(scenery)
+    world.props = solid(scenery).concat(planted.solid)
+    world.tall = tall(scenery).concat(planted.tall)
     return () => {
       world.props = []
       world.tall = []
     }
-  }, [scenery])
+  }, [scenery, planted])
 
   useFrame((_, dt) => {
     wind.uTime.value += Math.min(dt, 0.1)
@@ -59,9 +68,13 @@ export function Island({ places, pads }: { places: Place[]; pads: Pad[] }) {
       <Sky />
       <Clouds />
       <FarIslands />
-      <Sea />
+      <Sea pads={pads} />
       <Surf pads={pads} />
       <Ground pads={pads} />
+      <Land pads={pads} />
+      <Needle />
+      <Stream pads={pads} />
+      <Wilds planted={planted} />
       <Plaza pads={pads} />
       <Trails stones={scenery.stones} />
       <Trees trunks={scenery.trunks} canopies={scenery.canopies} />
@@ -70,11 +83,13 @@ export function Island({ places, pads }: { places: Place[]; pads: Pad[] }) {
       <Rocks items={scenery.rocks} />
       <Flowers items={scenery.flowers} />
       <GrassTufts items={scenery.tufts} />
-      <Mesas items={scenery.mesas} />
+      <Mesas items={mesas} />
       <GroundShadows items={scenery.shadows} />
       <Signpost arms={ARMS} />
       <Clock pads={pads} />
       <BeachBall places={places} pads={pads} />
+      <Springs pads={pads} />
+      <Sparks pads={pads} />
       <Places places={places} pads={pads} />
     </>
   )

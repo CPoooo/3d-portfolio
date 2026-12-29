@@ -8,7 +8,7 @@ export { PALETTE } from "./palette"
 /** The scenery is the same on every visit. */
 export { seeded as rng } from "@/lib/random"
 
-const smooth = (e0: number, e1: number, x: number) => {
+export const smooth = (e0: number, e1: number, x: number) => {
   const t = Math.min(1, Math.max(0, (x - e0) / (e1 - e0)))
   return t * t * (3 - 2 * t)
 }
@@ -34,8 +34,8 @@ export function biomeWeights(x: number, z: number): Record<Biome, number> {
 /** Flat pads under places and the landing spot, so props sit level. */
 export type Pad = { x: number; z: number; r: number }
 
-/** Island height at a point. 0 is the general ground level; it falls into the sea past the shore. */
-export function heightAt(x: number, z: number, pads: Pad[] = []): number {
+/** The ground round the plaza, before any shore: 0 is its general level. */
+export function innerHeight(x: number, z: number, pads: Pad[] = []): number {
   const r = Math.hypot(x, z)
   const w = biomeWeights(x, z)
   // Gentle meadow hills, dune ripples on the mesa, flat beach on the coast.
@@ -46,9 +46,18 @@ export function heightAt(x: number, z: number, pads: Pad[] = []): number {
   // Flatten near the middle and under every place.
   h *= smooth(2.5, 6, r)
   for (const p of pads) h *= smooth(p.r, p.r + 2.2, Math.hypot(x - p.x, z - p.z))
-  // Shore: the island edge rounds over and drops under the water.
-  const edge = smooth(ISLAND_RADIUS - 4, ISLAND_RADIUS + 1.5, r)
-  return h * (1 - edge) - edge * edge * 1.6 + (1 - edge) * 0.05
+  return h
+}
+
+/** Round over an edge and drop under the water: 0 is inland, 1 is where the sea floor starts. */
+export const shoreOff = (h: number, edge: number) => h * (1 - edge) - edge * edge * 1.6 + (1 - edge) * 0.05
+
+/**
+ * Height of the small island the places were planted on, with sea all round it. The scenery round them and
+ * the paper map still go by it. The ground the world draws and walks on is `landAt`, in land.ts.
+ */
+export function heightAt(x: number, z: number, pads: Pad[] = []): number {
+  return shoreOff(innerHeight(x, z, pads), smooth(ISLAND_RADIUS - 4, ISLAND_RADIUS + 1.5, Math.hypot(x, z)))
 }
 
 /** The sea's surface height. The ground is under water wherever heightAt is below it. */

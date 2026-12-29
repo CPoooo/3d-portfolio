@@ -104,6 +104,23 @@ export function liftOver(pos: Vec2, yaw: number, pitch: number, distance: number
   return lifted
 }
 
+/** Where along the arm the ground under it is felt. */
+const FEEL = [0.12, 0.25, 0.4, 0.55, 0.7, 0.85, 1, 1.08]
+/** Ground this much higher than the explorer's feet is still nothing to look over. */
+const LOW_GROUND = 1.2
+
+/** The pitch needed to look at the explorer over the hill, cliff or plateau behind them: at least `pitch`. */
+export function overGround(pos: Vec2, yaw: number, pitch: number, distance: number, base: number, floor: (x: number, z: number) => number) {
+  const flat = distance * Math.cos(pitch)
+  let lifted = pitch
+  for (const share of FEEL) {
+    const d = flat * share
+    const above = floor(pos[0] + Math.sin(yaw) * d, pos[1] + Math.cos(yaw) * d) - base - LOW_GROUND
+    if (above > 0) lifted = Math.max(lifted, Math.atan2(above + Math.min(above, 0.9), d))
+  }
+  return Math.min(LIFT_MAX, lifted)
+}
+
 /* -------------------------------------------------------------------- pose */
 
 /** Height of the point the camera looks at: about the explorer's chest. */
@@ -161,18 +178,20 @@ export type PoseInput = {
   blockers: readonly Blocker[]
   /** The height the explorer stands at, eased. The camera and what it looks at go up and down with it. */
   base?: number
+  /** How much further than asked the camera is raised, to see over the ground behind the explorer (overGround), eased. */
+  rise?: number
 }
 
 export type Pose = { position: Vec3; aim: Vec3; fov: number }
 
 /** Where the camera is and what it looks at, for this explorer position and view. */
-export function cameraPose({ pos, yaw, tilt, zoom, lean, intro, shot, frame, blockers, base = 0 }: PoseInput): Pose {
+export function cameraPose({ pos, yaw, tilt, zoom, lean, intro, shot, frame, blockers, base = 0, rise = 0 }: PoseInput): Pose {
   const { fov, distance, pitch: rest, ahead } = SHOTS[shot]
   const scale = clampZoom(zoom) * lean
   const opening = 1 - intro
   const arm = distance * scale * (1 + opening * INTRO_FAR)
   const wanted = rest + clampTilt(tilt, shot)
-  const pitch = liftOver(pos, yaw, Math.max(PITCH_MIN, wanted) + opening * INTRO_LIFT, arm, blockers)
+  const pitch = liftOver(pos, yaw, Math.min(LIFT_MAX, Math.max(PITCH_MIN, wanted) + opening * INTRO_LIFT + rise), arm, blockers)
   const [bx, bz] = viewToGround([0, 1], yaw)
   const flat = arm * Math.cos(pitch)
   const height = arm * Math.sin(pitch)

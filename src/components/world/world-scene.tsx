@@ -5,18 +5,19 @@ import { Canvas, useFrame, useThree } from "@react-three/fiber"
 import { Environment, Lightformer, PerformanceMonitor } from "@react-three/drei"
 import * as THREE from "three"
 
-import { cameraPose, clampTilt, frameShift, openingShot, shotFor } from "@/lib/camera"
+import { cameraPose, clampTilt, frameShift, openingShot, overGround, PITCH_MIN, restingPitch, shotFor, SHOTS } from "@/lib/camera"
 import { declutter, type LabelBox } from "@/lib/declutter"
-import { clampZoom, damp, dist, type Vec2 } from "@/lib/walk"
+import { angleDelta, clampZoom, damp, dist, type Vec2 } from "@/lib/walk"
 import type { Place } from "@/lib/world"
 import { CLOCK, LABEL_HEIGHT, landmarkBlockers } from "./blockers"
 import { Character } from "./character"
 import { Island } from "./island"
 import { labelEls } from "./labels"
 import { LensBoundary } from "./lens/lens-boundary"
-import { heightAt as groundAt, SEA_LEVEL } from "./terrain"
+import { landAt as groundAt, NEEDLE, onNeedle } from "./land"
+import { SEA_LEVEL, type Pad } from "./terrain"
 import { padsFor } from "./scatter"
-import { closeLens, tapAllowed, world, worldStore } from "./store"
+import { closeLens, now, tapAllowed, world, worldStore } from "./store"
 import { LIGHT } from "./palette"
 import { skyLights } from "./sky/live"
 
@@ -103,7 +104,7 @@ function World({ places, touch }: { places: Place[]; touch: boolean }) {
 
       <Island places={places} pads={pads} />
       <Character places={places} pads={pads} reduced={false} />
-      <CameraRig places={places} />
+      <CameraRig places={places} pads={pads} />
       <WheelZoom />
       <LabelProjector places={places} pads={pads} />
     </>
@@ -126,8 +127,10 @@ function Sun({ touch }: { touch: boolean }) {
     const { color, intensity, offset } = skyLights.key
     l.color.copy(color)
     l.intensity = intensity
-    l.position.set(x + offset.x, offset.y, z + offset.z)
-    target.position.set(x, 0, z)
+    // Up with the explorer, once they are higher than a hop over the plaza.
+    const y = Math.max(0, world.base - LEVEL)
+    l.position.set(x + offset.x, y + offset.y, z + offset.z)
+    target.position.set(x, y, z)
     l.target = target
   })
   const size = touch ? 1024 : 2048
@@ -158,7 +161,15 @@ const CLOCK_LEAN = 0.55
 const visitingClock = () =>
   world.target ? world.target === CLOCK.stand : !world.goal && world.speed < 0.5 && dist(world.pos, CLOCK.stand) < 0.5
 /** Easing rates (per second) for the deliberate moves. The follow itself has none: see camera.ts. */
-const EASE = { zoom: 14, lean: 6, frame: 4, base: 9 } as const
+const EASE = { zoom: 14, lean: 6, frame: 4, base: 9, rise: 7, round: 1.8 } as const
+/** A jump this high leaves the camera where it is. Higher than that, it comes along. */
+const HOP = 1.7
+/** On the Needle the view comes round to look at the wall from outside, unless a hand turned it this many ms ago. */
+const HANDS_OFF_MS = 2500
+/** Tall things further from the explorer than this are never in the lens's way. */
+const LENS_REACH = 30
+/** Up to this height above the plaza, tall things are as tall as they look from there. */
+const LEVEL = 1.2
 /** Longest step the easing takes in one frame, so a slow frame can't jump. */
 const MAX_STEP = 1 / 20
 
@@ -167,9 +178,9 @@ const MAX_STEP = 1 / 20
  * explorer is right now. It runs after Character in the tree, so it always
  * sees this frame's position. Only zoom, lean, place framing and the height of the ground ease.
  */
-function CameraRig({ places }: { places: Place[] }) {
+function CameraRig({ places, pads }: { places: Place[]; pads: Pad[] }) {
   const landmarks = useMemo(() => landmarkBlockers(places), [places])
-  const eased = useRef({ zoom: 1, lean: 1, frame: [0, 0] as Vec2, opening: 0 })
+  const eased = useRef({ zoom: 1, lean: 1, frame: [0, 0] as Vec2, opening: 0, rise: 0 })
 
   useFrame((state, delta) => {
     const dt = Math.min(delta, MAX_STEP)
@@ -194,7 +205,24 @@ function CameraRig({ places }: { places: Place[] }) {
     e.frame = [e.frame[0] + (shift[0] - e.frame[0]) * k, e.frame[1] + (shift[1] - e.frame[1]) * k]
 
     // Up and down with the ground, but not with a jump, and never under the sea.
-    world.base += (Math.max(world.feet, SEA_LEVEL) - world.base) * damp(EASE.base, dt)
+    const up = worldStore.get().landed ? Math.max(0, world.height - HOP) : 0
+    world.base += (Math.max(world.feet, SEA_LEVEL) + up - world.base) * damp(EASE.base, dt)
+
+    // Climbing the Needle, "up" stays on the screen and the tower never comes between.
+    const climb = world.height < HOP ? onNeedle(...world.pos) : null
+    if (climb && climb < 1 && now() - world.dragAt > HANDS_OFF_MS) {
+      const outward = Math.atan2(world.pos[0] - NEEDLE.at[0], world.pos[1] - NEEDLE.at[1])
+      view.yaw += angleDelta(view.yaw, outward) * damp(EASE.round, dt)
+    }
+    // Over whatever hill or cliff is behind the explorer.
+    const wanted = Math.max(PITCH_MIN, restingPitch(shot) + view.tilt)
+    const over = overGround(world.pos, view.yaw, wanted, SHOTS[shot].distance * e.zoom * e.lean, world.base, (x, z) => groundAt(x, z, pads))
+    e.rise += (over - wanted - e.rise) * damp(EASE.rise, dt)
+    const above = Math.max(0, world.base - LEVEL)
+    const blockers = landmarks
+      .concat(world.tall)
+      .filter((b) => Math.abs(b.position[0] - world.pos[0]) < LENS_REACH && Math.abs(b.position[1] - world.pos[1]) < LENS_REACH)
+      .map((b) => (above ? { ...b, height: Math.max(0, b.height - above) } : b))
 
     const pose = cameraPose({
       pos: world.pos,
@@ -205,8 +233,9 @@ function CameraRig({ places }: { places: Place[] }) {
       intro: openingShot(e.opening),
       shot,
       frame: e.frame,
-      blockers: world.tall.length ? landmarks.concat(world.tall) : landmarks,
+      blockers,
       base: world.base,
+      rise: e.rise < 1e-4 ? 0 : e.rise,
     })
     if (cam.fov !== pose.fov) {
       cam.fov = pose.fov
@@ -282,6 +311,8 @@ function PauseWhenHidden() {
   return null
 }
 
+/** Out on the big land, the names stay with the places. */
+const NAMES_REACH = 55
 /** Screen edges the names keep clear of: the top bar (taller on phones, with the map) and the places rail. */
 const LABEL_EDGE = { topPhone: 132, top: 104, bottom: 96, phoneBelow: 640 } as const
 
@@ -313,8 +344,9 @@ function LabelProjector({ places, pads }: { places: Place[]; pads: ReturnType<ty
       const y = (-v.y * 0.5 + 0.5) * size.height
       const height = el.offsetHeight
       el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) translate(-50%, -100%)`
-      if (v.z < 1 && Math.abs(v.x) < 1.1 && y - height > top && y < size.height - LABEL_EDGE.bottom)
-        boxes.push({ id: a.id, x, y, width: el.offsetWidth, height, shown: shown.current.has(a.id), away: dist(world.pos, a.at) })
+      const away = dist(world.pos, a.at)
+      if (away < NAMES_REACH && v.z < 1 && Math.abs(v.x) < 1.1 && y - height > top && y < size.height - LABEL_EDGE.bottom)
+        boxes.push({ id: a.id, x, y, width: el.offsetWidth, height, shown: shown.current.has(a.id), away })
     }
     shown.current = declutter(boxes.sort((a, b) => a.away - b.away))
     for (const a of anchors) {

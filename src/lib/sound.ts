@@ -37,6 +37,12 @@ export const SOUNDS = {
   splash: { db: -18, gapMs: 400, bus: "world" },
   /** The beach ball, off a foot or under one. */
   ball: { db: -19, gapMs: 180, bus: "world" },
+  /** A spring pad throws the explorer up. */
+  spring: { db: -17, gapMs: 300, bus: "world" },
+  /** The glider opens. */
+  glide: { db: -20, gapMs: 300, bus: "world" },
+  /** A spark is found. */
+  spark: { db: -19, gapMs: 80, bus: "world" },
   /** The explorer lands after the drop from the sky. */
   land: { db: -17, gapMs: 400, bus: "world" },
   bird: { db: -39, gapMs: 2000, bus: "world" },

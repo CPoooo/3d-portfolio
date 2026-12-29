@@ -22,6 +22,8 @@ import { SoundButton } from "./sound-button"
 
 const WorldScene = dynamic(() => import("./island").then((m) => m.WorldScene), { ssr: false })
 const Minimap = dynamic(() => import("./island").then((m) => m.Minimap), { ssr: false })
+const SparkCount = dynamic(() => import("./island").then((m) => m.SparkCount), { ssr: false })
+const GlideHint = dynamic(() => import("./island").then((m) => m.GlideHint), { ssr: false })
 const LensButton = dynamic(() => import("./island").then((m) => m.LensButton), { ssr: false })
 const DayClock = dynamic(() => import("./island").then((m) => m.DayClock), { ssr: false })
 const TouchControls = dynamic(() => import("./island").then((m) => m.TouchControls), { ssr: false })
@@ -164,6 +166,8 @@ export function PlayPage() {
           <TouchControls surface={surface} stick={coarse && snap.landed && !reading} side={side} onFlip={flipStick} />
           {snap.landed && <DayClock touch={coarse} side={side} hidden={reading} raised={!!near} welcoming={welcoming} />}
           {snap.landed && <Minimap places={places} onPick={pick} hidden={reading} />}
+          {snap.landed && <SparkCount hidden={reading} />}
+          {snap.landed && !snap.glided && <GlideHint coarse={coarse} />}
           {/* Under the button that moves the stick, beside the map. */}
           {snap.landed && (
             <SoundButton
