@@ -2,6 +2,7 @@
  * The beach ball (spec 41): light, bouncy, and it floats. Pure numbers, stepped at a fixed rate so it
  * flies the same on every screen. Nothing here imports three.js.
  */
+import { JUMP_BUFFER } from "./jump"
 import { CHARACTER_RADIUS, dist, type Obstacle, type Vec2 } from "./walk"
 import type { Vec3 } from "./camera"
 
@@ -157,6 +158,9 @@ export function over(ball: Ball, pos: Vec2, feet: number) {
   const above = feet - ball.pos[1]
   return above > 0 && above < BALL_RADIUS * 1.3 && dist(pos, [ball.pos[0], ball.pos[2]]) < BALL_RADIUS + CHARACTER_RADIUS * 0.8
 }
+
+/** Falling on to the ball, and so close to it that a press of jump now is the high bounce. */
+export const nearlyOver = (ball: Ball, pos: Vec2, feet: number, vy: number) => vy < 0 && over(ball, pos, Math.min(feet, Math.max(ball.pos[1] + 0.1, feet + vy * JUMP_BUFFER)))
 
 /** Rising speed off the top of the ball: about 3 up, or nearly 5 for a jump pressed at the right moment. */
 export const SPRING = 13.5

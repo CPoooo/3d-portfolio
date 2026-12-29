@@ -30,7 +30,7 @@ export function footing(from: Vec2, to: Vec2, y: number, floor: Floor): Footing 
     const run = Math.hypot(at[0] - from[0], at[1] - from[1])
     const above = feet - floor(...at)
     if (y > 0) return above >= 0 ? above : -above <= CATCH ? 0 : null
-    if (-above > run * TOO_STEEP + LIP) return null
+    if (-above > run * TOO_STEEP + Math.min(LIP, run * 0.2)) return null
     return above > run * DROPS_AWAY + LIP ? above : 0
   }
   const straight = lands(to)

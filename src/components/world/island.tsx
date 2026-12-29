@@ -40,6 +40,7 @@ import { scatter, solid, tall } from "./scatter"
 import { world } from "./store"
 import { landAt, NEEDLE, walkway } from "./land"
 import type { Pad } from "./terrain"
+import { Toys } from "./toys"
 import { wind } from "./wind"
 
 /** One arm of the signpost for each biome, in its colour. */
@@ -76,6 +77,7 @@ export function Island({ places, pads }: { places: Place[]; pads: Pad[] }) {
   const stones = useMemo(() => scenery.stones.concat(planted.stones), [scenery, planted])
   const mesas = useMemo(() => scenery.mesas.concat(planted.mesas), [scenery, planted])
 
+  const flowers = useMemo(() => scenery.flowers.concat(planted.flowers), [scenery, planted])
   const spots = useMemo(() => folkSpots(new Date()), [])
   const ground = useCallback((x: number, z: number) => landAt(x, z, pads), [pads])
 
@@ -121,6 +123,7 @@ export function Island({ places, pads }: { places: Place[]; pads: Pad[] }) {
       <Sparks pads={pads} />
       <Places places={places} pads={pads} />
       <Folk ground={ground} spots={spots} shade={shade} />
+      <Toys flowers={flowers} pads={pads} />
     </>
   )
 }

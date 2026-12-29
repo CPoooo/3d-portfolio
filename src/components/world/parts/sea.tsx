@@ -46,7 +46,7 @@ const seaFragment = /* glsl */ `
     // Fade into the sky at the horizon.
     float far = smoothstep(105.0, 290.0, r);
     // Most of the water on screen is near, and has no use for the sums below.
-    if (far > 0.0) col = mix(col, skyGlow(uHorizon, normalize(vec3(vWorld.x, 0.0, vWorld.z))), far);
+    if (far > 0.0) col = mix(col, skyGlow(uHorizon, normalize(vec3(vWorld.x - cameraPosition.x, 0.0, vWorld.z - cameraPosition.z))), far);
     gl_FragColor = vec4(col, 1.0);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>

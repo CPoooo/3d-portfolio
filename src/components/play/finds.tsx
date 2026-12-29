@@ -15,7 +15,7 @@ export function SparkCount({ hidden }: { hidden: boolean }) {
   return (
     <div
       data-testid="spark-count"
-      className={`pointer-events-none absolute top-[calc(max(0.75rem,env(safe-area-inset-top))+9.75rem)] right-3 z-40 flex w-[5.5rem] flex-col items-center gap-2 transition-opacity duration-500 sm:top-[calc(max(0.75rem,env(safe-area-inset-top))+11.25rem)] sm:right-6 sm:w-28 short:top-[calc(max(0.75rem,env(safe-area-inset-top))+9.75rem)] short:w-[5.5rem] ${hidden ? "opacity-0" : "opacity-100"}`}
+      className={`pointer-events-none absolute top-[calc(max(0.75rem,env(safe-area-inset-top))+9.75rem)] right-3 z-40 flex w-[5.5rem] flex-col items-center gap-2 transition-opacity duration-500 sm:top-[calc(max(0.75rem,env(safe-area-inset-top))+11.25rem)] sm:right-6 sm:w-28 short:top-[calc(max(0.75rem,env(safe-area-inset-top))+7rem)] short:right-[13.5rem] short:w-[5.5rem] ${hidden ? "opacity-0" : "opacity-100"}`}
     >
       <p key={found} role="status" className="flex animate-in items-center gap-1.5 rounded-full bg-white/90 py-1 pr-3 pl-2 text-sm font-semibold tabular-nums text-[oklch(0.3_0.05_250)] shadow-[0_8px_22px_-12px_rgb(20_40_80/0.55)] duration-300 zoom-in-75">
         <Sparkle className="size-4 fill-[#ffc531] text-[#d98a00]" />
@@ -28,6 +28,7 @@ export function SparkCount({ hidden }: { hidden: boolean }) {
         <button
           type="button"
           inert={hidden}
+          aria-label="Put all the sparks back"
           onClick={sparks.scatter}
           className="pointer-events-auto flex min-h-11 items-center gap-1.5 rounded-full bg-white/90 px-3 text-xs font-semibold text-[oklch(0.35_0.05_250)] shadow-[0_8px_22px_-12px_rgb(20_40_80/0.55)] active:scale-95"
         >
@@ -42,7 +43,8 @@ export function SparkCount({ hidden }: { hidden: boolean }) {
 /** Shown while someone is high in the air and has never opened the glider: the one thing about it nobody could guess. */
 export function GlideHint({ coarse }: { coarse: boolean }) {
   const { aloft, glided } = useSyncExternalStore(worldStore.subscribe, worldStore.get, worldStore.get)
-  const visible = aloft && !glided
+  // Whoever has every spark has been up there before.
+  const visible = aloft && !glided && sparks.get().size < SPARKS.length
   return (
     <div
       aria-live="polite"

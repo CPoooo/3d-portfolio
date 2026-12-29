@@ -4,10 +4,11 @@
  *
  * The scenery was planted around the island's first places (FIRST_PLACES in content/map.ts), and
  * one row of random numbers decides all of it, so it is always worked out from those. A place
- * added later clears its own circle and trail and moves nothing else. One that goes takes its
+ * added later clears its own circle and trail and moves nothing else, and so does a toy its circle. One that goes takes its
  * trail and shadow with it.
  */
 import { FIRST_PLACES, LATER_PLACES } from "@/content/map"
+import { TOYS, type ToySpot } from "@/content/toys"
 import type { Blocker } from "@/lib/camera"
 import { approachPoint, FOOTPRINT, type Obstacle, type Vec2 } from "@/lib/walk"
 import { ISLAND_RADIUS, type Place } from "@/lib/world"
@@ -39,7 +40,7 @@ const PALM = { trunk: 2.6, lean: 0.55, sunk: 0.07 }
 
 const PETALS = ["#ffffff", "#ffd84a", "#ff7fa8", "#8fd0ff"]
 
-export function scatter(places: Spot[], pads: Pad[]) {
+export function scatter(places: Spot[], pads: Pad[], toys: readonly Pick<ToySpot, "id" | "position" | "clear" | "footprint">[] = TOYS) {
   const r = rng(42)
   const firstTrails = FIRST_PLACES.map((p) => trail(p, r, pads))
   const segs = firstTrails.flatMap((t) => t.segs)
@@ -65,11 +66,12 @@ export function scatter(places: Spot[], pads: Pad[]) {
     return out
   }
 
-  // Places added since: their trails, and the test for what stands in their way.
+  // Places added since: their trails, and the test for what stands in their way. Toys have a circle and no trail.
   const later = places.filter((p) => !FIRST_PLACES.some((f) => f.id === p.id))
   const laterTrails = later.map((p, i) => trail(p, rng(1000 + i), pads))
   const laterSegs = laterTrails.flatMap((t) => t.segs)
-  const kept = (x: number, z: number, room: number) => !crowds(x, z, room, later, laterSegs)
+  const kept = (x: number, z: number, room: number) =>
+    !crowds(x, z, room, later, laterSegs) && !toys.some((t) => Math.hypot(x - t.position[0], z - t.position[1]) < t.clear + room)
 
   const trees = sample(30, (x, z, w) => w.meadow > 0.6, 1.4).map(([x, z]) => {
     const s = 0.8 + r() * 0.55
@@ -163,6 +165,7 @@ export function scatter(places: Spot[], pads: Pad[]) {
       ...rocks.map((t) => shadow(t.p[0], t.p[2], t.s[0] * 1.5)),
       ...mesas.map((t) => shadow(t.p[0], t.p[2], t.s[0] * 1.45)),
       ...places.map((p) => shadow(p.position[0], p.position[1], FOOTPRINT[p.landmark] * 0.95 + 0.35, p.id)),
+      ...toys.map((t) => shadow(t.position[0], t.position[1], t.footprint * 0.95 + 0.35)),
     ],
   }
 }

@@ -24,13 +24,13 @@ import {
   type Vec2,
   type Walk,
 } from "@/lib/walk"
-import { over, pressed, SPRING, SPRING_TIMED } from "@/lib/ball"
+import { nearlyOver, over, pressed, SPRING, SPRING_TIMED } from "@/lib/ball"
 import { footing } from "@/lib/footing"
 import { GLIDE_FROM, GLIDE_SPEED, glideFrame, glideTurn, windHome } from "@/lib/glide"
 import { inland } from "@/lib/coast"
 import { GRAVITY, jumpFrame } from "@/lib/jump"
 import { findRoute } from "@/lib/route"
-import { FAR, wayAcross } from "@/lib/wayfinder"
+import { FAR, walkable, wayAcross } from "@/lib/wayfinder"
 import type { Place } from "@/lib/world"
 import { SPRINGS } from "@/content/sparks"
 import { openDelay } from "@/lib/beats"
@@ -159,8 +159,9 @@ export function Character({ places, pads, reduced }: { places: Place[]; pads: Pa
       e.preventDefault()
       world.held.add(e.key.toLowerCase())
     }
-    const up = (e: KeyboardEvent) => world.held.delete(e.key.toLowerCase())
     const clear = () => world.held.clear()
+    // A Mac never says that a key came up while Command was down.
+    const up = (e: KeyboardEvent) => (e.key === "Meta" ? clear() : world.held.delete(e.key.toLowerCase()))
     window.addEventListener("keydown", down)
     window.addEventListener("keyup", up)
     window.addEventListener("blur", clear)
@@ -197,7 +198,8 @@ export function Character({ places, pads, reduced }: { places: Place[]; pads: Pa
     let touchedDown = false
     if (s.landed) {
       // High enough up, a press of jump is the glider: open, and closed again.
-      if (world.jump > 0 && s.y > GLIDE_FROM) {
+      const onBall = !world.gliding && world.ball && nearlyOver(world.ball, world.pos, world.feet + s.y, s.vy)
+      if (world.jump > 0 && s.y > GLIDE_FROM && !onBall) {
         world.gliding = !world.gliding
         world.jump = 0
         if (world.gliding) {
@@ -242,6 +244,8 @@ export function Character({ places, pads, reduced }: { places: Place[]; pads: Pa
       }
     }
     const inAir = s.landed && s.y > 0
+    // The next tap is a new walk, also one to the same spot.
+    if (!world.target) s.target = null
     let moving = false
     let want = 0
     let steer: Vec2 | null = null
@@ -264,6 +268,8 @@ export function Character({ places, pads, reduced }: { places: Place[]; pads: Pa
         const left = dist(world.pos, world.target)
         want = arrivalSpeed(left, WALK_SPEED * (left > HURRY ? RUN : 1))
         if (world.gliding) {
+          // From wherever they come down, the way is planned afresh.
+          s.target = null
           steer = [world.target[0] - world.pos[0], world.target[1] - world.pos[1]]
           // Over it: fold up and drop in.
           if (left < 1.5) world.gliding = false
@@ -301,7 +307,7 @@ export function Character({ places, pads, reduced }: { places: Place[]; pads: Pa
           const { pos, target } = world
           // By land where it can: the sea is only searched as far as the walk's own two ends.
           const out = Math.max(0, -inland(pos), -inland(target)) + 1.5
-          const inside = (at: Vec2) => -inland(at) < Math.min(out, OPEN_SEA)
+          const inside = (at: Vec2) => -inland(at) < Math.min(out, OPEN_SEA) || (-inland(pos) > OPEN_SEA && dist(at, pos) < -inland(pos) + 3)
           const near = (to: Vec2) => {
             const away = dist(pos, to)
             const about = (at: Vec2) => dist(at, pos) + dist(at, to) < away + DETOUR
@@ -311,7 +317,7 @@ export function Character({ places, pads, reduced }: { places: Place[]; pads: Pa
             s.target = target
             const up = wayUp(pos, target)
             const start = up ? up[0] : target
-            s.legs = [...(dist(pos, start) > FAR ? wayAcross(pos, start, floor, everything, inside) : [start]), ...(up ?? []).slice(1)]
+            s.legs = [...(dist(pos, start) > FAR || !walkable(pos, start, floor) ? wayAcross(pos, start, floor, everything, inside) : [start]), ...(up ?? []).slice(1)]
           }
           const [leg = target] = s.legs
           s.walk = { route: onNeedle(...leg) === null ? near(leg) : [leg], stuck: 0 }
@@ -332,13 +338,15 @@ export function Character({ places, pads, reduced }: { places: Place[]; pads: Pa
       } else if (world.speed > 0.05) {
         // Coasting to a stop after the keys are released.
         next = slide(pace * dt)
-      }
+      } else if (inAir) next = slide(0) // straight down on to a roof is beside the house
 
       if (next !== world.pos) {
         const dx = next[0] - world.pos[0]
         const dz = next[1] - world.pos[1]
         if (Math.hypot(dx, dz) > 1e-4) world.heading += angleDelta(world.heading, Math.atan2(dx, dz)) * damp(14, dt)
       }
+      // In the stream they never quite stand on it: close is there.
+      if (world.target && !inAir && streamAt(...world.pos) && dist(world.pos, world.target) < 1.2) world.target = null
       // The stream takes them along, standing or walking, and the sea brings them back.
       const flow = inAir ? null : streamAt(...world.pos)
       if (flow) next = [next[0] + flow[0] * STREAM_PACE * dt, next[1] + flow[1] * STREAM_PACE * dt]
@@ -350,7 +358,7 @@ export function Character({ places, pads, reduced }: { places: Place[]; pads: Pa
         const stood = footing(world.pos, next, s.y, floor)
         const got = dist(stood.pos, world.pos)
         if (world.target) {
-          s.walled = stood.walled && got < dist(next, world.pos) * 0.5 ? s.walled + dt : 0
+          s.walled = stood.walled && got < dist(next, world.pos) * 0.5 ? s.walled + dt : Math.max(0, s.walled - dt)
           if (s.walled > LEANS) world.target = null
         }
         if (s.y > 0 && stood.y === 0) {
@@ -371,7 +379,7 @@ export function Character({ places, pads, reduced }: { places: Place[]; pads: Pa
       const near = nearestPlace(world.pos, places)
       worldStore.setNear(near?.id ?? null)
 
-      if (world.goal && !world.target) {
+      if (world.goal && !world.target && s.y === 0) {
         const goal = places.find((p) => p.id === world.goal)
         world.goal = null
         // Forgiving on purpose: if a prop stopped the explorer a step short, still open the place.
@@ -554,7 +562,7 @@ export function Character({ places, pads, reduced }: { places: Place[]; pads: Pa
             <boxGeometry args={[0.3, 0.08, 0.04]} />
           </mesh>
           {/* Helmet and visor turn together as the head. */}
-          <group ref={head} position-y={1.2}>
+          <group ref={head} name="explorer-head" position-y={1.2}>
           <group position-y={-1.2}>
           <mesh position-y={1.45} material={mats.suit} castShadow>
             <sphereGeometry args={[0.36, 32, 24]} />

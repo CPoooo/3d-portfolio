@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest"
 
 import { footprints } from "@/components/world/blockers"
 import { padsFor, scatter, solid } from "@/components/world/scatter"
-import { landAt } from "@/components/world/land"
+import { landAt, NEEDLE } from "@/components/world/land"
 import { plantWilds } from "@/components/world/land-scatter"
 import { SEA_LEVEL } from "@/components/world/terrain"
 import { BALL_RADIUS, ballFrame, BALL_START, over, pressed, restingBall, type Ball, type BallGround, type Kicker } from "@/lib/ball"
@@ -89,7 +89,7 @@ describe("the beach ball", () => {
       at = [at[0] + vel[0] / 60, at[1] + vel[1] / 60]
       ball = ballFrame(ball, { pos: at, vel, feet: Math.max(island.ground(...at), SEA_LEVEL - 1.15) }, island, 1 / 60)
       if (![...ball.pos, ...ball.vel].every(Number.isFinite)) wrong.push(`${i}: not a number`)
-      if (inland(flat(ball)) < -SWIM_OUT - 1e-6 || ball.pos[1] > 12) wrong.push(`${i}: gone, at ${ball.pos}`)
+      if (inland(flat(ball)) < -SWIM_OUT - 1e-6 || ball.pos[1] > NEEDLE.top + 12) wrong.push(`${i}: gone, at ${ball.pos}`)
       if (landmarks.some((o) => dist(flat(ball), o.position) <= o.radius)) wrong.push(`${i}: inside a landmark, at ${ball.pos}`)
     }
     expect(wrong).toEqual([])

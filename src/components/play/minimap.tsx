@@ -93,6 +93,7 @@ function MapArt({ places, detail, frame }: { places: Place[]; detail: boolean; f
   const wide = frame === LAND_MAP
   const found = useSyncExternalStore(sparks.subscribe, sparks.get, sparks.get)
   return (
+    <div className="relative size-full">
     <svg viewBox={`0 0 ${MAP_SIZE} ${MAP_SIZE}`} className="block size-full" aria-hidden>
       <defs>
         <radialGradient id={`${clipId}-sea`}>
@@ -125,6 +126,9 @@ function MapArt({ places, detail, frame }: { places: Place[]; detail: boolean; f
         const [x, y] = toFrame([sx, sz], frame)
         return <circle key={i} cx={x} cy={y} r={1.15} fill={found.has(i) ? "#ffc531" : "none"} stroke={PALETTE.white} strokeWidth={0.45} strokeDasharray={found.has(i) ? undefined : "0.9 0.7"} />
       })}
+    </svg>
+    {/* By itself, so that a step moves the arrow and doesn't paint the whole shore again. */}
+    <svg viewBox={`0 0 ${MAP_SIZE} ${MAP_SIZE}`} className="absolute inset-0 size-full will-change-transform" aria-hidden>
       <g ref={marker}>
         {/* An arrow pointing up, rotated to the explorer's heading. */}
         <path
@@ -136,6 +140,7 @@ function MapArt({ places, detail, frame }: { places: Place[]; detail: boolean; f
         />
       </g>
     </svg>
+    </div>
   )
 }
 
@@ -153,7 +158,12 @@ export function Minimap({ places, onPick, hidden }: { places: Place[]; onPick: (
   const [wide, setWide] = useState(false)
   useEffect(() => {
     const id = setInterval(() => setWide((was) => farOut(world.pos, was)), LOOK_MS)
-    return () => clearInterval(id)
+    // The whole island is painted while nobody is waiting for it, not in the step that first needs it.
+    const paint = setTimeout(() => draw(LAND_MAP), 1500)
+    return () => {
+      clearInterval(id)
+      clearTimeout(paint)
+    }
   }, [])
   const setOpen = (next: boolean) => {
     setOpenState(next)

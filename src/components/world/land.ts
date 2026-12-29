@@ -107,14 +107,15 @@ export function wayUp(from: Vec2, to: Vec2): Vec2[] | null {
   const goal = onNeedle(...to)
   if (goal === null) return null
   const now = onNeedle(...from)
-  const start = now !== null && now <= goal ? now : 0
+  const start = now ?? 0
   const spot = (t: number, out = 0): Vec2 => {
     const { angle, radius } = walkway(t)
     return [NEEDLE.at[0] + Math.sin(angle) * (radius + out), NEEDLE.at[1] + Math.cos(angle) * (radius + out)]
   }
   // In at its foot from outside, so as not to walk into the side of it. Then close to the wall, past anyone who is slower.
-  const way: Vec2[] = start === 0 ? [spot(0.004, 3.4)] : []
-  for (let t = start + 0.012; t < goal; t += 0.012) way.push(spot(t, -0.75))
+  const way: Vec2[] = now === null ? [spot(0.004, 3.4)] : []
+  const step = goal < start ? -0.012 : 0.012
+  for (let t = start + step; (goal - t) * step > 0; t += step) way.push(spot(t, -0.75))
   return [...way, to]
 }
 

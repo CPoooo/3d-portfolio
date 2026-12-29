@@ -33,7 +33,7 @@ export function Ground({ pads }: { pads: Pad[] }) {
       const r = OUTER * Math.pow(i / RINGS, 0.85)
       for (let j = 0; j < SEGS; j++) {
         const a = (j / SEGS) * Math.PI * 2
-        put(Math.sin(a) * r, -Math.cos(a) * r, i === RINGS ? DIP : 0)
+        put(Math.sin(a) * r, -Math.cos(a) * r, DIP * Math.max(0, (r - HOME_RADIUS) / (OUTER - HOME_RADIUS)))
       }
     }
     for (let j = 0; j < SEGS; j++) idx.push(0, 1 + ((j + 1) % SEGS), 1 + j)

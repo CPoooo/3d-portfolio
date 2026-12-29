@@ -89,7 +89,7 @@ export function Wilds({ planted }: { planted: Planted }) {
       <Herd items={planted.trees} geometry={shapes.tree} far={shapes.treeFar} material={mats.plant} reach={170} />
       <Herd items={planted.palms} geometry={shapes.palm} far={shapes.palmFar} material={mats.plant} reach={150} />
       <Herd items={planted.cacti} geometry={shapes.cactus} far={shapes.cactusFar} material={mats.plant} reach={110} />
-      <Herd items={planted.boulders} geometry={shapes.boulder} material={mats.boulder} reach={70} />
+      <Herd items={planted.boulders} geometry={shapes.boulder} material={mats.boulder} reach={150} />
       <Herd items={planted.tufts} geometry={shapes.tuft} material={mats.tuft} reach={48} />
       <Herd items={planted.flowers} geometry={shapes.flower} material={mats.flower} reach={42} />
     </>

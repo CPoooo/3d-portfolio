@@ -145,7 +145,8 @@ function Sun({ touch }: { touch: boolean }) {
       shadow-camera-right={22}
       shadow-camera-top={22}
       shadow-camera-bottom={-22}
-      shadow-camera-near={1}
+      // Behind the light too: the Needle is taller than the light stands.
+      shadow-camera-near={-40}
       shadow-camera-far={80}
     />
   )

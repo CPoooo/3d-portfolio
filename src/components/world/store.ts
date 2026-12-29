@@ -14,6 +14,9 @@ import type { Obstacle, Vec2 } from "@/lib/walk"
 type Snapshot = {
   near: string | null
   open: string | null
+  /** The toy the explorer is beside, and the one they are using (content/toys.ts). */
+  nearToy: string | null
+  toy: string | null
   moved: boolean
   landed: boolean
   /** Something fills the screen in front of the world (the big map, a game), so the scene stops rendering behind it. */
@@ -47,7 +50,7 @@ export function setClock(read = realClock) {
 }
 
 const listeners = new Set<() => void>()
-let snapshot: Snapshot = { near: null, open: null, moved: false, landed: false, covered: false, stage: "page", lens: false, lensFailed: false, part: null, tuned: UNTUNED, aloft: false, glided: false }
+let snapshot: Snapshot = { near: null, open: null, nearToy: null, toy: null, moved: false, landed: false, covered: false, stage: "page", lens: false, lensFailed: false, part: null, tuned: UNTUNED, aloft: false, glided: false }
 
 export const world = {
   /** Character position on the ground. */
@@ -73,6 +76,8 @@ export const world = {
   target: null as Vec2 | null,
   /** A place to open on arrival. */
   goal: null as string | null,
+  /** A toy to use on arrival, and where to stand for it. */
+  toyGoal: null as { id: string; stand: Vec2 } | null,
   held: new Set<string>(),
   speed: 0,
   /** Camera zoom from pinch or wheel (1 = default). See clampZoom. */
@@ -116,6 +121,8 @@ export const worldStore = {
   get: () => snapshot,
   setNear: (id: string | null) => set({ near: id }),
   open: (id: string | null) => set({ open: id }),
+  setNearToy: (nearToy: string | null) => set({ nearToy }),
+  useToy: (toy: string | null) => set({ toy }),
   markMoved: () => set({ moved: true }),
   markLanded: () => set({ landed: true }),
   setAloft: (aloft: boolean) => set({ aloft }),
@@ -205,4 +212,11 @@ export function walkToPoint(target: Vec2) {
   world.goal = null
   world.target = target
   worldStore.markMoved()
+}
+
+/** Walk over to a toy and use it. See useToy (toys/use-toy.ts) for what happens there. */
+export function goToToy(id: string, stand: Vec2) {
+  walkToPoint(stand)
+  // The tap may have closed something else instead.
+  if (world.target === stand) world.toyGoal = { id, stand }
 }

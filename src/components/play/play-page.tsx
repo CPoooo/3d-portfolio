@@ -6,14 +6,16 @@ import Link from "next/link"
 import { ArrowRight, Hand, MousePointerClick } from "lucide-react"
 
 import { site } from "@/content/site"
+import { TOYS } from "@/content/toys"
 import { resolveMode, type Mode } from "@/lib/mode"
 import { beatEvent, say } from "@/lib/sound"
 import { otherSide, readStickSide, storeStickSide, type StickSide } from "@/lib/stick-side"
+import { besideToy } from "@/lib/toys"
 import { approachPoint } from "@/lib/walk"
 import { storeWelcomed, welcomed } from "@/lib/welcome"
 import { buildPlaces, placeName, type Place } from "@/lib/world"
 import { WorldLabels } from "@/components/world/labels"
-import { arrive, walkTo, world, worldStore } from "@/components/world/store"
+import { arrive, goToToy, walkTo, world, worldStore } from "@/components/world/store"
 import { Arrival } from "./arrival"
 import { ModeLink } from "./mode-link"
 import { PlaceCard } from "./place-card"
@@ -29,6 +31,7 @@ const DayClock = dynamic(() => import("./island").then((m) => m.DayClock), { ssr
 const TalkBubble = dynamic(() => import("./island").then((m) => m.TalkBubble), { ssr: false })
 const TalkButton = dynamic(() => import("./island").then((m) => m.TalkButton), { ssr: false })
 const TouchControls = dynamic(() => import("./island").then((m) => m.TouchControls), { ssr: false })
+const SoftServePanel = dynamic(() => import("./island").then((m) => m.SoftServePanel), { ssr: false })
 const Welcome = dynamic(() => import("./island").then((m) => m.Welcome), { ssr: false })
 
 const places = buildPlaces()
@@ -79,7 +82,9 @@ export function PlayPage() {
   const open = useMemo(() => places.find((p) => p.id === snap.open) ?? null, [snap.open])
   const near = places.find((p) => p.id === snap.near) ?? null
   /** Something is being read, so what only helps with walking steps aside. */
-  const reading = !!open || !!snap.part
+  const reading = !!open || !!snap.part || !!snap.toy
+  /** What the button at the bottom opens: the place the explorer is at, or else the toy. */
+  const toy = near ? null : (TOYS.find((t) => t.id === snap.nearToy) ?? null)
 
   /** Open the place the explorer is standing at. */
   const enter = useCallback((p: Place) => {
@@ -111,7 +116,12 @@ export function PlayPage() {
     if (!live) return
     const onKey = (e: KeyboardEvent) => {
       if (worldStore.get().open || worldStore.get().part || e.target !== document.body) return
-      const id = worldStore.get().near
+      const { near: id, nearToy } = worldStore.get()
+      const toy = TOYS.find((t) => t.id === nearToy)
+      if (!id && toy && (e.key === "Enter" || e.key.toLowerCase() === "e")) {
+        e.preventDefault()
+        goToToy(toy.id, besideToy(toy, toy.stand))
+      }
       if (id && (e.key === "Enter" || e.key.toLowerCase() === "e")) {
         e.preventDefault()
         const place = places.find((p) => p.id === id)
@@ -131,7 +141,7 @@ export function PlayPage() {
         <SceneBoundary onError={() => setSceneFailed(true)}>
           <div ref={surface} className="absolute inset-0 isolate z-0 touch-none select-none [-webkit-touch-callout:none] animate-in fade-in-0 duration-700" data-testid="world-canvas">
             <WorldScene places={places} />
-            {snap.landed && !snap.part && <WorldLabels places={places} />}
+            {snap.landed && !snap.part && !snap.toy && <WorldLabels places={places} />}
           </div>
         </SceneBoundary>
       )}
@@ -168,7 +178,7 @@ export function PlayPage() {
           <Hint visible={!firstVisit && snap.landed && !snap.moved} coarse={coarse} />
           {welcoming && snap.landed && <Welcome exit={exit} coarse={coarse} onDone={closeWelcome} />}
           <TouchControls surface={surface} stick={coarse && snap.landed && !reading} side={side} onFlip={flipStick} />
-          {snap.landed && <DayClock touch={coarse} side={side} hidden={reading} raised={!!near} welcoming={welcoming} />}
+          {snap.landed && <DayClock touch={coarse} side={side} hidden={reading} raised={!!near || !!toy} welcoming={welcoming} />}
           {snap.landed && <Minimap places={places} onPick={pick} hidden={reading} />}
           {snap.landed && <SparkCount hidden={reading} />}
           {snap.landed && !snap.glided && <GlideHint coarse={coarse} />}
@@ -178,31 +188,18 @@ export function PlayPage() {
               className={`pointer-events-auto absolute top-[calc(max(0.75rem,env(safe-area-inset-top))+6.75rem)] right-[6.75rem] z-40 grid size-11 animate-in place-items-center rounded-full bg-white/90 text-[oklch(0.35_0.05_250)] shadow-[0_8px_22px_-12px_rgb(20_40_80/0.55)] ring-1 ring-black/5 backdrop-blur-xl transition-opacity duration-500 fade-in-0 active:scale-95 sm:right-36 short:sm:right-[7.5rem] ${reading ? "pointer-events-none opacity-0" : "opacity-100"}`}
             />
           )}
-          {snap.landed && !welcoming && !open && <LensButton />}
+          {snap.landed && !welcoming && !open && !snap.toy && <LensButton />}
+          {snap.toy === "soft-serve" && <SoftServePanel coarse={coarse} />}
           {snap.landed && !reading && <TalkBubble side={side} touch={coarse} />}
           <main
             id="main"
             className="pointer-events-none absolute inset-x-0 bottom-0 z-30 flex flex-col items-center gap-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
           >
             <h1 className="sr-only">{site.name}&apos;s work, as places in a small 3D world</h1>
-            {near && !reading && (
-              <button
-                type="button"
-                onClick={() => enter(near)}
-                className={`pointer-events-auto mx-3 flex min-h-14 max-w-[calc(100%-1.5rem)] animate-in items-center gap-3 rounded-full bg-white py-2 pr-6 pl-2 text-left text-base font-semibold shadow-[0_14px_40px_-12px_rgb(20_40_80/0.55)] ring-1 ring-black/5 duration-200 zoom-in-95 fade-in-0 active:scale-95 ${coarse ? BESIDE_STICK[side] : ""}`}
-                style={{ "--p": near.accent } as React.CSSProperties}
-              >
-                <span className="grid size-10 shrink-0 place-items-center rounded-full bg-[var(--p)] text-white">
-                  <ArrowRight className="size-5" />
-                </span>
-                <span className={coarse ? "sm:truncate" : "truncate"}>Open {placeName(near)}</span>
-                <kbd className="ml-1 hidden rounded-md bg-black/5 px-1.5 py-0.5 font-mono text-[11px] font-medium text-black/50 sm:inline">
-                  E
-                </kbd>
-              </button>
-            )}
-            {snap.landed && <TalkButton hidden={!!near || reading} className={coarse ? BESIDE_STICK[side] : ""} onSpeak={speak} />}
-            {!snap.part && <PlacesRail places={places} current={near?.id ?? null} onPick={pick} />}
+            {near && !reading && <OpenButton words={`Open ${placeName(near)}`} accent={near.accent} coarse={coarse} side={side} onClick={() => enter(near)} />}
+            {toy && !reading && <OpenButton words={toy.open} accent={toy.accent} coarse={coarse} side={side} onClick={() => goToToy(toy.id, besideToy(toy, toy.stand))} />}
+            {snap.landed && <TalkButton hidden={!!near || !!toy || !!snap.toy || reading} className={coarse ? BESIDE_STICK[side] : ""} onSpeak={speak} />}
+            {!snap.part && !snap.toy && <PlacesRail places={places} current={near?.id ?? null} onPick={pick} />}
           </main>
         </>
       ) : (
@@ -213,6 +210,24 @@ export function PlayPage() {
 
       <PlaceCard place={open} onClose={() => worldStore.open(null)} />
     </div>
+  )
+}
+
+/** Opens whatever the explorer is standing at. */
+function OpenButton({ words, accent, coarse, side, onClick }: { words: string; accent: string; coarse: boolean; side: StickSide; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={`pointer-events-auto mx-3 flex min-h-14 max-w-[calc(100%-1.5rem)] animate-in items-center gap-3 rounded-full bg-white py-2 pr-6 pl-2 text-left text-base font-semibold shadow-[0_14px_40px_-12px_rgb(20_40_80/0.55)] ring-1 ring-black/5 duration-200 zoom-in-95 fade-in-0 active:scale-95 ${coarse ? BESIDE_STICK[side] : ""}`}
+      style={{ "--p": accent } as React.CSSProperties}
+    >
+      <span className="grid size-10 shrink-0 place-items-center rounded-full bg-[var(--p)] text-white">
+        <ArrowRight className="size-5" />
+      </span>
+      <span className={coarse ? "sm:truncate" : "truncate"}>{words}</span>
+      <kbd className="ml-1 hidden rounded-md bg-black/5 px-1.5 py-0.5 font-mono text-[11px] font-medium text-black/50 sm:inline">E</kbd>
+    </button>
   )
 }
 

@@ -2,7 +2,7 @@
  * The way across the big land (spec 42). route.ts finds the way round trees a few steps ahead. This one looks
  * at the whole island at once, on a coarse grid, and keeps off anything too steep to climb. Pure.
  */
-import type { Floor } from "./footing"
+import { footing, type Floor } from "./footing"
 import { dist, type Obstacle, type Vec2 } from "./walk"
 
 /** Further than this, a walk is planned here. */
@@ -18,6 +18,9 @@ const FALL_COSTS = 8
 const POST = 0.55
 /** route.ts plans the steps between two corners, and it is only quick over short ones. */
 const STRETCH = 12
+
+/** How far apart a straight line is felt for walls. */
+const FEEL = 0.3
 
 const SIDES = [-1, 0, 1].flatMap((i) => [-1, 0, 1].map((j) => [i, j] as const)).filter(([i, j]) => i || j)
 
@@ -60,11 +63,9 @@ export function wayAcross(from: Vec2, target: Vec2, floor: Floor, solid: readonl
       if (!next || next.done) continue
       const run = GRID * Math.hypot(di, dj)
       const rise = next.y - node.y
-      // Half way too, so no wall hides between two points.
-      const half = floor((node.at[0] + next.at[0]) / 2, (node.at[1] + next.at[1]) / 2) - node.y
-      if (rise > run * CLIMB || half > (run / 2) * CLIMB * 1.4) continue
+      if (rise > run * CLIMB) continue
       const cost = node.cost + run + Math.max(0, rise) * 0.8 + (rise < -FALL ? FALL_COSTS : 0)
-      if (cost >= next.cost) continue
+      if (cost >= next.cost || !walkable(node.at, next.at, floor)) continue
       next.cost = cost
       next.guess = cost + dist(next.at, target)
       next.prev = node
@@ -76,6 +77,21 @@ export function wayAcross(from: Vec2, target: Vec2, floor: Floor, solid: readonl
   // The last grid point can lie past the target.
   if (route.length > 1 && dist(route[route.length - 2], target) < GRID * 1.2) route.splice(-2, 1)
   return straighten(route)
+}
+
+/** Would feet get along the straight line between two points? */
+export function walkable(a: Vec2, b: Vec2, floor: Floor) {
+  const n = Math.ceil(dist(a, b) / FEEL)
+  let at = a
+  let y = 0
+  for (let k = 1; k <= n; k++) {
+    const to: Vec2 = [a[0] + ((b[0] - a[0]) * k) / n, a[1] + ((b[1] - a[1]) * k) / n]
+    const s = footing(at, to, y, floor)
+    if (s.walled) return false
+    at = to
+    y = s.y
+  }
+  return true
 }
 
 /** Drops the points that lie on a straight stretch, but never leaves a stretch longer than STRETCH. */

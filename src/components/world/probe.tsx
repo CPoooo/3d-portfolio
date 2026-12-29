@@ -42,6 +42,8 @@ export type Probe = {
   places(): string[]
   /** Everything the explorer walks around. */
   obstacles(): Obstacle[]
+  /** Where the thing of this name is on the island, or null while there is none or it is hidden. */
+  find(name: string): Vec3 | null
   /** Where the face of the clock in the square is on the page, in pixels. */
   clockFace(): { x: number; y: number; radius: number }
   /** What the last drawn step cost. */
@@ -116,6 +118,12 @@ export default function WorldProbe({ places }: { places: Place[] }) {
       turnTo: (yaw) => void (world.view = { ...world.view, yaw }),
       places: () => places.map((p) => p.id),
       obstacles: () => footprints(places).concat(world.props, folkSolid).map((o) => ({ position: [...o.position], radius: o.radius })),
+      find(name) {
+        const { scene } = get()
+        scene.updateMatrixWorld()
+        const e = scene.getObjectByName(name)
+        return e?.visible ? [e.matrixWorld.elements[12], e.matrixWorld.elements[13], e.matrixWorld.elements[14]] : null
+      },
       clockFace() {
         const { scene, camera, gl } = get()
         // Steps that draw nothing leave every object where it was when something last did.

@@ -413,7 +413,22 @@ Cameron, on dropping sand in Paper Sandbox: "might be a little too loud". It mea
 ### Needs Cameron
 - On a real iPhone: does the jump button sit well under the thumb?
 
-## 2026-12-28 · Session 19 · The big land
+## 2026-12-28 · Session 19 · The first two small details
+
+**Theme:** details most visitors never find, and the ones who do tell people. Cameron picked twelve from drawings on Dec 24. These are the first two, on the branch `build/butterfly-and-cart`.
+
+- **A butterfly.** Stand still for ten seconds on grass or sand and one sets off from the nearest flower, in that flower's colour, and lands on the helmet. One step and it is gone.
+- **A soft-serve cart.** Hold one lever and thick cream falls into a cone. Nothing in the code says "loop": the rope buckles where it lands, by a published rule for falling ropes of honey, so it coils wider from higher up and narrows to a tip as the pile grows.
+- **The kit the next ten use:** a list of where each toy stands (`content/toys.ts`), loading by distance, a shared stall body, and one hook for walking up to a toy and leaving it.
+- **The view leans in while someone pours.** The spec said to leave the camera alone. From the usual distance the swirl is about a thumbnail tall on a phone. The camera rig is untouched, as with the code lens.
+- **Numbers:** 6 KB more script, downloaded after the landing, and 4 more drawings a frame at the landing spot. `npm run budget` now waits for the toys, or it would have measured the island without them.
+- **What surprised me:** poured exactly over the middle, a perfect rope never turns. It needs a nudge of two hundredths of a unit.
+- **Next:** the ants, who come for the crumbs.
+
+### Needs Cameron
+- On a real iPhone: does it stay smooth while pouring?
+
+## 2026-12-28 · Session 20 · The big land
 
 **Theme:** the island is eleven times bigger, and there is something to do on all of it (D42, spec 42).
 
