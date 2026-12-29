@@ -11,7 +11,7 @@ Cameron, Dec 28, 2026: "I want that thing to be fucking crazy." Eleven times the
 ## What there is
 
 - [x] **The land.** 160 units from end to end, about 20 seconds at a run. A meadow that climbs to the Needle, woods, west hills with a stream, a red plateau with a canyon through it, and a round cove with an islet in the north.
-- [x] **The first thing anyone sees is all of it.** The opening shot starts out over the beach with the whole Needle in the picture, waits a moment, then swoops in as the explorer drops out of the sky (`openingPose` in `lib/camera.ts`).
+- [x] **The first thing anyone sees is all of it.** The opening shot starts out over the beach with the whole Needle in the picture, then swoops in as the explorer drops out of the sky (`openingPose` in `lib/camera.ts`).
 - [x] **Today's end hasn't moved.** Within 20 of the plaza the ground is the old island's, to the last bit (`land.test.ts`). Beyond that the old shore is gone, except on the south beach.
 - [x] **The Needle.** A walkway goes 2.75 times round the outside to a flat top 39 up, with a ring to stand in. Each turn stands inside the one below, so every spot on the ground still has one height. While they climb, the view comes round by itself to face the tower, unless a hand has turned it.
 - [x] **Cliffs, drops and slopes** (`lib/footing.ts`). A wall turns a step along itself. A ledge leaves the feet in the air at the height they had. Nothing hurts.

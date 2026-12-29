@@ -447,6 +447,7 @@ Cameron, on dropping sand in Paper Sandbox: "might be a little too loud". It mea
 - **What surprised me:** the ground, the feet, the surf and the map all read one grid of heights. That was meant to save time, and it also ended every "floating above the grass" at once.
 - **What went wrong first:** long walks ended at the printer. The planner took it for a tree trunk, and the last steps can't end inside a desk.
 - **The first second was wasted.** Everything new stood out of sight behind the landing view. Now the opening shot shows the whole island, Needle and all, and then swoops in.
+- **Then it came half a second late.** On a slow iPhone engine the controls took 3.3 seconds to come, and 2.6 on the small island. Half of that was a pause put in for the opening shot, now gone, and a lower drop pays for most of the rest. Measured over eleven openings each, one after the other.
 - **Two readers hunted for bugs** and proved sixteen, from walks that stopped at a cliff to a roof one could fall into. The harness that found the walking ones runs the real frame loop in Vitest.
 - **Checked on GitHub, not here:** this session had no browser either.
 - **Next:** his iPhone. Then the sun that moves, the shadow and the hour stones.

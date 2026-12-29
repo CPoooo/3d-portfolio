@@ -45,7 +45,8 @@ import { landAt, landWeights, onNeedle, sandAt, streamAt, wayUp } from "./land"
 import { PALETTE, SEA_LEVEL, type Pad } from "./terrain"
 import { Wake } from "./wake"
 
-const DROP_HEIGHT = 16
+/** Low enough to be down, with the controls up, as soon as on the small island: the big one takes a quarter of a second more to make. */
+const DROP_HEIGHT = 10
 const DUST = { pale: "#fff7ea", red: "#f1b98c", water: "#eafcff" }
 const PUFFS = 18
 /** Drops thrown up by a jump into the sea. */
