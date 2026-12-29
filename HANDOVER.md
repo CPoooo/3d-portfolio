@@ -1,6 +1,6 @@
-# Handover: the boat, the map and the way home
+# Handover: the boat, its deck, the map and the way home
 
-Branch `build/boat`. New files only: `src/components/world/boat/`, `chart/` and `travel/` beside it, `tests/unit/boat.test.ts` and `tests/unit/chart.test.ts`. Nothing on main imports them yet, so merging this branch as it is changes nothing a visitor sees. Delete this file before merging.
+Branch `build/boat`. New files only: `src/components/world/boat/`, with `chart/`, `travel/` and `deck/` beside it, and `boat`, `chart`, `deck` and `livery` in `tests/unit/`. Nothing on main imports them yet, so merging this branch as it is changes nothing a visitor sees. Delete this file before merging.
 
 ## What it does
 
@@ -16,7 +16,26 @@ Walk to the boat on the south-east beach and press "Get in the boat" (or E). The
 | `sail-store.ts` | What is shared each frame: aboard or not, the boat, the hop between beach and boat |
 | `card.ts` | The paper shapes |
 | `boat-layer.tsx` | The scene part: boat, swell, foam, and the frame loop that ties them together |
-| `boat-prompt.tsx` | The one button |
+| `boat-prompt.tsx`, `prompt-button.tsx` | The one button, and where the deck's own is loaded |
+| `livery.ts`, `sail-cut.ts` | The visitor's colours and the sail they cut (`cp-boat` in localStorage) |
+
+## The deck
+
+Stop in open water and press "Drop anchor". The hull's sides fold down into a floor to walk on, and what was packed away stands up. The one button then follows what you stand by: spyglass, map table, fishing rod, music box, chair, or "Set sail" anywhere else. A tap on any of them walks there and uses it. It is all fetched once you are aboard, so the island never waits for it.
+
+| File in `deck/` | Holds |
+| --- | --- |
+| `deck.ts` | The plan, walking, every fold and the shade, as pure numbers |
+| `deck-state.ts` | The little the rest of the boat has to know before the deck is here |
+| `deck-store.ts` | Being on the deck: walking and using things, frame by frame |
+| `deck-card.ts`, `deck-layer.tsx` | The paper pieces, and the scene part |
+| `deck-overlay.tsx` | The deck's button, the round of the spyglass, the card for a catch |
+| `fishing.ts`, `tune.ts`, `music-box.ts`, `spyglass.ts` | The things to do. Eight kinds of fish; a new waltz each time, made from a seed; a paper whale to find |
+| `workshop.tsx` | The paint table and the scissors |
+
+"Paint" folds the deck away and turns the boat round slowly. Tap a part, pick a card. "Cut a sail" takes one line drawn with a finger. The same colours run on over the deck, the shade and the paper plane.
+
+The music box plays when it is pressed, whatever the island's sound switch says, because pressing it is asking for it. To have it follow the switch, look in `operate` in `deck-store.ts`.
 
 ## The map
 
@@ -50,7 +69,7 @@ One thing differs from land on purpose. On land the view stays where you leave i
 
 ## Joining it
 
-These are all the edits. They were applied to a copy of main (`4d12b4a`, Dec 28) and tried there. From the repo root:
+These are all the edits. They were applied to a copy of main (`3842abf`, Dec 28) and tried there. From the repo root:
 
 ```
 sed -n '/^```diff$/,/^```$/p' HANDOVER.md | sed '1d;$d' | git apply
@@ -62,6 +81,7 @@ If the files have moved on by then, make the same lines by hand:
 - In `Character`, walking stops while `sea.aboard`, and `carry(g)` comes right after the figure is placed.
 - In `CameraRig`, the early return goes after its easing and before it touches the camera.
 - `PaperPlane` goes before `BoatLayer`, `FlightCamera` after `CameraRig`, `ride(g, pads)` after `carry(g)`, and `busy()` stops walking while the map is up or the plane has you.
+- `DeckOverlay` goes under `ChartOverlay`. On the deck a footstep is a knock with no dust.
 - `world.wet` is 0 while `carried()`, so nobody swims in the boat or under the plane.
 - Pinch and wheel call `zoomBy` instead of setting `world.zoom`, so zooming right out becomes the map.
 - `parts/sea.tsx` takes its shallows from `shoreGlow` (every coast's real shape) and fades from `seaEye`, which is the plaza on land and the boat at sea. The sky, clouds and far hills sit in `AtEye` for the same reason. On land all of it draws as before.
@@ -69,14 +89,14 @@ If the files have moved on by then, make the same lines by hand:
 
 ```diff
 diff --git a/src/components/play/island.tsx b/src/components/play/island.tsx
-index 818e8f4..54934a9 100644
+index 818e8f4..819767a 100644
 --- a/src/components/play/island.tsx
 +++ b/src/components/play/island.tsx
 @@ -3,6 +3,10 @@
   * this page ahead of time, for the Play link, so whatever can wait for the island belongs here.
   */
  export { default as WorldScene } from "@/components/world/world-scene"
-+export { BoatPrompt } from "@/components/world/boat/boat-prompt"
++export { BoatPrompt, DeckOverlay } from "@/components/world/boat/boat-prompt"
 +export { ChartOverlay } from "@/components/world/chart/chart-overlay"
 +export { GpsBar } from "@/components/world/chart/gps-bar"
 +export { CloudWipe } from "@/components/world/travel/home-button"
@@ -84,31 +104,33 @@ index 818e8f4..54934a9 100644
  export { LensButton } from "./lens-button"
  export { Minimap } from "./minimap"
 diff --git a/src/components/play/play-page.tsx b/src/components/play/play-page.tsx
-index 1db1e86..69fd160 100644
+index 1db1e86..2df2812 100644
 --- a/src/components/play/play-page.tsx
 +++ b/src/components/play/play-page.tsx
-@@ -23,6 +23,10 @@ import { SoundButton } from "./sound-button"
+@@ -23,6 +23,11 @@ import { SoundButton } from "./sound-button"
  const WorldScene = dynamic(() => import("./island").then((m) => m.WorldScene), { ssr: false })
  const Minimap = dynamic(() => import("./island").then((m) => m.Minimap), { ssr: false })
  const LensButton = dynamic(() => import("./island").then((m) => m.LensButton), { ssr: false })
 +const BoatPrompt = dynamic(() => import("./island").then((m) => m.BoatPrompt), { ssr: false })
++const DeckOverlay = dynamic(() => import("./island").then((m) => m.DeckOverlay), { ssr: false })
 +const ChartOverlay = dynamic(() => import("./island").then((m) => m.ChartOverlay), { ssr: false })
 +const GpsBar = dynamic(() => import("./island").then((m) => m.GpsBar), { ssr: false })
 +const CloudWipe = dynamic(() => import("./island").then((m) => m.CloudWipe), { ssr: false })
  const DayClock = dynamic(() => import("./island").then((m) => m.DayClock), { ssr: false })
  const TouchControls = dynamic(() => import("./island").then((m) => m.TouchControls), { ssr: false })
  const Welcome = dynamic(() => import("./island").then((m) => m.Welcome), { ssr: false })
-@@ -163,6 +167,9 @@ export function PlayPage() {
+@@ -163,6 +168,10 @@ export function PlayPage() {
            {welcoming && snap.landed && <Welcome exit={exit} coarse={coarse} onDone={closeWelcome} />}
            <TouchControls surface={surface} stick={coarse && snap.landed && !reading} side={side} onFlip={flipStick} />
            {snap.landed && <DayClock touch={coarse} side={side} hidden={reading} raised={!!near} welcoming={welcoming} />}
 +          {snap.landed && !open && <GpsBar tight className="absolute top-[calc(max(0.75rem,env(safe-area-inset-top))+3.75rem)] left-3 z-[46] max-w-52 sm:left-6 sm:max-w-none" />}
++          <DeckOverlay />
 +          <ChartOverlay />
 +          <CloudWipe />
            {snap.landed && <Minimap places={places} onPick={pick} hidden={reading} />}
            {/* Under the button that moves the stick, beside the map. */}
            {snap.landed && (
-@@ -192,6 +199,7 @@ export function PlayPage() {
+@@ -192,6 +201,7 @@ export function PlayPage() {
                  </kbd>
                </button>
              )}
@@ -139,7 +161,7 @@ index 8773e88..8d5e3b4 100644
  
      const down = (e: PointerEvent) => {
 diff --git a/src/components/world/character.tsx b/src/components/world/character.tsx
-index 366d872..b626bfd 100644
+index 366d872..212be24 100644
 --- a/src/components/world/character.tsx
 +++ b/src/components/world/character.tsx
 @@ -32,6 +32,10 @@ import { openDelay } from "@/lib/beats"
@@ -188,7 +210,19 @@ index 366d872..b626bfd 100644
      if (head.current) {
        head.current.rotation.y += (idle.look - head.current.rotation.y) * damp(6, dt)
        // Glance up at the card's landmark while waving.
-@@ -367,6 +373,7 @@ export function Character({ places, pads, reduced }: { places: Place[]; pads: Pa
+@@ -338,7 +344,10 @@ export function Character({ places, pads, reduced }: { places: Place[]; pads: Pa
+       const side = s.stepSide ? 0.18 : -0.18
+       const x = world.pos[0] + Math.cos(world.heading) * side - Math.sin(world.heading) * 0.15
+       const z = world.pos[1] - Math.sin(world.heading) * side - Math.cos(world.heading) * 0.15
+-      if (inWater) {
++      if (carried()) {
++        // On the deck of the boat: a knock, and no dust.
++        say("step", "rock")
++      } else if (inWater) {
+         puffAt(x, SEA_LEVEL, z, DUST.water, 0.7, Math.sin(world.heading) * 0.8, Math.cos(world.heading) * 0.8)
+         // A stroke takes two kicks.
+         if (s.swim < 0.5 || s.stepSide) say("step", "water")
+@@ -367,6 +376,7 @@ export function Character({ places, pads, reduced }: { places: Place[]; pads: Pa
      }
  
      if (shadow.current) {
@@ -377,12 +411,13 @@ To try it without shipping anything: copy the repo to a folder outside it, apply
 - `npm run lint`, `npm run typecheck`, `npm test` and `npm run build` pass on this branch. `npm run unused` reports the boat's files until they are joined, because nothing uses them yet.
 - On the joined copy, in Chromium with real touch events (390 x 844) and real arrow keys: get in, sail, look round with the second finger while the first steers, open a card from the rail at sea, come back, step ashore.
 - The map stage by real pinches, taps, wheel and keys: open, close, fly to an island, set a course, home.
+- The deck by real touch and by keys and mouse: anchor, walk, open the map at the table, land a fish, play and stop the music, sit and get up, turn the spyglass, set a course through it, paint a part by tapping it, cut a sail by drawing it, and fly home from the deck.
 - The site's own browser tests on the joined copy, android and desktop: 305 passed, 33 skipped, none failed. The iPhone project was not run here (no WebKit).
 - Looked at on 390 x 844, 844 x 390 and 1440 x 900.
 
-| `npm run budget`, production build | Limit | Main at `f1e22e2`, before the open sea | Joined, at `4d12b4a` |
+| `npm run budget`, production build | Limit | Main at `f1e22e2`, before the open sea | Joined, at `3842abf` |
 | --- | --- | --- | --- |
-| Script for `/play`, KB | 560 | 515.2 | 538 |
+| Script for `/play`, KB | 560 | 515.2 | 546.5 |
 | Draw calls at the landing spot | 201 | 187 | 191 |
 | Triangles at the landing spot | 331,000 | 296,256 | 303,630 |
 
