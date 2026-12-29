@@ -87,3 +87,5 @@ Look changes: landing spot, and the new building's own view.
 ## Out of scope
 
 Scores shared between visitors, and walking around inside the arcade.
+
+**May change:** `arcade-games.spec.ts`, a throwaway branch.
