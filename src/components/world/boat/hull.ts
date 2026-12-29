@@ -39,3 +39,12 @@ export const BUMPERS = [
   { at: 1.5, radius: 0.9 },
   { at: -1.5, radius: 0.95 },
 ] as const
+
+/** The hull as a sheet waiting to fold (see travel/flight.ts): `u` runs from stern to bow, `v` from the keel up and over the side. */
+export function hullShape(u: number, v: number): [number, number, number] {
+  const w = halfWidth(Math.min(u, 0.995))
+  // The inner part is the floor, the rest climbs the side.
+  if (v < 0.3) return [(v / 0.3) * w * 0.8, DECK - 0.02, along(u)]
+  const t = (v - 0.3) / 0.7
+  return [w * (0.8 + 0.28 * Math.sqrt(t)), DECK - 0.02 + (sheer(u) - DECK) * t, along(u)]
+}

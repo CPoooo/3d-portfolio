@@ -10,17 +10,26 @@ import * as THREE from "three"
 
 import { shotFor } from "@/lib/camera"
 import { clampZoom, damp } from "@/lib/walk"
-import { ISLAND_RADIUS, type Place } from "@/lib/world"
+import type { Place } from "@/lib/world"
 import { landmarkBlockers } from "../blockers"
+import { baseOf, fitChart, riseAt, type Base } from "../chart/chart-view"
+import { busy, chart, isleCoasts, recall, stepChart, stepCourse } from "../chart/chart-store"
+import { Isles } from "../chart/isles-layer"
+import { Ribbon } from "../chart/ribbon"
 import { FINISH, LIGHT, PALETTE } from "../palette"
 import { SKY_GLOW, skyGlowUniforms, skyLights, skyUniforms } from "../sky/live"
 import { world, worldStore } from "../store"
 import { SEA_LEVEL, shoreRadius, type Pad } from "../terrain"
+import { onPlane } from "../travel/paper-plane"
+import { flying, travel } from "../travel/travel-store"
 import { floatOn, moorAt, readHelm, sail, TOP_SPEED, TURN_MAX } from "./boat"
 import { foamGeometry, hullGeometry, sailGeometry } from "./card"
-import { BOW, DECK, HALF_BEAM, MAST, SEAT, STERN } from "./hull"
+import { BOW, DECK, HALF_BEAM, hullShape, MAST, SEAT, STERN } from "./hull"
 import { hopShare, launch, MOORING_ANGLE, refreshOffer, sea, viewPos } from "./sail-store"
 import { coastOf, SWELL_GLSL, SWELL_MAX, waterAt } from "./sea"
+import { PATCH } from "./patch"
+import { seaEye } from "./sea-eye"
+import { COASTS, setShores, SHORES_GLSL, shoreUniforms } from "./shores"
 import { clampSeaTilt, followBoat, lookTo, seaPose } from "./sea-camera"
 import { FOAM_COUNT, foamRadius, newWake, stepWake } from "./wake"
 
@@ -39,10 +48,15 @@ export function BoatLayer({ places, pads }: { places: Place[]; pads: Pad[] }) {
   const landmarks = useMemo(() => landmarkBlockers(places), [places])
   const wake = useRef(newWake())
   const zoom = useRef(1)
+  /** The camera as it stood when the view began to rise, so the way back down ends where it began. */
+  const base = useRef<Base | null>(null)
 
   useEffect(() => {
     const island = coastOf(0, 0, (a) => shoreRadius(a, pads))
-    launch(moorAt(island, MOORING_ANGLE), [island])
+    const coasts = [island, ...isleCoasts()]
+    launch(moorAt(island, MOORING_ANGLE), coasts)
+    setShores(coasts)
+    recall()
   }, [pads])
 
   useFrame((state, delta) => {
@@ -56,25 +70,32 @@ export function BoatLayer({ places, pads }: { places: Place[]; pads: Pad[] }) {
     water.t += dt
     water.swell = sea.blend
 
-    if (sea.aboard) {
+    stepChart(dt)
+    if (sea.aboard && !flying()) {
       // Nobody walks to a place from here, so a place picked at sea just opens.
       if (world.goal) worldStore.open(world.goal)
       world.goal = world.target = null
       // The visitor turned the view since the last frame.
       if (sea.view && world.view.yaw !== sea.yaw) lookTo(sea.view, world.view.yaw)
-      const helm = readHelm(worldStore.get().open ? [] : world.held, worldStore.get().open ? NO_STICK : world.stick)
+      const still = !!worldStore.get().open || busy()
+      const helm = readHelm(still ? [] : world.held, still ? NO_STICK : world.stick)
       if (helm.throttle > 0) worldStore.markMoved()
       sail(boat, helm, world.view.yaw, water, dt)
       if (sea.view) sea.yaw = world.view.yaw = followBoat(sea.view, boat, helm.throttle > 0 || sea.blend < 1, dt)
       // The sun, the minimap and the labels all follow the explorer.
       world.pos = [boat.x, boat.z]
+      stepCourse()
     }
     sea.float = floatOn(boat, water)
     stepWake(wake.current, boat, dt)
-    refreshOffer()
+    refreshOffer(!busy())
 
     zoom.current += (clampZoom(world.zoom) - zoom.current) * damp(EASE.zoom, dt)
-    if (sea.blend === 0) return
+    seeFurther(state.scene)
+    if (!atSea()) {
+      base.current = null
+      return
+    }
     const shot = shotFor(state.size.width, state.size.height)
     if (sea.aboard) world.view.tilt = clampSeaTilt(world.view.tilt, shot)
     const pose = seaPose({
@@ -87,6 +108,24 @@ export function BoatLayer({ places, pads }: { places: Place[]; pads: Pad[] }) {
       blockers: world.tall.length ? landmarks.concat(world.tall) : landmarks,
     })
     const cam = state.camera as THREE.PerspectiveCamera
+    if (chart.pull > 0) {
+      if (sea.blend > 0) base.current = baseOf(pose.position, pose.aim, pose.fov)
+      base.current ??= standing(cam, pose)
+      const { width, height } = state.size
+      rise.now = riseAt(chart.pull, base.current, fitChart(width, height), height, SEA_LEVEL)
+      const { position, aim, up } = rise.now
+      cam.up.set(...up)
+      cam.position.set(...position)
+      cam.lookAt(...aim)
+      cam.up.set(0, 1, 0)
+      cam.updateMatrixWorld()
+      // Under the paper there is nothing to draw.
+      state.scene.visible = rise.now.paper.share < 1
+      setReach(state.scene, Math.max(seaEye.uReach.value, 1 + position[1] / 55))
+      return
+    }
+    base.current = null
+    state.scene.visible = true
     if (cam.fov !== pose.fov) {
       cam.fov = pose.fov
       cam.updateProjectionMatrix()
@@ -98,7 +137,9 @@ export function BoatLayer({ places, pads }: { places: Place[]; pads: Pad[] }) {
 
   return (
     <>
+      <Isles />
       <Swell />
+      <Ribbon />
       <PaperBoat />
       <WakeFoam wake={wake} />
     </>
@@ -107,9 +148,38 @@ export function BoatLayer({ places, pads }: { places: Place[]; pads: Pad[] }) {
 
 const NO_STICK = { dir: [0, 0] as [number, number], speed: 0 }
 
-/** True while the sea camera is in charge, so the land camera leaves the lens alone. */
+/** True while the sea camera is in charge, so the land camera leaves the lens alone. The rising view belongs to it too, wherever you stand. */
 export function atSea() {
-  return sea.blend > 0
+  return sea.blend > 0 || chart.pull > 0
+}
+
+/** This frame's rising view, for the paper that has to line up with it. */
+export const rise = { now: null as ReturnType<typeof riseAt> | null }
+
+/** The land camera taken apart. Near a place it frames differently from `pose`, so its own position and direction count. */
+function standing(cam: THREE.PerspectiveCamera, pose: ReturnType<typeof seaPose>): Base {
+  const away = cam.getWorldDirection(new THREE.Vector3()).multiplyScalar(Math.hypot(...pose.position.map((v, i) => v - pose.aim[i])))
+  const [x, y, z] = cam.position.toArray()
+  return baseOf([x, y, z], [x + away.x, y + away.y, z + away.z], cam.fov)
+}
+
+/** How much further you see from a boat than from the beach, and the haze that goes with it on land. */
+const SEA_REACH = 1.75
+const HAZE = { near: 70, far: 240 } as const
+
+/** At sea the middle of the world is the boat, and the haze stands further off. */
+function seeFurther(scene: THREE.Scene) {
+  const k = sea.blend
+  seaEye.uEye.value.set(world.pos[0] * k, world.pos[1] * k)
+  setReach(scene, 1 + (SEA_REACH - 1) * k)
+}
+
+function setReach(scene: THREE.Scene, reach: number) {
+  seaEye.uReach.value = reach
+  if (scene.fog instanceof THREE.Fog) {
+    scene.fog.near = HAZE.near * reach
+    scene.fog.far = HAZE.far * reach
+  }
 }
 
 /** Stand a figure at the tiller, moving with the hull. Call it after placing the figure on the ground; ashore it does nothing. */
@@ -153,9 +223,19 @@ const BOOM = { rest: 0.42, swing: 0.5, ease: 3.5 } as const
 
 const SAIL_GLOW = 0.3
 
+/** Further off than any shader looks. */
+const NOWHERE = 1e5
+
+/** The boat is the sheet being folded, flown or unfolded this moment. */
+function folding() {
+  const { trip, moment } = travel
+  return !!trip && !trip.plain && moment.fold > 0 && (trip.cut ? trip.after : trip.before) === hullShape
+}
+
 function PaperBoat() {
   const root = useRef<THREE.Group>(null)
   const sails = useRef<THREE.Mesh>(null)
+  const hulls = useRef<THREE.Mesh>(null)
   const boom = useRef<number>(BOOM.rest)
   const hull = useMemo(() => hullGeometry(), [])
   const canvas = useMemo(() => sailGeometry(), [])
@@ -180,7 +260,19 @@ function PaperBoat() {
   useFrame((_, delta) => {
     const dt = Math.min(delta, MAX_FRAME)
     const { boat, water } = sea
-    if (root.current) placeOnBoat(root.current, 0, 0)
+    // While the hull itself is the sheet being folded, only the sail is left to come down.
+    const { moment } = travel
+    const folds = folding()
+    if (hulls.current) hulls.current.visible = !folds
+    if (sails.current) {
+      const up = folds ? Math.max(0, 1 - moment.fold * 2.5) : 1
+      sails.current.visible = up > 0
+      sails.current.scale.set(1, Math.max(0.01, up), up)
+    }
+    if (root.current) {
+      if (folds) onPlane(root.current)
+      else placeOnBoat(root.current, 0, 0)
+    }
     // The sail swings to the outside of a turn and shivers when there's no way on.
     const side = boom.current >= 0 ? 1 : -1
     const want = BOOM.rest * (Math.abs(boat.turn) > TURN_MAX * 0.3 ? Math.sign(boat.turn) : side) + (boat.turn / TURN_MAX) * BOOM.swing
@@ -192,7 +284,7 @@ function PaperBoat() {
 
   return (
     <group ref={root}>
-      <mesh geometry={hull} material={card} castShadow receiveShadow />
+      <mesh ref={hulls} geometry={hull} material={card} castShadow receiveShadow />
       <mesh ref={sails} geometry={canvas} material={thin} position-z={MAST.z} castShadow />
     </group>
   )
@@ -240,8 +332,6 @@ function WakeFoam({ wake }: { wake: React.RefObject<ReturnType<typeof newWake>> 
 
 /* ------------------------------------------------------------------- swell */
 
-/** The raised sea around the boat: rings of points that get wider apart with distance, so it is fine where you look. */
-const PATCH = { radius: 68, rings: 44, around: 72, /** The swell fades to the flat sea between here and the rim. */ fadeFrom: 44, /** How much of it is drawn while nobody sails. */ moored: 5 } as const
 
 function patchGeometry() {
   const pos: number[] = [0, 0, 0]
@@ -305,7 +395,8 @@ const swellFragment = /* glsl */ `
   uniform vec3 uFoam;
   uniform vec3 uKey; // toward the sun, or the moon at night
   uniform float uGlint;
-  uniform float uIsland;
+  uniform vec2 uEye;
+  uniform float uReach;
   ${SKY_GLOW}
   uniform vec3 uCoasts[COASTS];
   uniform vec4 uBoat; // x, z, sin and cos of the heading
@@ -313,6 +404,7 @@ const swellFragment = /* glsl */ `
   varying vec2 vAt;
   varying float vShow;
   ${SWELL_GLSL}
+  ${SHORES_GLSL}
 
   // Distance outside a boat-shaped outline (halfWidth in hull.ts, rounder at the stern): 0 on the hull's side.
   float offHull(vec2 p, float grow) {
@@ -326,8 +418,7 @@ const swellFragment = /* glsl */ `
   }
 
   void main() {
-    float r = length(vAt);
-    float shore = smoothstep(uIsland + 9.0, uIsland - 1.0, r);
+    float shore = shoreGlow(vAt);
     vec3 col = mix(uDeep, uShallow, shore);
     vec2 p = vAt * 0.35;
     float w = sin(p.x * 1.7 + uTime * 0.9) * sin(p.y * 1.9 - uTime * 0.7) + sin((p.x + p.y) * 2.3 + uTime * 1.3) * 0.5;
@@ -353,8 +444,9 @@ const swellFragment = /* glsl */ `
     float foam = 1.0 - smoothstep(lap, lap + 0.03, offHull(vAt, 0.06));
     col = mix(col, uFoam * 1.25, foam);
 
-    float far = smoothstep(40.0, 190.0, r);
-    if (far > 0.0) col = mix(col, skyGlow(uHorizon, normalize(vec3(vAt.x, 0.0, vAt.y))), far);
+    vec2 toward = vAt - uEye;
+    float far = smoothstep(40.0, 190.0, length(toward) / uReach);
+    if (far > 0.0) col = mix(col, skyGlow(uHorizon, normalize(vec3(toward.x, 0.0, toward.y))), far);
     // Flat water with nothing of the boat's on it is left to the sea underneath.
     if (vShow < 0.004 && foam < 0.01 && shadow < 0.01) discard;
     gl_FragColor = vec4(col, 1.0);
@@ -374,11 +466,12 @@ function Swell() {
       new THREE.ShaderMaterial({
         vertexShader: swellVertex,
         fragmentShader: swellFragment,
-        defines: { COASTS: 1 },
+        defines: { COASTS },
         uniforms: {
           uTime: { value: 0 },
           uSwell: { value: 0 },
-          uCoasts: { value: [new THREE.Vector3(0, 0, ISLAND_RADIUS)] },
+          ...shoreUniforms,
+          ...seaEye,
           uBoat: { value: new THREE.Vector4(0, 0, 0, 1) },
           uWay: { value: 0 },
           uDeep: skyUniforms.seaDeep,
@@ -389,7 +482,6 @@ function Swell() {
           uGlint: skyUniforms.glint,
           ...skyGlowUniforms,
           uKey: { value: new THREE.Vector3() },
-          uIsland: { value: ISLAND_RADIUS },
         },
       }),
     []
@@ -405,17 +497,11 @@ function Swell() {
   useFrame(() => {
     const { boat, water } = sea
     const u = material.uniforms
-    if (water.coasts.length !== material.defines.COASTS) {
-      if (!water.coasts.length) return
-      material.defines.COASTS = water.coasts.length
-      u.uCoasts.value = water.coasts.map(() => new THREE.Vector3())
-      material.needsUpdate = true
-    }
-    water.coasts.forEach((c, i) => u.uCoasts.value[i].set(c.x, c.z, c.reach))
     u.uTime.value = water.t
     u.uKey.value.copy(skyLights.key.offset).normalize()
     u.uSwell.value = water.swell
-    u.uBoat.value.set(boat.x, boat.z, Math.sin(boat.heading), Math.cos(boat.heading))
+    // Up in the air it leaves no shadow or foam on the water.
+    u.uBoat.value.set(folding() ? NOWHERE : boat.x, boat.z, Math.sin(boat.heading), Math.cos(boat.heading))
     u.uWay.value = Math.min(1, Math.abs(boat.speed) / TOP_SPEED)
     const m = mesh.current
     if (!m) return

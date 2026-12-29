@@ -3,13 +3,12 @@
  * React, like `world` in ../store. No three.js.
  */
 import { resolveCollisions, type Vec2 } from "@/lib/walk"
+import { CHART_EDGE } from "../chart/isles"
 import { world, worldStore } from "../store"
 import { floatOn, landingSpot, type Boat, type Float } from "./boat"
 import type { Water } from "./sea"
 import { takeOver, type SeaView } from "./sea-camera"
 
-/** How far from the main island's centre the boat may go. The islands' own design decides this once they exist. */
-export const SEA_EDGE = 90
 /** Where the boat waits: a stretch of the coast with nothing built on it, in the world's angles (0 is -z, clockwise). */
 export const MOORING_ANGLE = 2.35
 /** How close the explorer stands to be asked aboard. Far enough to reach the boat from the grass wherever you left it (see landingSpot). */
@@ -22,7 +21,7 @@ export const sea = {
   blend: 0,
   boat: { x: 0, z: 0, heading: 0, speed: 0, turn: 0 } as Boat,
   float: { y: 0, pitch: 0, roll: 0 } as Float,
-  water: { coasts: [], edge: SEA_EDGE, t: 0, swell: 0 } as Water,
+  water: { coasts: [], edge: CHART_EDGE, t: 0, swell: 0 } as Water,
   view: null as SeaView | null,
   /** From where the explorer now stands back to where they were before stepping in or out. See viewPos. */
   hop: [0, 0] as Vec2,
@@ -61,6 +60,30 @@ function step(aboard: boolean, to: Vec2) {
   world.pendingOpen = null
 }
 
+/** In the boat this instant, wherever it lies: for arriving by air, with nothing to hop across. */
+export function putAboard() {
+  sea.aboard = true
+  settle(1)
+  sea.view = takeOver(sea.boat, world.view.yaw)
+  sea.yaw = world.view.yaw
+}
+
+export function putAshore() {
+  sea.aboard = false
+  settle(0)
+}
+
+function settle(blend: number) {
+  sea.blend = blend
+  sea.hop = [0, 0]
+  sea.boat.speed = sea.boat.turn = 0
+  sea.water.swell = blend
+  sea.float = floatOn(sea.boat, sea.water)
+}
+
+/** Beaches with ground to walk on. For now that is the first, the home island. */
+const landable = () => sea.water.coasts.slice(0, 1)
+
 /** Is the explorer close enough to get in? */
 export function canBoard() {
   return !sea.aboard && Math.hypot(world.pos[0] - sea.boat.x, world.pos[1] - sea.boat.z) <= BOARD_REACH
@@ -76,7 +99,7 @@ export function board() {
 
 /** Step out onto the nearest beach. False if there is none in reach, or the boat is still moving. */
 export function stepAshore() {
-  const spot: Vec2 | null = sea.aboard ? landingSpot(sea.boat, sea.water.coasts) : null
+  const spot: Vec2 | null = sea.aboard ? landingSpot(sea.boat, landable()) : null
   if (!spot) return false
   // Beside a palm, never inside it.
   step(false, resolveCollisions(spot, world.props))
@@ -94,8 +117,8 @@ let offer: Offer = null
 const listeners = new Set<() => void>()
 
 /** Called every frame; React only hears about it when the answer changes. */
-export function refreshOffer() {
-  const next: Offer = canBoard() ? "board" : sea.aboard && landingSpot(sea.boat, sea.water.coasts) ? "ashore" : null
+export function refreshOffer(ready = true) {
+  const next: Offer = !ready ? null : canBoard() ? "board" : sea.aboard && landingSpot(sea.boat, landable()) ? "ashore" : null
   if (next === offer) return
   offer = next
   listeners.forEach((l) => l())

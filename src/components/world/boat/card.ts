@@ -11,7 +11,7 @@ import { along, BOW, DECK, DRAFT, halfWidth, MAST, sheer, STERN } from "./hull"
 const CUT_EDGE = PALETTE.white
 
 /** Collects triangles with flat colours; `build` turns them into one geometry with smooth sheets and crisp edges. */
-class Card {
+export class Card {
   private pos: number[] = []
   private col: number[] = []
   private idx: number[] = []
