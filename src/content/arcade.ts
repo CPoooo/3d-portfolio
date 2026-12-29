@@ -10,6 +10,11 @@ export const arcade = {
     line: "Games you can play right here.",
     accent: "#ffd84a",
   },
+  /** What the piano on the island says besides its line below. The website lists it with the games. */
+  piano: {
+    summary: "It writes down every note as a hole in its paper, then plays you back. Use your fingers, or the letters on a keyboard.",
+    accent: "#e3675a",
+  },
   play: "Play it",
   games: {
     ticTacToe: {
@@ -44,6 +49,10 @@ export const arcade = {
     flyer: {
       title: "Paper Weather",
       line: "Ride the wind between the pines and the paper clouds.",
+    },
+    piano: {
+      title: "Piano",
+      line: "Play it, and its paper plays you back.",
     },
   },
   frame: {

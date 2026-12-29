@@ -57,7 +57,7 @@ export function openIslandSound(ctx: AudioContext): IslandSound {
     }
     const covered = !!now.open || now.covered
     effects.duck(covered)
-    music.duck(covered)
+    music.duck(covered, now.hushed)
   }
   const unfollow = worldStore.subscribe(follow)
 

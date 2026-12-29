@@ -16,6 +16,7 @@ export const BEAT_MS: Record<Landmark, number> = {
   windmill: 700,
   lighthouse: 800,
   arcade: 900,
+  piano: 900,
 }
 
 /** The card waits for the beat, unless the visitor prefers reduced motion. */
@@ -157,4 +158,20 @@ export function beamPower(attention: number, t: number) {
 /** Where the sliding door wants to be, 0 shut to 1 open: ajar when you come near, wide while you're going in. */
 export function arcadeDoor(attention: number, goingIn: boolean) {
   return goingIn ? 1 : easeOutCubic(attention) * 0.25
+}
+
+/* ------------------------------------------------------------ piano */
+
+/** How far the paper has climbed out of the lid beyond its rest: up when you come near, and a leap as you sit down. */
+export function paperClimb(attention: number, t: number) {
+  return easeOutBack(attention, 1.4) * 0.4 + hump(t) * 0.5
+}
+
+/** The white keys it walks over by itself, counted from the left, and how long it stays on each. */
+const STROLL = [4, 6, 8, 9, 8, 6, 5, 2]
+const STEP_S = 0.32
+/** Which white key the piano is pressing while you stand near, and how far down it is, 0 to 1. */
+export function strolling(time: number, attention: number) {
+  const step = Math.max(0, time) / STEP_S
+  return { key: STROLL[Math.floor(step) % STROLL.length], down: clamp01(attention) * Math.sin(Math.PI * (step % 1)) }
 }

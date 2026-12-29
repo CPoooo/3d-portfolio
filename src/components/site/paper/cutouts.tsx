@@ -105,6 +105,23 @@ const LANDMARKS: Record<Landmark, (accent: string) => Cutout> = {
       { d: rect(55, 90, 15, 36, 13), fill: "#bfe8ff" },
     ])
   },
+  piano: (accent) => {
+    const keys = Array.from({ length: 13 }, (_, i) => 11.5 + i * 6)
+    return cutout(7.4, 122, [
+      { d: snip([[24, 4], [76, 4], [74, 62], [26, 62]], 3, 0.5), fill: "#fffdf4", edge: true },
+      ...([[32, 14, 9, "#2f8ff0"], [46, 24, 6, PALETTE.accent], [60, 12, 6, PALETTE.leaf], [66, 30, 9, "#2f8ff0"], [38, 38, 7, "#2f8ff0"], [54, 42, 6, PALETTE.accent]] as const).map(([x, y, h, fill]): Sheet => ({ d: rect(x, y, 4.5, h, x), fill, ink: true })),
+      { d: snip([[9, 60], [91, 60], [91, 116], [9, 116]], 4), fill: "#ff9282", edge: true },
+      { d: rect(5, 54, 90, 8, 5), fill: accent, edge: true },
+      { d: rect(22, 66, 56, 15, 6), fill: PALETTE.visor },
+      { d: rect(26, 66, 48, 15, 7), fill: "#fffdf4", ink: true },
+      { d: "M31 69h4v3h-4zM43 75h4v3h-4zM55 70h4v3h-4zM65 75h4v3h-4z", fill: "#2f8ff0", ink: true },
+      { d: rect(6, 84, 88, 20, 8), fill: accent, edge: true },
+      { d: rect(11, 86, 78, 12, 9), fill: "#fffaf0", ink: true },
+      { d: keys.slice(1).map((x) => `M${x - 0.3} 86h.6v12h-.6z`).join("") + keys.slice(1).filter((_, i) => ![2, 6].includes(i % 7)).map((x) => `M${x - 1.6} 86h3.2v7h-3.2z`).join(""), fill: PALETTE.visor, ink: true },
+      { d: rect(4, 114, 92, 8, 10), fill: accent, edge: true },
+      { d: "M94 74h5v-8", fill: "none", ink: true },
+    ])
+  },
   printer: (accent) =>
     cutout(6.8, 100, [
       { d: snip([[29, 4], [71, 4], [71, 50], [29, 50]], 2, 0.5), fill: CARD, edge: true },

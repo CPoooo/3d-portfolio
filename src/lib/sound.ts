@@ -68,6 +68,8 @@ export const SOUNDS = {
   "beat:lighthouse": beat(-20),
   /** The arcade's door slides and its sign lights up (spec 21). */
   "beat:arcade": beat(-27),
+  /** The paper leaps out of the lid (spec 42). */
+  "beat:piano": beat(-24),
   /** The lever is pulled (spec 26). */
   "beat:lever": beat(-18),
   /** One notch of the rewind slider. A fast drag passes many, so its gap is short. */
