@@ -2,36 +2,41 @@ import { resolve } from "node:path"
 import { devices, webkit } from "@playwright/test"
 import { serve } from "./serve.mts"
 
-const names = ["old", "live", "next"]
+/** Six phones open the island at the same moment on one small machine: how long each waits for its controls. */
+const names = ["old", "now", "next"]
 const urls = await Promise.all(names.map(async (n, i) => (await serve(resolve("b", n), 3300 + i)).url))
-const got: Record<string, number[][]> = { old: [], live: [], next: [] }
-for (let round = 0; round < 12; round++)
-  for (const [i, name] of names.entries()) {
-    const browser = await webkit.launch()
-    try {
-      const page = await (await browser.newContext(devices["iPhone 13"])).newPage()
-      await page.addInitScript(() => {
-        const gl = WebGL2RenderingContext.prototype
-        gl.drawElements = gl.drawArrays = gl.drawElementsInstanced = gl.drawArraysInstanced = () => {}
-        const seen: Record<string, number> = ((window as unknown as { seen: Record<string, number> }).seen = {})
-        const look = () => {
-          const stage = document.querySelector("[data-stage]")?.getAttribute("data-stage")
-          if (stage && !(stage in seen)) seen[stage] = performance.now()
-          if (!("stick" in seen) && document.querySelector("[data-testid=touch-stick]")) seen.stick = performance.now()
-          requestAnimationFrame(look)
-        }
+type Seen = { engine: number; ready: number; stick: number; frames: number }
+const got: Record<string, Seen[]> = { old: [], now: [], next: [] }
+async function once(i: number) {
+  const browser = await webkit.launch()
+  try {
+    const page = await (await browser.newContext(devices["iPhone 13"])).newPage()
+    await page.addInitScript(() => {
+      const gl = WebGL2RenderingContext.prototype
+      gl.drawElements = gl.drawArrays = gl.drawElementsInstanced = gl.drawArraysInstanced = () => {}
+      const seen: Record<string, number> = ((window as unknown as { seen: Record<string, number> }).seen = { frames: 0 })
+      const look = () => {
+        const stage = document.querySelector("[data-stage]")?.getAttribute("data-stage")
+        if (stage && !(stage in seen)) seen[stage] = performance.now()
+        if ("ready" in seen && !("stick" in seen)) seen.frames++
+        if (!("stick" in seen) && document.querySelector("[data-testid=touch-stick]")) seen.stick = performance.now()
         requestAnimationFrame(look)
-      })
-      await page.goto(urls[i] + "/play")
-      await page.waitForSelector("[data-testid=touch-stick]", { timeout: 25000 })
-      const seen = await page.evaluate(() => (window as unknown as { seen: Record<string, number> }).seen)
-      if (round) got[name].push([seen.engine ?? NaN, seen.ready ?? NaN, seen.stick ?? NaN])
-      console.log(name, round, JSON.stringify(seen))
-    } catch (e) {
-      console.log(name, round, String(e).slice(0, 90))
-    }
-    await browser.close()
+      }
+      requestAnimationFrame(look)
+    })
+    await page.goto(urls[i] + "/play")
+    await page.waitForFunction(() => "stick" in (window as unknown as { seen: object }).seen, undefined, { timeout: 40000 })
+    got[names[i]].push(await page.evaluate(() => (window as unknown as { seen: Seen }).seen))
+  } catch (e) {
+    console.log("LOST", names[i], String(e).slice(0, 90))
   }
-const mid = (a: number[]) => a.sort((x, y) => x - y)[a.length >> 1]
-for (const n of names) console.log("MEDIAN", n, ["engine", "ready", "stick"].map((w, i) => w + " " + Math.round(mid(got[n].map((g) => g[i])))).join(", "), "worst stick", Math.round(Math.max(...got[n].map((g) => g[2]))))
+  await browser.close()
+}
+for (let round = 0; round < 9; round++) await Promise.all([0, 1, 2, 0, 1, 2].map(once))
+const at = (a: number[], q: number) => Math.round([...a].sort((x, y) => x - y)[Math.floor((a.length - 1) * q)])
+for (const n of names) {
+  const g = got[n].slice(2)
+  const line = (w: string, f: (s: Seen) => number) => w + " " + [0.5, 0.9, 1].map((q) => at(g.map(f), q)).join("/")
+  console.log("LOAD", n, g.length, line("engine", (s) => s.engine), line("ready", (s) => s.ready), line("ready-to-stick", (s) => s.stick - s.ready), line("stick", (s) => s.stick), line("fps", (s) => (s.frames / (s.stick - s.ready)) * 1000))
+}
 process.exit(0)
