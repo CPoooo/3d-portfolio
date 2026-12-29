@@ -31,7 +31,7 @@ import {
   type PimSees,
 } from "@/lib/folk"
 import { phaseAt } from "@/lib/sky-time"
-import { bubbleSpot, clearOf } from "@/lib/talk"
+import { bubbleSpot, clearOf, plateSpot } from "@/lib/talk"
 import { timeOfDay } from "@/lib/time-of-day"
 import { angleDelta, damp, dist, type Obstacle, type Vec2 } from "@/lib/walk"
 import { buildPlaces } from "@/lib/world"
@@ -41,7 +41,7 @@ import { skyLights } from "../sky/live"
 import { now, tapAllowed, walkToPoint, world, worldStore } from "../store"
 import { magsPuppet, ottoPuppet, pimPuppet } from "./models"
 import { poseMags, poseOtto, posePim } from "./poses"
-import { screen } from "./screen"
+import { makeWay, screen } from "./screen"
 import { folkSolid } from "./solid"
 import { forget, news, noticed, talkStore, talkTick, talkTo } from "./talk-store"
 
@@ -50,9 +50,13 @@ const SIZE: Record<FolkId, number> = { pim: 0.9, mags: 0.8, otto: 0.85 }
 const HEAD: Record<FolkId, number> = { pim: 2.05, mags: 2.5, otto: 2.1 }
 /** Past this far from the lens nobody can make them out, so they aren't drawn. */
 const TOO_FAR = 60
-/** Dots show from this close, and are looked at again this often, in seconds. */
+/** Dots show from this close, and a name from this close, which is a few steps before you can talk. */
 const DOTS_WITHIN = 17
-const DOTS_EVERY = 0.4
+const NAME_WITHIN = 5
+/** How often the page is looked at again for what shows and what is in the way, in seconds. */
+const LOOK_EVERY = 0.1
+/** Two names nearer to each other than this, in pixels, are one too many. */
+const APART = { x: 84, y: 34 }
 /** No frames for this long, in ms: another tab, or a game in front. The island had stopped, and they noticed. */
 const AWAY = 8000
 
@@ -77,7 +81,13 @@ export function Folk({ ground, spots, shade }: { ground: (x: number, z: number) 
   )
   const meshes = useRef({} as Record<FolkId, THREE.Mesh>)
   // Leaving the island is leaving the conversation.
-  useEffect(() => forget, [])
+  useEffect(
+    () => () => {
+      forget()
+      makeWay([])
+    },
+    []
+  )
 
   const s = useRef<ReturnType<typeof begin> | null>(null)
   const places = useMemo(() => footprints(buildPlaces()), [])
@@ -201,18 +211,39 @@ export function Folk({ ground, spots, shade }: { ground: (x: number, z: number) 
       style.setProperty("--tail-shown", tail === null ? "0" : "1")
     }
     if (quiet) me.seen = FOLK_IDS.some((id) => dist(at[id], visitor.pos) < DOTS_WITHIN && onScreen(id, camera, size, mesh).ahead)
-    me.dotsT += dt
-    const look = me.dotsT > DOTS_EVERY
-    if (look) me.dotsT = 0
-    for (const id of FOLK_IDS) {
-      const el = screen.dots.get(id)
-      if (!el) continue
-      if (look) me.bursting[id] = landed && !who && dist(at[id], visitor.pos) < DOTS_WITHIN && news(id)
-      const spot = me.bursting[id] && !who ? onScreen(id, camera, size, mesh) : null
-      const shown = !!spot && spot.ahead
-      if (shown !== me.dotted[id]) el.style.opacity = (me.dotted[id] = shown) ? "1" : "0"
-      if (shown) el.style.transform = `translate3d(${spot.x.toFixed(1)}px, ${spot.y.toFixed(1)}px, 0) translate(-50%, -100%)`
-    }
+    me.lookT += dt
+    const look = me.lookT > LOOK_EVERY
+    if (look) me.lookT = 0
+    const clear = clearOf(size.width, size.height, screen.touch)
+    const { mine, plates } = me
+    mine.length = 0
+    if (who && screen.bubble) mine.push(screen.bubble)
+    // Whoever is nearest has the first claim on the space.
+    if (look) me.order.sort((a, b) => dist(at[a], visitor.pos) - dist(at[b], visitor.pos))
+    me.order.forEach((id, i) => {
+      const el = screen.plates.get(id)
+      if (!el) return
+      const plate = plates[id]
+      const spot = onScreen(id, camera, size, mesh)
+      plate.x = spot.x
+      plate.y = spot.y
+      if (look) {
+        const away = dist(at[id], visitor.pos)
+        const free = landed && !who && spot.ahead && spot.x > clear.left && spot.x < clear.right && spot.y > clear.top && spot.y < clear.bottom
+        const crowded = me.order.slice(0, i).some((o) => plates[o].shows && Math.abs(plates[o].x - spot.x) < APART.x && Math.abs(plates[o].y - spot.y) < APART.y)
+        const told = away < DOTS_WITHIN && news(id)
+        // The one you can talk to always has a name to press, wherever the camera points.
+        const close = landed && !who && id === near
+        const shows = close ? "name" : !free || crowded ? "" : away < NAME_WITHIN ? "name" : told ? "dots" : ""
+        if (shows !== plate.shows) el.dataset.shows = plate.shows = shows
+        // The dots stay in while the plate shrinks away, so it goes as it was.
+        if (shows && told !== plate.told) el.dataset.news = String((plate.told = told))
+      }
+      if (plate.shows) mine.push(el)
+      const { left, top } = plateSpot(spot, el.offsetWidth, el.offsetHeight, id === near ? clear : null)
+      el.style.transform = `translate3d(${left.toFixed(1)}px, ${top.toFixed(1)}px, 0)`
+    })
+    if (look) makeWay(mine)
   })
 
   const go = (id: FolkId) => (e: ThreeEvent<MouseEvent>) => {
@@ -253,14 +284,15 @@ export function Folk({ ground, spots, shade }: { ground: (x: number, z: number) 
 const wish = { id: null as FolkId | null }
 
 const v = new THREE.Vector3()
-const spot = { x: 0, y: 0, ahead: false }
+const spot = { x: 0, y: 0, ahead: false, behind: false }
 function onScreen(id: FolkId, camera: THREE.Camera, { width, height }: { width: number; height: number }, mesh: Record<FolkId, THREE.Mesh>) {
   v.copy(mesh[id].position)
   v.y += HEAD[id]
   v.project(camera)
   spot.x = (v.x * 0.5 + 0.5) * width
   spot.y = (-v.y * 0.5 + 0.5) * height
-  spot.ahead = v.z < 1 && Math.abs(v.x) < 1 && Math.abs(v.y) < 1
+  spot.behind = v.z > 1
+  spot.ahead = !spot.behind && Math.abs(v.x) < 1 && Math.abs(v.y) < 1
   return spot
 }
 
@@ -288,8 +320,10 @@ function begin(spots: Spots) {
     bother: each(newBother),
     hit: each(() => false as boolean),
     mouth: each(() => 0),
-    bursting: each(() => false as boolean),
-    dotted: each(() => false as boolean),
+    plates: each(() => ({ x: 0, y: 0, shows: "" as "" | "name" | "dots", told: false })),
+    order: [...FOLK_IDS],
+    /** What of ours is on the page now, for the place names to step round. */
+    mine: [] as HTMLElement[],
     lastFrame: now(),
     stare: newStare(),
     lens: each((): Lens => ({ yaw: 0, up: 0 })),
@@ -302,7 +336,7 @@ function begin(spots: Spots) {
     props: null as Obstacle[] | null,
     parts: null as readonly string[] | null,
     sinceLine: 9,
-    dotsT: 0,
+    lookT: 0,
     clock: new Date(),
     clockT: 0,
     today: 0,

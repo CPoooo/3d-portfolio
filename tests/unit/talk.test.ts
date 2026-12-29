@@ -5,7 +5,7 @@ import { forget, leave, nearest, news, next, noticed, onVoice, talkStore, talkTi
 import { setClock } from "@/components/world/store"
 import { seeded } from "@/lib/random"
 import { PHASES } from "@/lib/sky-time"
-import { bubbleSpot, CALM, clearOf, fitting, FRESH_MS, hasNews, newMemory, nextLine, pauseAfter, remember, spoken, STAIRS, unsaid, type Now } from "@/lib/talk"
+import { bubbleSpot, CALM, clearOf, fitting, FRESH_MS, hasNews, newMemory, nextLine, pauseAfter, plateSpot, remember, spoken, STAIRS, unsaid, type Now } from "@/lib/talk"
 
 const everyLine = FOLK_IDS.flatMap((id) => FOLK[id].lines.map((line) => ({ id, line })))
 const noon: Now = { at: 0, phase: "day", stairs: 5 }
@@ -295,5 +295,22 @@ describe("the bubble", () => {
     expect(bubbleSpot(700, 500, 300, 100, clear)).toEqual({ left: 550, top: 388, tail: 150 })
     expect(bubbleSpot(-300, 500, 300, 100, clear).tail).toBeNull()
     expect(bubbleSpot(700, 20, 300, 100, clear).tail).toBeNull()
+  })
+})
+
+describe("the name over a head", () => {
+  const clear = clearOf(390, 844, true)
+  it("sits right above the head, and stays where a thumb can reach it once you can talk", () => {
+    const over = { x: 200, y: 400, behind: false }
+    expect(plateSpot(over, 80, 46, clear)).toEqual(plateSpot(over, 80, 46, null))
+    for (const behind of [false, true])
+      for (let x = -300; x <= 700; x += 100)
+        for (let y = -300; y <= 1200; y += 100) {
+          const { left, top } = plateSpot({ x, y, behind }, 80, 46, clear)
+          expect(left).toBeGreaterThanOrEqual(clear.left)
+          expect(left + 80).toBeLessThanOrEqual(clear.right)
+          expect(top).toBeGreaterThanOrEqual(clear.top)
+          expect(top + 46).toBeLessThanOrEqual(clear.bottom)
+        }
   })
 })

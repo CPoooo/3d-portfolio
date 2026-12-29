@@ -128,5 +128,21 @@ export function bubbleSpot(x: number, y: number, width: number, height: number, 
   const above = top + height <= y + 2 && along > 24 && along < width - 24
   return { left, top, tail: above ? along : null }
 }
+/** The room round a name that also takes a press, in pixels. */
+const PRESS = 10
+
+/** Where a name of this size goes for a head at (x, y): right above it, or with `clear`, as near as fits on the clear part. */
+export function plateSpot({ x, y, behind }: { x: number; y: number; behind: boolean }, width: number, height: number, clear: Box | null) {
+  const left = x - width / 2
+  const top = y - height + PRESS
+  if (!clear) return { left, top }
+  // Behind the lens everything is the other way round, and below.
+  const [from, to] = behind ? [clear.left + clear.right - x - width / 2, Infinity] : [left, top]
+  return {
+    left: Math.max(clear.left, Math.min(clear.right - width, from)),
+    top: Math.max(clear.top, Math.min(clear.bottom - height, to)),
+  }
+}
+
 /** Height of the point under a bubble, in pixels. */
 export const TAIL = 12

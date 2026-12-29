@@ -1,11 +1,11 @@
 "use client"
 
 import { useEffect, useSyncExternalStore } from "react"
-import { XIcon, ChevronDown } from "lucide-react"
+import { ChevronDown, MessageCircle, XIcon } from "lucide-react"
 
-import { FOLK, FOLK_IDS, TALK_WORDS } from "@/content/folk"
+import { FOLK, FOLK_IDS, TALK_WORDS, talkTo } from "@/content/folk"
 import { screen } from "@/components/world/folk/screen"
-import { leave, next, talkStore } from "@/components/world/folk/talk-store"
+import { leave, next, talkStore, talkTo as startTalk } from "@/components/world/folk/talk-store"
 import type { StickSide } from "@/lib/stick-side"
 
 /** Seconds between one word showing and the next. */
@@ -13,11 +13,11 @@ const WORD = 0.045
 
 /**
  * What an islander is saying, in a bubble over their head (spec 41, stage 5). A press anywhere on it
- * goes on, and then ends it. Escape ends it too, and so does walking off. Three dots over somebody
- * mean they saw what you just did.
+ * goes on, and then ends it. Escape ends it too, and so does walking off. Before that, their name pops up
+ * over their head as you come close, and a press on it starts them off. Three dots mean they saw what you just did.
  */
 export function TalkBubble({ side, touch }: { side: StickSide; touch: boolean }) {
-  const { who, parts, more, crack, count } = useSyncExternalStore(talkStore.subscribe, talkStore.get, talkStore.get)
+  const { near, who, parts, more, crack, count } = useSyncExternalStore(talkStore.subscribe, talkStore.get, talkStore.get)
 
   useEffect(() => {
     screen.touch = touch
@@ -33,23 +33,39 @@ export function TalkBubble({ side, touch }: { side: StickSide; touch: boolean })
 
   return (
     <div className="pointer-events-none absolute inset-0 z-30 overflow-hidden">
-      {FOLK_IDS.map((id) => (
-        <span
-          key={id}
-          aria-hidden
-          ref={(el) => {
-            if (el) screen.dots.set(id, el)
-            return () => void screen.dots.delete(id)
-          }}
-          className="absolute top-0 left-0 opacity-0 transition-opacity duration-300 will-change-transform"
-        >
-          <span className="flex animate-bounce gap-1 rounded-full bg-white px-3 py-2.5 shadow-[0_6px_18px_-8px_rgb(20_40_80/0.6)] [animation-duration:1.6s]">
-            {[0, 1, 2].map((i) => (
-              <span key={i} className="size-1.5 rounded-full" style={{ background: FOLK[id].color }} />
-            ))}
-          </span>
-        </span>
-      ))}
+      {FOLK_IDS.map((id) => {
+        const close = near === id && !who
+        return (
+          <button
+            key={id}
+            type="button"
+            ref={(el) => {
+              if (el) screen.plates.set(id, el)
+              return () => void screen.plates.delete(id)
+            }}
+            data-testid={`plate-${id}`}
+            // From further off it is only a name. Close by, it's how you talk to them.
+            disabled={!close}
+            aria-hidden={!close}
+            aria-label={talkTo(id)}
+            onClick={() => startTalk(id)}
+            className={`group absolute top-0 left-0 p-2.5 will-change-transform select-none ${close ? "pointer-events-auto" : ""}`}
+          >
+            <span
+              className="flex origin-bottom scale-0 items-center gap-1.5 rounded-full px-3 py-1 text-[13px] leading-none font-bold text-white opacity-0 shadow-[0_6px_18px_-8px_rgb(20_40_80/0.6)] ring-2 ring-white transition duration-200 ease-[cubic-bezier(0.3,1.7,0.5,1)] group-active:brightness-90 group-data-[shows=dots]:scale-100 group-data-[shows=dots]:opacity-100 group-data-[shows=name]:scale-100 group-data-[shows=name]:opacity-100"
+              style={{ background: FOLK[id].color }}
+            >
+              <span className="py-1 group-data-[shows=dots]:hidden">{FOLK[id].name}</span>
+              <span className="hidden gap-1 py-1 group-data-[news=true]:flex">
+                {[0, 1, 2].map((i) => (
+                  <span key={i} className="size-1.5 animate-pulse rounded-full bg-white" style={{ animationDelay: `${i * 0.2}s` }} />
+                ))}
+              </span>
+              {close && (touch ? <MessageCircle className="size-4" /> : <kbd className="rounded bg-white/25 px-1.5 py-1 font-mono text-[11px] leading-none">E</kbd>)}
+            </span>
+          </button>
+        )
+      })}
 
       {/* Always here, so a screen reader is already listening when the first words arrive. */}
       <div aria-live="polite" className="sr-only">

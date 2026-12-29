@@ -6,9 +6,11 @@ import { FOLK_IDS, type FolkId, type Noticed } from "@/content/folk"
 import { Folk } from "@/components/world/folk"
 import { magsPuppet, ottoPuppet, pimPuppet } from "@/components/world/folk/models"
 import { poseMags, poseOtto, posePim } from "@/components/world/folk/poses"
+import { makeWay } from "@/components/world/folk/screen"
 import { forget, news, talkStore, talkTo } from "@/components/world/folk/talk-store"
 import { FOLK_VOICES } from "@/components/world/folk/voices"
 import { footprints } from "@/components/world/blockers"
+import { labelEls } from "@/components/world/labels"
 import { padsFor, scatter, solid } from "@/components/world/scatter"
 import { lengthOf, peakOf, render } from "@/components/world/sound-scores"
 import { setClock, world, worldStore } from "@/components/world/store"
@@ -425,6 +427,25 @@ describe("the models", () => {
     poseOtto(otto, { ...newOtto(), hidden: 1 }, 0, 0.5)
     expect(part(otto, "eyes").max.z).toBeLessThan(part(otto, "shell").max.z)
     expect(part(otto, "eyes").max.y).toBeLessThan(part(otto, "shell").max.y)
+  })
+})
+
+describe("the words on the page", () => {
+  const element = (left: number, top: number, width: number, height: number) =>
+    ({ style: { visibility: "" }, getBoundingClientRect: () => ({ left, top, right: left + width, bottom: top + height }) }) as unknown as HTMLElement
+
+  it("have place names step aside, and come back when there is room", () => {
+    const [near, far] = [element(100, 100, 80, 28), element(300, 100, 80, 28)]
+    labelEls.set("near", near)
+    labelEls.set("far", far)
+    const hidden = () => [near, far].map((el) => el.style.visibility)
+    makeWay([element(150, 90, 200 - 60, 20)])
+    expect(hidden()).toEqual(["hidden", ""])
+    makeWay([element(340, 90, 60, 20)])
+    expect(hidden()).toEqual(["", "hidden"])
+    makeWay([])
+    expect(hidden()).toEqual(["", ""])
+    labelEls.clear()
   })
 })
 
