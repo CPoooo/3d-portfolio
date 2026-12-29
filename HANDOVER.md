@@ -26,7 +26,7 @@ One thing differs from land on purpose. On land the view stays where you leave i
 
 ## Joining it
 
-These are all the edits. They were applied to a copy of main (`aee87cc`, Dec 28) and tried there. From the repo root:
+These are all the edits. They were applied to a copy of main (`f1e22e2`, Dec 28) and tried there. From the repo root:
 
 ```
 sed -n '/^```diff$/,/^```$/p' HANDOVER.md | sed '1d;$d' | git apply
@@ -37,11 +37,11 @@ If the files have moved on by then, make the same lines by hand:
 - `BoatLayer` goes before `Character`, so the explorer rides this frame's boat.
 - In `Character`, walking stops while `sea.aboard`, and `carry(g)` comes right after the figure is placed.
 - In `CameraRig`, the early return goes after its easing and before it touches the camera.
-- `BoatPrompt` goes where the "Open" button goes, when no place is near and no card is open. It loads with the island, not with the page.
+- `BoatPrompt` goes where the "Open" button goes, when no place is near, no card is open and no part of the windmill is being read. It loads with the island, not with the page.
 
 ```diff
 diff --git a/src/components/play/island.tsx b/src/components/play/island.tsx
-index 2db0411..efc9d2e 100644
+index 818e8f4..5ad510e 100644
 --- a/src/components/play/island.tsx
 +++ b/src/components/play/island.tsx
 @@ -3,6 +3,7 @@
@@ -50,30 +50,30 @@ index 2db0411..efc9d2e 100644
  export { default as WorldScene } from "@/components/world/world-scene"
 +export { BoatPrompt } from "@/components/world/boat/boat-prompt"
  export { DayClock } from "./day-clock"
+ export { LensButton } from "./lens-button"
  export { Minimap } from "./minimap"
- export { TouchControls } from "./touch-controls"
 diff --git a/src/components/play/play-page.tsx b/src/components/play/play-page.tsx
-index 742a494..6d7e187 100644
+index 3351e2a..e37b631 100644
 --- a/src/components/play/play-page.tsx
 +++ b/src/components/play/play-page.tsx
-@@ -22,6 +22,7 @@ import { SoundButton } from "./sound-button"
- 
+@@ -23,6 +23,7 @@ import { SoundButton } from "./sound-button"
  const WorldScene = dynamic(() => import("./island").then((m) => m.WorldScene), { ssr: false })
  const Minimap = dynamic(() => import("./island").then((m) => m.Minimap), { ssr: false })
+ const LensButton = dynamic(() => import("./island").then((m) => m.LensButton), { ssr: false })
 +const BoatPrompt = dynamic(() => import("./island").then((m) => m.BoatPrompt), { ssr: false })
  const DayClock = dynamic(() => import("./island").then((m) => m.DayClock), { ssr: false })
  const TouchControls = dynamic(() => import("./island").then((m) => m.TouchControls), { ssr: false })
  const Welcome = dynamic(() => import("./island").then((m) => m.Welcome), { ssr: false })
-@@ -188,6 +189,7 @@ export function PlayPage() {
+@@ -192,6 +193,7 @@ export function PlayPage() {
                  </kbd>
                </button>
              )}
-+            {!near && !open && <BoatPrompt className={coarse ? BESIDE_STICK[side] : ""} />}
-             <PlacesRail places={places} current={near?.id ?? null} onPick={pick} />
++            {!near && !open && !snap.part && <BoatPrompt className={coarse ? BESIDE_STICK[side] : ""} />}
+             {!snap.part && <PlacesRail places={places} current={near?.id ?? null} onPick={pick} />}
            </main>
          </>
 diff --git a/src/components/world/character.tsx b/src/components/world/character.tsx
-index 4ff2244..16898db 100644
+index e20ddae..482baad 100644
 --- a/src/components/world/character.tsx
 +++ b/src/components/world/character.tsx
 @@ -29,6 +29,8 @@ import { WALK_RADIUS, type Place } from "@/lib/world"
@@ -120,7 +120,7 @@ index 4ff2244..16898db 100644
        const k = 1 / (1 + s.y * 0.12)
        shadow.current.scale.setScalar(k)
 diff --git a/src/components/world/world-scene.tsx b/src/components/world/world-scene.tsx
-index 2940bc6..39a4228 100644
+index e0d8156..65a1072 100644
 --- a/src/components/world/world-scene.tsx
 +++ b/src/components/world/world-scene.tsx
 @@ -10,6 +10,7 @@ import { declutter, type LabelBox } from "@/lib/declutter"
@@ -131,7 +131,7 @@ index 2940bc6..39a4228 100644
  import { Character } from "./character"
  import { Island } from "./island"
  import { labelEls } from "./labels"
-@@ -78,6 +79,7 @@ function World({ places, touch }: { places: Place[]; touch: boolean }) {
+@@ -102,6 +103,7 @@ function World({ places, touch }: { places: Place[]; touch: boolean }) {
        </Environment>
  
        <Island places={places} pads={pads} />
@@ -139,7 +139,7 @@ index 2940bc6..39a4228 100644
        <Character places={places} pads={pads} reduced={false} />
        <CameraRig places={places} />
        <WheelZoom />
-@@ -180,6 +182,8 @@ function CameraRig({ places }: { places: Place[] }) {
+@@ -204,6 +206,8 @@ function CameraRig({ places }: { places: Place[] }) {
        frame: e.frame,
        blockers: world.tall.length ? landmarks.concat(world.tall) : landmarks,
      })
@@ -156,17 +156,16 @@ To try it without shipping anything: copy the repo to a folder outside it, apply
 
 - `npm run lint`, `npm run typecheck`, `npm test` and `npm run build` pass on this branch. `npm run unused` reports the boat's files until they are joined, because nothing uses them yet.
 - On the joined copy, in Chromium with real touch events (390 x 844) and real arrow keys: get in, sail, look round with the second finger while the first steers, open a card from the rail at sea, come back, step ashore.
-- The site's own browser tests on the joined copy: see the end of this section.
+- The site's own browser tests on the joined copy, android and desktop: 295 passed, 29 skipped, none failed. The iPhone project was not run here (no WebKit).
 - Looked at on 390 x 844, 844 x 390 and 1440 x 900.
 
-| Cost, production build, 1440 x 900 | Main | Joined |
-| --- | --- | --- |
-| Script for `/play`, gzipped | 544.5 KB | 552.5 KB |
-| Draw calls at the landing spot | 184 | 186 |
-| Triangles at the landing spot | 301,000 | 305,000 |
-| At sea, the island in view | | 50 calls, 155,000 triangles |
+| `npm run budget`, production build | Limit | Main | Joined |
+| --- | --- | --- | --- |
+| Script for `/play`, KB | 560 | 515.2 | 522.6 |
+| Draw calls at the landing spot | 201 | 187 | 189 |
+| Triangles at the landing spot | 331,000 | 296,256 | 300,254 |
 
-These count every draw, shadows included. RULES' own numbers may count differently, so compare the two columns, not either one with the limit.
+At sea with the island in view, counted on Dec 22 with a different script: 50 draw calls, 155,000 triangles.
 
 ## Not done, or not known
 
