@@ -45,6 +45,10 @@ export const arcade = {
       title: "Paper Weather",
       line: "Ride the wind between the pines and the paper clouds.",
     },
+    gate: {
+      title: "Down to one gate",
+      line: "A little game, and the 16,134 gates that run it. Find yours.",
+    },
   },
   frame: {
     backToGames: "Back to all games",
