@@ -12,6 +12,7 @@ const SIGNS: Record<string, { paper: string; fill?: string; line?: string }> = {
   fishing: { paper: PALETTE.skyHorizon, fill: "M3 13q6-7 12 0l5-4v8l-5-4q-6 7-12 0z", line: "M7 4v3" },
   flyer: { paper: PALETTE.cloudShade, fill: "M4 10L21 3l-6 17-3.5-6.5z", line: "M2.5 15.5h3M3.5 19.5h4" },
   cornerfold: { paper: PALETTE.grassLight, fill: "M3 15l3-5h7l6 3v3H3z", line: "M7 18a1.5 1.5 0 1 0 .01 0M16 18a1.5 1.5 0 1 0 .01 0" },
+  gate: { paper: PALETTE.wetSand, fill: "M7 5h4.5a7 7 0 0 1 0 14H7z", line: "M2.5 9H7M2.5 15H7M19 12a1.2 1.2 0 1 0 2.4 0a1.2 1.2 0 1 0-2.4 0" },
 }
 
 /** A sign for every cabinet, by its id. */
