@@ -20,6 +20,11 @@ export type ToySpot = {
   /** What the button says when the explorer is beside it, and the button's colour. */
   open: string
   accent: string
+  /**
+   * How near the explorer comes before the toy is downloaded and drawn. Every toy after the cart keeps this
+   * shorter than its distance from the landing spot, so nothing new is drawn in the landing view (spec 47).
+   */
+  near?: number
 }
 
 /** Toys with a place of their own. */

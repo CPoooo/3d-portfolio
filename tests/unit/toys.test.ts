@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it } from "vitest"
 import type * as THREE from "three"
 
 import { FIRST_PLACES } from "@/content/map"
-import { TOYS } from "@/content/toys"
+import { TOYS, type ToySpot } from "@/content/toys"
 import { footprints } from "@/components/world/blockers"
 import { padsFor, scatter, solid } from "@/components/world/scatter"
 import { world, worldStore } from "@/components/world/store"
@@ -37,6 +37,10 @@ describe("where the toys stand (content/toys.ts)", () => {
     }
     expect(solid(before).some((o) => dist(o.position, [-9, -8]) < 3)).toBe(true)
     expect(solid(after).some((o) => dist(o.position, [-9, -8]) < 3)).toBe(false)
+  })
+
+  it("draws nothing new in the landing view: every toy after the cart loads only once the explorer is nearer to it than the landing spot is", () => {
+    for (const t of TOYS as readonly ToySpot[]) if (t.id !== "soft-serve") expect(t.near, t.id).toBeLessThan(dist(t.position, [0, 0]) - 1)
   })
 
   it("keeps clear of the landing spot and the first places", () => {

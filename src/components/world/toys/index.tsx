@@ -18,8 +18,8 @@ const FREE_TOYS: Record<RoamingToyId, ComponentType<ToyProps>> = {
   butterfly: lazy(() => import("./butterfly")),
 }
 
-/** A toy is built when the explorer comes this near, and taken away a little farther out, so a step back and forth isn't a rebuild. */
-const [NEAR, FAR] = [30, 34]
+/** A toy is built when the explorer comes this near (or its own `near`), and taken away a little farther out, so a step back and forth isn't a rebuild. */
+const [NEAR, AWAY] = [30, 4]
 
 /** The island's toys (content/toys.ts). None of them is downloaded before the explorer has landed, nor before it is near. */
 export function Toys(props: ToyProps) {
@@ -46,7 +46,8 @@ const hasLanded = () => worldStore.get().landed
 function WhenNear({ toy, ...props }: ToyProps & { toy: (typeof TOYS)[number] }) {
   const [near, setNear] = useState(false)
   useFrame(() => {
-    const now = dist(world.pos, toy.position) < (near ? FAR : NEAR)
+    const r = (toy as ToySpot).near ?? NEAR
+    const now = dist(world.pos, toy.position) < (near ? r + AWAY : r)
     if (now !== near) setNear(now)
   })
   const Toy = SPOT_TOYS[toy.id]
