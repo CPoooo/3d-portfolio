@@ -24,5 +24,5 @@ const hum = (from: number, to: number, len: number): Score => [
 export const FOLK_VOICES: Record<FolkId, readonly Score[]> = {
   pim: [chatter([740, 830, 698], 0.075, 0.07), chatter([784, 660, 740, 622], 0.07, 0.065), chatter([698, 880], 0.09, 0.08)],
   mags: [honk([311, 349, 294], 0.13), honk([349, 330], 0.15), honk([294, 311, 370], 0.12)],
-  otto: [hum(262, 233, 0.42), hum(233, 277, 0.46), hum(247, 220, 0.5)],
+  otto: [hum(311, 277, 0.42), hum(277, 330, 0.46), hum(294, 262, 0.5)],
 }
