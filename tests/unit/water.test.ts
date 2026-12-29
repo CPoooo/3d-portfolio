@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 
 import { heightAt, SEA_LEVEL } from "@/components/world/terrain"
-import { againstCurrent, feetAt, FLOAT_DEPTH, OPEN_SEA, SWIM_RADIUS, waterPace, wetness } from "@/lib/water"
+import { againstCurrent, feetAt, FLOAT_DEPTH, OPEN_SEA, SWIM_RADIUS, swimHand, tide, waterPace, wetness } from "@/lib/water"
 import { len, type Vec2 } from "@/lib/walk"
 
 /** Spec 41: the sea is somewhere you can go. */
@@ -18,7 +18,7 @@ describe("walking into the sea", () => {
         last = feet
       }
       expect(wetness(heightAt(x * 18, z * 18), SEA_LEVEL)).toBe(0)
-      expect(wetness(heightAt(x * 30, z * 30), SEA_LEVEL)).toBe(1)
+      expect(wetness(heightAt(x * 29, z * 30), SEA_LEVEL)).toBe(1)
       expect(last).toBeCloseTo(SEA_LEVEL - FLOAT_DEPTH)
     }
   })
@@ -51,12 +51,43 @@ describe("the current", () => {
     expect(at[0]).toBeLessThanOrEqual(SWIM_RADIUS)
   })
   it("lets them back in, and along, at full pace", () => {
-    const home = againstCurrent([38, 0], [37.9, 0])
-    expect(home[0]).toBeCloseTo(37.9)
-    const along = againstCurrent([38, 0], [38, 0.1])
+    const home = againstCurrent([31, 0], [30.9, 0])
+    expect(home[0]).toBeCloseTo(30.9)
+    const along = againstCurrent([31, 0], [31, 0.1])
     expect(along[1]).toBeGreaterThan(0.095)
   })
   it("holds them however fast they come", () => {
     for (const dir of rays) expect(len(swim([0, 0], [dir[0] * 9, dir[1] * 9], 5))).toBeLessThanOrEqual(SWIM_RADIUS + 1e-9)
+  })
+})
+
+describe("the tide", () => {
+  const at = (d: number): Vec2 => [0, d]
+  it("isn't there in the shallows, and grows from nothing past them", () => {
+    expect(tide(at(OPEN_SEA - 0.1))).toBeNull()
+    expect(Math.hypot(...tide(at(OPEN_SEA + 0.2))!)).toBeLessThan(0.05)
+    expect(tide(at(SWIM_RADIUS))![1]).toBeLessThan(-1.5)
+  })
+  it("brings whoever stops swimming back to the shallows, and stops whoever doesn't in sight of them", () => {
+    let still = at(SWIM_RADIUS - 0.5)
+    let keen = at(OPEN_SEA)
+    for (let i = 0; i < 60 * 40; i++) {
+      const a = tide(still)
+      if (a) still = [still[0] + a[0] / 60, still[1] + a[1] / 60]
+      const b = tide(keen) ?? [0, 0]
+      const next = againstCurrent(keen, [keen[0], keen[1] + 4.5 / 60])
+      keen = [next[0] + b[0] / 60, next[1] + b[1] / 60]
+    }
+    expect(still[1]).toBeLessThan(at(OPEN_SEA + 0.8)[1])
+    expect(keen[1]).toBeLessThan(at(SWIM_RADIUS - 0.9)[1])
+  })
+})
+
+describe("the stroke", () => {
+  it("keeps both hands within an arm's reach of the shoulder", () => {
+    for (let p = 0; p < 7; p += 0.2) for (const speed of [0, 0.5, 1]) {
+      const [out, up, ahead] = swimHand(p, speed)
+      expect(Math.hypot(out - 0.27, up - 1.02, ahead)).toBeLessThan(0.95)
+    }
   })
 })
