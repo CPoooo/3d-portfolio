@@ -2,7 +2,7 @@
 
 **Status:** built. Stage 2 of the open island (spec 41). The needle's climb and the glider came forward from stages 3 and 4, because a big place needs a way up and a way home
 
-**May change:** tests/unit/water.test.ts, tests/unit/ball.test.ts, .github/workflows/frames.yml. The sea now starts at a coast that isn't round, a ball can roll off a tower 39 high, and frames.yml only ever took pictures for this work.
+**May change:** `tests/unit/water.test.ts`, `tests/unit/ball.test.ts`, `tests/e2e/toys.spec.ts`, `.github/workflows/frames.yml`. The sea now starts at a coast that isn't round, a ball can roll off a tower 39 high, the ice cream cart has moved, and frames.yml only ever took pictures for this work.
 
 ## Goal
 
