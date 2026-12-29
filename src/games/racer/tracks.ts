@@ -53,7 +53,7 @@ export const SPECS: readonly TrackSpec[] = [
     line: "Wide bends through the meadow",
     biome: "meadow",
     points: [[-10, 26], [-28, 25], [-41, 14], [-39, -4], [-25, -13], [-9, -8], [4, -9], [14, -21], [31, -24], [43, -12], [41, 6], [27, 13], [16, 22], [4, 26]],
-    medals: { gold: 11.4, silver: 13.5, bronze: 16 },
+    medals: { gold: 10.8, silver: 13, bronze: 16 },
     seed: 11,
   },
   {
@@ -62,7 +62,7 @@ export const SPECS: readonly TrackSpec[] = [
     line: "Tight hairpins in the red rock",
     biome: "mesa",
     points: [[-14, 32], [-32, 31], [-43, 21], [-42, 6], [-29, 1], [-14, 5], [-3, 2], [-3, -9], [-15, -14], [-30, -15], [-35, -25], [-26, -34], [-6, -34], [12, -31], [18, -19], [17, -4], [24, 6], [37, 8], [43, 19], [34, 30], [14, 32]],
-    medals: { gold: 15.2, silver: 17.5, bronze: 22.5 },
+    medals: { gold: 14.4, silver: 17, bronze: 22.5 },
     seed: 23,
   },
   {
@@ -71,7 +71,7 @@ export const SPECS: readonly TrackSpec[] = [
     line: "One big jump over the water",
     biome: "coast",
     points: [[0, 30], [-22, 30], [-38, 24], [-42, 9], [-32, -1], [-18, -3], [-13, -13], [-20, -25], [-12, -35], [4, -34], [11, -22], [9, -8], [17, 1], [30, -4], [41, 3], [44, 17], [36, 28], [20, 30]],
-    medals: { gold: 13, silver: 15, bronze: 19.5 },
+    medals: { gold: 11.6, silver: 14.5, bronze: 19.5 },
     ramp: 0.02,
     seed: 37,
   },
