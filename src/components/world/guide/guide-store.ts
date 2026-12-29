@@ -1,6 +1,6 @@
 /**
- * What there is to point to. Each island hands in its own list and the ring and
- * the compass do the rest, so a new island needs one call to `setGuide`.
+ * What there is to point to. Each island hands in its own list and the arrows
+ * and the compass do the rest, so a new island needs one call to `setGuide`.
  */
 import type { Vec2 } from "@/lib/walk"
 import type { GuideList, Mark } from "./guide"
@@ -14,7 +14,9 @@ const grounds = new Map<string, Ground>()
 let sea: GuideList = { marks: [], range: 170 }
 
 export const guide = {
-  /** Ring and compass are drawn from this list right now. */
+  /** The visitor's own switch for the arrows, the names and the compass. */
+  on: true,
+  /** Arrows and compass are drawn from this list right now. */
   list: null as GuideList | null,
   /** The place you're headed for, if any: its arrow is always there and always strong. */
   goal: null as string | null,
@@ -34,6 +36,25 @@ export const guideStore = {
     listeners.add(l)
     return () => void listeners.delete(l)
   },
+}
+
+const KEY = "cp-guide"
+
+/** Arrows, names and compass on or off, and remembered on this device. */
+export function toggleGuide() {
+  guide.on = !guide.on
+  try {
+    localStorage.setItem(KEY, guide.on ? "on" : "off")
+  } catch {}
+  tell()
+}
+
+/** What this visitor chose last time. */
+export function recallGuide() {
+  try {
+    guide.on = localStorage.getItem(KEY) !== "off"
+    tell()
+  } catch {}
 }
 
 /** The places on an island. Call it again when they change. Returns how to take them away. */

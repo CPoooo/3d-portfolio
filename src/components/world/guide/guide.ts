@@ -1,8 +1,8 @@
 /**
  * Which way everything lies, as pure numbers: a paper arrow for each place
- * worth going to, in a ring round the explorer. An arrow is strongest for the
- * nearest place, fades away as its place comes into view, and comes back when
- * you turn your back on it. No three.js, no React.
+ * worth going to, at the side of the screen it lies on. An arrow is strongest
+ * for the nearest place, fades away as its place comes into view, and comes
+ * back when you turn your back on it. No three.js, no React.
  */
 import { angleDelta, type Vec2 } from "@/lib/walk"
 
@@ -30,7 +30,7 @@ export type GuideList = {
 
 /** At most this many arrows at once: the nearest. Where you're headed always has one. */
 export const MOST = 5
-/** Names beside the arrows, so the ring stays light. */
+/** Names beside the arrows, so the edges stay light. */
 export const NAMED = 2
 
 /** Which way something lies on the ground: 0 is +z, as the explorer's own heading. */
@@ -48,26 +48,29 @@ export function pick(marks: readonly Mark[], from: Vec2, goal: string | null, mo
   return kept
 }
 
-/** Turn arrows aside until no two touch. They still point where they did: only their seats on the ring move. */
-export function seats(angles: readonly number[], apart: number): number[] {
-  if (angles.length * apart > Math.PI * 2) return [...angles]
-  // Round the ring in order, each pushing only on its neighbours, so nobody ever changes places.
-  const round = angles.map((a, i) => ({ i, a: angleDelta(0, a) })).sort((p, q) => p.a - q.a)
-  for (let pass = 0; pass < 40; pass++) {
-    let moved = false
-    round.forEach((p, k) => {
-      const last = k === round.length - 1
-      const q = round[last ? 0 : k + 1]
-      const short = apart - (q.a + (last ? Math.PI * 2 : 0) - p.a)
-      if (round.length < 2 || short <= 1e-4) return
-      p.a -= short / 2
-      q.a += short / 2
-      moved = true
-    })
-    if (!moved) break
-  }
+/** How far past dead astern a place has to swing before its arrow changes sides. */
+const OVER = 0.2
+
+/**
+ * Where an arrow sits at the edge of the screen. `turn` is how far to the right you'd turn to face its place
+ * (left is below 0), and `half` the angle from the middle of the picture to its side. What is just out of
+ * the picture sits at the top of the side, what lies behind you at the foot.
+ */
+export function edgeOf(turn: number, half: number, was: -1 | 1 | 0) {
+  const away = Math.abs(turn)
+  const side = was && away > Math.PI - OVER ? was : turn < 0 ? -1 : 1
+  return { side: side as -1 | 1, down: Math.min(1, Math.max(0, (away - half) / (Math.PI - half))) }
+}
+
+/** Move spots on a line apart until no two are closer than `apart`, all of them between `from` and `to`. They keep their order. */
+export function spread(at: readonly number[], apart: number, from: number, to: number): number[] {
+  const line = at.map((y, i) => ({ i, y })).sort((a, b) => a.y - b.y)
+  // Too many for the room there is: closer together, but never on top of each other.
+  const gap = Math.min(apart, line.length > 1 ? (to - from) / (line.length - 1) : apart)
+  line.forEach((p, k) => (p.y = Math.max(p.y, k ? line[k - 1].y + gap : from)))
+  for (let k = line.length - 1; k >= 0; k--) line[k].y = Math.min(line[k].y, k === line.length - 1 ? to : line[k + 1].y - gap)
   const out: number[] = []
-  for (const { i, a } of round) out[i] = a
+  for (const { i, y } of line) out[i] = y
   return out
 }
 

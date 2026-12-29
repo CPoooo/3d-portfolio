@@ -9,7 +9,7 @@ import { flyHome, skip, travel, travelStore } from "./travel-store"
 const useFlying = () => useSyncExternalStore(travelStore.subscribe, travelStore.get, () => false)
 
 /** Home, one tap, from anywhere. H does it too. `go` lets the boat hand over its own shape to fold. */
-export function HomeButton({ className = "", go = () => flyHome() }: { className?: string; go?: () => unknown }) {
+export function HomeButton({ className = "", go = () => flyHome(), tight = false }: { className?: string; go?: () => unknown; tight?: boolean }) {
   const away = useFlying()
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -32,7 +32,7 @@ export function HomeButton({ className = "", go = () => flyHome() }: { className
       className={`pointer-events-auto flex h-11 min-w-11 items-center justify-center gap-2 rounded-full bg-[oklch(0.25_0.04_250)] px-3 text-sm font-semibold text-white shadow-[0_10px_28px_-10px_rgb(20_40_80/0.6)] ring-1 ring-white/25 transition-transform active:scale-95 ${className}`}
     >
       <House className="size-5" />
-      <span className="pr-1 max-[374px]:hidden">Home</span>
+      <span className={`pr-1 max-[374px]:hidden ${tight ? "max-sm:hidden" : ""}`}>Home</span>
     </button>
   )
 }

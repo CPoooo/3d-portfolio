@@ -23,7 +23,8 @@ const MID = 50
 export function GlassCompass({ className = "", seaOnly = false }: { className?: string; /** For an island that has a corner map of its own. */ seaOnly?: boolean }) {
   useSyncExternalStore(guideStore.subscribe, guideStore.get, () => 0)
   useSyncExternalStore(chartStore.subscribe, chartStore.get, () => 0)
-  const { list, quiet } = guide
+  const { list } = guide
+  const quiet = guide.quiet || !guide.on
   const ground = useRef<SVGGElement>(null)
   const me = useRef<SVGGElement>(null)
   const north = useRef<SVGGElement>(null)
@@ -86,6 +87,7 @@ export function GlassCompass({ className = "", seaOnly = false }: { className?: 
     <button
       type="button"
       aria-label="Compass"
+      data-keep-clear
       inert={quiet}
       onClick={(e) => {
         e.currentTarget.blur()

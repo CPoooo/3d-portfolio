@@ -1,8 +1,8 @@
-import { describe, expect, it } from "vitest"
+import { describe, expect, it, vi } from "vitest"
 
-import { angleDelta, viewToGround, type Vec2 } from "@/lib/walk"
-import { bearing, inGlass, inView, MOST, pick, seats, strength, type Mark } from "@/components/world/guide/guide"
-import { listFor, setGuide, setSeaGuide } from "@/components/world/guide/guide-store"
+import { viewToGround, type Vec2 } from "@/lib/walk"
+import { bearing, edgeOf, inGlass, inView, MOST, pick, spread, strength, type Mark } from "@/components/world/guide/guide"
+import { guide, guideStore, listFor, recallGuide, setGuide, setSeaGuide, toggleGuide } from "@/components/world/guide/guide-store"
 
 const mark = (id: string, x: number, z: number): Mark => ({ id, name: id, color: "#fff", at: [x, z], up: 3, near: 3 })
 
@@ -24,15 +24,36 @@ describe("which places get an arrow", () => {
   })
 })
 
-describe("the ring", () => {
-  it("seats arrows apart when places lie the same way", () => {
-    const got = seats([0, 0.05, 0.1, 3], 0.4)
-    for (let i = 0; i < got.length; i++) for (let j = i + 1; j < got.length; j++) expect(Math.abs(angleDelta(got[i], got[j]))).toBeGreaterThan(0.38)
-    // Nobody gives up their order, and whoever had room stays put.
-    expect(got[0]).toBeLessThan(got[1])
-    expect(got[1]).toBeLessThan(got[2])
-    expect(got[3]).toBe(3)
+describe("the arrows at the edge of the screen", () => {
+  it("sit on the side you'd turn to, lower the further round it is", () => {
+    const half = 0.4
+    const [beside, behind] = [edgeOf(1.2, half, 0), edgeOf(2.6, half, 0)]
+    expect(beside.side).toBe(1)
+    expect(edgeOf(-1.2, half, 0).side).toBe(-1)
+    expect(behind.down).toBeGreaterThan(beside.down)
+    expect(edgeOf(0.1, half, 0).down).toBe(0)
+    expect(edgeOf(-Math.PI, half, 0).down).toBe(1)
   })
+  it("don't hop from side to side while a place is right behind you", () => {
+    expect(edgeOf(-3.1, 0.4, 1).side).toBe(1)
+    expect(edgeOf(3.1, 0.4, -1).side).toBe(-1)
+    expect(edgeOf(-2.7, 0.4, 1).side).toBe(-1)
+  })
+  it("keep apart, in order, and inside the room there is", () => {
+    const got = spread([300, 310, 100, 690], 46, 90, 700)
+    const sorted = [...got].sort((a, b) => a - b)
+    sorted.forEach((y, i) => i && expect(y - sorted[i - 1]).toBeGreaterThanOrEqual(45.9))
+    expect(got[0]).toBeLessThan(got[1])
+    expect(got[2]).toBe(100)
+    // Too little room: they share it, and nobody leaves.
+    const tight = spread([5, 5, 5, 5], 46, 10, 100)
+    expect(Math.min(...tight)).toBeGreaterThanOrEqual(9.99)
+    expect(Math.max(...tight)).toBeLessThanOrEqual(100.01)
+    expect(new Set(tight).size).toBe(4)
+  })
+})
+
+describe("what counts as in view", () => {
   it("doesn't flicker as a place sits on the edge of the picture", () => {
     const at = (x: number) => ({ x, y: 0, ahead: true })
     expect(inView(at(0.94), 0, false)).toBe(false)
@@ -80,5 +101,24 @@ describe("whose list it is", () => {
   it("measures bearings as the explorer's own heading does", () => {
     expect(bearing([0, 0], [0, 5])).toBe(0)
     expect(bearing([0, 0], [5, 0])).toBeCloseTo(Math.PI / 2)
+  })
+})
+
+describe("the switch", () => {
+  it("turns the arrows and the compass off and on, tells the page, and remembers", () => {
+    const kept = new Map<string, string>()
+    vi.stubGlobal("localStorage", { getItem: (k: string) => kept.get(k) ?? null, setItem: (k: string, v: string) => void kept.set(k, v) })
+    const heard = vi.fn()
+    const off = guideStore.subscribe(heard)
+    expect(guide.on).toBe(true)
+    toggleGuide()
+    expect([guide.on, heard.mock.calls.length]).toEqual([false, 1])
+    guide.on = true
+    recallGuide()
+    expect(guide.on).toBe(false)
+    toggleGuide()
+    expect(guide.on).toBe(true)
+    off()
+    vi.unstubAllGlobals()
   })
 })
