@@ -92,6 +92,8 @@ A place = a landmark + a card + a ring + a label + a **notice** + a **beat**. Co
 (place lighthouse :card project  :notice (brighten beam) :beat (flash lamp))            ; live
 (place arcade     :card cabinets :rest (sign dim) :notice (light sign) (door ajar)
                   :beat (slide door wide) :hold while-open)                             ; live. a games cabinet as big as a house (spec 21)
+(place piano      :card play     :rest (paper over the back) :notice (climb paper) (stroll keys)
+                  :beat (leap paper))                                                   ; live. an upright that writes down what it hears (spec 42)
 ```
 
 The website is the same map in cut paper (spec 31, `components/site/paper/`), so a new landmark needs its paper cutout too: `cutouts.tsx`, and a type error says so.
@@ -197,6 +199,8 @@ Cut things, one line each, so nobody brings them back by accident.
 ---
 
 ## Changelog
+
+- **Dec 28, 2026 · the piano.** Added: `(place piano)`, and `(cabinet :float)`: a game may ask its frame to step aside, and then draws on glass over the living island. A later place's trail can go `:by` a point, to get round another place.
 
 - **Dec 28, 2026 · the code lens.** Added: `(code-lens windmill)`. No new kind of shader: a plain material, a canvas of text and two clipping planes.
 

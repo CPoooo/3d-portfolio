@@ -15,10 +15,11 @@ export type Biome = "meadow" | "mesa" | "coast"
 
 export type { Landmark }
 
-/** The arcade is a place, not a project, so it has no id of its own in the content. */
+/** The arcade and the piano are places, not projects, so they have no ids of their own in the content. */
 export const ARCADE_ID = "arcade"
+export const PIANO_ID = "piano"
 
-export type PlaceKind = "about" | "resume" | "contact" | "project" | "arcade"
+export type PlaceKind = "about" | "resume" | "contact" | "project" | "arcade" | "piano"
 
 export type PlaceLink = { label: string; href: string; external?: boolean; download?: boolean }
 
@@ -157,6 +158,20 @@ export function buildPlaces(
     lameHref: "/#arcade",
   })
 
+  drafts.push({
+    id: PIANO_ID,
+    kind: "piano",
+    title: arcade.games.piano.title,
+    eyebrow: arcade.games.piano.line,
+    accent: arcade.piano.accent,
+    summary: arcade.piano.summary,
+    facts: [],
+    sections: [],
+    bullets: [],
+    links: [],
+    lameHref: "/#arcade",
+  })
+
   const socials = Object.entries(site.socials).filter(([, href]) => href)
   const contactLinks: PlaceLink[] = [
     ...(site.email ? [{ label: site.email, href: `mailto:${site.email}` }] : []),
@@ -203,6 +218,8 @@ export function placeKindLabel(p: Place) {
       return "Contact · the mailbox"
     case "arcade":
       return "Arcade · the big cabinet"
+    case "piano":
+      return "Piano · the paper roll"
     default:
       return `Project · the ${p.landmark}`
   }

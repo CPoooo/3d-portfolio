@@ -412,3 +412,17 @@ Cameron, on dropping sand in Paper Sandbox: "might be a little too loud". It mea
 
 ### Needs Cameron
 - On a real iPhone: does the jump button sit well under the thumb?
+
+## 2026-12-28 · Session 19 · The piano
+
+**Theme:** Cameron's own idea (spec 42): a piano on the island that anyone can play, in the arcade's frame, with a roll of paper that plays it back.
+
+- **A coral upright** by the big tree. Its paper climbs when you come near, and its keys stroll about by themselves.
+- **One press on Play opens it.** Fingers or letters play it, every note punches a hole, and the paper plays the piano back live, keys and all. Three original tunes, and a mode that waits for you at every note.
+- **One button floats it:** only the keys are left, on glass, over an island that stays alive.
+- **No audio files.** Every string is drawn by arithmetic before it opens. Cameron picked the warm sound by ear.
+- **What surprised me:** the spot in the drawing put the house's roof in front of the lens, so it moved three steps. And a press on the sound button while a game still loads used to leave the keyboard outside that game. It is fixed for every game.
+- **Next:** its turn on main.
+
+### Needs Cameron
+- On a real iPhone: is there any delay between finger and sound, and does the ring switch leave it alone?

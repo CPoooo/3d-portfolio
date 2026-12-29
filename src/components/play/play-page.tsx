@@ -125,12 +125,12 @@ export function PlayPage() {
         <SceneBoundary onError={() => setSceneFailed(true)}>
           <div ref={surface} className="absolute inset-0 isolate z-0 touch-none select-none [-webkit-touch-callout:none] animate-in fade-in-0 duration-700" data-testid="world-canvas">
             <WorldScene places={places} />
-            {snap.landed && !snap.part && <WorldLabels places={places} />}
+            {snap.landed && !snap.part && !snap.bare && <WorldLabels places={places} />}
           </div>
         </SceneBoundary>
       )}
 
-      <header className="pointer-events-none absolute inset-x-0 top-0 z-40 flex items-start justify-between gap-3 px-3 pt-[max(0.75rem,env(safe-area-inset-top))] sm:px-6 sm:pt-5">
+      <header className={`pointer-events-none absolute inset-x-0 top-0 z-40 flex items-start justify-between gap-3 px-3 pt-[max(0.75rem,env(safe-area-inset-top))] sm:px-6 sm:pt-5 ${snap.bare ? "invisible" : ""}`}>
         <Link
           href="/"
           prefetch={false}
@@ -173,7 +173,7 @@ export function PlayPage() {
           {snap.landed && !welcoming && !open && <LensButton />}
           <main
             id="main"
-            className="pointer-events-none absolute inset-x-0 bottom-0 z-30 flex flex-col items-center gap-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
+            className={`pointer-events-none absolute inset-x-0 bottom-0 z-30 flex flex-col items-center gap-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] ${snap.bare ? "invisible" : ""}`}
           >
             <h1 className="sr-only">{site.name}&apos;s work, as places in a small 3D world</h1>
             {near && !reading && (
@@ -201,7 +201,7 @@ export function PlayPage() {
 
       {mode !== "lame" && !sceneFailed && <Arrival stage={snap.stage} />}
 
-      <PlaceCard place={open} onClose={() => worldStore.open(null)} />
+      <PlaceCard place={open} aside={snap.bare} onClose={() => worldStore.open(null)} />
     </div>
   )
 }

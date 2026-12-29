@@ -15,12 +15,6 @@ export const meta = {
   controls: "Tap the keys, or play the row from A on a keyboard with the black keys above it. Z and X change octave. Hold Space for the pedal.",
 }
 
-/** What a page around the piano may offer on top of the contract. */
-type Host = ArcadeHost & {
-  /** The piano wants to float: let the cabinet go, and show the island behind it. */
-  float?(on: boolean): void
-}
-
 /** Fingers need wide keys. A mouse is pointed, but the letters on the keys have to be readable. */
 const FINGER = 44
 const MOUSE = 56
@@ -36,7 +30,7 @@ const isHole = (v: unknown): v is Hole =>
 
 const bed = (name: string) => `<div class="bed ${name}"><div class="strip"></div></div>`
 
-export function mount(el: HTMLElement, host: Host): ArcadeHandle {
+export function mount(el: HTMLElement, host: ArcadeHost): ArcadeHandle {
   const root = el.shadowRoot ?? el.attachShadow({ mode: "open" })
   root.innerHTML = `<style>${CSS}</style>
 <div class="stage${host.reducedMotion ? "" : " motion"}" tabindex="0" role="application" aria-label="${meta.title}. ${meta.controls}">

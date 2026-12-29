@@ -38,6 +38,8 @@ export function ArcadeFrame({
   back,
   controls,
   lit = false,
+  floating = false,
+  clear = false,
   children,
 }: {
   open: boolean
@@ -51,6 +53,10 @@ export function ArcadeFrame({
   controls?: ReactNode
   /** Run the lights along the sign, for example while loading. */
   lit?: boolean
+  /** Only the two buttons stay, and the game has the whole screen for its panel. */
+  floating?: boolean
+  /** What is behind is worth seeing: no shade over it either. */
+  clear?: boolean
   children: ReactNode
 }) {
   const popup = useRef<HTMLDivElement>(null)
@@ -59,7 +65,7 @@ export function ArcadeFrame({
       <Dialog.Portal>
         <Dialog.Backdrop
           forceRender
-          className="fixed inset-0 z-[95] bg-[oklch(0.3_0.06_250/0.45)] backdrop-blur-[3px] duration-200 data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0"
+          className={cn("fixed inset-0 z-[95] bg-[oklch(0.3_0.06_250/0.45)] backdrop-blur-[3px] duration-200 data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0", clear && "invisible")}
         />
         <Dialog.Popup
           ref={popup}
@@ -69,8 +75,9 @@ export function ArcadeFrame({
           data-lenis-prevent
           style={COLOURS}
           className={cn(
-            "world-light fixed inset-0 z-[100] m-auto flex h-dvh w-full flex-col overflow-hidden bg-[var(--marquee)] text-[var(--arcade-ink)] outline-none",
-            "sm:h-[min(54rem,calc(100dvh-3rem))] sm:w-[min(75rem,calc(100vw-3rem))] sm:rounded-[1.75rem] sm:shadow-[0_30px_80px_-20px_rgb(20_40_80/0.6)]",
+            "world-light fixed inset-0 z-[100] m-auto flex h-dvh w-full flex-col overflow-hidden text-[var(--arcade-ink)] outline-none",
+            !floating && "bg-[var(--marquee)]",
+            !floating && "sm:h-[min(54rem,calc(100dvh-3rem))] sm:w-[min(75rem,calc(100vw-3rem))] sm:rounded-[1.75rem] sm:shadow-[0_30px_80px_-20px_rgb(20_40_80/0.6)]",
             "short:h-dvh short:w-full short:rounded-none",
             "duration-200 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95"
           )}
@@ -79,14 +86,14 @@ export function ArcadeFrame({
             <Dialog.Close aria-label={back} className={ROUND_BUTTON}>
               <ArrowLeft className="size-6" strokeWidth={2.5} />
             </Dialog.Close>
-            <div className="min-w-0 flex-1 pl-1">
+            <div className={cn("min-w-0 flex-1 pl-1", floating && "invisible")}>
               <Dialog.Title className="truncate text-xl leading-tight font-bold tracking-[-0.02em]">{title}</Dialog.Title>
               <Dialog.Description className="truncate text-sm leading-tight font-medium max-sm:sr-only short:sr-only">{about}</Dialog.Description>
             </div>
             {controls}
           </header>
-          <Bulbs lit={lit} />
-          <div className="flex min-h-0 flex-1 bg-[var(--arcade-bg)] pr-[env(safe-area-inset-right)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)]">
+          {!floating && <Bulbs lit={lit} />}
+          <div className={cn("flex min-h-0 flex-1 pr-[env(safe-area-inset-right)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)]", !floating && "bg-[var(--arcade-bg)]")}>
             <div className="relative min-w-0 flex-1">{children}</div>
           </div>
         </Dialog.Popup>
@@ -116,12 +123,19 @@ export function GameFrame({
   back,
   sound,
   onSound,
+  floating,
+  onFloat,
+  clear,
   onClose,
 }: {
   cabinet: Cabinet | null
   back: string
   sound: boolean
   onSound: (on: boolean) => void
+  /** The game has asked to float, as only a panel over what is behind. */
+  floating: boolean
+  onFloat: (on: boolean) => void
+  clear: boolean
   onClose: () => void
 }) {
   // The last game stays in the frame while it fades out, instead of leaving an empty box.
@@ -129,6 +143,12 @@ export function GameFrame({
   if (cabinet && cabinet !== shown) setShown(cabinet)
   const [stage, setStage] = useState<Stage>("loading")
   const backToGame = useRef(() => {})
+  /** The sound button was pressed while the game was still loading, so the keyboard goes there once it can. */
+  const owed = useRef(false)
+  useEffect(() => {
+    if (stage === "playing" && owed.current) backToGame.current()
+    owed.current = false
+  }, [stage])
 
   if (!shown) return null
   return (
@@ -139,6 +159,8 @@ export function GameFrame({
       onClose={onClose}
       back={back}
       lit={stage === "loading"}
+      floating={floating}
+      clear={clear}
       controls={
         <>
           {shown.fullGame && (
@@ -156,7 +178,8 @@ export function GameFrame({
               onClick={() => {
                 onSound(!sound)
                 // Back to the game, or its keys would do nothing and Space would press this again.
-                backToGame.current()
+                if (stage === "loading") owed.current = true
+                else backToGame.current()
               }}
               className={ROUND_BUTTON}
             >
@@ -166,7 +189,7 @@ export function GameFrame({
         </>
       }
     >
-      <Game key={shown.id} cabinet={shown} open={!!cabinet} sound={sound} stage={stage} onStage={setStage} onExit={onClose} backToGame={backToGame} />
+      <Game key={shown.id} cabinet={shown} open={!!cabinet} sound={sound} stage={stage} onStage={setStage} onExit={onClose} onFloat={onFloat} backToGame={backToGame} />
     </ArcadeFrame>
   )
 }
@@ -180,6 +203,7 @@ function Game({
   stage,
   onStage,
   onExit,
+  onFloat,
   backToGame,
 }: {
   cabinet: Cabinet
@@ -188,12 +212,14 @@ function Game({
   stage: Stage
   onStage: (stage: Stage) => void
   onExit: () => void
+  onFloat: (on: boolean) => void
   /** Filled in here: puts the keyboard back where it last was inside the game. */
   backToGame: RefObject<() => void>
 }) {
   const el = useRef<HTMLDivElement>(null)
   const game = useRef<ArcadeHandle>(null)
   const exit = useEffectEvent(onExit)
+  const float = useEffectEvent(onFloat)
 
   // The order of these three matters: the last two pass the visitor's wishes to the game the first one starts.
   useEffect(() => {
@@ -204,7 +230,7 @@ function Game({
     const running = runGame({
       cabinet,
       el: box,
-      host: { reducedMotion: window.matchMedia("(prefers-reduced-motion: reduce)").matches, exit: () => exit() },
+      host: { reducedMotion: window.matchMedia("(prefers-reduced-motion: reduce)").matches, exit: () => exit(), float: (on) => float(on) },
       onReady: () => {
         onStage("playing")
         // A game keeps its nodes in a shadow root, which doesn't tell the page where in it the keyboard is.

@@ -2,13 +2,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 import { newSound as fishing } from "@/games/fishing/sound"
 import { makeSound as flyer } from "@/games/flyer/sound"
+import { createSound as piano } from "@/games/piano/sound"
 import { createSound as racer } from "@/games/racer/sound"
 import { createSound as sand } from "@/games/sand/sound"
 import { createSound as tide } from "@/games/tide/sound"
 import { FakeAudio } from "../fake-audio"
 
 /**
- * The five games of this repo, each asked the same questions: when may it be heard, and does it stop?
+ * Every game of this repo that makes a sound, each asked the same questions: when may it be heard, and does it stop?
  * Each names its switches its own way, so each says here which is which.
  */
 type Switches = {
@@ -29,6 +30,10 @@ const games: Record<string, (on: boolean) => Switches> = {
   flyer: (on) => {
     const s = flyer(on)
     return { press: s.wake, sound: s.setOn, pause: s.setPaused, play: s.fold, close: s.destroy }
+  },
+  piano: (on) => {
+    const s = piano(on)
+    return { press: s.wake, sound: s.setOn, pause: s.setPaused, play: () => s.down(60, 0.8), close: s.close }
   },
   racer: (on) => {
     const s = racer(on)
@@ -52,6 +57,8 @@ const unhandled = vi.fn()
 beforeEach(() => {
   FakeAudio.reset()
   vi.stubGlobal("AudioContext", FakeAudio)
+  // The piano draws its strings into buffers of their own.
+  vi.stubGlobal("AudioBuffer", class { copyToChannel() {} })
   unhandled.mockClear()
   process.on("unhandledRejection", unhandled)
 })

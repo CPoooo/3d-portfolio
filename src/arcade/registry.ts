@@ -19,7 +19,10 @@ export const cabinets: Cabinet[] = [
   { id: "fishing", ...arcade.games.fishing, load: () => import("@/games/fishing") },
   { id: "cornerfold", ...arcade.games.cornerfold, load: () => import("@/games/racer") },
   { id: "flyer", ...arcade.games.flyer, load: () => import("@/games/flyer") },
+  { id: "piano", ...arcade.games.piano, aloud: true, load: () => import("@/games/piano") },
 ]
+
+export const cabinetById = (id: string) => cabinets.find((c) => c.id === id)
 
 /** The cabinet that plays a project, if one does. */
 export const cabinetOf = (projectSlug: string) => cabinets.find((c) => c.project === projectSlug)

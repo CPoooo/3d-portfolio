@@ -8,7 +8,7 @@ import { arcade } from "@/content/arcade"
 import { readSound } from "@/lib/sound"
 import type { Cabinet } from "./contract"
 import type { GameFrame } from "./game-frame"
-import { cabinetOf, cabinets } from "./registry"
+import { cabinetById, cabinetOf, cabinets } from "./registry"
 
 /**
  * Whatever offers a game to play: it is given `play`, and the frame opens over it. Render this inside
@@ -17,13 +17,21 @@ import { cabinetOf, cabinets } from "./registry"
  * The frame is fetched when the first cabinet opens, so neither it nor a game is in anyone's first
  * download. Fetched by hand and not with `dynamic`, which would take the whole page down if that failed.
  */
-function Playable({ back, children }: { back: string; children: (play: (cabinet: Cabinet) => void) => ReactNode }) {
+function Playable({ back, island = false, children }: { back: string; /** The 3D island is right behind, and worth seeing round a game that floats. */ island?: boolean; children: (play: (cabinet: Cabinet) => void) => ReactNode }) {
   const [playing, setPlaying] = useState<Cabinet | null>(null)
   const [broken, setBroken] = useState<Cabinet | null>(null)
   const [Frame, setFrame] = useState<typeof GameFrame | null>(null)
-  const [sound, setSound] = useState(() => readSound())
+  /** Games follow the choice made for the island. An instrument is heard until it is told not to be. */
+  const [sound, setSound] = useState(() => ({ games: readSound(), aloud: true }))
+  /** What was opened last, which is still in the frame while that fades out. */
+  const [aloud, setAloud] = useState(false)
+  const [floating, setFloating] = useState(false)
+  const kind = aloud ? "aloud" : "games"
 
   const play = (cabinet: Cabinet) => {
+    setAloud(!!cabinet.aloud)
+    setSound((s) => ({ ...s, aloud: true }))
+    setFloating(false)
     setPlaying(cabinet)
     setBroken(null)
     if (Frame) return
@@ -39,11 +47,12 @@ function Playable({ back, children }: { back: string; children: (play: (cabinet:
 
   // The world waits only while something really covers it, and never stays stopped if this goes away.
   const covering = !!playing && !!Frame
+  const bare = floating && island
   useEffect(() => {
     if (!covering) return
-    worldStore.setCovered(true)
-    return () => worldStore.setCovered(false)
-  }, [covering])
+    worldStore.setGame({ covered: !bare, hushed: aloud, bare })
+    return () => worldStore.setGame()
+  }, [covering, bare, aloud])
 
   return (
     <>
@@ -63,7 +72,7 @@ function Playable({ back, children }: { back: string; children: (play: (cabinet:
           )}
         </p>
       )}
-      {Frame && <Frame cabinet={playing} back={back} sound={sound} onSound={setSound} onClose={() => setPlaying(null)} />}
+      {Frame && <Frame cabinet={playing} back={back} sound={sound[kind]} onSound={(on) => setSound((s) => ({ ...s, [kind]: on }))} floating={floating} onFloat={setFloating} clear={bare} onClose={() => setPlaying(null)} />}
     </>
   )
 }
@@ -75,9 +84,9 @@ const playLabel = (c: Cabinet) => `${arcade.play}: ${c.title}`
  * Every cabinet, as a button that opens it. On the arcade's card, and on the website.
  * The signs are handed in, so the website can draw them on the server and send no script for them.
  */
-export function Cabinets({ signs }: { signs: Record<string, ReactNode> }) {
+export function Cabinets({ signs, island }: { signs: Record<string, ReactNode>; island?: boolean }) {
   return (
-    <Playable back={arcade.frame.backToGames}>
+    <Playable back={arcade.frame.backToGames} island={island}>
       {(play) => (
         <ul className="grid gap-2">
           {cabinets.map((c) => (
@@ -111,12 +120,12 @@ export function Cabinets({ signs }: { signs: Record<string, ReactNode> }) {
   )
 }
 
-/** One game's own button, for the card of the project it belongs to. */
-export function PlayButton({ project, className }: { project: string; className: string }) {
-  const cabinet = cabinetOf(project)
+/** One game's own button: by its own id, or for the card of the project it belongs to. */
+export function PlayButton({ project, game, island, className }: { project?: string; game?: string; island?: boolean; className: string }) {
+  const cabinet = game ? cabinetById(game) : project && cabinetOf(project)
   if (!cabinet) return null
   return (
-    <Playable back={arcade.frame.back}>
+    <Playable back={arcade.frame.back} island={island}>
       {(play) => (
         <button type="button" onClick={() => play(cabinet)} aria-label={playLabel(cabinet)} className={className}>
           <Gamepad2 className="size-4" />

@@ -3,7 +3,7 @@ import { CONTRACT, type ArcadeHandle, type ArcadeHost, type Cabinet } from "./co
 type Options = {
   cabinet: Pick<Cabinet, "id" | "load">
   el: HTMLElement
-  host: Pick<ArcadeHost, "reducedMotion" | "exit">
+  host: Pick<ArcadeHost, "reducedMotion" | "exit" | "float">
   onReady: () => void
   onFail: (error: unknown) => void
 }

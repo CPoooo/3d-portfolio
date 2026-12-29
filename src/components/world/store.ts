@@ -18,6 +18,10 @@ type Snapshot = {
   landed: boolean
   /** Something fills the screen in front of the world (the big map, a game), so the scene stops rendering behind it. */
   covered: boolean
+  /** The piano is open: the island's own music makes way for it. */
+  hushed: boolean
+  /** The piano floats over the island, which stays alive behind it, so every button and name over the world steps aside. */
+  bare: boolean
   /** How far the world has loaded, for the arrival screen (spec 11). */
   stage: ArrivalStage
   /** The code lens is on (spec 40): the windmill can be opened up. */
@@ -43,7 +47,7 @@ export function setClock(read = realClock) {
 }
 
 const listeners = new Set<() => void>()
-let snapshot: Snapshot = { near: null, open: null, moved: false, landed: false, covered: false, stage: "page", lens: false, lensFailed: false, part: null, tuned: UNTUNED }
+let snapshot: Snapshot = { near: null, open: null, moved: false, landed: false, covered: false, hushed: false, bare: false, stage: "page", lens: false, lensFailed: false, part: null, tuned: UNTUNED }
 
 export const world = {
   /** Character position on the ground. */
@@ -111,6 +115,8 @@ export const worldStore = {
   markMoved: () => set({ moved: true }),
   markLanded: () => set({ landed: true }),
   setCovered: (covered: boolean) => set({ covered }),
+  /** What an open game asks of the world behind it. Nothing at all once it has closed. */
+  setGame: ({ covered = false, hushed = false, bare = false } = {}) => set({ covered, hushed, bare }),
   setStage: (stage: ArrivalStage) => set({ stage }),
   /** Turn the code lens on or off. Off puts everything back, whatever was open or changed. On is a first move too, so the hint makes room. */
   setLens(lens: boolean) {

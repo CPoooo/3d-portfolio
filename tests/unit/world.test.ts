@@ -9,7 +9,7 @@ import { biomeAt, buildPlaces, ISLAND_RADIUS, placeName, type Biome, type Landma
 const places = buildPlaces()
 
 /** The ground each landmark looks right on. The pole and the printer stand by the plaza, wherever that is. */
-const BIOME: Partial<Record<Landmark, Biome>> = { house: "meadow", tree: "meadow", cactus: "mesa", windmill: "mesa", lighthouse: "coast", mailbox: "coast" }
+const BIOME: Partial<Record<Landmark, Biome>> = { house: "meadow", tree: "meadow", cactus: "mesa", windmill: "mesa", piano: "meadow", lighthouse: "coast", mailbox: "coast" }
 
 function contentStrings() {
   const out = new Set<string>()
@@ -23,8 +23,8 @@ function contentStrings() {
 }
 
 describe("buildPlaces", () => {
-  it("lists the pole, the printer, every project in order, the arcade, then the mailbox", () => {
-    expect(places.map((p) => p.id)).toEqual(["about", "resume", ...projects.map((p) => `project-${p.slug}`), "arcade", "contact"])
+  it("lists the pole, the printer, every project in order, the arcade, the piano, then the mailbox", () => {
+    expect(places.map((p) => p.id)).toEqual(["about", "resume", ...projects.map((p) => `project-${p.slug}`), "arcade", "piano", "contact"])
     expect(places.map((p) => p.landmark).slice(0, 2)).toEqual(["pole", "printer"])
     expect(places.at(-1)!.landmark).toBe("mailbox")
   })
