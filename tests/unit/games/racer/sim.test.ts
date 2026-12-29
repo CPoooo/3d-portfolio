@@ -4,7 +4,8 @@ import { medalFor } from "@/games/racer/saves"
 import {
   BOOST_SPEED, CRUMPLE, DT, GOLD_FROM, GOLD_TO, type Input, LAPS, type Race, type RaceEvent, TOP_SPEED, createRace, foldAt, inWater, step,
 } from "@/games/racer/sim"
-import { EDGE, SPECS, buildTrack } from "@/games/racer/tracks"
+import { EDGE, SPECS, type Track, buildTrack } from "@/games/racer/tracks"
+import { seeded } from "@/lib/random"
 
 const tracks = SPECS.map(buildTrack)
 const [clover, , driftwood] = tracks
@@ -150,6 +151,39 @@ describe("the race", () => {
     })
     expect(events.filter((e) => e.type === "jump").length).toBeGreaterThanOrEqual(LAPS)
     expect(wet).toBe(false)
+  })
+})
+
+describe("help from the road", () => {
+  /** How much of a race an unsteady thumb spends off the road: it reacts a quarter of a second late and wobbles. */
+  const roughness = (track: Track) => {
+    const race = createRace(track)
+    const late: Input[] = []
+    let [off, all, wobble] = [0, 0, 0]
+    const rnd = seeded(3)
+    drive(race, (r) => {
+      wobble += ((rnd() - 0.5) * 2 - wobble) * 0.12
+      const input = botInput(r, { ...GOOD, hold: 0.47 })
+      late.push({ ...input, steer: input.steer + wobble })
+      return late.length > 15 ? late.shift()! : NONE
+    }, (r) => {
+      if (r.phase === "racing") all++
+      if (r.kart.offRoad) off++
+      return done(r)
+    })
+    expect(done(race)).toBe(true)
+    return off / all
+  }
+
+  it.each(tracks.map((t) => [t.name, t] as const))("%s: a beginner's drifts stay mostly on the road", (_, track) => {
+    // Without the help this is about a fifth of the race. Part of Driftwood Bay is the water itself.
+    expect(roughness(track)).toBeLessThan(0.12)
+  })
+
+  it("never drives for you: holding full lock still ends in the edge", () => {
+    const race = rolling()
+    const events = drive(race, () => ({ steer: -1, drift: false }), seconds(2))
+    expect(events.some((e) => e.type === "wall")).toBe(true)
   })
 })
 

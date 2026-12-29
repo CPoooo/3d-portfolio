@@ -412,3 +412,27 @@ Cameron, on dropping sand in Paper Sandbox: "might be a little too loud". It mea
 
 ### Needs Cameron
 - On a real iPhone: does the jump button sit well under the thumb?
+
+## 2026-12-28 · Session 19 · The first two small details
+
+**Theme:** details most visitors never find, and the ones who do tell people. Cameron picked twelve from drawings on Dec 24. These are the first two, on the branch `build/butterfly-and-cart`.
+
+- **A butterfly.** Stand still for ten seconds on grass or sand and one sets off from the nearest flower, in that flower's colour, and lands on the helmet. One step and it is gone.
+- **A soft-serve cart.** Hold one lever and thick cream falls into a cone. Nothing in the code says "loop": the rope buckles where it lands, by a published rule for falling ropes of honey, so it coils wider from higher up and narrows to a tip as the pile grows.
+- **The kit the next ten use:** a list of where each toy stands (`content/toys.ts`), loading by distance, a shared stall body, and one hook for walking up to a toy and leaving it.
+- **The view leans in while someone pours.** The spec said to leave the camera alone. From the usual distance the swirl is about a thumbnail tall on a phone. The camera rig is untouched, as with the code lens.
+- **Numbers:** 6 KB more script, downloaded after the landing, and 4 more drawings a frame at the landing spot. `npm run budget` now waits for the toys, or it would have measured the island without them.
+- **What surprised me:** poured exactly over the middle, a perfect rope never turns. It needs a nudge of two hundredths of a unit.
+- **Next:** join it to main after the big island's second stage. Then the ants, who come for the crumbs.
+
+### Needs Cameron
+- On a real iPhone: does it stay smooth while pouring?
+
+## 2026-12-28 · Cornerfold drives more kindly
+
+**Theme:** Cameron liked the kart game but found the driving "kind of hard". He tried this version on his iPhone before it joined: "Feels right".
+
+- **Changed:** drifts hold the bend instead of cutting into the grass, the road nudges a kart back from its edge, and small slides or taps make small turns. The timing of the gold fold is unchanged.
+- **Measured** with stand-in players who react late and wobble: a beginner spent 19 to 27% of a race off the road, and now 3 to 8%. Steering alone still can't win gold, and full lock still ends in the edge. New tests hold both.
+- **Medals:** gold and silver ask for a little more, because everyone is quicker. Bronze and saved best laps stay.
+- **Turn it down or up:** `DRIFT_HELP` in `src/games/racer/sim.ts`.

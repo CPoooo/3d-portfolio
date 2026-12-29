@@ -28,6 +28,7 @@ import { Places } from "./places"
 import { scatter, solid, tall } from "./scatter"
 import { world } from "./store"
 import type { Pad } from "./terrain"
+import { Toys } from "./toys"
 import { wind } from "./wind"
 
 /** One arm of the signpost for each biome, in its colour. */
@@ -76,6 +77,7 @@ export function Island({ places, pads }: { places: Place[]; pads: Pad[] }) {
       <Clock pads={pads} />
       <BeachBall places={places} pads={pads} />
       <Places places={places} pads={pads} />
+      <Toys flowers={scenery.flowers} pads={pads} />
     </>
   )
 }
