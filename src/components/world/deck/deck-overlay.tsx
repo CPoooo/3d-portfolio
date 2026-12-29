@@ -134,7 +134,7 @@ function Glass() {
       </div>
       {doing && seen && (
         <>
-          <div className="absolute inset-x-0 top-1/2 flex min-h-11 translate-y-[calc(44vmin+0.75rem)] animate-in items-center justify-center gap-3 text-center text-base font-semibold text-white fade-in-0 duration-300 landscape:translate-y-[calc(35vmin-6.5rem)] landscape:text-shadow-md" aria-live="polite">
+          <div className="absolute inset-x-0 top-1/2 flex min-h-11 -translate-y-[calc(44vmin+6.75rem)] animate-in items-center justify-center gap-3 text-center text-base font-semibold text-white fade-in-0 duration-300 landscape:translate-y-[calc(35vmin-6.5rem)] landscape:text-shadow-md" aria-live="polite">
             {spotted ? (
               "You found the paper whale!"
             ) : seen.on ? (
@@ -148,7 +148,7 @@ function Glass() {
               "Swipe to look around"
             )}
           </div>
-          {/* Above the lens on a phone held upright, clear of the stick; either side of it on a wide screen. */}
+          {/* Both rows are above the lens on a phone held upright, clear of the stick; either side of it on a wide screen. */}
           <div className="absolute inset-x-0 top-1/2 mx-auto flex w-[min(92vw,34rem)] -translate-y-[calc(44vmin+3.5rem)] animate-in justify-between gap-2 fade-in-0 duration-300 landscape:w-[calc(70vmin+24rem)] landscape:max-w-[96vw] landscape:-translate-y-1/2">
             <button type="button" onClick={() => swingTo(seen.left.id)} className={`${pill} pr-4 pl-2`}>
               <ChevronLeft className="size-5" /> {seen.left.name}

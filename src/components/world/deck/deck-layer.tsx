@@ -9,7 +9,7 @@ import { useFrame, type ThreeEvent } from "@react-three/fiber"
 import * as THREE from "three"
 
 import { damp, type Vec2 } from "@/lib/walk"
-import { foamGeometry } from "../boat/card"
+import { foamGeometry, lamplit } from "../boat/card"
 import { MAST } from "../boat/hull"
 import { livery, PARTS } from "../boat/livery"
 import { waterAt } from "../boat/sea"
@@ -32,11 +32,14 @@ const MAX_FRAME = 1 / 10
 /** Everything that folds out of the boat at anchor. Loaded once you're aboard. */
 export default function DeckLayer() {
   const root = useRef<THREE.Group>(null)
-  const card = useMemo(() => new THREE.MeshStandardMaterial({ vertexColors: true, roughness: FINISH.matte.roughness, side: THREE.DoubleSide, shadowSide: THREE.BackSide }), [])
+  const lamps = useMemo(() => ({ value: 0 }), [])
+  const card = useMemo(() => lamplit(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: FINISH.matte.roughness, side: THREE.DoubleSide, shadowSide: THREE.BackSide }), lamps), [lamps])
   useEffect(() => () => card.dispose(), [card])
   useFrame(() => {
     const g = root.current
     if (!g) return
+    // The lanterns' light on the deck.
+    lamps.value = 0.16 * Math.min(1, skyLights.lamps) * deck.open
     const folds = folding()
     g.visible = deck.open > 0 && sea.aboard && !peering() && !(folds && travel.moment.fold > 0.12)
     if (!g.visible) return
@@ -122,13 +125,7 @@ function Lanterns() {
   const mesh = useRef<THREE.Mesh>(null)
   const { material, glow } = useMemo(() => {
     const glow = { value: 0 }
-    const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: FINISH.matte.roughness })
-    material.onBeforeCompile = (shader) => {
-      shader.uniforms.uGlow = glow
-      shader.fragmentShader = shader.fragmentShader
-        .replace("void main() {", "uniform float uGlow;\nvoid main() {")
-        .replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\ntotalEmissiveRadiance += (vColor.rgb + 0.12) * uGlow;")
-    }
+    const material = lamplit(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: FINISH.matte.roughness }), glow)
     return { material, glow }
   }, [])
   useEffect(() => () => material.dispose(), [material])
@@ -139,7 +136,7 @@ function Lanterns() {
     m.visible = up > 0
     m.scale.y = Math.max(0.01, up)
     m.position.y = FLOOR * (1 - up)
-    glow.value = 0.08 + 1.5 * Math.min(1, skyLights.lamps)
+    glow.value = 0.12 + 1.7 * Math.min(1, skyLights.lamps)
   })
   return <mesh ref={mesh} geometry={g} material={material} />
 }

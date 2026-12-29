@@ -84,6 +84,18 @@ export class Card {
   }
 }
 
+/** Lets card give off some of its own colour, as if a lamp stood by it: by night paint would otherwise be hard to tell apart. */
+export function lamplit(material: THREE.MeshStandardMaterial, glow: { value: number }) {
+  material.onBeforeCompile = (shader) => {
+    shader.uniforms.uGlow = glow
+    shader.fragmentShader = shader.fragmentShader
+      .replace("void main() {", "uniform float uGlow;\nvoid main() {")
+      .replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\ntotalEmissiveRadiance += vColor.rgb * uGlow;")
+  }
+  material.customProgramCacheKey = () => "lamplit"
+  return material
+}
+
 const shade = new THREE.Color()
 /** The colours of all the parts as numbers, ready for `repaint`. */
 export function inks(colours: Colours) {

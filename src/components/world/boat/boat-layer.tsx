@@ -24,7 +24,7 @@ import { SEA_LEVEL, shoreRadius, type Pad } from "../terrain"
 import { onPlane } from "../travel/paper-plane"
 import { dressPlane, flying, travel } from "../travel/travel-store"
 import { floatOn, moorAt, readHelm, sail, TOP_SPEED, TURN_MAX } from "./boat"
-import { foamGeometry, hullGeometry, inks, repaint, sailGeometry } from "./card"
+import { foamGeometry, hullGeometry, inks, lamplit, repaint, sailGeometry } from "./card"
 import { BOW, DECK, HALF_BEAM, hullShape, MAST, SEAT, STERN } from "./hull"
 import { CARDS, livery, liveryStore, recallLivery } from "./livery"
 import { hopShare, launch, MOORING_ANGLE, refreshOffer, sea, viewPos } from "./sail-store"
@@ -140,7 +140,7 @@ function Helm({ places, pads, wake, onBoard }: { places: Place[]; pads: Pad[]; w
     })
     // At the paint table the boat stands higher in the picture, clear of the sheet of colours.
     if (deck.shop > 0) {
-      const drop = Math.min(pose.position[1] - SEA_LEVEL - 1.6, SHOP_DROP * deck.shop)
+      const drop = Math.min(pose.position[1] - SEA_LEVEL - 1.6, (state.size.height < 500 ? SHOP_DROP.short : SHOP_DROP.tall) * deck.shop)
       pose.position[1] -= drop
       pose.aim[1] -= drop
     }
@@ -179,8 +179,8 @@ function Helm({ places, pads, wake, onBoard }: { places: Place[]; pads: Pad[]; w
   return null
 }
 
-/** How far the camera sinks at the paint table. */
-const SHOP_DROP = 2.6
+/** How far the camera sinks at the paint table: further where the sheet covers half the screen. */
+const SHOP_DROP = { tall: 2.6, short: 4 } as const
 const NO_STICK = { dir: [0, 0] as [number, number], speed: 0 }
 
 /** True while the sea camera is in charge, so the land camera leaves the lens alone. The rising view belongs to it too, wherever you stand. */
@@ -325,14 +325,15 @@ function PaperBoat() {
     return () => canvas.dispose()
   }, [hull, canvas])
   useEffect(() => dressPlane({ main: CARDS[colours.trim], stripe: CARDS[colours.stripe], edge: CARDS[colours.band] }), [colours])
-  const card = useMemo(() => new THREE.MeshStandardMaterial({ vertexColors: true, roughness: FINISH.matte.roughness }), [])
+  const lamp = useMemo(() => ({ value: 0 }), [])
+  const card = useMemo(() => lamplit(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: FINISH.matte.roughness }), lamp), [lamp])
   // Sun shines through a paper sail, so its shaded side glows a little instead of going grey.
   const thin = useMemo(() => {
-    const m = card.clone()
+    const m = lamplit(card.clone(), lamp)
     m.emissive.set(PALETTE.sunDisc)
     m.emissiveIntensity = SAIL_GLOW
     return m
-  }, [card])
+  }, [card, lamp])
   useEffect(
     () => () => {
       hull.dispose()
@@ -347,6 +348,8 @@ function PaperBoat() {
     const { boat, water } = sea
     // While the hull itself is the sheet being folded, only the sail is left to come down.
     const { moment } = travel
+    // By night someone holds a lamp to the paint table.
+    lamp.value = 0.5 * deck.shop * (1 - Math.min(1, skyLights.key.intensity / LIGHT.sunIntensity))
     const folds = folding()
     // Out on the deck the hull is part of what folds, so the deck draws it.
     if (hulls.current) hulls.current.visible = !folds && deck.open === 0
