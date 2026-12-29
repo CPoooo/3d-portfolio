@@ -11,14 +11,15 @@ import * as THREE from "three"
 import { FINISH, PALETTE } from "../palette"
 import { heightAt, SEA_LEVEL, type Pad } from "../terrain"
 import { folding, CREASE } from "./flight"
-import { flying, stepTrip, travel } from "./travel-store"
+import { flying, sheetCard, stepTrip, travel } from "./travel-store"
 
 const MAX_FRAME = 1 / 10
 
 /** Mount this before the Character, and `FlightCamera` after whatever moves the camera. */
 export function PaperPlane({ pads }: { pads: Pad[] }) {
   const mesh = useRef<THREE.Group>(null)
-  const { geometry, fold } = useMemo(() => sheetGeometry(), [])
+  const dressed = useRef(0)
+  const { geometry, fold, dress } = useMemo(() => sheetGeometry(), [])
   const [top, under] = useMemo(() => {
     const paper = { vertexColors: true, flatShading: true, roughness: FINISH.matte.roughness, emissive: PALETTE.sunDisc, emissiveIntensity: 0.1 }
     return [
@@ -41,6 +42,12 @@ export function PaperPlane({ pads }: { pads: Pad[] }) {
     const { trip, moment } = travel
     g.visible = !!trip && !trip.plain && moment.fold > 0
     if (!trip || !g.visible) return
+    if (dressed.current !== sheetCard.version) {
+      dressed.current = sheetCard.version
+      dress()
+      under.color.set(sheetCard.edge ?? PALETTE.accent)
+      under.emissive.copy(under.color)
+    }
     fold(folding(trip.cut ? trip.after : trip.before, moment.fold))
     onPlane(g, pads)
     // An open sheet slides out from under your feet instead of appearing.
@@ -111,12 +118,12 @@ export function FlightCamera() {
 
 const ALONG = 8
 /** Bands across the sheet, from the keel out: plain, a teal stripe, an orange edge. */
-const BANDS: { to: number; color: string }[] = [
-  { to: CREASE, color: PALETTE.sunDisc },
-  { to: 0.5, color: PALETTE.sunDisc },
-  { to: 0.74, color: PALETTE.sunDisc },
-  { to: 0.84, color: PALETTE.seaShallow },
-  { to: 0.96, color: PALETTE.accent },
+const BANDS: { to: number; color: string; of?: "main" | "stripe" | "edge" }[] = [
+  { to: CREASE, color: PALETTE.sunDisc, of: "main" },
+  { to: 0.5, color: PALETTE.sunDisc, of: "main" },
+  { to: 0.74, color: PALETTE.sunDisc, of: "main" },
+  { to: 0.84, color: PALETTE.seaShallow, of: "stripe" },
+  { to: 0.96, color: PALETTE.accent, of: "edge" },
   { to: 1, color: PALETTE.white },
 ]
 
@@ -151,5 +158,15 @@ function sheetGeometry() {
     })
     position.needsUpdate = true
   }
-  return { geometry, fold }
+  /** In the colours handed over (sheetCard). Every band has as many corners as the next. */
+  const dress = () => {
+    const colours = geometry.attributes.color as THREE.BufferAttribute
+    const each = colours.count / BANDS.length
+    BANDS.forEach(({ color, of }, b) => {
+      c.set((of && sheetCard[of]) ?? color)
+      for (let i = b * each; i < (b + 1) * each; i++) colours.setXYZ(i, c.r, c.g, c.b)
+    })
+    colours.needsUpdate = true
+  }
+  return { geometry, fold, dress }
 }

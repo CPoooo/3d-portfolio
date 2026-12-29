@@ -12,6 +12,7 @@ import { clampSeaTilt, takeOver } from "../boat/sea-camera"
 import { SEA_LEVEL } from "../terrain"
 import { busy, NAMES, openChart, sailTo, type Dest } from "../chart/chart-store"
 import { ISLES } from "../chart/isles"
+import type { Part } from "../boat/livery"
 import { sea } from "../boat/sail-store"
 import { skyUniforms } from "../sky/live"
 import { world, worldStore } from "../store"
@@ -35,6 +36,10 @@ export const kit = {
   swing: null as number | null,
   /** The paper whale: which way it lies and whether you've seen it. */
   whale: { yaw: 0, seen: false, spotted: 0 },
+  /** The part of the boat under the brush. */
+  part: "hull" as Part,
+  /** Has the visitor turned the boat round themselves? Until then it turns by itself. */
+  turned: false,
   /** 0 on their feet, 1 lying back in the chair. */
   sat: 0,
 }
@@ -117,6 +122,7 @@ export function operate(id: StationId) {
 
 /** The one button: carry on with what they're doing. */
 export function carryOn() {
+  if (deck.doing === "paint") return closeShop()
   if (deck.doing === "rod") {
     if (kit.fishing.phase === "landed") kit.news = null
     return pull(kit.fishing, Math.random)
@@ -128,6 +134,31 @@ export function setCourse(to: Dest) {
   setSail()
   deck.look = 0
   sailTo(to)
+}
+
+/* ------------------------------------------------------------- paint table */
+
+let zoomWas = 1
+/** Fold the deck away and stand back, to paint the boat or cut it a sail. */
+export function openShop() {
+  leave()
+  zoomWas = world.zoom
+  Object.assign(deck, { doing: "paint", down: false, target: null })
+  world.zoom = SHOP_ZOOM
+  kit.turned = false
+}
+/** Closer than usual, because the boat is what there is to see. */
+const SHOP_ZOOM = 0.78
+
+export function closeShop() {
+  if (deck.doing !== "paint") return
+  world.zoom = zoomWas
+  Object.assign(deck, { doing: null, down: true, pos: [...TILLER], heading: 0 })
+}
+
+export function pickPart(part: Part) {
+  kit.part = part
+  tell()
 }
 
 /* ---------------------------------------------------------------- spyglass */
@@ -222,13 +253,18 @@ function faceTheSun(dt: number, shot: ReturnType<typeof shotFor>) {
 
 /* ------------------------------------------------------------------- frame */
 
+/** Radians a second the boat shows itself off at the paint table, and where that left the view. */
+const SPIN = 0.16
+let spun: number | null = null
+
 const NONE: Vec2 = [0, 0]
 const walked = { pos: [0, 0] as Vec2, still: 0 }
 
 function step(dt: number) {
   if (!deck.music) stopTune()
   if (!sea.aboard || flying()) return
-  if (!deck.down && deck.open === 0) return
+  const painting = deck.doing === "paint"
+  if (!deck.down && deck.open === 0 && !painting && deck.shop === 0) return
   const { boat } = sea
 
   const was = deck.open
@@ -268,6 +304,12 @@ function step(dt: number) {
       } else pace = walk([dx / d, dz / d], Math.min(PACE, d / dt), dt)
     }
   }
+  deck.shop += ((painting ? 1 : 0) - deck.shop) * damp(5, dt)
+  if (deck.shop < 0.002) deck.shop = 0
+  if (painting && !kit.turned) {
+    if (spun !== null && spun !== world.view.yaw) kit.turned = true
+    else world.view = { ...world.view, yaw: (spun = world.view.yaw + SPIN * dt) }
+  } else spun = null
   if (deck.doing === "chair") faceTheSun(dt, shotFor(window.innerWidth, window.innerHeight))
   kit.sat += ((deck.doing === "chair" ? 1 : 0) - kit.sat) * damp(9, dt)
   if (kit.sat < 0.002) kit.sat = 0
@@ -291,7 +333,7 @@ function step(dt: number) {
   world.heading = boat.heading + deck.heading
   sea.float = steady(sea.float, sea.water.t, deck.open)
 
-  if (was > 0 && deck.open === 0) {
+  if (was > 0 && deck.open === 0 && !painting) {
     deck.music = false
     sea.view = takeOver(boat, world.view.yaw)
     sea.yaw = world.view.yaw

@@ -4,7 +4,7 @@ import type * as THREE from "three"
 import type { Shape } from "../travel/flight"
 import type { StationId } from "./deck"
 
-export type Doing = "spyglass" | "rod" | "chair" | null
+export type Doing = "spyglass" | "rod" | "chair" | "paint" | null
 
 /** What the deck does for the boat each frame, once it is here. */
 export type DeckRun = {
@@ -34,6 +34,8 @@ export const deck = {
   power: 1,
   /** 0 is the usual camera, 1 is the spyglass. They swap at the half, behind a closed iris. */
   look: 0,
+  /** 0 is the sea, 1 is the paint table: the camera makes room for it. */
+  shop: 0,
   /** Set when the deck has been downloaded. */
   run: null as DeckRun | null,
 }
@@ -42,9 +44,9 @@ export const deck = {
 export const peering = () => deck.look >= 0.5
 
 /** Nobody steers while any of the deck is out. */
-export const atAnchor = () => deck.down || deck.open > 0
+export const atAnchor = () => deck.down || deck.open > 0 || deck.doing === "paint"
 
 /** The deck put away at once: for flying off, or stepping out of the world. */
 export function clearDeck() {
-  Object.assign(deck, { down: false, open: 0, target: null, doing: null, music: false, look: 0 })
+  Object.assign(deck, { down: false, open: 0, target: null, doing: null, music: false, look: 0, shop: 0 })
 }

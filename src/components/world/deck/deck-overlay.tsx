@@ -1,15 +1,16 @@
 "use client"
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react"
-import { Anchor, Armchair, Binoculars, Check, ChevronLeft, ChevronRight, Fish, Footprints, Map as MapIcon, Music, Navigation, Sailboat, VolumeX } from "lucide-react"
+import { Anchor, Armchair, Binoculars, Check, ChevronLeft, ChevronRight, Fish, Footprints, Map as MapIcon, Music, Navigation, Palette, Sailboat, VolumeX } from "lucide-react"
 
 import { PromptButton } from "../boat/prompt-button"
 import { worldStore } from "../store"
 import { stationNear, type StationId } from "./deck"
 import { deck } from "./deck-state"
-import { carryOn, deckStore, kit, operate, setCourse, setSail, sight, swingTo } from "./deck-store"
+import { carryOn, deckStore, kit, openShop, operate, setCourse, setSail, sight, swingTo } from "./deck-store"
 import { FISH } from "./fishing"
 import { glassShare } from "./spyglass"
+import { Workshop } from "./workshop"
 
 const useDeck = () => useSyncExternalStore(deckStore.subscribe, deckStore.get, () => 0)
 
@@ -23,7 +24,7 @@ const USE: Record<StationId, { label: string; Icon: typeof Anchor }> = {
   chair: { label: "Sit back", Icon: Armchair },
 }
 
-type Choice = { label: string; Icon: typeof Anchor; act: () => void; urgent?: boolean } | null
+type Choice = { label: string; Icon: typeof Anchor; act: () => void; urgent?: boolean; free?: boolean } | null
 
 function choice(): Choice {
   if (!deck.down || deck.open <= 0.92) return null
@@ -38,7 +39,7 @@ function choice(): Choice {
   const near = stationNear(deck.pos)?.id
   if (near === "music" && deck.music) return { label: "Stop the music", Icon: VolumeX, act: () => operate("music") }
   if (near) return { ...USE[near], act: () => operate(near) }
-  return { label: "Set sail", Icon: Sailboat, act: setSail }
+  return { label: "Set sail", Icon: Sailboat, act: setSail, free: true }
 }
 
 /** The boat's one button while you're at anchor. E or Enter presses it too. */
@@ -61,7 +62,17 @@ export function DeckPrompt({ className = "" }: { className?: string }) {
     return () => window.removeEventListener("keydown", onKey)
   }, [])
   if (!now) return null
-  return <PromptButton key={now.label} {...now} className={className} />
+  const { free, ...button } = now
+  return (
+    <div className={`flex flex-wrap-reverse items-center gap-y-2 ${className}`}>
+      <PromptButton key={now.label} {...button} />
+      {free && (
+        <button type="button" onClick={openShop} className="pointer-events-auto mx-3 flex h-12 animate-in items-center gap-2 rounded-full bg-[#ffd35c] pr-4 pl-3 text-sm font-semibold shadow-[0_14px_40px_-12px_rgb(20_40_80/0.55)] ring-1 ring-black/5 duration-200 zoom-in-95 fade-in-0 active:scale-95">
+          <Palette className="size-5" /> Paint
+        </button>
+      )}
+    </div>
+  )
 }
 
 /* ----------------------------------------------------------------- overlay */
@@ -73,6 +84,7 @@ export function DeckOverlay() {
     <>
       <Glass />
       <Catch />
+      {deck.doing === "paint" && <Workshop />}
     </>
   )
 }

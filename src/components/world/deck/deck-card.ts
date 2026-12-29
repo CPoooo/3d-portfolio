@@ -4,7 +4,7 @@
  */
 import * as THREE from "three"
 
-import { Card, cutHull, type Piece } from "../boat/card"
+import { Card, cutHull, type Ink, type Piece } from "../boat/card"
 import { MAST } from "../boat/hull"
 import { PALETTE } from "../palette"
 import { CANOPY, FLAP, FLOOR, HINGE, pleated, scallop, stages, STATIONS, WING, wingReach, type Vec3 } from "./deck"
@@ -22,11 +22,11 @@ function toolbox(card: Card, put: Put) {
     return put(g.translate(x, y, z))
   }
   return {
-    box: (size: Vec3, color: string, pos: Vec3, rot?: Vec3) => card.solid(at(new THREE.BoxGeometry(...size), pos, rot), color),
-    drum: (top: number, bottom: number, tall: number, sides: number, color: string, pos: Vec3, rot?: Vec3) =>
+    box: (size: Vec3, color: Ink, pos: Vec3, rot?: Vec3) => card.solid(at(new THREE.BoxGeometry(...size), pos, rot), color),
+    drum: (top: number, bottom: number, tall: number, sides: number, color: Ink, pos: Vec3, rot?: Vec3) =>
       card.solid(at(new THREE.CylinderGeometry(top, bottom, tall, sides), pos, rot), color),
-    ball: (r: number, color: string, pos: Vec3) => card.solid(at(new THREE.SphereGeometry(r, 12, 9), pos), color),
-    rod: (a: Vec3, b: Vec3, r: number, color: string) => {
+    ball: (r: number, color: Ink, pos: Vec3) => card.solid(at(new THREE.SphereGeometry(r, 12, 9), pos), color),
+    rod: (a: Vec3, b: Vec3, r: number, color: Ink) => {
       const [A, B] = [new THREE.Vector3(...a), new THREE.Vector3(...b)]
       const d = B.clone().sub(A)
       const g = new THREE.CylinderGeometry(r, r, d.length(), 7)
@@ -34,7 +34,7 @@ function toolbox(card: Card, put: Put) {
       card.solid(put(g.translate(...A.add(B).multiplyScalar(0.5).toArray())), color)
     },
     /** A flat sheet lying at `y`, its corners given from above as [x, z]. */
-    sheet: (corners: readonly (readonly [number, number])[], thick: number, color: string, y: number) => {
+    sheet: (corners: readonly (readonly [number, number])[], thick: number, color: Ink, y: number) => {
       const s = new THREE.Shape(corners.map(([x, z]) => new THREE.Vector2(x, -z)))
       const g = new THREE.ExtrudeGeometry(s, { depth: thick, bevelEnabled: false }).rotateX(-Math.PI / 2)
       card.solid(put(g.translate(0, y, 0)), color, WHITE)
@@ -48,13 +48,13 @@ const place = (x: number, y: number, z: number, turn = 0): Put => (g) => g.rotat
 
 /** Bands across a wing as shares of its width. Its folds fall at each quarter, so each is an edge here too. */
 const BANDS = [
-  { to: 0.25, color: PALETTE.sunDisc },
-  { to: 0.5, color: PALETTE.sunDisc },
-  { to: 0.56, color: PALETTE.sunDisc },
-  { to: 0.66, color: PALETTE.seaShallow },
-  { to: 0.75, color: PALETTE.sunDisc },
-  { to: 0.93, color: PALETTE.sunDisc },
-  { to: 1, color: PALETTE.accent },
+  { to: 0.25, color: "trim" },
+  { to: 0.5, color: "trim" },
+  { to: 0.56, color: "trim" },
+  { to: 0.66, color: "stripe" },
+  { to: 0.75, color: "trim" },
+  { to: 0.93, color: "trim" },
+  { to: 1, color: "band" },
 ] as const
 const THICK = 0.055
 /** Enough to draw the scallops of the edge round. */
@@ -69,7 +69,7 @@ function cutWings(card: Card) {
     let from = 0
     for (const { to, color } of BANDS) {
       card.sheet(2, ALONG, color, (r, k) => at(k, r ? to : from, true), side === 1)
-      card.sheet(2, ALONG, PALETTE.accent, (r, k) => at(k, r ? to : from, false), side === -1)
+      card.sheet(2, ALONG, "band", (r, k) => at(k, r ? to : from, false), side === -1)
       for (const k of [0, ALONG - 1]) card.sheet(2, 2, WHITE, (r, c) => at(k, c ? to : from, !!r), (side === 1) !== (k === 0))
       from = to
     }
@@ -112,13 +112,13 @@ export function deckGeometry() {
 
   card.piece("floor")
   const floor = toolbox(card, (g) => g)
-  floor.sheet([[-1.04, -2.44], [1.04, -2.44], [1.04, 1.92], [0.74, 2.52], [0, 3.32], [-0.74, 2.52], [-1.04, 1.92]], 0.09, PALETTE.path, FLOOR - 0.09)
+  floor.sheet([[-1.04, -2.44], [1.04, -2.44], [1.04, 1.92], [0.74, 2.52], [0, 3.32], [-0.74, 2.52], [-1.04, 1.92]], 0.09, "floor", FLOOR - 0.09)
 
   cutWings(card)
 
   card.piece("flap")
-  floor.sheet([[-0.95, -2.42], [-0.8, -3.92], [0.8, -3.92], [0.95, -2.42]], 0.05, PALETTE.accent, FLOOR - 0.08)
-  floor.sheet([[-0.82, -2.5], [-0.69, -3.8], [0.69, -3.8], [0.82, -2.5]], 0.03, PALETTE.sunDisc, FLOOR - 0.03)
+  floor.sheet([[-0.95, -2.42], [-0.8, -3.92], [0.8, -3.92], [0.95, -2.42]], 0.05, "band", FLOOR - 0.08)
+  floor.sheet([[-0.82, -2.5], [-0.69, -3.8], [0.69, -3.8], [0.82, -2.5]], 0.03, "trim", FLOOR - 0.03)
 
   card.piece("posts")
   for (const s of [1, -1]) {
@@ -132,7 +132,7 @@ export function deckGeometry() {
     const { drum, rod } = toolbox(card, place(glass.at[0], FLOOR, glass.at[1], glass.turn))
     for (const a of [0, 2.1, 4.2]) rod([0, 1.05, 0], [Math.sin(a) * 0.42, 0, Math.cos(a) * 0.42], 0.035, WOOD.dark)
     const tilt = -0.18
-    const tube = (top: number, bottom: number, long: number, color: string, z: number) =>
+    const tube = (top: number, bottom: number, long: number, color: Ink, z: number) =>
       drum(top, bottom, long, 16, color, [0, 1.15 - Math.sin(tilt) * z, Math.cos(tilt) * z], [Math.PI / 2 + tilt, 0, 0])
     tube(0.13, 0.13, 0.55, PALETTE.accent, -0.05)
     tube(0.17, 0.15, 0.6, PALETTE.sunDisc, 0.42)
@@ -223,7 +223,7 @@ export function canopyGeometry() {
       const z = aft - hem(x) + (fore + hem(x) - aft + hem(x)) * t
       return [x, 0.12 - 0.34 * (x / half) ** 2 - 0.1 * Math.sin(t * Math.PI) + 0.05 * t + thick, z]
     }
-    const color = i % 2 ? WHITE : PALETTE.accent
+    const color = i % 2 ? "sail" : "flag"
     card.sheet(rows, cols, color, (r, c) => at(r, c, 0.03), true)
     card.sheet(rows, cols, color, (r, c) => at(r, c, 0))
     for (const r of [0, rows - 1]) card.sheet(2, cols, WHITE, (k, c) => at(r, c, k ? 0.03 : 0), r === 0)
@@ -345,7 +345,7 @@ export function floatGeometry() {
 /** A fish cut from card, facing +x, its middle at the origin. */
 export function fishGeometry({ id, cut: [long, tall, tail], paint }: Fish) {
   const card = new Card()
-  const flat = (s: THREE.Shape, thick: number, color: string) => {
+  const flat = (s: THREE.Shape, thick: number, color: Ink) => {
     const g = new THREE.ExtrudeGeometry(s, { depth: thick, bevelEnabled: false, curveSegments: 14 })
     card.solid(g.translate(0, 0, -thick / 2), color, WHITE)
   }
@@ -398,7 +398,7 @@ export function fishGeometry({ id, cut: [long, tall, tail], paint }: Fish) {
 /** The paper whale, side on, for whoever finds it through the spyglass. */
 export function whaleGeometry() {
   const card = new Card()
-  const flat = (points: (s: THREE.Shape) => void, thick: number, color: string) => {
+  const flat = (points: (s: THREE.Shape) => void, thick: number, color: Ink) => {
     const s = new THREE.Shape()
     points(s)
     card.solid(new THREE.ExtrudeGeometry(s, { depth: thick, bevelEnabled: false, curveSegments: 20 }).translate(0, 0, -thick / 2), color, WHITE)

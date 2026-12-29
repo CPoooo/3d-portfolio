@@ -91,6 +91,12 @@ export function stepTrip(dt: number) {
   tell()
 }
 
+/** The card the plane is folded from. Whoever has colours of their own hands them over. */
+export const sheetCard = { main: null as string | null, stripe: null as string | null, edge: null as string | null, version: 0 }
+export function dressPlane(card: { main: string; stripe: string; edge: string }) {
+  Object.assign(sheetCard, card, { version: sheetCard.version + 1 })
+}
+
 /** True while the plane has the explorer, so nobody walks. */
 export const flying = () => travel.trip !== null
 

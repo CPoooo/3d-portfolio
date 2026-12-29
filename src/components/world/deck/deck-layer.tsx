@@ -4,15 +4,17 @@
 // which is idiomatic R3F, so the compiler purity rules are off for this file.
 /* eslint-disable react-hooks/immutability */
 
-import { useEffect, useMemo, useRef, useState } from "react"
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react"
 import { useFrame, type ThreeEvent } from "@react-three/fiber"
 import * as THREE from "three"
 
 import { damp, type Vec2 } from "@/lib/walk"
 import { foamGeometry } from "../boat/card"
+import { MAST } from "../boat/hull"
+import { livery, PARTS } from "../boat/livery"
 import { waterAt } from "../boat/sea"
 import { sea } from "../boat/sail-store"
-import { folding, placeOnBoat } from "../boat/boat-layer"
+import { drawn, folding, placeOnBoat, usePaint } from "../boat/boat-layer"
 import { FINISH, LIGHT, PALETTE } from "../palette"
 import { skyLights, skyUniforms } from "../sky/live"
 import { now, tapAllowed } from "../store"
@@ -22,7 +24,7 @@ import { travel } from "../travel/travel-store"
 import { CANOPY, FLOOR, footing, shadeHides, stages, STATIONS, toDeck, type Vec3 } from "./deck"
 import { canopyGeometry, deckGeometry, fishGeometry, floatGeometry, foldDeck, lanternGeometry, noteGeometry, recordGeometry, ROD_TIP, rodGeometry, spreadCanopy, whaleGeometry } from "./deck-card"
 import { deck, peering } from "./deck-state"
-import { kit, WHALE, whaleUp } from "./deck-store"
+import { deckStore, kit, pickPart, WHALE, whaleUp } from "./deck-store"
 import { dip, TIMES } from "./fishing"
 
 const MAX_FRAME = 1 / 10
@@ -51,6 +53,7 @@ export default function DeckLayer() {
         <Tackle card={card} />
         <Taps />
       </group>
+      <Easel />
       <Whale card={card} />
     </>
   )
@@ -71,11 +74,12 @@ function Paper({ card }: { card: THREE.Material }) {
     ;(g.attributes.position as THREE.BufferAttribute).setUsage(THREE.DynamicDrawUsage)
     return g
   })
+  usePaint(g)
   const rest = useMemo(() => restOf(g), [g])
-  const drawn = useRef(0)
+  const last = useRef(0)
   useFrame(() => {
-    if (deck.open === drawn.current || deck.open === 0) return
-    drawn.current = deck.open
+    if (deck.open === last.current || deck.open === 0) return
+    last.current = deck.open
     foldDeck(g, rest, deck.open)
   })
   return <mesh geometry={g} material={card} castShadow receiveShadow frustumCulled={false} />
@@ -86,6 +90,7 @@ const SAIL_GLOW = 0.22
 /** The shade. It rolls itself up whenever it would come between you and the explorer. */
 function Canopy() {
   const g = useGeometry(canopyGeometry)
+  usePaint(g)
   const rest = useMemo(() => restOf(g), [g])
   const mesh = useRef<THREE.Mesh>(null)
   const s = useRef({ spread: 0, drawn: -1 })
@@ -354,6 +359,44 @@ function Taps() {
         </mesh>
       ))}
     </>
+  )
+}
+
+/** At the paint table: tap any part of the boat to put it under the brush. It is only there while you paint. */
+function Easel() {
+  useSyncExternalStore(deckStore.subscribe, deckStore.get, () => 0)
+  const { cut } = livery
+  const root = useRef<THREE.Group>(null)
+  const sails = useRef<THREE.Mesh>(null)
+  useFrame(() => {
+    if (root.current) placeOnBoat(root.current, 0, 0)
+    if (sails.current) sails.current.rotation.y = drawn.boom
+  })
+  if (deck.doing !== "paint" || !drawn.hull || !drawn.sail) return null
+  const tap = {
+    onPointerDown: (e: ThreeEvent<PointerEvent>) => {
+      pressed = { x: e.clientX, y: e.clientY, t: now() }
+    },
+    onPointerUp: (e: ThreeEvent<PointerEvent>) => {
+      e.stopPropagation()
+      const d = pressed
+      pressed = null
+      if (!d || !e.face || Math.hypot(e.clientX - d.x, e.clientY - d.y) > 12 || !tapAllowed()) return
+      const parts = (e.object as THREE.Mesh).geometry.userData.parts as Uint8Array
+      // The white cut edges belong to nobody, so take the first corner that does.
+      const part = [e.face.a, e.face.b, e.face.c].map((i) => parts[i]).find(Boolean)
+      if (part) pickPart(PARTS[part - 1])
+    },
+  }
+  return (
+    <group ref={root}>
+      <mesh visible={false} geometry={drawn.hull} {...tap}>
+        <meshBasicMaterial side={THREE.DoubleSide} />
+      </mesh>
+      <mesh key={cut?.length ?? 0} ref={sails} visible={false} geometry={drawn.sail} position-z={MAST.z} {...tap}>
+        <meshBasicMaterial side={THREE.DoubleSide} />
+      </mesh>
+    </group>
   )
 }
 

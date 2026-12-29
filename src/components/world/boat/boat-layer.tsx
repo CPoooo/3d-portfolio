@@ -4,7 +4,7 @@
 // which is idiomatic R3F, so the compiler purity rules are off for this file.
 /* eslint-disable react-hooks/immutability */
 
-import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react"
+import { lazy, Suspense, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react"
 import { useFrame } from "@react-three/fiber"
 import * as THREE from "three"
 
@@ -22,10 +22,11 @@ import { SKY_GLOW, skyGlowUniforms, skyLights, skyUniforms } from "../sky/live"
 import { world, worldStore } from "../store"
 import { SEA_LEVEL, shoreRadius, type Pad } from "../terrain"
 import { onPlane } from "../travel/paper-plane"
-import { flying, travel } from "../travel/travel-store"
+import { dressPlane, flying, travel } from "../travel/travel-store"
 import { floatOn, moorAt, readHelm, sail, TOP_SPEED, TURN_MAX } from "./boat"
-import { foamGeometry, hullGeometry, sailGeometry } from "./card"
+import { foamGeometry, hullGeometry, inks, repaint, sailGeometry } from "./card"
 import { BOW, DECK, HALF_BEAM, hullShape, MAST, SEAT, STERN } from "./hull"
+import { CARDS, livery, liveryStore, recallLivery } from "./livery"
 import { hopShare, launch, MOORING_ANGLE, refreshOffer, sea, viewPos } from "./sail-store"
 import { coastOf, SWELL_GLSL, SWELL_MAX, waterAt } from "./sea"
 import { PATCH } from "./patch"
@@ -79,6 +80,7 @@ function Helm({ places, pads, wake, onBoard }: { places: Place[]; pads: Pad[]; w
     launch(moorAt(island, MOORING_ANGLE), coasts)
     setShores(coasts)
     recall()
+    recallLivery()
   }, [pads])
 
   useFrame((state, delta) => {
@@ -136,6 +138,12 @@ function Helm({ places, pads, wake, onBoard }: { places: Place[]; pads: Pad[]; w
       shot,
       blockers: world.tall.length ? landmarks.concat(world.tall) : landmarks,
     })
+    // At the paint table the boat stands higher in the picture, clear of the sheet of colours.
+    if (deck.shop > 0) {
+      const drop = Math.min(pose.position[1] - SEA_LEVEL - 1.6, SHOP_DROP * deck.shop)
+      pose.position[1] -= drop
+      pose.aim[1] -= drop
+    }
     const cam = state.camera as THREE.PerspectiveCamera
     if (chart.pull === 0 && deck.run?.lens(cam, state.size)) {
       setReach(state.scene, GLASS_REACH)
@@ -171,6 +179,8 @@ function Helm({ places, pads, wake, onBoard }: { places: Place[]; pads: Pad[]; w
   return null
 }
 
+/** How far the camera sinks at the paint table. */
+const SHOP_DROP = 2.6
 const NO_STICK = { dir: [0, 0] as [number, number], speed: 0 }
 
 /** True while the sea camera is in charge, so the land camera leaves the lens alone. The rising view belongs to it too, wherever you stand. */
@@ -265,13 +275,56 @@ export function folding() {
   return !!trip && !trip.plain && moment.fold > 0 && [hullShape, deck.run?.shape].includes(trip.cut ? trip.after : trip.before)
 }
 
+/** Seconds the brush takes from stern to bow. */
+const BRUSH = 0.45
+
+/** Keeps a geometry in the visitor's colours: new paint runs along it instead of blinking on. */
+export function usePaint(g: THREE.BufferGeometry) {
+  const s = useRef({ version: -1, from: null as Float32Array | null, to: null as Float32Array | null, t: 1 })
+  useEffect(() => {
+    // A new cut starts in the colours of the day.
+    s.current.version = -1
+    s.current.t = 1
+  }, [g])
+  useFrame((_, delta) => {
+    const p = s.current
+    if (p.version !== liveryStore.get()) {
+      const first = p.version < 0
+      p.version = liveryStore.get()
+      p.from = p.to
+      p.to = inks(livery.colours)
+      p.t = first || !p.from ? 1 : 0
+      if (p.t === 1) repaint(g, p.to, p.to, 1)
+    }
+    if (p.t >= 1 || !p.from || !p.to) return
+    p.t = Math.min(1, p.t + Math.min(delta, MAX_FRAME) / BRUSH)
+    repaint(g, p.from, p.to, p.t)
+  })
+}
+
+/** What there is to tap while painting: the drawn boat itself, and how its sail stands. */
+export const drawn = { hull: null as THREE.BufferGeometry | null, sail: null as THREE.BufferGeometry | null, boom: 0 }
+
 function PaperBoat() {
   const root = useRef<THREE.Group>(null)
   const sails = useRef<THREE.Mesh>(null)
   const hulls = useRef<THREE.Mesh>(null)
   const boom = useRef<number>(BOOM.rest)
   const hull = useMemo(() => hullGeometry(), [])
-  const canvas = useMemo(() => sailGeometry(), [])
+  useSyncExternalStore(liveryStore.subscribe, liveryStore.get, () => 0)
+  const { cut, colours } = livery
+  const canvas = useMemo(() => sailGeometry(cut), [cut])
+  /** 0 as a new sail goes up, 1 once it stands. */
+  const hoist = useRef(1)
+  usePaint(hull)
+  usePaint(canvas)
+  useEffect(() => {
+    drawn.hull = hull
+    drawn.sail = canvas
+    hoist.current = 0
+    return () => canvas.dispose()
+  }, [hull, canvas])
+  useEffect(() => dressPlane({ main: CARDS[colours.trim], stripe: CARDS[colours.stripe], edge: CARDS[colours.band] }), [colours])
   const card = useMemo(() => new THREE.MeshStandardMaterial({ vertexColors: true, roughness: FINISH.matte.roughness }), [])
   // Sun shines through a paper sail, so its shaded side glows a little instead of going grey.
   const thin = useMemo(() => {
@@ -283,11 +336,10 @@ function PaperBoat() {
   useEffect(
     () => () => {
       hull.dispose()
-      canvas.dispose()
       card.dispose()
       thin.dispose()
     },
-    [hull, canvas, card, thin]
+    [hull, card, thin]
   )
 
   useFrame((_, delta) => {
@@ -299,7 +351,9 @@ function PaperBoat() {
     // Out on the deck the hull is part of what folds, so the deck draws it.
     if (hulls.current) hulls.current.visible = !folds && deck.open === 0
     if (sails.current) {
-      const up = Math.max(0, 1 - (folds && deck.open === 0 ? moment.fold * 2.5 : deck.open * 2.8))
+      hoist.current = Math.min(1, hoist.current + dt * 2.2)
+      const raised = 1 - (1 - hoist.current) ** 3
+      const up = raised * Math.max(0, 1 - (folds && deck.open === 0 ? moment.fold * 2.5 : deck.open * 2.8))
       sails.current.visible = up > 0
       sails.current.scale.set(1, Math.max(0.01, up), up)
     }
@@ -314,7 +368,8 @@ function PaperBoat() {
     boom.current += (want - boom.current) * damp(BOOM.ease, dt)
     const slack = 1 - Math.min(1, Math.abs(boat.speed) / (TOP_SPEED * 0.5))
     thin.emissiveIntensity = SAIL_GLOW * Math.min(1, skyLights.key.intensity / LIGHT.sunIntensity)
-    if (sails.current) sails.current.rotation.y = boom.current + Math.sin(water.t * 2.1) * 0.05 * slack
+    drawn.boom = boom.current + Math.sin(water.t * 2.1) * 0.05 * slack
+    if (sails.current) sails.current.rotation.y = drawn.boom
   })
 
   return (

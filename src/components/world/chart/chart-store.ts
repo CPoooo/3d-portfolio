@@ -76,6 +76,11 @@ export function zoomBy(factor: number) {
     deck.power = Math.min(1.9, Math.max(0.55, deck.power * factor))
     return
   }
+  // At the paint table you come closer, or stand back, but never as far as the map.
+  if (deck.doing === "paint") {
+    world.zoom = Math.min(RISE_AT, clampZoom(world.zoom * factor))
+    return
+  }
   const want = world.zoom * factor
   if (chart.pull === 0 && want <= RISE_AT) {
     world.zoom = clampZoom(want)
