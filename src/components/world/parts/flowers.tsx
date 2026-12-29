@@ -11,7 +11,7 @@ export function Flowers({ items }: { items: Instance[] }) {
   const petals = useMemo(() => sway(new THREE.MeshStandardMaterial({ roughness: 0.5, emissive: "#ffffff", emissiveIntensity: 0.08 }), 0.6, 2.1), [])
   return (
     <Instanced items={items} color material={petals}>
-      <sphereGeometry args={[1, 8, 6]} />
+      <sphereGeometry args={[1, 6, 4]} />
     </Instanced>
   )
 }

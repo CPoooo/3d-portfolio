@@ -132,7 +132,7 @@ Where each place stands, and which landmark it has, is written by hand in `src/c
   :start  (stretch)  :stop (squash)                                    ; live
   :idle   (breathe look-around hop)                                    ; live. after 3 s still
   :jump   ((space button-on-phones) :up 1.4 :stretch t :squash t :dust t) ; live. jump.ts
-  :swim   (wade float stroke rings drops :arms front-crawl :current from-27-to-32)       ; live. water.ts. no wall
+  :swim   (wade float stroke rings drops :arms front-crawl :current 4-to-9-off-the-shore)       ; live. water.ts. no wall
   :arrive-at-place (face wave :with beat)                             ; live. the wave starts with the beat, not the card
   :run    ((stick-edge shift) quick-steps lean)                        ; live. 1.35 times a walk
   :next   (footprints))                                                ; spec 07

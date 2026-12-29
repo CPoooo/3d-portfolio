@@ -1,6 +1,6 @@
 "use client"
 
-import { useRef } from "react"
+import { useMemo, useRef } from "react"
 import { useFrame } from "@react-three/fiber"
 import { RoundedBox } from "@react-three/drei"
 import * as THREE from "three"
@@ -8,8 +8,15 @@ import * as THREE from "three"
 import { printerSheet } from "@/lib/beats"
 import { plastic, useMats } from "./materials"
 import { usePlaceFx, type PartProps } from "./place-fx"
+import { fuse } from "./toy-kit"
 
 const SHEET_H = 0.62
+
+/** The desk's four legs, and the five lines of print on the sheet. */
+const legs = () =>
+  fuse([[-0.8, -0.45], [0.8, -0.45], [-0.8, 0.45], [0.8, 0.45]].map(([x, z]) => ({ shape: new THREE.CylinderGeometry(0.06, 0.06, 0.9, 8), color: "#ffffff", at: [x, 0.45, z] })))
+const lines = () =>
+  fuse([0, 1, 2, 3, 4].map((i) => ({ shape: new THREE.PlaneGeometry(i === 4 ? 0.22 : 0.36, 0.022), color: "#ffffff", at: [i === 4 ? -0.07 : 0, 0.1 - i * 0.08, 0.003] })))
 
 export function Printer({ id, accent }: PartProps) {
   const fxr = usePlaceFx(id, "printer")
@@ -32,6 +39,7 @@ export function Printer({ id, accent }: PartProps) {
     }),
     accent
   )
+  const shapes = useMemo(() => ({ legs: legs(), lines: lines() }), [])
   useFrame(() => {
     const fx = fxr.current
     // A printed sheet stays out while you're here or reading the card, then slides back in.
@@ -51,16 +59,7 @@ export function Printer({ id, accent }: PartProps) {
   return (
     <group>
       <RoundedBox args={[1.9, 0.14, 1.2]} radius={0.06} position-y={0.95} material={m.desk} castShadow receiveShadow />
-      {[
-        [-0.8, -0.45],
-        [0.8, -0.45],
-        [-0.8, 0.45],
-        [0.8, 0.45],
-      ].map(([x, z]) => (
-        <mesh key={`${x}${z}`} position={[x, 0.45, z]} material={m.leg} castShadow>
-          <cylinderGeometry args={[0.06, 0.06, 0.9, 8]} />
-        </mesh>
-      ))}
+      <mesh geometry={shapes.legs} material={m.leg} castShadow />
       <RoundedBox args={[1.2, 0.5, 0.85]} radius={0.12} smoothness={4} position-y={1.27} material={m.body} castShadow />
       <RoundedBox args={[1.0, 0.08, 0.3]} radius={0.04} position={[0, 1.53, -0.2]} material={m.top} />
       <group ref={head} position={[0, 1.56, 0.12]}>
@@ -80,11 +79,7 @@ export function Printer({ id, accent }: PartProps) {
             <mesh position={[-0.06, 0.21, 0.003]} material={m.title}>
               <planeGeometry args={[0.28, 0.05]} />
             </mesh>
-            {[0, 1, 2, 3, 4].map((i) => (
-              <mesh key={i} position={[i === 4 ? -0.07 : 0, 0.1 - i * 0.08, 0.003]} material={m.ink}>
-                <planeGeometry args={[i === 4 ? 0.22 : 0.36, 0.022]} />
-              </mesh>
-            ))}
+            <mesh geometry={shapes.lines} material={m.ink} />
           </group>
         </group>
       </group>

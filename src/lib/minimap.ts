@@ -5,6 +5,7 @@
  * -z: world +x is map right, world +z is map down. A map point is [px, py] in
  * a square SVG viewBox of side `size`. Nothing here imports three.js or React.
  */
+import { LAND_EXTENT, LAND_MIDDLE } from "./coast"
 import { ISLAND_RADIUS } from "./world"
 import type { Vec2 } from "./walk"
 
@@ -126,4 +127,24 @@ export function groundPixels(colourAt: (x: number, z: number) => [number, number
       px[k + 3] = 255
     }
   return px
+}
+
+/* ------------------------------------------------------------- two maps (spec 42) */
+
+/** A square of the world to draw: its middle, and how far it reaches from there. */
+export type MapFrame = { middle: Vec2; reach: number }
+
+/** The plaza and the places round it, as the map has always shown them, and the whole of the big land. */
+export const PLAZA_MAP: MapFrame = { middle: [0, 0], reach: MAP_EXTENT }
+export const LAND_MAP: MapFrame = { middle: LAND_MIDDLE, reach: LAND_EXTENT }
+
+/** The corner map changes over once the explorer is this far from the plaza, and back a little nearer, so it never flickers. */
+const LEAVES = 27
+const RETURNS = 22
+export const farOut = (pos: Vec2, was: boolean) => Math.hypot(...pos) > (was ? RETURNS : LEAVES)
+
+export const toFrame = ([x, z]: Vec2, { middle, reach }: MapFrame) => toMap([x - middle[0], z - middle[1]], MAP_SIZE, reach)
+export function fromFrame(p: Vec2, { middle, reach }: MapFrame): Vec2 {
+  const [x, z] = fromMap(p, MAP_SIZE, reach)
+  return [x + middle[0], z + middle[1]]
 }

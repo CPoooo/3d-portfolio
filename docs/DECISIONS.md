@@ -19,6 +19,7 @@ Rules for this file: quote Cameron exactly when his words are the source (a "…
 | D45 | Dec 28 | The boat comes with this build and not after the other islands (changes D16 and D22). It has a map that rises out of the sea, a deck that folds out, paint and a sail you cut yourself, and one tap flies you home from anywhere, on foot too. Coloured arrows along the edges of the screen point the way, and one button hides them. | picked from one sheet, then asked for the arrows after sailing it |
 | ~~D44~~ | Dec 28 | ~~The showpiece is Down to one gate. You reach it through the arcade's big screen, where the real game is running, and fly in without a cut.~~ Dropped by D53. | picked from three pieces, then from three ways in |
 | D43 | Dec 28 | The piano is the Paper Roll with the warm sound. It plays back what you played, and can float on its own over the island. | picked from three drawings, then from three sounds by ear |
+| D42 | Dec 28 | The big land comes with the climb up the Needle, the glider and the springs in one stage, not three, and with 24 sparks to find. The one thing to play is the whole island. The three who live there came from their own branch, after Cameron had read every line. | "I want that thing to be fucking crazy" |
 | D41 | Dec 28 | The home island opens up: much bigger and freer, with a real sun and a few characters, before the boat and before endless worlds. Of three drawn islands it is Sundial Island (spec 41). | "The hub needs to get way closer to feeling open and free. Large", "Right now I feel restricted on the island" and "Build the island that will allow the most character and user interactive immersion and playability" |
 | D40 | Dec 24 | Something on the island can turn into the very code that draws it, with a button to ask for it and nothing changed until then. The windmill is first. On a phone the windmill stays big while flipping through its parts, with almost no words. | "It's simply turns into the code that renders said item … Don't make it annoying and get the way", then "I would like to see more of the windmill … Not much explanation at all really please" and "Put it on the island" |
 | D39 | Dec 28 | On a computer the space bar jumps. On a phone the joystick sits lower, just clear of the list of places. | "On laptop using our portfolio site it felt like space bar should let me jump up." |
@@ -75,7 +76,7 @@ So that nobody draws them again. Each lost to something named above, or was cut 
 
 ## Tensions to watch
 
-- **The island against its own limits.** D41 to D47 together weigh more than a phone's first visit may (MASTER, "What it weighs"). Pieces load later or get lighter. The limits don't move.
+- **The island against its own limits.** D41 to D47 together, the boat included, weigh more than a phone's first visit may (MASTER, "What it weighs"). Pieces load later or get lighter. The limits don't move.
 - **Things to do against finding the work.** Every new toy stands between a visitor and the projects. The website button, the list of places and the resume stay one tap away.
 
 - **D5 against the rewind lever.** The history includes the rejected ballpark, which is baseball. It appears only as a photo of a past version, on the lever's stop for that commit, never as part of the world.

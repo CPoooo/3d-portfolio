@@ -9,6 +9,7 @@ import {
   liftOver,
   LOOK,
   LOOK_UP,
+  openingPose,
   openingShot,
   PITCH_MAX,
   PITCH_MIN,
@@ -18,6 +19,7 @@ import {
   type Blocker,
   type PoseInput,
 } from "@/lib/camera"
+import { NEEDLE } from "@/components/world/land"
 import { viewToGround, WALK_SPEED, ZOOM_MAX, ZOOM_MIN, type Vec2 } from "@/lib/walk"
 import { STICK_MAX_SPEED } from "@/lib/joystick"
 import { buildPlaces, WALK_RADIUS } from "@/lib/world"
@@ -273,6 +275,18 @@ describe("shots", () => {
       const end = pose({ shot, intro: 1 })
       expect(armOf(start)).toBeGreaterThan(armOf(end) * 1.8)
       expect(start.position[1]).toBeGreaterThan(end.position[1] * 1.8)
+    }
+  })
+  it("begins with the whole Needle and the explorer in the picture, and hands over to the resting pose exactly", () => {
+    for (const shot of Object.keys(SHOTS) as (keyof typeof SHOTS)[]) {
+      const rest = pose({ shot })
+      expect(openingPose(rest, 1)).toEqual(rest)
+      const { position: [, y, z], aim, fov } = openingPose(rest, 0)
+      const level = Math.atan2(aim[1] - y, z - aim[2])
+      const off = (up: number, far: number) => (Math.atan2(up - y, z - far) - level) / (((fov / 2) * Math.PI) / 180)
+      expect(off(NEEDLE.top + 4, NEEDLE.at[1])).toBeLessThan(0.75)
+      expect(off(NEEDLE.foot, NEEDLE.at[1])).toBeGreaterThan(-0.75)
+      expect(off(3, 0)).toBeGreaterThan(-1)
     }
   })
   it("only ever settles: it never swings back out, and it stays at rest", () => {

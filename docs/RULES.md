@@ -83,8 +83,8 @@ These work today. The test in the right column fails if one stops working. Never
 | Script for `/play` until it is ready | 557 KB, then 493 KB once the old website's 3D was gone | 560 KB now. Spec 20 sets the limit to its result plus 5% |
 | Biggest chunk (three.js) | 238 KB | 245 KB |
 | Script for the website | 221 KB, no three.js | 232 KB, no three.js |
-| Draw calls at the landing spot | 174 | 201, with every Version 1 feature in |
-| Triangles at the landing spot | 296,400 | 331,000 |
+| Draw calls at the landing spot | 174, and 196 with the big land | 201, with every Version 1 feature in |
+| Triangles at the landing spot | 296,400, and 296,100 with the big land | 331,000 |
 | A game or playable before it is opened | 0 KB | 0 KB (`arcade.spec.ts`) |
 | A game or playable once opened | tic-tac-toe 27 KB, the others less | 40 KB (`arcade.test.ts`, `arcade-games.spec.ts`). Undead Horizon is its own page and isn't counted |
 | Touch targets | met | 44 × 44 px or more |

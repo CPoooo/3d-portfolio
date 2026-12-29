@@ -3,7 +3,7 @@
 import { useRef } from "react"
 import type { ThreeEvent } from "@react-three/fiber"
 
-import { clampToIsland } from "@/lib/walk"
+import { keepNear } from "@/lib/coast"
 import { OPEN_SEA } from "@/lib/water"
 import { now, tapAllowed, walkToPoint } from "../store"
 
@@ -20,7 +20,7 @@ export function useGroundTap() {
       if (!d || Math.hypot(e.clientX - d.x, e.clientY - d.y) > 12 || now() - d.t > 600) return
       if (!tapAllowed()) return
       e.stopPropagation()
-      walkToPoint(clampToIsland([e.point.x, e.point.z], OPEN_SEA))
+      walkToPoint(keepNear([e.point.x, e.point.z], OPEN_SEA))
     },
   }
 }
