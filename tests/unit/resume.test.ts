@@ -248,6 +248,12 @@ describe("the job", () => {
     expect(workflow.match(/git commit .*/g)).toEqual([`git commit -m "Update the resume PDF from Cameron's Doc" -- "$PDF"`])
     expect(workflow).not.toMatch(/git add|--force|npm |npx /)
   })
+  it("reaches main in one place only, after the checks have passed", () => {
+    const toMain = workflow.match(/^.*git push .*\$BRANCH.*$/gm)
+    expect(toMain).toHaveLength(1)
+    expect(toMain![0]).toContain('if [ "$passed" = success ] && git push')
+    expect(workflow.indexOf('passed=$(run "$id" .conclusion)')).toBeGreaterThan(workflow.indexOf("gh workflow run check.yml --ref \"$try\""))
+  })
   it("takes a yes only from the tick box, which starts empty", () => {
     expect(workflow.match(/APPROVED: .*/g)).toEqual(["APPROVED: ${{ inputs.approved }}"])
     expect(workflow).toMatch(/approved:\n\s+description: .*\n\s+type: boolean\n\s+default: false\n/)
