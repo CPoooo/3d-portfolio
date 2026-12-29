@@ -133,11 +133,22 @@ const LOW = 20 * DEG
 const INTRO_FAR = 1.3
 const INTRO_LIFT = 5 * DEG
 /** Seconds the opening shot takes to settle. */
-export const INTRO_SECONDS = 2.6
+export const INTRO_SECONDS = 2.8
 
-/** How settled the opening shot is after this many seconds: 0 wide, 1 at rest for good, easing out. */
+/** How settled the opening shot is after this many seconds: 0 wide, 1 at rest for good. It lingers on the island, then swoops in. */
 export function openingShot(seconds: number) {
-  return 1 - Math.pow(1 - Math.min(1, Math.max(0, seconds / INTRO_SECONDS)), 3)
+  const t = Math.min(1, Math.max(0, seconds / INTRO_SECONDS))
+  return t * t * t * (t * (6 * t - 15) + 10)
+}
+
+/** Where the opening shot starts: out over the south beach, with the whole Needle in the picture (spec 42). */
+const FIRST_SIGHT: { position: Vec3; aim: Vec3 } = { position: [0, 20, 50], aim: [0, 18, -64] }
+
+/** The resting pose, seen from as far out as the opening shot still is. */
+export function openingPose(pose: Pose, intro: number): Pose {
+  if (intro >= 1) return pose
+  const mix = (a: Vec3, b: Vec3) => a.map((v, i) => v + (b[i] - v) * intro) as Vec3
+  return { ...pose, position: mix(FIRST_SIGHT.position, pose.position), aim: mix(FIRST_SIGHT.aim, pose.aim) }
 }
 
 /**

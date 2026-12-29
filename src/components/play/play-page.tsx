@@ -29,7 +29,7 @@ const GlideHint = dynamic(() => import("./island").then((m) => m.GlideHint), { s
 const LensButton = dynamic(() => import("./island").then((m) => m.LensButton), { ssr: false })
 const DayClock = dynamic(() => import("./island").then((m) => m.DayClock), { ssr: false })
 const TalkBubble = dynamic(() => import("./island").then((m) => m.TalkBubble), { ssr: false })
-const TalkButton = dynamic(() => import("./island").then((m) => m.TalkButton), { ssr: false })
+const TalkKeys = dynamic(() => import("./island").then((m) => m.TalkKeys), { ssr: false })
 const TouchControls = dynamic(() => import("./island").then((m) => m.TouchControls), { ssr: false })
 const SoftServePanel = dynamic(() => import("./island").then((m) => m.SoftServePanel), { ssr: false })
 const Welcome = dynamic(() => import("./island").then((m) => m.Welcome), { ssr: false })
@@ -191,6 +191,7 @@ export function PlayPage() {
           {snap.landed && !welcoming && !open && !snap.toy && <LensButton />}
           {snap.toy === "soft-serve" && <SoftServePanel coarse={coarse} />}
           {snap.landed && !reading && <TalkBubble side={side} touch={coarse} />}
+          {snap.landed && <TalkKeys hidden={!!near || !!toy || !!snap.toy || reading} onSpeak={speak} />}
           <main
             id="main"
             className="pointer-events-none absolute inset-x-0 bottom-0 z-30 flex flex-col items-center gap-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
@@ -198,7 +199,6 @@ export function PlayPage() {
             <h1 className="sr-only">{site.name}&apos;s work, as places in a small 3D world</h1>
             {near && !reading && <OpenButton words={`Open ${placeName(near)}`} accent={near.accent} coarse={coarse} side={side} onClick={() => enter(near)} />}
             {toy && !reading && <OpenButton words={toy.open} accent={toy.accent} coarse={coarse} side={side} onClick={() => goToToy(toy.id, besideToy(toy, toy.stand))} />}
-            {snap.landed && <TalkButton hidden={!!near || !!toy || !!snap.toy || reading} className={coarse ? BESIDE_STICK[side] : ""} onSpeak={speak} />}
             {!snap.part && !snap.toy && <PlacesRail places={places} current={near?.id ?? null} onPick={pick} />}
           </main>
         </>

@@ -8,7 +8,6 @@ import { phaseAt, wrapTurn, type Phase } from "@/lib/sky-time"
 import type { StickSide } from "@/lib/stick-side"
 import { timeOfDay } from "@/lib/time-of-day"
 import { cn } from "@/lib/utils"
-import { talkStore } from "@/components/world/folk/talk-store"
 import { askToJump } from "@/components/world/store"
 import { useDial } from "./use-dial"
 
@@ -31,7 +30,6 @@ export function DayClock({ touch, side, hidden, raised, welcoming }: {
 }) {
   const [open, setOpen] = useState(false)
   const turn = useTurn()
-  const talk = useSyncExternalStore(talkStore.subscribe, talkStore.get, talkStore.get)
   if (hidden) return null
 
   if (!touch)
@@ -56,8 +54,8 @@ export function DayClock({ touch, side, hidden, raised, welcoming }: {
         left ? "left-[max(0.75rem,env(safe-area-inset-left))] items-start" : "right-[max(0.75rem,env(safe-area-inset-right))] items-end short:flex-row-reverse",
         // Held sideways, the first visit's welcome needs this corner until "Got it".
         welcoming && "short:hidden",
-        // The Open button of a place, or the Talk button of an islander, appears low on this side: make room for it.
-        raised || (talk.near && !talk.who)
+        // The Open button of a place appears low on this side: make room for it.
+        raised
           ? "bottom-[calc(max(0.75rem,env(safe-area-inset-bottom))+8.75rem)]"
           : "bottom-[calc(max(0.75rem,env(safe-area-inset-bottom))+4.5rem)]"
       )}

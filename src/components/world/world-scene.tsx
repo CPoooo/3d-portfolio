@@ -5,7 +5,7 @@ import { Canvas, useFrame, useThree } from "@react-three/fiber"
 import { Environment, Lightformer, PerformanceMonitor } from "@react-three/drei"
 import * as THREE from "three"
 
-import { cameraPose, clampTilt, frameShift, openingShot, overGround, PITCH_MIN, restingPitch, shotFor, SHOTS } from "@/lib/camera"
+import { cameraPose, clampTilt, frameShift, openingPose, openingShot, overGround, PITCH_MIN, restingPitch, shotFor, SHOTS } from "@/lib/camera"
 import { declutter, type LabelBox } from "@/lib/declutter"
 import { angleDelta, clampZoom, damp, dist, type Vec2 } from "@/lib/walk"
 import type { Place } from "@/lib/world"
@@ -193,7 +193,8 @@ function CameraRig({ places, pads }: { places: Place[]; pads: Pad[] }) {
     view.tilt = clampTilt(view.tilt, shot)
 
     // Its own time, not the scene clock's: that one goes back to 0 whenever rendering pauses.
-    e.opening += Math.min(delta, OPENING_MAX_STEP)
+    // It waits for the arrival screen to clear, so nobody misses the first sight of the island.
+    if (worldStore.get().stage === "ready") e.opening += Math.min(delta, OPENING_MAX_STEP)
 
     const { open } = worldStore.get()
     const card = open ?? world.pendingOpen?.id ?? null
@@ -225,19 +226,20 @@ function CameraRig({ places, pads }: { places: Place[]; pads: Pad[] }) {
       .filter((b) => Math.abs(b.position[0] - world.pos[0]) < LENS_REACH && Math.abs(b.position[1] - world.pos[1]) < LENS_REACH)
       .map((b) => (above ? { ...b, height: Math.max(0, b.height - above) } : b))
 
-    const pose = cameraPose({
+    const intro = openingShot(e.opening)
+    const pose = openingPose(cameraPose({
       pos: world.pos,
       yaw: view.yaw,
       tilt: view.tilt,
       zoom: e.zoom,
       lean: e.lean,
-      intro: openingShot(e.opening),
+      intro,
       shot,
       frame: e.frame,
       blockers,
       base: world.base,
       rise: e.rise < 1e-4 ? 0 : e.rise,
-    })
+    }), intro)
     if (cam.fov !== pose.fov) {
       cam.fov = pose.fov
       cam.updateProjectionMatrix()
