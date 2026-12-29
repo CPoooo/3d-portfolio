@@ -4,7 +4,7 @@ import { useMemo } from "react"
 import * as THREE from "three"
 
 import { groundColour } from "../ground-paint"
-import { CORNER, FACET, FACETS, heights, HOME_RADIUS, NEEDLE, NEEDLE_REACH } from "../land"
+import { CORNER, FACET, FACETS, heights, HOME_RADIUS, NEEDLE } from "../land"
 import { FINISH } from "../palette"
 import type { Pad } from "../terrain"
 import { useGroundTap } from "./use-ground-tap"
@@ -14,6 +14,8 @@ const ROW = FACETS + 1
 const PIECES = 2
 /** The sea floor below this is never seen. */
 const TOO_DEEP = -2.6
+/** Nothing is drawn this close to the middle of the Needle: its last turn at the foot is 12.7 wide, and stands on the grass. */
+const UNDER_NEEDLE = 9
 /** Its edge dips under the ground round the plaza, inside the seam. */
 const DIP = 0.35
 
@@ -51,7 +53,7 @@ function pieces(pads: Pad[]) {
         for (let i = pi * size; i < Math.min(FACETS, (pi + 1) * size); i++) {
           const [mx, mz] = [x(i + 0.5), z(j + 0.5)]
           if (Math.max(y(i, j), y(i + 1, j), y(i, j + 1), y(i + 1, j + 1)) < TOO_DEEP) continue
-          if (Math.hypot(mx, mz) < HOME_RADIUS - FACET || Math.hypot(mx - NEEDLE.at[0], mz - NEEDLE.at[1]) < NEEDLE_REACH - FACET * 1.5) continue
+          if (Math.hypot(mx, mz) < HOME_RADIUS - FACET || Math.hypot(mx - NEEDLE.at[0], mz - NEEDLE.at[1]) < UNDER_NEEDLE) continue
           const [a, b, d, e] = [corner(i, j), corner(i + 1, j), corner(i, j + 1), corner(i + 1, j + 1)]
           idx.push(a, d, b, b, d, e)
         }
