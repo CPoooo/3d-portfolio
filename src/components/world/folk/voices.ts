@@ -1,7 +1,7 @@
 /**
  * Their voices (spec 41, stage 5): a few blips each, never words, in the notation of sound-scores.ts.
  * Pim is quick, dry china. Mags is a nasal honk that tries to sound official. Otto is one long low
- * thought. One take is played with each part of a line. All original (D11).
+ * thought, though no lower than a phone can play. One take is played with each part of a line. All original (D11).
  */
 import type { FolkId } from "@/content/folk"
 import type { Score } from "../sound-scores"
@@ -17,12 +17,12 @@ const honk = (pitches: readonly number[], gap: number): Score =>
   ])
 
 const hum = (from: number, to: number, len: number): Score => [
-  { at: 0, len, amp: 0.8, hz: [from, to], body: "soft", attack: 0.09, fade: 1, wobble: 4 },
-  { at: len * 0.5, len: len * 0.6, amp: 0.5, hz: [to, to * 0.94], body: "soft", attack: 0.08, fade: 1.2 },
+  { at: 0, len, amp: 0.8, hz: [from, to], body: "bell", attack: 0.09, fade: 1, wobble: 4 },
+  { at: len * 0.5, len: len * 0.6, amp: 0.5, hz: [to, to * 0.94], body: "bell", attack: 0.08, fade: 1.2 },
 ]
 
 export const FOLK_VOICES: Record<FolkId, readonly Score[]> = {
   pim: [chatter([740, 830, 698], 0.075, 0.07), chatter([784, 660, 740, 622], 0.07, 0.065), chatter([698, 880], 0.09, 0.08)],
   mags: [honk([311, 349, 294], 0.13), honk([349, 330], 0.15), honk([294, 311, 370], 0.12)],
-  otto: [hum(165, 147, 0.42), hum(147, 175, 0.46), hum(156, 139, 0.5)],
+  otto: [hum(262, 233, 0.42), hum(233, 277, 0.46), hum(247, 220, 0.5)],
 }
