@@ -4,7 +4,7 @@ import { type Camera, type Dot, chase, horizon, project, trace, whole } from "./
 import { seeded } from "@/lib/random"
 import { TAU, type Vec, clamp, ease, lerp, wrap } from "./math"
 import { GHOST, KART, type Pose, drawKart } from "./model"
-import { DRIFT_AT, type Thumb } from "./input"
+import { DRIFT_AT, REACH, type Thumb } from "./input"
 import { type Card, type Island, buildIsland } from "./scenery"
 import { CRUMPLE, GOLD_FROM, GOLD_TO, type Kart, foldAt } from "./sim"
 import { type Biome, EDGE, ROAD, type Track, at, beside } from "./tracks"
@@ -428,7 +428,7 @@ export function createScene(canvas: HTMLCanvasElement, still: boolean) {
     c.strokeStyle = EDGE_WHITE
     c.lineWidth = 3
     c.beginPath()
-    c.arc(clamp(t.x, t.anchor - 82, t.anchor + 82), y, 15, 0, TAU)
+    c.arc(clamp(t.x, t.anchor - REACH, t.anchor + REACH), y, 15, 0, TAU)
     c.fill()
     c.stroke()
   }
