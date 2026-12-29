@@ -18,7 +18,7 @@ export function Palms({ trunks, fronds }: { trunks: Instance[]; fronds: Instance
         <meshStandardMaterial color="#b98a5c" roughness={0.8} />
       </Instanced>
       <Instanced items={fronds} castShadow material={leaves}>
-        <sphereGeometry args={[1, 14, 8]} />
+        <sphereGeometry args={[1, 9, 6]} />
       </Instanced>
     </>
   )

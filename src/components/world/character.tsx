@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef } from "react"
 import { useFrame } from "@react-three/fiber"
 import * as THREE from "three"
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js"
 
 import {
   angleDelta,
@@ -13,7 +14,6 @@ import {
   idlePose,
   inputVector,
   isMoveKey,
-  len,
   nearestPlace,
   reach,
   resolveCollisions,
@@ -25,15 +25,24 @@ import {
   type Walk,
 } from "@/lib/walk"
 import { over, pressed, SPRING, SPRING_TIMED } from "@/lib/ball"
+import { footing } from "@/lib/footing"
+import { GLIDE_FROM, GLIDE_SPEED, glideFrame, glideTurn, windHome } from "@/lib/glide"
+import { inland } from "@/lib/coast"
 import { GRAVITY, jumpFrame } from "@/lib/jump"
 import { findRoute } from "@/lib/route"
-import { WALK_RADIUS, type Place } from "@/lib/world"
+import { FAR, wayAcross } from "@/lib/wayfinder"
+import type { Place } from "@/lib/world"
+import { SPRINGS } from "@/content/sparks"
 import { openDelay } from "@/lib/beats"
 import { beatEvent, groundUnder, say } from "@/lib/sound"
-import { againstCurrent, feetAt, SWIM_FROM, swimHand, SWIM_RADIUS, tide, waterPace, wetness } from "@/lib/water"
+import { againstCurrent, feetAt, OPEN_SEA, SWIM_FROM, swimHand, tide, waterPace, wetness } from "@/lib/water"
 import { footprints } from "./blockers"
-import { arrive, askToJump, openIfDue, world, worldStore } from "./store"
-import { beachAt, biomeWeights, heightAt, PALETTE, SEA_LEVEL, type Pad } from "./terrain"
+import { folkSolid } from "./folk/solid"
+import { noticed } from "./folk/talk-store"
+import { arrive, askToJump, now, openIfDue, world, worldStore } from "./store"
+import { Glider } from "./glider"
+import { landAt, landWeights, onNeedle, sandAt, streamAt, wayUp } from "./land"
+import { PALETTE, SEA_LEVEL, type Pad } from "./terrain"
 import { Wake } from "./wake"
 
 const DROP_HEIGHT = 16
@@ -43,6 +52,20 @@ const PUFFS = 18
 const SPLASH_DROPS = 8
 /** Wet enough for a splash and not a footprint. */
 const WADING = 0.12
+/** How close to the middle of a spring counts as standing on it. */
+const SPRING_REACH = 1.15
+/** The stream carries whoever stands in it along at this speed. */
+const STREAM_PACE = 5.5
+/** A walk to somewhere further than this is a run. */
+const HURRY = 14
+/** Seconds a walk leans on a cliff before it gives up. */
+const LEANS = 0.6
+/** A short walk looks for a way round at most this much longer than the straight one. */
+const DETOUR = 16
+/** How far round the explorer things are close enough to walk into. */
+const CLOSE = 12
+/** What has no height of its own reaches this far over the ground. */
+const HOUSE_HIGH = 8
 
 /**
  * The visitor's explorer: a small, faceless astronaut-ish figure, built from
@@ -90,7 +113,15 @@ export function Character({ places, pads, reduced }: { places: Place[]; pads: Pa
     /** Seconds of waves gone by, for bobbing on them. */
     waves: 0,
     nextPuff: 0,
+    /** Seconds a walk has made no headway against a cliff. */
+    walled: 0,
+    /** They stood on top of the Needle a frame ago. */
+    onTop: false,
+    /** Corners of a long walk still to plan the last steps to: route.ts finds the way round trees to each in turn. */
+    legs: [] as Vec2[],
   })
+  /** What the feet stand on: the ground, or the water where it is deep. */
+  const floor = useMemo(() => (x: number, z: number) => feetAt(landAt(x, z, pads), SEA_LEVEL), [pads])
 
   const obstacles = useMemo(() => footprints(places), [places])
 
@@ -100,6 +131,16 @@ export function Character({ places, pads, reduced }: { places: Place[]; pads: Pa
       accent: new THREE.MeshPhysicalMaterial({ color: PALETTE.accent, roughness: 0.35, clearcoat: 0.7 }),
       visor: new THREE.MeshPhysicalMaterial({ color: PALETTE.visor, roughness: 0.05, metalness: 0.4, clearcoat: 1, clearcoatRoughness: 0.02 }),
       boot: new THREE.MeshPhysicalMaterial({ color: "#3a4760", roughness: 0.5, clearcoat: 0.4 }),
+    }),
+    []
+  )
+
+  const shapes = useMemo(
+    () => ({
+      suit: mergeGeometries([
+        new THREE.CapsuleGeometry(0.34, 0.38, 10, 24).toNonIndexed().translate(0, 0.78, 0),
+        new THREE.BoxGeometry(0.46, 0.5, 0.2).toNonIndexed().translate(0, 0.88, -0.32),
+      ]),
     }),
     []
   )
@@ -155,7 +196,25 @@ export function Character({ places, pads, reduced }: { places: Place[]; pads: Pa
     // The jump keeps its own time: a card that opens half way up doesn't leave the explorer hanging.
     let touchedDown = false
     if (s.landed) {
-      const jump = jumpFrame({ y: s.y, vy: s.vy, wanted: world.jump }, dt)
+      // High enough up, a press of jump is the glider: open, and closed again.
+      if (world.jump > 0 && s.y > GLIDE_FROM) {
+        world.gliding = !world.gliding
+        world.jump = 0
+        if (world.gliding) {
+          s.dir = [Math.sin(world.heading), Math.cos(world.heading)]
+          worldStore.markGlided()
+          noticed("glided")
+          say("glide")
+        }
+      }
+      const jump = world.gliding
+        ? { ...glideFrame({ y: s.y, vy: s.vy }, dt), wanted: 0, left: false, landed: false }
+        : jumpFrame({ y: s.y, vy: s.vy, wanted: world.jump }, dt)
+      if (world.gliding && jump.y === 0) {
+        jump.landed = true
+        jump.vy = 0
+        world.gliding = false
+      }
       ;({ y: s.y, vy: s.vy } = jump)
       world.jump = jump.wanted
       touchedDown = jump.landed
@@ -172,12 +231,20 @@ export function Character({ places, pads, reduced }: { places: Place[]; pads: Pa
         world.ball = { ...pressed(world.ball), squash: 1 }
         say("ball")
       }
+      const spring = s.y === 0 ? SPRINGS.findIndex(({ at }) => Math.hypot(world.pos[0] - at[0], world.pos[1] - at[1]) < SPRING_REACH) : -1
+      if (spring >= 0) {
+        s.y = 0.01
+        s.vy = SPRINGS[spring].up
+        s.stretch = 1
+        world.jump = 0
+        world.sprung = { spring, at: now() }
+        say("spring")
+      }
     }
     const inAir = s.landed && s.y > 0
-    world.height = s.y
-
     let moving = false
     let want = 0
+    let steer: Vec2 | null = null
     if (s.landed && !worldStore.get().open) {
       // Keys win over the touch joystick; either one steers directly.
       const keys = inputVector(world.held)
@@ -190,56 +257,116 @@ export function Character({ places, pads, reduced }: { places: Place[]; pads: Pa
         world.pendingOpen = null
         worldStore.markMoved()
         // Up is always away from the camera, also while the other hand is turning it.
-        s.dir = viewToGround(input, world.view.yaw)
+        steer = viewToGround(input, world.view.yaw)
+        if (!world.gliding) s.dir = steer
         want = WALK_SPEED * (useKeys ? (world.held.has("shift") ? RUN : 1) : world.stick.speed)
       } else if (world.target) {
-        want = arrivalSpeed(dist(world.pos, world.target))
+        const left = dist(world.pos, world.target)
+        want = arrivalSpeed(left, WALK_SPEED * (left > HURRY ? RUN : 1))
+        if (world.gliding) {
+          steer = [world.target[0] - world.pos[0], world.target[1] - world.pos[1]]
+          // Over it: fold up and drop in.
+          if (left < 1.5) world.gliding = false
+        }
       }
+    }
+    if (world.gliding) {
+      s.dir = glideTurn(s.dir, windHome(world.pos) ?? steer, dt)
+      want = GLIDE_SPEED
     }
     // Speed eases up and down (spec 07): a quick start, a slightly quicker stop.
     world.speed = approachSpeed(world.speed, want, dt)
 
     if (s.landed && !worldStore.get().open) {
-      const solid = obstacles.concat(world.props)
+      const feet = world.feet + s.y
+      const everything = obstacles.concat(world.props, folkSolid)
+      const solid = everything.filter(
+        ({ position: [x, z], top }) => Math.abs(x - world.pos[0]) < CLOSE && Math.abs(z - world.pos[1]) < CLOSE && feet < (top ?? world.feet + HOUSE_HIGH)
+      )
       // Water slows them down, unless they are jumping over it.
       const pace = world.speed * (inAir ? 1 : waterPace(world.wet))
-      const slide = (step: number) =>
-        againstCurrent(world.pos, resolveCollisions([world.pos[0] + s.dir[0] * step, world.pos[1] + s.dir[1] * step], solid))
+      const slide = (step: number) => {
+        const to = resolveCollisions([world.pos[0] + s.dir[0] * step, world.pos[1] + s.dir[1] * step], solid)
+        // Up in the air there is no current. The wind looks after that (windHome).
+        return world.gliding ? to : againstCurrent(world.pos, to)
+      }
       let next: Vec2 = world.pos
-      if (want > 0 && !world.target) {
+      if (world.gliding || (want > 0 && !world.target)) {
         next = slide(pace * dt)
         moving = true
       } else if (world.target) {
-        if (world.target !== s.target) {
-          s.target = world.target
+        // A new target, or the next corner on the way to it.
+        if (world.target !== s.target || !s.walk.route.length) {
+          s.walled = 0
+          const { pos, target } = world
           // By land where it can: the sea is only searched as far as the walk's own two ends.
-          s.walk = { route: findRoute(world.pos, world.target, solid, Math.max(WALK_RADIUS, len(world.pos), len(world.target)) + 0.01), stuck: 0 }
+          const out = Math.max(0, -inland(pos), -inland(target)) + 1.5
+          const inside = (at: Vec2) => -inland(at) < Math.min(out, OPEN_SEA)
+          const near = (to: Vec2) => {
+            const away = dist(pos, to)
+            const about = (at: Vec2) => dist(at, pos) + dist(at, to) < away + DETOUR
+            return findRoute(pos, to, everything.filter((o) => about(o.position)), (at) => about(at) && inside(at))
+          }
+          if (world.target !== s.target) {
+            s.target = target
+            const up = wayUp(pos, target)
+            const start = up ? up[0] : target
+            s.legs = [...(dist(pos, start) > FAR ? wayAcross(pos, start, floor, everything, inside) : [start]), ...(up ?? []).slice(1)]
+          }
+          const [leg = target] = s.legs
+          s.walk = { route: onNeedle(...leg) === null ? near(leg) : [leg], stuck: 0 }
+          s.legs = s.legs.slice(1)
         }
-        const step = walkFrame(world.pos, s.walk, pace, solid, SWIM_RADIUS, dt)
+        const step = walkFrame(world.pos, s.walk, pace, solid, Infinity, dt)
         const dx = step.toward[0] - world.pos[0]
         const dz = step.toward[1] - world.pos[1]
         const l = Math.hypot(dx, dz)
         if (l > 1e-6) s.dir = [dx / l, dz / l]
-        next = step.pos
+        next = againstCurrent(world.pos, step.pos)
         s.walk = step.walk
-        moving = !step.done
-        if (step.done) world.target = null
+        const there = step.done && !s.legs.length
+        // Stuck on the way to a corner: make for the one after it.
+        if (step.done) s.walk = { route: [], stuck: 0 }
+        moving = !there
+        if (there) world.target = null
       } else if (world.speed > 0.05) {
         // Coasting to a stop after the keys are released.
         next = slide(pace * dt)
       }
 
-      // The sea brings them back.
-      const home = inAir ? null : tide(world.pos)
-      if (home) world.pos = [world.pos[0] + home[0] * dt, world.pos[1] + home[1] * dt]
-      if (home) next = [next[0] + home[0] * dt, next[1] + home[1] * dt]
-
       if (next !== world.pos) {
         const dx = next[0] - world.pos[0]
         const dz = next[1] - world.pos[1]
         if (Math.hypot(dx, dz) > 1e-4) world.heading += angleDelta(world.heading, Math.atan2(dx, dz)) * damp(14, dt)
-        world.pos = next
       }
+      // The stream takes them along, standing or walking, and the sea brings them back.
+      const flow = inAir ? null : streamAt(...world.pos)
+      if (flow) next = [next[0] + flow[0] * STREAM_PACE * dt, next[1] + flow[1] * STREAM_PACE * dt]
+      const home = inAir ? null : tide(world.pos)
+      if (home) next = [next[0] + home[0] * dt, next[1] + home[1] * dt]
+
+      if (next !== world.pos) {
+        // Uphill, along a wall, or off an edge.
+        const stood = footing(world.pos, next, s.y, floor)
+        const got = dist(stood.pos, world.pos)
+        if (world.target) {
+          s.walled = stood.walled && got < dist(next, world.pos) * 0.5 ? s.walled + dt : 0
+          if (s.walled > LEANS) world.target = null
+        }
+        if (s.y > 0 && stood.y === 0) {
+          // The ground came up to meet them.
+          touchedDown = true
+          s.vy = 0
+          s.settle = 1
+          world.gliding = false
+        }
+        s.y = stood.y
+        world.pos = stood.pos
+      }
+
+      const onTop = s.y === 0 && onNeedle(...world.pos) === 1
+      if (onTop && !s.onTop) noticed("reached-top")
+      s.onTop = onTop
 
       const near = nearestPlace(world.pos, places)
       worldStore.setNear(near?.id ?? null)
@@ -289,7 +416,9 @@ export function Character({ places, pads, reduced }: { places: Place[]; pads: Pa
     const sq =
       Math.sin(s.squash * Math.PI) * 0.28 + Math.sin(s.settle * Math.PI) * 0.1 - Math.sin(s.stretch * Math.PI) * 0.08
 
-    const bottom = heightAt(world.pos[0], world.pos[1], pads)
+    world.height = s.y
+    worldStore.setAloft(s.landed && (world.gliding || s.y > GLIDE_FROM))
+    const bottom = landAt(world.pos[0], world.pos[1], pads)
     const ground = feetAt(bottom, SEA_LEVEL)
     world.feet = ground
     world.wet = wetness(bottom, SEA_LEVEL)
@@ -362,9 +491,9 @@ export function Character({ places, pads, reduced }: { places: Place[]; pads: Pa
         // A stroke takes two kicks.
         if (s.swim < 0.5 || s.stepSide) say("step", "water")
       } else {
-        const land = biomeWeights(x, z)
+        const land = landWeights(x, z)
         puffAt(x, ground + 0.08, z, land.mesa > 0.5 ? DUST.red : DUST.pale)
-        say("step", groundUnder(land, beachAt(x, z)))
+        say("step", groundUnder(land, sandAt(x, z)))
       }
     }
     if (dust.current) {
@@ -396,7 +525,7 @@ export function Character({ places, pads, reduced }: { places: Place[]; pads: Pa
       const t = world.target
       marker.current.visible = !!t
       if (t) {
-        marker.current.position.set(t[0], Math.max(heightAt(t[0], t[1], pads), SEA_LEVEL) + 0.05, t[1])
+        marker.current.position.set(t[0], Math.max(landAt(t[0], t[1], pads), SEA_LEVEL) + 0.05, t[1])
         marker.current.scale.setScalar(0.85 + Math.sin(s.phase * 1.4) * 0.1)
       }
     }
@@ -414,18 +543,12 @@ export function Character({ places, pads, reduced }: { places: Place[]; pads: Pa
     <>
       <Wake />
       <group ref={root} scale={1.18}>
+        <Glider />
         <group ref={body}>
-          {/* Suit */}
-          <mesh position-y={0.78} material={mats.suit} castShadow>
-            <capsuleGeometry args={[0.34, 0.38, 10, 24]} />
-          </mesh>
-          {/* Belt */}
+          {/* Suit and backpack in one, the belt, and the pack's stripe. */}
+          <mesh geometry={shapes.suit} material={mats.suit} castShadow />
           <mesh position-y={0.74} rotation-x={Math.PI / 2} material={mats.accent}>
             <torusGeometry args={[0.345, 0.05, 10, 32]} />
-          </mesh>
-          {/* Backpack */}
-          <mesh position={[0, 0.88, -0.32]} material={mats.suit} castShadow>
-            <boxGeometry args={[0.46, 0.5, 0.2]} />
           </mesh>
           <mesh position={[0, 1.04, -0.43]} material={mats.accent}>
             <boxGeometry args={[0.3, 0.08, 0.04]} />
@@ -465,12 +588,12 @@ export function Character({ places, pads, reduced }: { places: Place[]; pads: Pa
         </group>
         {/* Boots */}
         <group ref={footL} position-x={0.16}>
-          <mesh position={[0, 0.1, 0.04]} scale={[1, 0.75, 1.35]} material={mats.boot} castShadow>
+          <mesh position={[0, 0.1, 0.04]} scale={[1, 0.75, 1.35]} material={mats.boot}>
             <sphereGeometry args={[0.13, 16, 12]} />
           </mesh>
         </group>
         <group ref={footR} position-x={-0.16}>
-          <mesh position={[0, 0.1, 0.04]} scale={[1, 0.75, 1.35]} material={mats.boot} castShadow>
+          <mesh position={[0, 0.1, 0.04]} scale={[1, 0.75, 1.35]} material={mats.boot}>
             <sphereGeometry args={[0.13, 16, 12]} />
           </mesh>
         </group>

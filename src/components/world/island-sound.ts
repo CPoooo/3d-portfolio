@@ -13,7 +13,7 @@ import { ARCADE_ID } from "@/lib/world"
 import { createMusicEngine } from "./music-engine"
 import { createSoundEngine } from "./sound-engine"
 import { world, worldStore } from "./store"
-import { beachAt, biomeWeights } from "./terrain"
+import { landWeights, sandAt } from "./land"
 
 export type IslandSound = {
   /** On the website there is only the music, at its thinnest. */
@@ -41,7 +41,7 @@ export function openIslandSound(ctx: AudioContext): IslandSound {
     followDay()
     if (onWebsite) return
     const [x, z] = world.pos
-    const spot = { biomes: biomeWeights(x, z), beach: beachAt(x, z), toArcade: dist(world.pos, arcade), toMiddle: Math.hypot(x, z) }
+    const spot = { biomes: landWeights(x, z), beach: sandAt(x, z), toArcade: dist(world.pos, arcade), toMiddle: Math.hypot(x, z) }
     place = placeAt(spot, place)
     music.place(place)
   }
