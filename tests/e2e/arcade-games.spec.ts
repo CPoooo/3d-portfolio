@@ -31,7 +31,13 @@ const start: Record<string, (page: Page, game: Locator) => Promise<void>> = {
     // The keyboard's hand starts in the open air, a third of the way down. The scene moves by itself, so only sand there counts.
     const sandAtHand = (frames: number) =>
       game.locator("canvas.world").evaluate(async (c: HTMLCanvasElement, frames) => {
-        const poured = () => c.getContext("2d")!.getImageData(c.width / 2, c.height / 3, 1, 1).data[3] > 0
+        // Read from a copy: Chrome warns about reading the game's own canvas over and over.
+        const copy = new OffscreenCanvas(1, 1).getContext("2d", { willReadFrequently: true })!
+        const poured = () => {
+          copy.clearRect(0, 0, 1, 1)
+          copy.drawImage(c, c.width / 2, c.height / 3, 1, 1, 0, 0, 1, 1)
+          return copy.getImageData(0, 0, 1, 1).data[3] > 0
+        }
         for (let i = 0; i < frames && !poured(); i++) await new Promise(requestAnimationFrame)
         return poured()
       }, frames)
