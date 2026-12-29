@@ -6,7 +6,9 @@
  */
 import type { LensPartId } from "@/content/lens"
 import type { ArrivalStage } from "@/lib/arrival"
+import type { Ball } from "@/lib/ball"
 import type { Blocker, View } from "@/lib/camera"
+import { JUMP_BUFFER } from "@/lib/jump"
 import type { Vec2 } from "@/lib/walk"
 
 type Snapshot = {
@@ -49,6 +51,16 @@ export const world = {
   heading: 0,
   /** How far off the ground a jump, or the drop from the sky, has the explorer. */
   height: 0,
+  /** The height the feet stand at: the ground's, or a little under the surface where the explorer floats. */
+  feet: 0,
+  /** How deep in the sea they are: 0 dry, 1 floating (lib/water.ts). */
+  wet: 0,
+  /** The height the camera stands on. It follows `feet`, eased. */
+  base: 0,
+  /** Seconds a press of jump is still good for. See jumpFrame. */
+  jump: 0,
+  /** The beach ball, once it is on the island. `squash` is 1 as someone lands on it. */
+  ball: null as (Ball & { squash: number }) | null,
   /** Where a tap asked the character to go. */
   target: null as Vec2 | null,
   /** A place to open on arrival. */
@@ -155,6 +167,11 @@ export function skipBeat() {
 /** Open the waiting card if its beat is over. Called every frame. */
 export function openIfDue(at = now()) {
   if (world.pendingOpen && at >= world.pendingOpen.at) skipBeat()
+}
+
+/** Ask for a jump: the space bar, or the button on a phone. */
+export function askToJump() {
+  if (!snapshot.open) world.jump = JUMP_BUFFER
 }
 
 /** Ask the character to walk to a place and open it on arrival. */

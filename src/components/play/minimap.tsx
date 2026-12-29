@@ -4,9 +4,9 @@ import { useEffect, useMemo, useRef, useState } from "react"
 import { Map as MapIcon, XIcon } from "lucide-react"
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog"
 
-import { coastline, fromMap, GROUND_CELLS, groundPixels, headingToDegrees, MAP_SIZE, mixColours, pathFrom, pickAt, toMap } from "@/lib/minimap"
+import { coastline, fromMap, GROUND_CELLS, groundPixels, headingToDegrees, MAP_EXTENT, MAP_SIZE, mixColours, onMap, pathFrom, pickAt, toMap } from "@/lib/minimap"
 import { clampToIsland, type Vec2 } from "@/lib/walk"
-import { placeName, WALK_RADIUS, type Biome, type Place } from "@/lib/world"
+import { placeName, type Biome, type Place } from "@/lib/world"
 import { PALETTE } from "@/components/world/palette"
 import { beachAt, biomeWeights, heightAt, SEA_LEVEL, shoreRadius } from "@/components/world/terrain"
 import { walkToPoint, world, worldStore } from "@/components/world/store"
@@ -58,7 +58,7 @@ function useExplorerMarker() {
     let id = 0
     let last = ""
     const tick = () => {
-      const [x, y] = toMap(world.pos)
+      const [x, y] = onMap(toMap(world.pos))
       const t = `translate(${x.toFixed(2)} ${y.toFixed(2)}) rotate(${headingToDegrees(world.heading).toFixed(1)})`
       if (t !== last && ref.current) {
         ref.current.setAttribute("transform", t)
@@ -196,7 +196,7 @@ function BigMap({ places, onPick, onGround }: { places: Place[]; onPick: (p: Pla
     const point = fromMap([((e.clientX - r.left) / r.width) * MAP_SIZE, ((e.clientY - r.top) / r.height) * MAP_SIZE])
     const hit = pickAt(point, places)
     if (hit) onPick(hit)
-    else onGround(clampToIsland(point, WALK_RADIUS))
+    else onGround(clampToIsland(point, MAP_EXTENT))
   }
 
   return (

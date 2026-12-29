@@ -1,5 +1,5 @@
 import { createElement } from "react"
-import { beforeAll, describe, expect, it, vi } from "vitest"
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest"
 import type * as THREE from "three"
 
 import { Character } from "@/components/world/character"
@@ -15,7 +15,7 @@ import { padsFor, scatter } from "@/components/world/scatter"
 import { world, worldStore } from "@/components/world/store"
 import { heightAt } from "@/components/world/terrain"
 import { buildPlaces } from "@/lib/world"
-import { boundsOf, build, fromMiddle, meshes, pointOn } from "./built-model"
+import { boundsOf, build, clearModels, fromMiddle, meshes, pointOn } from "./built-model"
 
 /**
  * Are the models put together the right way round? Each is built as the site builds it, and its
@@ -118,6 +118,8 @@ describe("the explorer", () => {
     vi.stubGlobal("document", { body: page })
     return () => vi.unstubAllGlobals()
   })
+  // Two explorers would share one world, and one press of the space bar.
+  afterEach(clearModels)
   const explorer = () => build(createElement(Character, { places: [], pads: [], reduced: true }))
 
   it("wears its belt round the waist", async () => {

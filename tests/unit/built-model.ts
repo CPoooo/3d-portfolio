@@ -6,6 +6,10 @@ extend(THREE as never)
 /** React only lets a test wait for its work when it is told that this is a test. */
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
 
+/** Models still standing. Every step of one is a step of all of them, so a test takes its own away. */
+const standing: { unmount(): void }[] = []
+export const clearModels = () => act(async () => standing.splice(0).forEach((root) => root.unmount()))
+
 /** Everything react-three-fiber asks of a renderer when nothing is ever drawn. */
 const noRenderer = () =>
   ({
@@ -25,6 +29,7 @@ const noRenderer = () =>
 export async function build(part: ReactNode) {
   const canvas = { width: 1, height: 1, style: {}, addEventListener() {}, removeEventListener() {} } as unknown as HTMLCanvasElement
   const root = createRoot(canvas)
+  standing.push(root)
   await root.configure({ gl: noRenderer, frameloop: "never", size: { width: 1, height: 1, top: 0, left: 0 } })
   let scene!: THREE.Scene
   await act(async () => {

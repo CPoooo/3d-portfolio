@@ -50,7 +50,7 @@ it("ends each place's sound soon after its moment", () => {
 })
 
 it("gives steps and birds more than one take", () => {
-  for (const id of ["step:grass", "step:sand", "step:rock", "bird"] as const) {
+  for (const id of ["step:grass", "step:sand", "step:rock", "step:water", "bird"] as const) {
     const all = SCORES[id].map((s) => render(s))
     expect(all.length).toBeGreaterThan(2)
     for (let i = 1; i < all.length; i++) expect(all[i]).not.toEqual(all[0])

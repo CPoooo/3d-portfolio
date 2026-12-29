@@ -4,8 +4,10 @@ import { useEffect, useRef } from "react"
 import { advance, useFrame, useThree } from "@react-three/fiber"
 
 import type { ArrivalStage } from "@/lib/arrival"
+import type { Vec3 } from "@/lib/camera"
 import { approachPoint, clampToIsland, type Obstacle, type Vec2 } from "@/lib/walk"
-import { WALK_RADIUS, type Place } from "@/lib/world"
+import { OPEN_SEA } from "@/lib/water"
+import type { Place } from "@/lib/world"
 import { footprints } from "./blockers"
 import { screenDial } from "./parts/clock"
 import { setClock, walkTo, walkToPoint, world, worldStore } from "./store"
@@ -18,6 +20,9 @@ export type Probe = {
     pos: Vec2
     heading: number
     height: number
+    /** How deep in the sea the explorer is: 0 dry, 1 floating. */
+    wet: number
+    ball: Vec3 | null
     speed: number
     near: string | null
     open: string | null
@@ -84,21 +89,23 @@ export default function WorldProbe({ places }: { places: Place[] }) {
       read() {
         const { near, open, landed, stage } = worldStore.get()
         const { x, y, z } = get().camera.position
-        const [dx, dz] = [x - world.pos[0], z - world.pos[1]]
-        const distance = Math.hypot(dx, y, dz)
+        const [dx, dy, dz] = [x - world.pos[0], y - world.base, z - world.pos[1]]
+        const distance = Math.hypot(dx, dy, dz)
         return {
           pos: [...world.pos],
           heading: world.heading,
           height: world.height,
+          wet: world.wet,
+          ball: world.ball && [...world.ball.pos],
           speed: world.speed,
           near,
           open,
           landed,
           stage,
-          camera: { yaw: Math.atan2(dx, dz), pitch: Math.asin(y / distance), distance },
+          camera: { yaw: Math.atan2(dx, dz), pitch: Math.asin(dy / distance), distance },
         }
       },
-      walkTo: (target) => walkToPoint(clampToIsland(target, WALK_RADIUS)),
+      walkTo: (target) => walkToPoint(clampToIsland(target, OPEN_SEA)),
       openPlace(id) {
         const place = places.find((p) => p.id === id)
         if (!place) throw new Error(`No place called ${id}`)
