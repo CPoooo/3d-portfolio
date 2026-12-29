@@ -6,7 +6,6 @@ import { createPunch, createReader, createWaiter, endOf, type Hole } from "./rol
 import { createSound } from "./sound"
 import { CSS } from "./style"
 import { TUNES, type Tune } from "./tunes"
-import type { ToneName } from "./voice"
 
 export const contract = 1
 
@@ -21,7 +20,6 @@ type Host = ArcadeHost & {
   /** The piano wants to float: let the cabinet go, and show the island behind it. */
   float?(on: boolean): void
 }
-type Handle = ArcadeHandle & { setTone(name: ToneName, told?: (done: number) => void): Promise<void> }
 
 /** Fingers need wide keys. A mouse is pointed, but the letters on the keys have to be readable. */
 const FINGER = 44
@@ -38,7 +36,7 @@ const isHole = (v: unknown): v is Hole =>
 
 const bed = (name: string) => `<div class="bed ${name}"><div class="strip"></div></div>`
 
-export function mount(el: HTMLElement, host: Host): Handle {
+export function mount(el: HTMLElement, host: Host): ArcadeHandle {
   const root = el.shadowRoot ?? el.attachShadow({ mode: "open" })
   root.innerHTML = `<style>${CSS}</style>
 <div class="stage${host.reducedMotion ? "" : " motion"}" tabindex="0" role="application" aria-label="${meta.title}. ${meta.controls}">
@@ -81,7 +79,7 @@ export function mount(el: HTMLElement, host: Host): Handle {
 
   const paper = createPaper(find<HTMLCanvasElement>(".sky canvas"))
   const dots = createDots(find<HTMLCanvasElement>(".dots"))
-  const sound = createSound(host.sound, "warm")
+  const sound = createSound(host.sound)
   const saved = `${host.storagePrefix}roll`
   const say = (text: string) => (live.textContent = text)
   const ended = new AbortController()
@@ -402,25 +400,21 @@ export function mount(el: HTMLElement, host: Host): Handle {
     render()
   }
 
-  /** Keeps the next notes of the tune on the keys that show. Nothing moves while they all do. */
+  /** Keeps the next notes on the keys that show. Nothing moves while they all do. */
   function follow() {
     const shown = count + (rows - 1) * 7
-    const ahead = (line: readonly Hole[]) => line.filter((h) => h.at + h.long > now && h.at < now + (mode === "learning" ? 1.2 : 2.6)).map((h) => placeOf(h.note))
-    const ends = (places: number[]) => [Math.floor(Math.min(...places)), Math.ceil(Math.max(...places))]
-    // Both hands if there is room for them, and otherwise the tune with as much of the left hand as fits.
-    let soon = ahead(holes)
+    const width = (line: readonly Hole[]) => (line.length ? Math.max(...line.map((h) => placeOf(h.note))) - Math.min(...line.map((h) => placeOf(h.note))) : 0)
+    // Both hands if the keys can hold the whole piece. Otherwise the tune, with as much of the left hand as fits beside it.
+    const both = !tune || width(holes) < shown
+    const line = both ? holes : tune!.tune
+    const soon = line.filter((h) => h.at + h.long > now && h.at < now + (mode === "learning" ? 1.2 : 2.6)).map((h) => placeOf(h.note))
     if (!soon.length) return
-    let [low, high] = ends(soon)
-    const crowded = high - low > shown
-    if (crowded && tune) {
-      soon = ahead(tune.tune)
-      if (!soon.length) return
-      ;[low, high] = ends(soon)
-    }
+    const low = Math.floor(Math.min(...soon))
+    const high = Math.ceil(Math.max(...soon))
     if (low >= first && high <= first + shown) return
     if (high - low >= shown) {
       if (soon[0] < first || soon[0] > first + shown) goTo(soon[0] - shown / 2)
-    } else goTo(crowded ? high + 1 - shown : (low + high) / 2 - shown / 2)
+    } else goTo(both ? (low + high) / 2 - shown / 2 : high + 1 - shown)
   }
 
   /** The keys the paper presses by itself. */
@@ -613,7 +607,6 @@ export function mount(el: HTMLElement, host: Host): Handle {
 
   return {
     ready: sound.prepare(),
-    setTone: (name, told) => sound.setTone(name, told),
     setPaused(next) {
       paused = next
       if (next) {

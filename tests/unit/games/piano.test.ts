@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest"
 import { hasBlack, HIGHEST, howMany, isBlack, keyAt, LOWEST, placeOf, TYPED, WHITES, whiteNote } from "@/games/piano/keys"
 import { createPunch, createReader, createWaiter, endOf, LONGEST } from "@/games/piano/roll"
 import { TUNES } from "@/games/piano/tunes"
-import { drawNote, hzOf, RATE, TONES } from "@/games/piano/voice"
+import { drawNote, hzOf, RATE } from "@/games/piano/voice"
 
 describe("the keys", () => {
   it("finds every key again from the middle of it", () => {
@@ -115,16 +115,14 @@ describe("the sound", () => {
     }
     return Math.hypot(re, im)
   }
-  it.each(Object.entries(TONES))("%s is in tune, starts and ends silent, and dies away", (_, tone) => {
-    for (const note of [48, 60, 72]) {
-      const [left] = drawNote(note, tone)
-      const hz = hzOf(note)
-      expect(near(left, hz)).toBeGreaterThan(4 * near(left, hz * 2 ** (40 / 1200)))
-      expect(Math.abs(left[0])).toBeLessThan(1e-3)
-      expect(Math.abs(left.at(-1)!)).toBeLessThan(1e-3)
-      const loud = (from: number) => left.slice(from, from + 3000).reduce((s, x) => s + x * x, 0)
-      expect(loud(2000)).toBeGreaterThan(8 * loud(RATE * 2))
-      expect(left.every(Number.isFinite)).toBe(true)
-    }
+  it.each([48, 60, 72])("note %i is in tune, starts and ends silent, and dies away", (note) => {
+    const [left] = drawNote(note)
+    const hz = hzOf(note)
+    expect(near(left, hz)).toBeGreaterThan(4 * near(left, hz * 2 ** (40 / 1200)))
+    expect(Math.abs(left[0])).toBeLessThan(1e-3)
+    expect(Math.abs(left.at(-1)!)).toBeLessThan(1e-3)
+    const loud = (from: number) => left.slice(from, from + 3000).reduce((s, x) => s + x * x, 0)
+    expect(loud(2000)).toBeGreaterThan(8 * loud(RATE * 2))
+    expect(left.every(Number.isFinite)).toBe(true)
   })
 })
