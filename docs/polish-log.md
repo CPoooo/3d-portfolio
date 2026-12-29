@@ -423,7 +423,7 @@ Cameron, on dropping sand in Paper Sandbox: "might be a little too loud". It mea
 - **The view leans in while someone pours.** The spec said to leave the camera alone. From the usual distance the swirl is about a thumbnail tall on a phone. The camera rig is untouched, as with the code lens.
 - **Numbers:** 6 KB more script, downloaded after the landing, and 4 more drawings a frame at the landing spot. `npm run budget` now waits for the toys, or it would have measured the island without them.
 - **What surprised me:** poured exactly over the middle, a perfect rope never turns. It needs a nudge of two hundredths of a unit.
-- **Next:** join it to main after the big island's second stage. Then the ants, who come for the crumbs.
+- **Next:** the ants, who come for the crumbs.
 
 ### Needs Cameron
 - On a real iPhone: does it stay smooth while pouring?
@@ -436,3 +436,20 @@ Cameron, on dropping sand in Paper Sandbox: "might be a little too loud". It mea
 - **Measured** with stand-in players who react late and wobble: a beginner spent 19 to 27% of a race off the road, and now 3 to 8%. Steering alone still can't win gold, and full lock still ends in the edge. New tests hold both.
 - **Medals:** gold and silver ask for a little more, because everyone is quicker. Bronze and saved best laps stay.
 - **Turn it down or up:** `DRIFT_HELP` in `src/games/racer/sim.ts`.
+
+## 2026-12-28 · Session 20 · The big land
+
+**Theme:** the island is eleven times bigger, and there is something to do on all of it (D42, spec 42).
+
+- **A tower to climb, a glider to fly home with,** eight springs, a stream that carries you, a canyon, a cove, and 24 sparks to find.
+- **The plaza hasn't moved a hair,** and a test holds that to the last bit.
+- **It draws no more than before at the landing view.** What the hills cost, the old trees, clouds, printer and cactus gave back. Out on the land it is a third of that.
+- **What surprised me:** the ground, the feet, the surf and the map all read one grid of heights. That was meant to save time, and it also ended every "floating above the grass" at once.
+- **What went wrong first:** long walks ended at the printer. The planner took it for a tree trunk, and the last steps can't end inside a desk.
+- **The first second was wasted.** Everything new stood out of sight behind the landing view. Now the opening shot shows the whole island, Needle and all, and then swoops in.
+- **Two readers hunted for bugs** and proved sixteen, from walks that stopped at a cliff to a roof one could fall into. The harness that found the walking ones runs the real frame loop in Vitest.
+- **Checked on GitHub, not here:** this session had no browser either.
+- **Next:** his iPhone. Then the sun that moves, the shadow and the hour stones.
+
+### Needs Cameron
+- On a real iPhone: smooth at the landing view, below the Needle, and gliding from the top?

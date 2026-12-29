@@ -2,6 +2,7 @@
  * The beach ball (spec 41): light, bouncy, and it floats. Pure numbers, stepped at a fixed rate so it
  * flies the same on every screen. Nothing here imports three.js.
  */
+import { JUMP_BUFFER } from "./jump"
 import { CHARACTER_RADIUS, dist, type Obstacle, type Vec2 } from "./walk"
 import type { Vec3 } from "./camera"
 
@@ -17,8 +18,10 @@ export type BallGround = {
   sea: number
   /** Everything it bounces off, as upright cylinders. */
   obstacles: readonly Obstacle[]
-  /** How far from the island's middle it may go. */
-  radius: number
+  /** The sea carries it toward here, and so to a beach. */
+  home: Vec2
+  /** Brings a point that is too far out at sea back to the edge. */
+  hold: (at: Vec2) => Vec2
 }
 
 /** Whoever may kick it: where they are, how they move, and the height of their feet. */
@@ -64,7 +67,7 @@ export function ballFrame(ball: Ball, kicker: Kicker, world: BallGround, dt: num
   return { pos, vel, kicked }
 }
 
-function step([x, y, z]: Vec3, [vx, vy, vz]: Vec3, kicker: Kicker, { ground, sea, obstacles, radius }: BallGround, dt: number) {
+function step([x, y, z]: Vec3, [vx, vy, vz]: Vec3, kicker: Kicker, { ground, sea, obstacles, home, hold }: BallGround, dt: number) {
   const floor = ground(x, z) + BALL_RADIUS
   const surface = sea + FLOATS * BALL_RADIUS
   const afloat = surface > floor && y < surface + 0.15
@@ -80,10 +83,11 @@ function step([x, y, z]: Vec3, [vx, vy, vz]: Vec3, kicker: Kicker, { ground, sea
     vx -= ((ground(x + slope, z) - ground(x - slope, z)) / (2 * slope)) * GRAVITY * 0.7 * dt
     vz -= ((ground(x, z + slope) - ground(x, z - slope)) / (2 * slope)) * GRAVITY * 0.7 * dt
   }
-  const r = Math.hypot(x, z)
+  const [hx, hz] = [home[0] - x, home[1] - z]
+  const r = Math.hypot(hx, hz)
   if (afloat && r > 1) {
-    vx -= (x / r) * HOMEWARD * dt
-    vz -= (z / r) * HOMEWARD * dt
+    vx += (hx / r) * HOMEWARD * dt
+    vz += (hz / r) * HOMEWARD * dt
   }
   const slow = Math.exp(-(afloat ? DRAG.water : down ? DRAG.ground : DRAG.air) * dt)
   vx *= slow
@@ -136,10 +140,9 @@ function step([x, y, z]: Vec3, [vx, vy, vz]: Vec3, kicker: Kicker, { ground, sea
   // Last, so a ball caught between the explorer and a tree ends up beside the explorer and never inside the tree.
   for (const o of obstacles) off(o.position, o.radius + BALL_RADIUS * 0.9, WALL_BOUNCE)
 
-  const out = Math.hypot(x, z)
-  if (out > radius) {
-    x *= radius / out
-    z *= radius / out
+  const held = hold([x, z])
+  if (held[0] !== x || held[1] !== z) {
+    ;[x, z] = held
     vx = vz = 0
   }
   const speed = Math.hypot(vx, vz)
@@ -155,6 +158,9 @@ export function over(ball: Ball, pos: Vec2, feet: number) {
   const above = feet - ball.pos[1]
   return above > 0 && above < BALL_RADIUS * 1.3 && dist(pos, [ball.pos[0], ball.pos[2]]) < BALL_RADIUS + CHARACTER_RADIUS * 0.8
 }
+
+/** Falling on to the ball, and so close to it that a press of jump now is the high bounce. */
+export const nearlyOver = (ball: Ball, pos: Vec2, feet: number, vy: number) => vy < 0 && over(ball, pos, Math.min(feet, Math.max(ball.pos[1] + 0.1, feet + vy * JUMP_BUFFER)))
 
 /** Rising speed off the top of the ball: about 3 up, or nearly 5 for a jump pressed at the right moment. */
 export const SPRING = 13.5

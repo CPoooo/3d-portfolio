@@ -3,60 +3,45 @@
 import { useMemo } from "react"
 import * as THREE from "three"
 
-import { ISLAND_RADIUS } from "@/lib/world"
-import { FINISH, PALETTE } from "../palette"
-import { beachAt, biomeWeights, heightAt, SEA_LEVEL, type Pad } from "../terrain"
+import { groundColour } from "../ground-paint"
+import { HOME_RADIUS, landAt } from "../land"
+import { FINISH } from "../palette"
+import type { Pad } from "../terrain"
 import { useGroundTap } from "./use-ground-tap"
 
+const RINGS = 52
+const SEGS = 150
+/** It reaches a little past the seam and dips there, under the big land's own edge. */
+const OUTER = HOME_RADIUS + 1.5
+const DIP = 0.3
+
+/** The ground round the plaza, finer than the rest because everybody starts here. The big land (land.tsx) goes on from its edge. */
 export function Ground({ pads }: { pads: Pad[] }) {
   const geometry = useMemo(() => {
-    const rings = 72
-    const segs = 180
-    const outer = ISLAND_RADIUS + 3.5
     const pos: number[] = []
     const col: number[] = []
     const idx: number[] = []
     const c = new THREE.Color()
-    const grass = new THREE.Color(PALETTE.grass)
-    const grassLight = new THREE.Color(PALETTE.grassLight)
-    const mesa = new THREE.Color(PALETTE.mesa)
-    const mesaLight = new THREE.Color(PALETTE.mesaLight)
-    const coast = new THREE.Color(PALETTE.coast)
-    const sand = new THREE.Color(PALETTE.sand)
-    const wet = new THREE.Color(PALETTE.wetSand)
-    const deep = new THREE.Color(PALETTE.grassDeep)
-    const tmp = new THREE.Color()
-
-    pos.push(0, heightAt(0, 0, pads), 0)
-    col.push(grass.r, grass.g, grass.b)
-    for (let i = 1; i <= rings; i++) {
-      // Rings get denser toward the shore, where the shape changes fastest.
-      const r = outer * Math.pow(i / rings, 0.85)
-      for (let j = 0; j < segs; j++) {
-        const a = (j / segs) * Math.PI * 2
-        const x = Math.sin(a) * r
-        const z = -Math.cos(a) * r
-        const y = heightAt(x, z, pads)
-        pos.push(x, y, z)
-        const w = biomeWeights(x, z)
-        const n = Math.sin(x * 0.9) * Math.cos(z * 0.7) * 0.5 + 0.5
-        c.setRGB(0, 0, 0)
-        c.add(tmp.copy(grass).lerp(grassLight, n * 0.55 + y * 0.4).lerp(deep, Math.max(0, -y) * 1.4).multiplyScalar(w.meadow))
-        // Mesa: layered red bands that follow height, like eroded rock.
-        const band = Math.sin(y * 9 + x * 0.05) * 0.5 + 0.5
-        c.add(tmp.copy(mesa).lerp(mesaLight, band * 0.6 + n * 0.2).multiplyScalar(w.mesa))
-        c.add(tmp.copy(coast).lerp(grassLight, (1 - n) * 0.25).multiplyScalar(w.coast))
-        c.lerp(sand, beachAt(x, z))
-        if (y < SEA_LEVEL + 0.15) c.lerp(wet, Math.min(1, (SEA_LEVEL + 0.15 - y) * 2))
-        col.push(c.r, c.g, c.b)
+    const put = (x: number, z: number, dip = 0) => {
+      const y = landAt(x, z, pads)
+      pos.push(x, y - dip, z)
+      groundColour(c, x, y, z).toArray(col, col.length)
+    }
+    put(0, 0)
+    for (let i = 1; i <= RINGS; i++) {
+      // Rings get denser toward the edge, as they always have.
+      const r = OUTER * Math.pow(i / RINGS, 0.85)
+      for (let j = 0; j < SEGS; j++) {
+        const a = (j / SEGS) * Math.PI * 2
+        put(Math.sin(a) * r, -Math.cos(a) * r, DIP * Math.max(0, (r - HOME_RADIUS) / (OUTER - HOME_RADIUS)))
       }
     }
-    for (let j = 0; j < segs; j++) idx.push(0, 1 + ((j + 1) % segs), 1 + j)
-    for (let i = 1; i < rings; i++) {
-      const a0 = 1 + (i - 1) * segs
-      const a1 = 1 + i * segs
-      for (let j = 0; j < segs; j++) {
-        const j1 = (j + 1) % segs
+    for (let j = 0; j < SEGS; j++) idx.push(0, 1 + ((j + 1) % SEGS), 1 + j)
+    for (let i = 1; i < RINGS; i++) {
+      const a0 = 1 + (i - 1) * SEGS
+      const a1 = 1 + i * SEGS
+      for (let j = 0; j < SEGS; j++) {
+        const j1 = (j + 1) % SEGS
         idx.push(a0 + j, a0 + j1, a1 + j, a0 + j1, a1 + j1, a1 + j)
       }
     }

@@ -8,6 +8,7 @@
  * plays a tune. All original (D11).
  */
 import type { SoundId } from "@/lib/sound"
+import { FOLK_VOICES } from "./folk/voices"
 
 /* ------------------------------------------------------------ the notation */
 
@@ -50,6 +51,9 @@ const each = <T,>(items: readonly T[], make: (item: T, i: number) => Layer): Lay
 
 /** One or more takes of each sound. Steps have four, so a walk never sounds like a loop. */
 export const SCORES: Record<SoundId, readonly Score[]> = {
+  "voice:pim": FOLK_VOICES.pim,
+  "voice:mags": FOLK_VOICES.mags,
+  "voice:otto": FOLK_VOICES.otto,
   // Blades brushing a boot, over a soft heel.
   "step:grass": [0, 1, 2, 3].map((i) => [
     { at: 0, len: 0.09 + i * 0.008, amp: 0.7, air: [500, 2300 + i * 180], attack: 0.012 },
@@ -84,6 +88,23 @@ export const SCORES: Record<SoundId, readonly Score[]> = {
   ball: [[
     { at: 0, len: 0.2, amp: 1, hz: [430, 300], body: "soft", attack: 0.004, fade: 2.4, wobble: 26 },
     { at: 0, len: 0.05, amp: 0.3, air: [700, 2400], attack: 0.003 },
+  ]],
+  // A coil let go: a boing that slides up, and the pad settling after it.
+  spring: [[
+    { at: 0, len: 0.34, amp: 1, hz: [230, 760], body: "soft", attack: 0.004, fade: 1.8, wobble: 19 },
+    { at: 0, len: 0.06, amp: 0.4, air: [500, 1900], attack: 0.003 },
+    { at: 0.2, len: 0.22, amp: 0.22, hz: [310, 260], body: "soft", attack: 0.01, wobble: 14 },
+  ]],
+  // Cloth filling with air, and the snap as it is full.
+  glide: [[
+    { at: 0, len: 0.42, amp: 0.9, air: [320, 1700], attack: 0.12, fade: 1.6 },
+    { at: 0.13, len: 0.06, amp: 0.7, air: [900, 3200], attack: 0.004 },
+  ]],
+  // Two glassy notes, the second a fifth up.
+  spark: [[
+    { at: 0, len: 0.16, amp: 0.8, hz: [988, 988], attack: 0.004, fade: 2.2 },
+    { at: 0.07, len: 0.42, amp: 1, hz: [1480, 1480], attack: 0.004, fade: 2.6 },
+    { at: 0.07, len: 0.3, amp: 0.2, hz: [2960, 2960], attack: 0.004, fade: 2.8 },
   ]],
   land: [[
     { at: 0, len: 0.24, amp: 0.9, hz: [380, 190], attack: 0.006 },

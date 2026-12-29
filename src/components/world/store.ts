@@ -9,7 +9,7 @@ import type { ArrivalStage } from "@/lib/arrival"
 import type { Ball } from "@/lib/ball"
 import type { Blocker, View } from "@/lib/camera"
 import { JUMP_BUFFER } from "@/lib/jump"
-import type { Vec2 } from "@/lib/walk"
+import type { Obstacle, Vec2 } from "@/lib/walk"
 
 type Snapshot = {
   near: string | null
@@ -31,6 +31,10 @@ type Snapshot = {
   part: LensPartId | null
   /** Numbers the visitor has changed in that code, by name. Gone when the lens closes. */
   tuned: Readonly<Record<string, number>>
+  /** High enough up for the glider to open, or already gliding. */
+  aloft: boolean
+  /** They have opened the glider in this visit, so nobody needs to be told how. */
+  glided: boolean
 }
 
 const UNTUNED = {}
@@ -46,7 +50,7 @@ export function setClock(read = realClock) {
 }
 
 const listeners = new Set<() => void>()
-let snapshot: Snapshot = { near: null, open: null, nearToy: null, toy: null, moved: false, landed: false, covered: false, stage: "page", lens: false, lensFailed: false, part: null, tuned: UNTUNED }
+let snapshot: Snapshot = { near: null, open: null, nearToy: null, toy: null, moved: false, landed: false, covered: false, stage: "page", lens: false, lensFailed: false, part: null, tuned: UNTUNED, aloft: false, glided: false }
 
 export const world = {
   /** Character position on the ground. */
@@ -64,6 +68,10 @@ export const world = {
   jump: 0,
   /** The beach ball, once it is on the island. `squash` is 1 as someone lands on it. */
   ball: null as (Ball & { squash: number }) | null,
+  /** The glider is open. */
+  gliding: false,
+  /** The last spring they stood on (content/sparks.ts), and when it threw them (now(), in ms). */
+  sprung: null as { spring: number; at: number } | null,
   /** Where a tap asked the character to go. */
   target: null as Vec2 | null,
   /** A place to open on arrival. */
@@ -79,7 +87,7 @@ export const world = {
   /** When a finger last turned or zoomed the camera, so lifting it doesn't count as a tap. A real tap clears it. See tapAllowed. */
   dragAt: -Infinity,
   /** Scenery the explorer walks around (trees, mesas, palms), filled in by the scatter. */
-  props: [] as { position: Vec2; radius: number }[],
+  props: [] as Obstacle[],
   /** Scenery tall enough to block the lens, also from the scatter (spec 07 lift). */
   tall: [] as Blocker[],
   /** The place playing its arrival beat and when it started (now(), in ms). Spec 08. */
@@ -117,6 +125,8 @@ export const worldStore = {
   useToy: (toy: string | null) => set({ toy }),
   markMoved: () => set({ moved: true }),
   markLanded: () => set({ landed: true }),
+  setAloft: (aloft: boolean) => set({ aloft }),
+  markGlided: () => set({ glided: true }),
   setCovered: (covered: boolean) => set({ covered }),
   setStage: (stage: ArrivalStage) => set({ stage }),
   /** Turn the code lens on or off. Off puts everything back, whatever was open or changed. On is a first move too, so the hint makes room. */

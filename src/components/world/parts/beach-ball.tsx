@@ -6,17 +6,23 @@ import * as THREE from "three"
 
 import { BALL_RADIUS, ballFrame, restingBall } from "@/lib/ball"
 import { say } from "@/lib/sound"
-import { SWIM_RADIUS } from "@/lib/water"
+import { keepNear, LAND_MIDDLE } from "@/lib/coast"
+import { SWIM_OUT } from "@/lib/water"
 import type { Place } from "@/lib/world"
 import { footprints } from "../blockers"
+import { folkSolid } from "../folk/solid"
 import { PALETTE } from "../palette"
 import { world, worldStore } from "../store"
-import { heightAt, SEA_LEVEL, type Pad } from "../terrain"
+import { landAt } from "../land"
+import { SEA_LEVEL, type Pad } from "../terrain"
 import { paintedPlastic } from "./toy-kit"
 
 const GORES = [PALETTE.white, PALETTE.accent, PALETTE.white, PALETTE.seaShallow, PALETTE.white, "#ffd34d"]
 /** Softer than this, a touch makes no sound. */
 const HEARD = 2.5
+/** Back this close to the plaza, a ball this far from it is lost. */
+const HOME = 12
+const LOST = 48
 
 /** A sphere in six painted strips, with a white cap at each end. */
 function ballShape() {
@@ -50,7 +56,7 @@ export function BeachBall({ places, pads }: { places: Place[]; pads: Pad[] }) {
   const last = useRef({ x: 0, z: 0, axis: new THREE.Vector3(), roll: new THREE.Quaternion() })
 
   useEffect(() => {
-    world.ball = { ...restingBall((x, z) => heightAt(x, z, pads)), squash: 0 }
+    world.ball = { ...restingBall((x, z) => landAt(x, z, pads)), squash: 0 }
     ;[last.current.x, last.current.z] = world.pos
     return () => void (world.ball = null)
   }, [pads])
@@ -67,11 +73,22 @@ export function BeachBall({ places, pads }: { places: Place[]; pads: Pad[] }) {
       const { kicked, ...next } = ballFrame(
         ball,
         { pos: [x, z], vel, feet: world.feet + world.height },
-        { ground: (x, z) => heightAt(x, z, pads), sea: SEA_LEVEL, obstacles: obstacles.concat(world.props), radius: SWIM_RADIUS },
+        {
+          ground: (x, z) => landAt(x, z, pads),
+          sea: SEA_LEVEL,
+          obstacles: obstacles.concat(world.props, folkSolid),
+          home: LAND_MIDDLE,
+          hold: (at) => keepNear(at, SWIM_OUT),
+        },
         dt
       )
       world.ball = { ...next, squash: Math.max(0, ball.squash - dt * 4) }
       if (kicked > HEARD) say("ball")
+      // Left behind somewhere on the big land, it drops back in beside the plaza for whoever comes home.
+      if (Math.hypot(x, z) < HOME && Math.hypot(next.pos[0], next.pos[2]) > LOST) {
+        const again = restingBall((x, z) => landAt(x, z, pads))
+        world.ball = { ...again, pos: [again.pos[0], again.pos[1] + 14, again.pos[2]], squash: 0 }
+      }
     }
     const { pos, vel: v, squash: pressed } = world.ball!
     // It turns as far as it has rolled.

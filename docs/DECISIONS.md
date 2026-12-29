@@ -8,6 +8,7 @@ Rules for this file: quote Cameron exactly when his words are the source (a "…
 
 | # | Date | Decision | Source |
 | --- | --- | --- | --- |
+| D42 | Dec 28 | The big land comes with the climb up the Needle, the glider and the springs in one stage, not three, and with 24 sparks to find. The one thing to play is the whole island. The three who live there came from their own branch, after Cameron had read every line. | "I want that thing to be fucking crazy" |
 | D41 | Dec 28 | The home island opens up: much bigger and freer, with a real sun and a few characters, before the boat and before endless worlds. Of three drawn islands it is Sundial Island (spec 41). | "The hub needs to get way closer to feeling open and free. Large", "Right now I feel restricted on the island" and "Build the island that will allow the most character and user interactive immersion and playability" |
 | D40 | Dec 24 | Something on the island can turn into the very code that draws it, with a button to ask for it and nothing changed until then. The windmill is first. On a phone the windmill stays big while flipping through its parts, with almost no words. | "It's simply turns into the code that renders said item … Don't make it annoying and get the way", then "I would like to see more of the windmill … Not much explanation at all really please" and "Put it on the island" |
 | D39 | Dec 28 | On a computer the space bar jumps. On a phone the joystick sits lower, just clear of the list of places. | "On laptop using our portfolio site it felt like space bar should let me jump up." |

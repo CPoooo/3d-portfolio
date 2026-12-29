@@ -149,7 +149,12 @@ export function damp(lambda: number, dt: number) {
   return 1 - Math.exp(-lambda * dt)
 }
 
-export type Obstacle = { position: Vec2; radius: number }
+export type Obstacle = {
+  position: Vec2
+  radius: number
+  /** How high it reaches, for whoever flies over it. Left out, it is about as high as a house. */
+  top?: number
+}
 
 /**
  * Step toward a target, curving around any footprint in the way instead of

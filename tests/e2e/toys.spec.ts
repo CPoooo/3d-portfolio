@@ -15,7 +15,7 @@ async function arrived(page: Page) {
 const beside = async (page: Page) => {
   await openWorld(page)
   await arrived(page)
-  await page.evaluate(() => window.__world!.walkTo([4.4, 7.4]))
+  await page.evaluate(() => window.__world!.walkTo([7.6, 11]))
   await step(page, 3)
   await page.getByRole("button", { name: "Pour a soft serve" }).click()
   await step(page, 2)
@@ -73,7 +73,7 @@ test("a finger on the lever fills a cone, which stands two minutes and melts", a
 test("the cart works by keyboard alone", async ({ page }) => {
   await openWorld(page)
   await arrived(page)
-  await page.evaluate(() => window.__world!.walkTo([4.4, 7.4]))
+  await page.evaluate(() => window.__world!.walkTo([7.6, 11]))
   await step(page, 3)
   await page.keyboard.press("e")
   await step(page, 2)
