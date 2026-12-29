@@ -23,9 +23,12 @@ Cameron: "every time I update my résumé and automatically that is the new one 
 - it is really a PDF, of one or two pages, between 20 KB and 1 MB
 - it contains his name, his email address and his current employer, all read from `src/content`
 - **it has no blanks left to fill in:** nothing in square brackets, and no `TODO`, `XX` or `N users`. A draft with blanks is the most likely mistake, and the worst one for a recruiter to open
-- **its experience section says nothing about his work beyond D32.** Compare the section with the one on the site: any new line there stops the job, and he decides
 - it has no phone number or street address that the PDF on the site doesn't already have
 - at least a third of its words match the current one, so an empty or wrong Doc can't get through
+
+**Every new or changed line waits for Cameron**, under any heading. No program can tell which new line is about his work (D32), and a review showed that one could stand among the projects unseen. Only a resume that got shorter, or moved, goes up by itself. His yes is a tick box: on the job's page he presses **Run workflow** and ticks "I read the new wording in the Doc. All of it may be public." It then publishes without the 15-minute wait. **No session ever ticks that box, starts the job with `approved`, or sets `APPROVED`.**
+
+A version that waits, or is refused, turns the run red once a day (8:53 AM in Arizona), so that GitHub writes to him. The other hourly runs leave a warning. A broken job is red every time.
 
 `checkResume(text, previousText, facts)` is a pure function in `src/lib/resume.ts` and returns the reasons. The script only fetches, asks it, and writes.
 
@@ -40,13 +43,9 @@ Cameron: "every time I update my résumé and automatically that is the new one 
 
 **Experiment first:** on a branch, export any public Google Doc from a GitHub machine, and see that Vercel builds a commit made by the job. If Vercel won't, serve the PDF from a route instead: it fetches the Doc, runs the same checks, keeps the answer for an hour, and falls back to the file in the repo.
 
-## Needs Cameron, once
+## Needed Cameron, once
 
-1. Say which Doc the site follows. D32 allows nothing about his work beyond the employer's name, RAG and the tools he uses, so the Doc must be a version that keeps to that. The PDF on the site today does.
-2. In that Doc: **Share**, **General access**, **Anyone with the link**, **Viewer**.
-3. On GitHub, in this repo: **Settings**, **Secrets and variables**, **Actions**, **New repository secret**. The name is `RESUME_DOC_ID`. The value is the long part of the Doc's address between `/d/` and `/edit`.
-
-Everything can be built and tested before he does this.
+Done on Dec 28: the Doc is "Resume 2027", shared as Anyone with the link, Viewer, and its link is the secret `RESUME_DOC_ID`. The job takes the whole link or only the ID. Never make that link an Editor link: an editor can open older versions.
 
 ## Must stay true
 
@@ -57,11 +56,12 @@ Look changes: none.
 
 ## Checks
 
-- [ ] Unit: `checkResume` accepts today's PDF, and refuses an empty one, a sign-in page saved as a PDF, one without his email, a three-page one, one with a new phone number, and one with `[N users]` in it.
-- [ ] Unit: with two exports that differ, nothing is written.
+- [x] Unit: `checkResume` accepts today's PDF, and refuses an empty one, a sign-in page saved as a PDF, one without his email, a three-page one, one with a new phone number, and one with `[N users]` in it.
+- [x] Unit: with two exports that differ, nothing is written.
 - [ ] On a branch, with a test Doc: a changed Doc ends as a new commit that touches only the PDF, and an unchanged one ends with no commit.
 - [ ] On a branch: with the Doc's sharing off, the job fails, says why in one sentence without the address, and the PDF is unchanged.
-- [ ] After Cameron's three steps: the live PDF's text matches the Doc.
+- [x] Unit: a new line under any heading waits, and only the tick box lets it through.
+- [ ] After Cameron's steps: the live PDF's text matches the Doc.
 
 ## Out of scope
 

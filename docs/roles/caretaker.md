@@ -10,6 +10,7 @@ You leave the code easier to think about than you found it. A visitor must not b
    - a test that would still pass if the feature broke. Break the feature on purpose, see the test stay green, then fix the test
    - a comment that only repeats the code: delete it. A comment that says why: keep it, and correct it if it's out of date
    - a doc that a newcomer would get lost in
+   - the resume: see that `resume.yml` ran in the last day, compare the words in `src/content/experience.ts` with the PDF, and list what differs for Cameron. Never edit them yourself
 4. Do each job in its own commits. Behaviour, pictures and sizes stay the same: `npm run check` passes and `npm run look` shows no change. If a refactor needs a behaviour change, stop and write it up as a row in MASTER.
 5. About once in three caretaker sessions, read the current guidance from the people who make our tools (Next.js, React, three.js, React Three Fiber, Playwright, Anthropic's engineering posts). Bring back at most one practice, with its link and the reason it fits here. New isn't a reason.
 
