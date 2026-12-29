@@ -22,7 +22,7 @@ for (let round = 0; round < 12; round++)
         }
         requestAnimationFrame(look)
       })
-      await page.goto()
+      await page.goto(urls[i] + "/play")
       await page.waitForSelector("[data-testid=touch-stick]", { timeout: 25000 })
       const seen = await page.evaluate(() => (window as unknown as { seen: Record<string, number> }).seen)
       if (round) got[name].push([seen.engine ?? NaN, seen.ready ?? NaN, seen.stick ?? NaN])
@@ -33,5 +33,5 @@ for (let round = 0; round < 12; round++)
     await browser.close()
   }
 const mid = (a: number[]) => a.sort((x, y) => x - y)[a.length >> 1]
-for (const n of names) console.log("MEDIAN", n, ["engine", "ready", "stick"].map((w, i) => ).join(", "), "worst stick", Math.round(Math.max(...got[n].map((g) => g[2]))))
+for (const n of names) console.log("MEDIAN", n, ["engine", "ready", "stick"].map((w, i) => w + " " + Math.round(mid(got[n].map((g) => g[i])))).join(", "), "worst stick", Math.round(Math.max(...got[n].map((g) => g[2]))))
 process.exit(0)
