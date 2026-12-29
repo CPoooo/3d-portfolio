@@ -14,6 +14,8 @@ const CLIMB = 0.95
 const FALL = 3
 const FALL_COSTS = 8
 
+/** Thinner than this is a tree trunk or a post: route.ts goes round those. */
+const POST = 0.55
 /** route.ts plans the steps between two corners, and it is only quick over short ones. */
 const STRETCH = 12
 
@@ -26,13 +28,13 @@ const SIDES = [-1, 0, 1].flatMap((i) => [-1, 0, 1].map((j) => [i, j] as const)).
 export function wayAcross(from: Vec2, target: Vec2, floor: Floor, solid: readonly Obstacle[], inside: (at: Vec2) => boolean): Vec2[] {
   type Node = { at: Vec2; y: number; cost: number; guess: number; prev: Node | null; done: boolean }
   const nodes = new Map<string, Node | null>()
-  const wide = solid.filter((o) => o.radius > 1)
+  const wide = solid.filter((o) => o.radius >= POST)
   const nodeAt = (i: number, j: number) => {
     const key = `${i},${j}`
     let node = nodes.get(key)
     if (node === undefined) {
       const at: Vec2 = [from[0] + i * GRID, from[1] + j * GRID]
-      const open = !(i || j) || (inside(at) && wide.every((o) => dist(o.position, at) > o.radius + 0.5))
+      const open = !(i || j) || (inside(at) && wide.every((o) => dist(o.position, at) > o.radius + 0.6))
       node = open ? { at, y: floor(...at), cost: Infinity, guess: Infinity, prev: null, done: false } : null
       nodes.set(key, node)
     }

@@ -135,10 +135,6 @@ export function Character({ places, pads, reduced }: { places: Place[]; pads: Pa
         new THREE.CapsuleGeometry(0.34, 0.38, 10, 24).toNonIndexed().translate(0, 0.78, 0),
         new THREE.BoxGeometry(0.46, 0.5, 0.2).toNonIndexed().translate(0, 0.88, -0.32),
       ]),
-      trim: mergeGeometries([
-        new THREE.TorusGeometry(0.345, 0.05, 10, 32).toNonIndexed().rotateX(Math.PI / 2).translate(0, 0.74, 0),
-        new THREE.BoxGeometry(0.3, 0.08, 0.04).toNonIndexed().translate(0, 1.04, -0.43),
-      ]),
     }),
     []
   )
@@ -318,7 +314,9 @@ export function Character({ places, pads, reduced }: { places: Place[]; pads: Pa
         if (l > 1e-6) s.dir = [dx / l, dz / l]
         next = againstCurrent(world.pos, step.pos)
         s.walk = step.walk
-        const there = step.done && (step.walk.route.length > 0 || !s.legs.length)
+        const there = step.done && !s.legs.length
+        // Stuck on the way to a corner: make for the one after it.
+        if (step.done) s.walk = { route: [], stuck: 0 }
         moving = !there
         if (there) world.target = null
       } else if (world.speed > 0.05) {
@@ -519,9 +517,14 @@ export function Character({ places, pads, reduced }: { places: Place[]; pads: Pa
       <group ref={root} scale={1.18}>
         <Glider />
         <group ref={body}>
-          {/* Suit and backpack, then the belt and the pack's stripe: one draw for each colour. */}
+          {/* Suit and backpack in one, the belt, and the pack's stripe. */}
           <mesh geometry={shapes.suit} material={mats.suit} castShadow />
-          <mesh geometry={shapes.trim} material={mats.accent} />
+          <mesh position-y={0.74} rotation-x={Math.PI / 2} material={mats.accent}>
+            <torusGeometry args={[0.345, 0.05, 10, 32]} />
+          </mesh>
+          <mesh position={[0, 1.04, -0.43]} material={mats.accent}>
+            <boxGeometry args={[0.3, 0.08, 0.04]} />
+          </mesh>
           {/* Helmet and visor turn together as the head. */}
           <group ref={head} position-y={1.2}>
           <group position-y={-1.2}>
