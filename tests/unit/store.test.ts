@@ -74,6 +74,17 @@ describe("map open flag", () => {
   })
 })
 
+describe("an open game", () => {
+  it("asks for what it needs of the world, and leaves nothing behind", () => {
+    worldStore.setGame({ covered: true, hushed: true })
+    expect(worldStore.get()).toMatchObject({ covered: true, hushed: true, bare: false })
+    worldStore.setGame({ hushed: true, bare: true })
+    expect(worldStore.get()).toMatchObject({ covered: false, hushed: true, bare: true })
+    worldStore.setGame()
+    expect(worldStore.get()).toMatchObject({ covered: false, hushed: false, bare: false })
+  })
+})
+
 describe("the world's clock (spec 25)", () => {
   let t = 0
   beforeEach(() => {

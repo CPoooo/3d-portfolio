@@ -28,15 +28,15 @@ describe("where the toys stand (content/toys.ts)", () => {
   })
 
   it("makes room by taking away what was in the circle, and moves nothing else", () => {
-    const [before, after] = [scatter(places, pads, []), scatter(places, pads, [{ id: "x", position: [-9, -8], clear: 3, footprint: 1 }])]
+    const [before, after] = [scatter(places, pads, []), scatter(places, pads, [{ id: "x", position: [-13, -5], clear: 3, footprint: 1 }])]
     const kinds = ["trunks", "rocks", "cacti", "flowers", "tufts"] as const
     for (const kind of kinds) {
       const kept = new Set(after[kind].map((i) => i.p.join()))
-      for (const i of before[kind]) if (dist([i.p[0], i.p[2]], [-9, -8]) > 5) expect(kept.has(i.p.join()), kind).toBe(true)
+      for (const i of before[kind]) if (dist([i.p[0], i.p[2]], [-13, -5]) > 5) expect(kept.has(i.p.join()), kind).toBe(true)
       expect(after[kind].length).toBeLessThanOrEqual(before[kind].length)
     }
-    expect(solid(before).some((o) => dist(o.position, [-9, -8]) < 3)).toBe(true)
-    expect(solid(after).some((o) => dist(o.position, [-9, -8]) < 3)).toBe(false)
+    expect(solid(before).some((o) => dist(o.position, [-13, -5]) < 3)).toBe(true)
+    expect(solid(after).some((o) => dist(o.position, [-13, -5]) < 3)).toBe(false)
   })
 
   it("keeps clear of the landing spot and the first places", () => {

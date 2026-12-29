@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest"
 
 import { openIslandSound } from "@/components/world/island-sound"
+import { worldStore } from "@/components/world/store"
 import { timeOfDay } from "@/lib/time-of-day"
 
 const music = vi.hoisted(() => ({ play: vi.fn(), place: vi.fn(), day: vi.fn(), duck: vi.fn(), close: vi.fn() }))
@@ -40,4 +41,17 @@ it("the music starts at the visitor's hour, turns with the clock wheel, and lets
   timeOfDay.turnBy(0.1)
   vi.advanceTimersByTime(1000)
   expect(music.day.mock.calls.length).toBe(calls)
+})
+
+it("the music makes way for the piano, and comes back when it closes", () => {
+  const island = openIslandSound({} as AudioContext)
+  const [covered, hushed] = [0, 1].map((i) => () => music.duck.mock.lastCall![i] as boolean)
+  worldStore.setGame({ covered: true, hushed: true })
+  expect(hushed()).toBe(true)
+  // Floating over the island, which shows again.
+  worldStore.setGame({ hushed: true, bare: true })
+  expect(hushed()).toBe(true)
+  worldStore.setGame()
+  expect([covered(), hushed()]).toEqual([false, false])
+  island.close()
 })

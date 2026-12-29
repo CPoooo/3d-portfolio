@@ -57,6 +57,9 @@ These work today. The test in the right column fails if one stops working. Never
 | A game that won't start says so, and everything around it carries on | `arcade.spec.ts`, `arcade.test.ts` |
 | Every game starts with the keyboard alone, fits 320 × 568 and 844 × 390, and closes with no errors | `arcade-games.spec.ts` |
 | A game of this repo is silent while it's paused or switched off, and heard again after a phone call | `games/sound-switch.test.ts` |
+| Pressing Play on the piano is asking to hear it. The island's own music goes silent while it is open, and the island's sound stays as the visitor left it | `piano.spec.ts`, `island-sound.test.ts` |
+| The piano floats over a living island with every other button gone. Escape goes back one thing at a time, and closing it from there leaves nothing changed | `piano.spec.ts` |
+| Paper that has been played reads back the same notes at any frame rate, with none left hanging | `games/piano.test.ts` |
 | A copied game is exactly the file its own repo builds | `arcade.test.ts` |
 | No sound, and nothing of it downloaded, before a tap. The choice is remembered, and a hidden tab is silent | `sound.spec.ts` |
 | A butterfly lands only on someone who has stood still for ten seconds, and leaves at their first step | `butterfly.test.ts`, `toys.spec.ts` |

@@ -49,9 +49,15 @@ export class FakeAudio {
   createOscillator = () => this.node("tone", "frequency", "detune")
   createBiquadFilter = () => this.node("filter", "frequency", "Q", "gain")
   createBufferSource = () => this.node("noise", "playbackRate")
+  createConvolver = () => this.node("room")
+  createWaveShaper = () => this.node("ceiling")
   /** The noise a game fills in. */
   buffer = new Float32Array()
-  createBuffer = (_: number, length: number) => ((this.buffer = new Float32Array(length)), { getChannelData: () => this.buffer })
+  createBuffer = (_: number, length: number) => {
+    const data = new Float32Array(length)
+    // Written straight in. One a game copies its own drawing into isn't the noise.
+    return { getChannelData: () => (this.buffer = data), copyToChannel() {} }
+  }
 
   private param(name: string) {
     const write = (what: string) => (...args: number[]) => {

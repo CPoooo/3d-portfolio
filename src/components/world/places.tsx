@@ -13,6 +13,7 @@ import { House } from "./parts/house"
 import { Lighthouse } from "./parts/lighthouse"
 import { Mailbox } from "./parts/mailbox"
 import type { PartProps } from "./parts/place-fx"
+import { Piano } from "./parts/piano"
 import { Pole } from "./parts/pole"
 import { Printer } from "./parts/printer"
 import { Windmill } from "./parts/windmill"
@@ -34,6 +35,7 @@ const MODEL: Record<Landmark, ComponentType<PartProps>> = {
   windmill: Windmill,
   lighthouse: Lighthouse,
   arcade: Arcade,
+  piano: Piano,
 }
 
 export function Places({ places, pads }: { places: Place[]; pads: Pad[] }) {
