@@ -24,7 +24,7 @@ Measured on main before this: 43 units across, 7 seconds on foot, with 0.7 betwe
 
 ## Stage 1 · Off the edge
 
-- [x] **The sea is somewhere to go.** The ground runs on under the water: the explorer wades, then floats up to the chest and swims at 72% of a walk. No wall: from 32 units out a current builds up, and at 40 it is as strong as they are (`lib/water.ts`). A tap on the sea swims there. On the round map the arrow waits at the edge.
+- [x] **The sea is somewhere to go.** The ground runs on under the water: the explorer wades, then floats up to the chest and swims at 72% of a walk. No wall: swimming is for the pale water: past 27 units out a current brings the explorer back, and nobody gets beyond 32 (`lib/water.ts`). A tap on the sea swims there. On the round map the arrow waits at the edge.
 - [x] **Shift runs,** as fast as the edge of the joystick (`RUN` in `walk.ts`).
 - [x] **A jump button on phones,** under the hand that isn't on the joystick, beside the sun button. It jumps as the finger lands.
 - [x] **A mouse looks around:** hold and drag, with the direction and speed a finger has. A click still walks.

@@ -129,9 +129,11 @@ test("the sea is somewhere to go: wade in, swim out, and come back by a tap", as
       }
       return probe.read()
     }
-    return { out: go([6, 29]), back: go([4, 16]) }
+    return { out: go([6, 60]), back: go([4, 16]) }
   })
-  expect(swim.out.pos[1]).toBeGreaterThan(28)
+  // Off the beach and afloat, and no further than the pale water, however far out the tap was.
+  expect(swim.out.pos[1]).toBeGreaterThan(25.5)
+  expect(swim.out.pos[1]).toBeLessThan(29)
   expect(swim.out.wet).toBe(1)
   expect(swim.back.pos[1]).toBeLessThan(17)
   expect(swim.back.wet).toBe(0)
