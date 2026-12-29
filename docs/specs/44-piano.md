@@ -29,7 +29,7 @@ A coral upright stands in the clearing between the house and the big tree. You p
 
 **Look changes:** landing, every place, map, website, website-all.
 
-**May change:** `beats.test.ts` (the list of landmarks gains the piano), `world.test.ts` (the list of places and the ground each stands on gain the piano) and `sound-switch.test.ts` (its opening comment counted five games). Each gains a case and no check is taken out. `toys.test.ts`: the spot it clears to see what goes was the clearing the piano now stands in, with nothing left there to take away. It clears another one, thicker with trees, and checks the same things.
+**May change:** `beats.test.ts` (the list of landmarks gains the piano), `world.test.ts` (the list of places and the ground each stands on gain the piano) and `sound-switch.test.ts` (its opening comment counted five games). Each gains a case and no check is taken out. `toys.test.ts`: the spot it clears to see what goes was the clearing the piano now stands in, with nothing left there to take away. It clears another one, thicker with trees, and checks the same things. `piano.test.ts`, which came with this piece: its import line names two more things, for a new check.
 
 ## Later
 
@@ -41,5 +41,5 @@ The island's piano softly plays your roll once as you walk away. Drawn, not buil
 - [x] By hand in Chromium, 390 x 844, 844 x 390, 320 x 568 and 1440 x 900: five fingers, a slide, a cancelled touch, letters, the pedal, playing back, learning, the floating view, Escape.
 - [x] The whole project: lint, types, unused code, unit tests, size, and the browser tests on Chromium. `piano.spec.ts` holds the visit, the floating view and the way back.
 - [x] Weight: 195 of 201 draw calls and 290,000 of 331,000 triangles at the landing spot. **Six draw calls are left** for what comes next.
-- [ ] Safari's engine, on GitHub.
+- [x] Safari's engine, on GitHub, and a place on the big land with every other piece running.
 - [ ] A real iPhone: the delay from finger to sound, the ring switch, and whether it is beautiful.

@@ -83,7 +83,7 @@ const SCORES: readonly Score[] = [
   {
     id: "lantern-hour",
     name: "Lantern Hour",
-    line: "Sleepy, and nearly all on the white keys.",
+    line: "Sleepy, and all on the white keys.",
     bpm: 68,
     beats: 4,
     soft: 0.8,

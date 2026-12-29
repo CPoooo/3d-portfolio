@@ -229,7 +229,7 @@ export function mount(el: HTMLElement, host: ArcadeHost): ArcadeHandle {
         ask()
       }
     } else if (mode === "free") {
-      if (tune) freshRoll()
+      if (tune) ownRoll()
       punch.down(note, force)
       burst(note)
       hint.hidden = true
@@ -337,7 +337,12 @@ export function mount(el: HTMLElement, host: ArcadeHost): ArcadeHandle {
     lift(`letter ${e.code}`)
     if (e.code === "Space" && !(e.target as HTMLElement).closest("button")) setPedal(false)
   })
-  window.addEventListener("blur", letGo, { signal })
+  // The space bar may come up in another window, where nobody hears it.
+  const leave = () => {
+    letGo()
+    setPedal(false)
+  }
+  window.addEventListener("blur", leave, { signal })
 
   /* ------------------------------------------------------------ the roll */
 
@@ -357,9 +362,18 @@ export function mount(el: HTMLElement, host: ArcadeHost): ArcadeHandle {
   }
 
   function freshRoll() {
+    putIn([])
+  }
+
+  /** Takes a tune out of the piano, and puts the visitor's own playing back. */
+  function ownRoll() {
+    putIn(read())
+  }
+
+  function putIn(roll: Hole[]) {
     stop()
     tune = null
-    holes = []
+    holes = roll
     punch = createPunch(holes)
     buttons()
     render()
@@ -385,7 +399,11 @@ export function mount(el: HTMLElement, host: ArcadeHost): ArcadeHandle {
   function stop() {
     if (mode === "free") return
     mode = "free"
-    for (const who of [...holders.keys()]) if (who.startsWith("self")) holders.delete(who)
+    for (const [who, note] of [...holders]) {
+      if (!who.startsWith("self")) continue
+      holders.delete(who)
+      if (!isHeld(note)) faceClass(note, "on", false)
+    }
     for (const face of faces) for (const key of face.values()) key.classList.remove("self", "ask")
     sound.hush()
     waiter = createWaiter([])

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 
 import { hasBlack, HIGHEST, howMany, isBlack, keyAt, LOWEST, placeOf, TYPED, WHITES, whiteNote } from "@/games/piano/keys"
-import { createPunch, createReader, createWaiter, endOf, LONGEST } from "@/games/piano/roll"
+import { createPunch, createReader, createWaiter, endOf, LONGEST, QUIET, RINGS } from "@/games/piano/roll"
 import { TUNES } from "@/games/piano/tunes"
 import { drawNote, hzOf, RATE } from "@/games/piano/voice"
 
@@ -55,6 +55,14 @@ describe("the roll", () => {
   })
   it("stops the paper when nobody plays, so a long wait isn't on it", () => {
     expect(endOf(played().holes)).toBeLessThan(4)
+  })
+  it("stops the paper too when a key or the pedal stays down for good", () => {
+    const punch = createPunch()
+    punch.down(60, 0.8)
+    for (let i = 0; i < 60 * 60; i++) punch.step(1 / 60)
+    expect(punch.running).toBe(false)
+    expect(punch.holes[0].long).toBe(RINGS)
+    expect(punch.now).toBeLessThan(RINGS + QUIET + 0.1)
   })
   it("reads back exactly what was played, in order, however late a frame comes", () => {
     const { holes } = played()

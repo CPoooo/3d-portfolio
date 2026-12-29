@@ -49,6 +49,13 @@ export function createSound(on: boolean) {
   }
 
   const audio = gameAudio({ on, volume: 0.9, onOpen })
+  let heard = on
+
+  /** An iPhone's ring switch silences a page, unless the page says that sound is the point of it. True of the piano, and only while it can be heard. */
+  function overRingSwitch(over: boolean) {
+    const session = (navigator as { audioSession?: { type: string } }).audioSession
+    if (session) session.type = over ? "playback" : "auto"
+  }
 
   function sampleOf(note: number) {
     const at = drawnFor(note)
@@ -72,10 +79,13 @@ export function createSound(on: boolean) {
   return {
     ...audio,
     wake() {
-      // An iPhone's ring switch silences a page, unless the page says that sound is the point of it.
-      const session = (navigator as { audioSession?: { type: string } }).audioSession
-      if (session) session.type = "playback"
+      if (heard) overRingSwitch(true)
       audio.wake()
+    },
+    setOn(next: boolean) {
+      heard = next
+      if (!next) overRingSwitch(false)
+      audio.setOn(next)
     },
     /** Draw every string, nearest the middle first, without holding the page up. */
     prepare() {
@@ -136,6 +146,7 @@ export function createSound(on: boolean) {
     },
     close() {
       drawing++
+      overRingSwitch(false)
       audio.close()
     },
   }

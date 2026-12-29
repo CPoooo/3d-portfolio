@@ -9,6 +9,8 @@ export const QUIET = 1.6
 /** Five minutes is all the paper there is. */
 export const LONGEST = 300
 const SHORTEST = 0.06
+/** The longest hole there is. By now the string has died away, whether or not the key or the pedal is still down. */
+export const RINGS = 8
 
 /** Writes down playing. */
 export function createPunch(holes: Hole[] = []) {
@@ -30,7 +32,10 @@ export function createPunch(holes: Hole[] = []) {
       if (!open.size && quiet >= QUIET) return
       now += seconds
       quiet = open.size ? 0 : quiet + seconds
-      for (const hole of open.values()) hole.long = Math.max(SHORTEST, now - hole.at)
+      for (const [note, hole] of open) {
+        hole.long = Math.min(RINGS, Math.max(SHORTEST, now - hole.at))
+        if (hole.long === RINGS) open.delete(note)
+      }
     },
     down(note: number, force: number) {
       this.up(note)
