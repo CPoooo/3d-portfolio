@@ -431,7 +431,7 @@ export function Character({ places, pads, reduced }: { places: Place[]; pads: Pa
             <boxGeometry args={[0.3, 0.08, 0.04]} />
           </mesh>
           {/* Helmet and visor turn together as the head. */}
-          <group ref={head} position-y={1.2}>
+          <group ref={head} name="explorer-head" position-y={1.2}>
           <group position-y={-1.2}>
           <mesh position-y={1.45} material={mats.suit} castShadow>
             <sphereGeometry args={[0.36, 32, 24]} />

@@ -1,4 +1,5 @@
 /** How big things are: what gets in the way of the explorer's feet and of the lens, as plain cylinders, and where names float. No three.js imports. */
+import { TOYS } from "@/content/toys"
 import type { Blocker } from "@/lib/camera"
 import { FOOTPRINT, type Obstacle, type Vec2 } from "@/lib/walk"
 import type { Landmark, Place } from "@/lib/world"
@@ -40,10 +41,10 @@ export const CLOCK = { position: [-2.2, 3], radius: 0.55, stand: [-0.75, 3.3] } 
 
 /** What the explorer can't walk through, scattered scenery (world.props) aside. */
 export function footprints(places: Pick<Place, "position" | "landmark">[]): Obstacle[] {
-  return [...places.map((p) => ({ position: p.position, radius: FOOTPRINT[p.landmark] })), SIGNPOST, CLOCK]
+  return [...places.map((p) => ({ position: p.position, radius: FOOTPRINT[p.landmark] })), SIGNPOST, CLOCK, ...TOYS.map((t) => ({ position: t.position, radius: t.footprint }))]
 }
 
 /** The tall things the camera has to rise over (spec 07 lift). */
 export function landmarkBlockers(places: Pick<Place, "position" | "landmark">[]): Blocker[] {
-  return places.map((p) => ({ position: p.position, ...LANDMARK_SIZE[p.landmark] }))
+  return [...places.map((p) => ({ position: p.position, ...LANDMARK_SIZE[p.landmark] })), ...TOYS.map((t) => ({ position: t.position, radius: t.footprint, height: t.height }))]
 }
