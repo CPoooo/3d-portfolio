@@ -415,7 +415,7 @@ Cameron, on dropping sand in Paper Sandbox: "might be a little too loud". It mea
 
 ## 2026-12-28 · Session 19 · The piano
 
-**Theme:** Cameron's own idea (spec 42): a piano on the island that anyone can play, in the arcade's frame, with a roll of paper that plays it back.
+**Theme:** Cameron's own idea (spec 44): a piano on the island that anyone can play, in the arcade's frame, with a roll of paper that plays it back.
 
 - **A coral upright** by the big tree. Its paper climbs when you come near, and its keys stroll about by themselves.
 - **One press on Play opens it.** Fingers or letters play it, every note punches a hole, and the paper plays the piano back live, keys and all. Three original tunes, and a mode that waits for you at every note.

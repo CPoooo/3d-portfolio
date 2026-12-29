@@ -1,4 +1,4 @@
-# 42 · The piano
+# 44 · The piano
 
 **Status:** built on `build/piano`, waiting for its turn on main
 
@@ -28,6 +28,8 @@ A coral upright stands in the clearing between the house and the big tree. You p
 - **Sound:** a cabinet marked `aloud` starts with sound on, whatever was chosen for the island, and doesn't change that choice. `hushed` in the store takes the island's music to silence.
 
 **Look changes:** landing, every place, map, website, website-all.
+
+**May change:** `beats.test.ts` (the list of landmarks gains the piano), `world.test.ts` (the list of places and the ground each stands on gain the piano) and `sound-switch.test.ts` (its opening comment counted five games). Each gains a case and no check is taken out.
 
 ## Later
 

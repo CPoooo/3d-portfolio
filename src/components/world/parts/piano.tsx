@@ -90,7 +90,7 @@ export const pianoShapes = (side: string) => ({
 })
 
 /**
- * The piano (spec 42): an upright that writes what it hears on a roll of paper. Come near and the
+ * The piano (spec 44): an upright that writes what it hears on a roll of paper. Come near and the
  * paper climbs, and the keys stroll about by themselves.
  */
 export function Piano({ id, accent }: PartProps) {
