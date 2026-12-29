@@ -31,10 +31,11 @@ test.describe("the big land", () => {
     // Past the top of the throw, where the glider is worth having.
     for (let i = 0; i < 20; i++) await step(page, 0.05)
     await jump(page, !!hasTouch)
-    const [before, from] = [(await read(page)).height, (await read(page)).pos]
+    const from = (await read(page)).pos
     await step(page, 1)
     const after = await read(page)
-    expect(before - after.height).toBeLessThan(4)
+    // Still up, over ground that climbs all the way. A fall would be long over.
+    expect(after.height).toBeGreaterThan(0.3)
     expect(Math.hypot(after.pos[0] - from[0], after.pos[1] - from[1])).toBeGreaterThan(6)
     await expect(hint).toHaveCount(0)
     await step(page, 12)

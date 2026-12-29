@@ -13,7 +13,11 @@ export function lookAtChest(camera: THREE.Camera, x: number, y: number, z: numbe
 }
 
 export function seeThrough<T extends THREE.Material>(material: T): T {
-  material.onBeforeCompile = (shader) => {
+  const { onBeforeCompile, customProgramCacheKey } = material
+  const key = customProgramCacheKey.call(material)
+  material.onBeforeCompile = (shader, renderer) => {
+    // On top of whatever the wind does to it.
+    onBeforeCompile.call(material, shader, renderer)
     shader.uniforms.uChest = uChest
     shader.fragmentShader = shader.fragmentShader.replace("#include <common>", "#include <common>\nuniform vec3 uChest;").replace(
       "#include <clipping_planes_fragment>",
@@ -28,6 +32,6 @@ export function seeThrough<T extends THREE.Material>(material: T): T {
       }`
     )
   }
-  material.customProgramCacheKey = () => "see-through"
+  material.customProgramCacheKey = () => `see-through ${key}`
   return material
 }
