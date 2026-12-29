@@ -13,6 +13,7 @@ export type ToyProps = { flowers: Instance[]; pads: Pad[] }
 
 const SPOT_TOYS: Record<SpotToyId, ComponentType<ToyProps & { toy: ToySpot }>> = {
   "soft-serve": lazy(() => import("./soft-serve")),
+  anthill: lazy(() => import("./anthill")),
 }
 const FREE_TOYS: Record<RoamingToyId, ComponentType<ToyProps>> = {
   butterfly: lazy(() => import("./butterfly")),

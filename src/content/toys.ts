@@ -30,6 +30,8 @@ export type ToySpot = {
 /** Toys with a place of their own. */
 export const TOYS = [
   { id: "soft-serve", position: [6, 5], facing: 0.15, clear: 3, footprint: 1.3, height: 3, stand: [-2.3, 1.7], open: "Pour a soft serve", accent: "#f0709a" },
+  // Nothing to press: the ants just go about their work. `stand` and `open` are only what the type asks for.
+  { id: "anthill", position: [9.5, 8.5], facing: 0, clear: 1.5, footprint: 0.55, height: 0.3, stand: [0, 1.2], open: "Watch the ants", accent: "#8f6140", near: 11 },
 ] as const satisfies readonly ToySpot[]
 
 /** Toys that go where the explorer goes. */
