@@ -40,7 +40,7 @@ Places are ground units from the middle of the plaza: right, then toward the cam
 | Music and sound | Slow Boat, a sound for each surface, off until one tap | everywhere | live | [33](33-music.md), [09](09-sound.md) |
 | Windmill made of code | Touch it and it turns into the code that draws it | 14.7, 2.8 | live | [40](40-code-lens.md) |
 | Off the edge | Swim, run, jump, look up at the sky, kick a beach ball | the shore | live | [41](41-open-island.md), stage 1 |
-| Butterfly and soft-serve cart | Stand still and it lands on you. Pour ice cream that coils by itself | 6, 5 | joining, `build/butterfly-and-cart` | 47 toys, to be written from the branch |
+| Butterfly and soft-serve cart | Stand still and it lands on you. Pour ice cream that coils by itself | 6, 5 | live | 47, to be written with the next toy |
 | Big land | Eleven times the ground: hills, woods, a canyon, a stream, a cove, a tower to climb, a glider, spring pads and 24 sparks | north of the plaza, 160 long | joining, `build/open-island-2`. Then Cameron's phone check | 41, 42 |
 | Pim, Mags and Otto | Three who live there, notice what you do and answer | plaza, tower top, tower stairs | joining, with the big land. Stranger lines on `build/41-folk-odd`, once Cameron has read them | 41, stage 5 |
 | Piano | Play it, and a paper roll writes down what you played and plays it back | -8, -9.2 | joining, `build/piano` | 44 |
@@ -63,7 +63,7 @@ Places are ground units from the middle of the plaza: right, then toward the cam
 
 ### What it weighs
 
-Every piece passes the limits in RULES alone. **Together they don't:** measured piece by piece on Dec 28, everything marked joining and the boat add up to about 577 KB of script (limit 560) and 194 draw calls (limit 201), before the Needle and the ten details. So:
+Every piece passes the limits in RULES alone. **Together they don't:** measured piece by piece on Dec 28, the live site, everything marked joining and the boat add up to about 577 KB of script (limit 560) and 194 draw calls (limit 201), before the Needle and the ten details. So:
 
 - Nothing raises a limit. The boat loads after landing, or when someone nears the beach.
 - A new detail adds no draw call to the landing view, and loads by distance.
@@ -73,23 +73,22 @@ Every piece passes the limits in RULES alone. **Together they don't:** measured 
 
 One piece at a time, each with every check green on the newest main.
 
-1. Butterfly and cart
-2. Kart steering
-3. Checks before live
-4. **Big land, with Pim, Mags and Otto**
-5. **Cameron's phone check.** Smooth at the landing view, on the hill below the tower, and gliding from its top? By eye, until row 2a brings the frame rate panel. If not, the land shrinks before anything is added
-6. Piano
-7. Down to one gate
-8. A faster start
-9. Boat
-10. The Needle
-11. The small details, two at a time
+1. Kart steering
+2. Checks before live
+3. **Big land, with Pim, Mags and Otto**
+4. **Cameron's phone check.** Smooth at the landing view, on the hill below the tower, and gliding from its top? By eye, until row 2a brings the frame rate panel. If not, the land shrinks before anything is added
+5. Piano
+6. Down to one gate
+7. A faster start
+8. Boat
+9. The Needle
+10. The small details, two at a time
 
-6 and 7 may pass 5, because they don't stand on the new land.
+5 and 6 may pass 4, because they don't stand on the new land.
 
 **What to settle on the way**
 
-- The cart and Pim want the same spot, and E would answer both. Whoever joins second moves one, and hides the talk button beside a toy.
+- The cart and Pim want the same spot, and E would answer both. The big land moves one of them, and hides the talk button beside a toy.
 - The boat rebases on the big land's branch, and takes its sea and its coast from there.
 - One map at a time: the corner map on foot, the glass compass aboard. The arrows serve both. The boat's Home button is stage 6's Home.
 - Specs are numbered as in the table above: 42 is the big land, and the others take their own number when they join.
