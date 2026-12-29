@@ -14,6 +14,9 @@ const CLIMB = 0.95
 const FALL = 3
 const FALL_COSTS = 8
 
+/** route.ts plans the steps between two corners, and it is only quick over short ones. */
+const STRETCH = 12
+
 const SIDES = [-1, 0, 1].flatMap((i) => [-1, 0, 1].map((j) => [i, j] as const)).filter(([i, j]) => i || j)
 
 /**
@@ -73,11 +76,13 @@ export function wayAcross(from: Vec2, target: Vec2, floor: Floor, solid: readonl
   return straighten(route)
 }
 
-/** Drops the points that lie on a straight stretch. */
+/** Drops the points that lie on a straight stretch, but never leaves a stretch longer than STRETCH. */
 function straighten(route: Vec2[]) {
-  return route.filter((p, i) => {
-    if (!i || i === route.length - 1) return true
+  const kept: Vec2[] = []
+  route.forEach((p, i) => {
     const [a, b] = [route[i - 1], route[i + 1]]
-    return Math.abs((p[0] - a[0]) * (b[1] - p[1]) - (p[1] - a[1]) * (b[0] - p[0])) > 1e-3
+    const bends = !a || !b || Math.abs((p[0] - a[0]) * (b[1] - p[1]) - (p[1] - a[1]) * (b[0] - p[0])) > 1e-3
+    if (bends || dist(kept[kept.length - 1], p) > STRETCH) kept.push(p)
   })
+  return kept
 }

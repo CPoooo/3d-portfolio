@@ -27,7 +27,7 @@ export function Sparks({ pads }: { pads: Pad[] }) {
   const mats = useMemo(
     () => ({
       core: new THREE.MeshBasicMaterial({ color: GOLD, toneMapped: false }),
-      halo: new THREE.MeshBasicMaterial({ color: "#ffb52e", alphaMap: blobTexture(), transparent: true, opacity: 0.62, depthWrite: false, toneMapped: false, fog: false }),
+      halo: new THREE.MeshBasicMaterial({ color: "#ffb52e", map: blobTexture(), transparent: true, opacity: 0.8, depthWrite: false, toneMapped: false, fog: false }),
     }),
     []
   )

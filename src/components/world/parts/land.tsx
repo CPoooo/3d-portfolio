@@ -11,7 +11,7 @@ import { useGroundTap } from "./use-ground-tap"
 
 const ROW = FACETS + 1
 /** Drawn in this many pieces each way, so what is behind the camera costs nothing. */
-const PIECES = 3
+const PIECES = 2
 /** The sea floor below this is never seen. */
 const TOO_DEEP = -2.6
 /** Its edge dips under the ground round the plaza, inside the seam. */

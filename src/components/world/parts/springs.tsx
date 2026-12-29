@@ -58,5 +58,5 @@ export function Springs({ pads }: { pads: Pad[] }) {
     place(sprung.spring, Math.cos(t * Math.PI * 5) * 0.55 * (1 - t) ** 2)
   })
 
-  return <instancedMesh ref={ref} args={[g, m, SPRINGS.length]} castShadow receiveShadow />
+  return <instancedMesh ref={ref} args={[g, m, SPRINGS.length]} receiveShadow />
 }

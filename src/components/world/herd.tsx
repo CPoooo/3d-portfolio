@@ -21,21 +21,22 @@ const TURNED = Math.cos(0.05)
 
 /**
  * Many copies of one thing spread over the big land: only those in view are drawn, the near ones with a shadow.
- * Two draw calls at most, however many there are.
+ * Two draw calls and a shadow at most, however many there are.
  */
 export function Herd({
   items,
   geometry,
+  far: simple,
   material,
   reach,
-  shadows = true,
 }: {
   items: Instance[]
   geometry: THREE.BufferGeometry
+  /** A plainer one for those far off. Without it all are drawn alike, in one go, and none throws a shadow. */
+  far?: THREE.BufferGeometry
   material: THREE.Material
   /** Further from the camera than this, they are too small to draw. */
   reach: number
-  shadows?: boolean
 }) {
   const near = useRef<THREE.InstancedMesh>(null)
   const far = useRef<THREE.InstancedMesh>(null)
@@ -53,7 +54,7 @@ export function Herd({
   const scratch = useMemo(() => ({ way: new THREE.Vector3(), view: new THREE.Frustum(), m: new THREE.Matrix4(), ball: new THREE.Sphere() }), [])
 
   useFrame(({ camera }) => {
-    if (!near.current || !far.current) return
+    if (!near.current) return
     const { way, view, m, ball } = scratch
     const l = last.current
     camera.getWorldDirection(way)
@@ -73,12 +74,14 @@ export function Herd({
         ball.radius = MARGIN
         if (!view.intersectsSphere(ball)) continue
       }
-      const mesh = close ? near.current : far.current
-      const i = close ? n++ : f++
+      const beside = close || !far.current
+      const mesh = beside ? near.current : far.current!
+      const i = beside ? n++ : f++
       mesh.setMatrixAt(i, matrix)
       mesh.setColorAt(i, color)
     }
     for (const [mesh, count] of [[near.current, n], [far.current, f]] as const) {
+      if (!mesh) continue
       mesh.count = count
       mesh.visible = count > 0
       mesh.instanceMatrix.needsUpdate = true
@@ -88,8 +91,8 @@ export function Herd({
 
   return (
     <>
-      <instancedMesh ref={near} args={[geometry, material, items.length]} castShadow={shadows} receiveShadow frustumCulled={false} />
-      <instancedMesh ref={far} args={[geometry, material, items.length]} frustumCulled={false} />
+      <instancedMesh ref={near} args={[geometry, material, items.length]} castShadow={!!simple} receiveShadow frustumCulled={false} />
+      {simple && <instancedMesh ref={far} args={[simple, material, items.length]} frustumCulled={false} />}
     </>
   )
 }

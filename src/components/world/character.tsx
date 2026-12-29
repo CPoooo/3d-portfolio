@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef } from "react"
 import { useFrame } from "@react-three/fiber"
 import * as THREE from "three"
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js"
 
 import {
   angleDelta,
@@ -38,7 +39,7 @@ import { againstCurrent, feetAt, OPEN_SEA, SWIM_FROM, waterPace, wetness } from 
 import { footprints } from "./blockers"
 import { arrive, askToJump, now, openIfDue, world, worldStore } from "./store"
 import { Glider } from "./glider"
-import { landAt, landWeights, sandAt, streamAt, wayUp } from "./land"
+import { landAt, landWeights, onNeedle, sandAt, streamAt, wayUp } from "./land"
 import { PALETTE, SEA_LEVEL, type Pad } from "./terrain"
 import { Wake } from "./wake"
 
@@ -110,6 +111,8 @@ export function Character({ places, pads, reduced }: { places: Place[]; pads: Pa
     nextPuff: 0,
     /** Seconds a walk has made no headway against a cliff. */
     walled: 0,
+    /** Corners of a long walk still to plan the last steps to: route.ts finds the way round trees to each in turn. */
+    legs: [] as Vec2[],
   })
   /** What the feet stand on: the ground, or the water where it is deep. */
   const floor = useMemo(() => (x: number, z: number) => feetAt(landAt(x, z, pads), SEA_LEVEL), [pads])
@@ -122,6 +125,20 @@ export function Character({ places, pads, reduced }: { places: Place[]; pads: Pa
       accent: new THREE.MeshPhysicalMaterial({ color: PALETTE.accent, roughness: 0.35, clearcoat: 0.7 }),
       visor: new THREE.MeshPhysicalMaterial({ color: PALETTE.visor, roughness: 0.05, metalness: 0.4, clearcoat: 1, clearcoatRoughness: 0.02 }),
       boot: new THREE.MeshPhysicalMaterial({ color: "#3a4760", roughness: 0.5, clearcoat: 0.4 }),
+    }),
+    []
+  )
+
+  const shapes = useMemo(
+    () => ({
+      suit: mergeGeometries([
+        new THREE.CapsuleGeometry(0.34, 0.38, 10, 24).toNonIndexed().translate(0, 0.78, 0),
+        new THREE.BoxGeometry(0.46, 0.5, 0.2).toNonIndexed().translate(0, 0.88, -0.32),
+      ]),
+      trim: mergeGeometries([
+        new THREE.TorusGeometry(0.345, 0.05, 10, 32).toNonIndexed().rotateX(Math.PI / 2).translate(0, 0.74, 0),
+        new THREE.BoxGeometry(0.3, 0.08, 0.04).toNonIndexed().translate(0, 1.04, -0.43),
+      ]),
     }),
     []
   )
@@ -272,25 +289,27 @@ export function Character({ places, pads, reduced }: { places: Place[]; pads: Pa
         next = slide(pace * dt)
         moving = true
       } else if (world.target) {
-        if (world.target !== s.target) {
-          s.target = world.target
+        // A new target, or the next corner on the way to it.
+        if (world.target !== s.target || !s.walk.route.length) {
           s.walled = 0
           const { pos, target } = world
           // By land where it can: the sea is only searched as far as the walk's own two ends.
           const out = Math.max(0, -inland(pos), -inland(target)) + 1.5
           const inside = (at: Vec2) => -inland(at) < Math.min(out, OPEN_SEA)
-          const away = dist(pos, target)
-          const about = (at: Vec2) => dist(at, pos) + dist(at, target) < away + DETOUR
-          const up = wayUp(pos, target)
-          const foot = up && dist(pos, up[0]) > FAR ? wayAcross(pos, up[0], floor, everything, inside) : []
-          s.walk = {
-            route: up
-              ? [...foot, ...up]
-              : away > FAR
-                ? wayAcross(pos, target, floor, everything, inside)
-                : findRoute(pos, target, everything.filter((o) => about(o.position)), (at) => about(at) && inside(at)),
-            stuck: 0,
+          const near = (to: Vec2) => {
+            const away = dist(pos, to)
+            const about = (at: Vec2) => dist(at, pos) + dist(at, to) < away + DETOUR
+            return findRoute(pos, to, everything.filter((o) => about(o.position)), (at) => about(at) && inside(at))
           }
+          if (world.target !== s.target) {
+            s.target = target
+            const up = wayUp(pos, target)
+            const start = up ? up[0] : target
+            s.legs = [...(dist(pos, start) > FAR ? wayAcross(pos, start, floor, everything, inside) : [start]), ...(up ?? []).slice(1)]
+          }
+          const [leg = target] = s.legs
+          s.walk = { route: onNeedle(...leg) === null ? near(leg) : [leg], stuck: 0 }
+          s.legs = s.legs.slice(1)
         }
         const step = walkFrame(world.pos, s.walk, pace, solid, Infinity, dt)
         const dx = step.toward[0] - world.pos[0]
@@ -299,8 +318,9 @@ export function Character({ places, pads, reduced }: { places: Place[]; pads: Pa
         if (l > 1e-6) s.dir = [dx / l, dz / l]
         next = againstCurrent(world.pos, step.pos)
         s.walk = step.walk
-        moving = !step.done
-        if (step.done) world.target = null
+        const there = step.done && (step.walk.route.length > 0 || !s.legs.length)
+        moving = !there
+        if (there) world.target = null
       } else if (world.speed > 0.05) {
         // Coasting to a stop after the keys are released.
         next = slide(pace * dt)
@@ -499,21 +519,9 @@ export function Character({ places, pads, reduced }: { places: Place[]; pads: Pa
       <group ref={root} scale={1.18}>
         <Glider />
         <group ref={body}>
-          {/* Suit */}
-          <mesh position-y={0.78} material={mats.suit} castShadow>
-            <capsuleGeometry args={[0.34, 0.38, 10, 24]} />
-          </mesh>
-          {/* Belt */}
-          <mesh position-y={0.74} rotation-x={Math.PI / 2} material={mats.accent}>
-            <torusGeometry args={[0.345, 0.05, 10, 32]} />
-          </mesh>
-          {/* Backpack */}
-          <mesh position={[0, 0.88, -0.32]} material={mats.suit} castShadow>
-            <boxGeometry args={[0.46, 0.5, 0.2]} />
-          </mesh>
-          <mesh position={[0, 1.04, -0.43]} material={mats.accent}>
-            <boxGeometry args={[0.3, 0.08, 0.04]} />
-          </mesh>
+          {/* Suit and backpack, then the belt and the pack's stripe: one draw for each colour. */}
+          <mesh geometry={shapes.suit} material={mats.suit} castShadow />
+          <mesh geometry={shapes.trim} material={mats.accent} />
           {/* Helmet and visor turn together as the head. */}
           <group ref={head} position-y={1.2}>
           <group position-y={-1.2}>
@@ -542,12 +550,12 @@ export function Character({ places, pads, reduced }: { places: Place[]; pads: Pa
         </group>
         {/* Boots */}
         <group ref={footL} position-x={0.16}>
-          <mesh position={[0, 0.1, 0.04]} scale={[1, 0.75, 1.35]} material={mats.boot} castShadow>
+          <mesh position={[0, 0.1, 0.04]} scale={[1, 0.75, 1.35]} material={mats.boot}>
             <sphereGeometry args={[0.13, 16, 12]} />
           </mesh>
         </group>
         <group ref={footR} position-x={-0.16}>
-          <mesh position={[0, 0.1, 0.04]} scale={[1, 0.75, 1.35]} material={mats.boot} castShadow>
+          <mesh position={[0, 0.1, 0.04]} scale={[1, 0.75, 1.35]} material={mats.boot}>
             <sphereGeometry args={[0.13, 16, 12]} />
           </mesh>
         </group>

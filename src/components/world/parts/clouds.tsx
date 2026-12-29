@@ -7,6 +7,11 @@ import * as THREE from "three"
 import { skyUniforms } from "../sky/live"
 import { rng } from "../terrain"
 
+/** The clouds drift round this spot, so that none of them ever passes through the Needle or over its top. */
+const OVER = -40
+/** How much further out they are than they were over the small island. */
+const WIDE = 1.55
+
 export function Clouds() {
   const group = useRef<THREE.Group>(null)
   const puffs = useMemo(() => {
@@ -15,10 +20,10 @@ export function Clouds() {
     const clusters = 8
     for (let c = 0; c < clusters; c++) {
       const a = (c / clusters) * Math.PI * 2 + r() * 0.5
-      const d = 70 + r() * 55
-      const y = 24 + r() * 16
+      const d = (70 + r() * 55) * WIDE
+      const y = (24 + r() * 16) * WIDE
       const n = 5 + Math.floor(r() * 4)
-      const size = 4 + r() * 3
+      const size = (4 + r() * 3) * WIDE
       for (let i = 0; i < n; i++) {
         const k = i - (n - 1) / 2
         const off = (1 - Math.abs(k) / n) // big in the middle, small at the ends
@@ -69,9 +74,9 @@ export function Clouds() {
     if (group.current) group.current.rotation.y += dt * 0.004
   })
   return (
-    <group ref={group}>
+    <group ref={group} position-z={OVER}>
       <instancedMesh ref={mesh} args={[undefined, material, puffs.length]} frustumCulled={false}>
-        <sphereGeometry args={[1, 24, 16]} />
+        <sphereGeometry args={[1, 18, 12]} />
       </instancedMesh>
     </group>
   )

@@ -18,7 +18,7 @@ export function Trees({ trunks, canopies }: { trunks: Instance[]; canopies: Inst
         <meshStandardMaterial color={PALETTE.bark} roughness={0.8} />
       </Instanced>
       <Instanced items={canopies} castShadow color material={leaves}>
-        <sphereGeometry args={[1, 22, 16]} />
+        <sphereGeometry args={[1, 16, 12]} />
       </Instanced>
     </>
   )

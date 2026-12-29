@@ -48,6 +48,7 @@ const ARMS = [
 export function Island({ places, pads }: { places: Place[]; pads: Pad[] }) {
   const scenery = useMemo(() => scatter(places, pads), [places, pads])
   const planted = useMemo(() => plantWilds(pads), [pads])
+  const stones = useMemo(() => scenery.stones.concat(planted.stones), [scenery, planted])
   const mesas = useMemo(() => scenery.mesas.concat(planted.mesas), [scenery, planted])
 
   useLayoutEffect(() => {
@@ -76,7 +77,7 @@ export function Island({ places, pads }: { places: Place[]; pads: Pad[] }) {
       <Stream pads={pads} />
       <Wilds planted={planted} />
       <Plaza pads={pads} />
-      <Trails stones={scenery.stones} />
+      <Trails stones={stones} />
       <Trees trunks={scenery.trunks} canopies={scenery.canopies} />
       <Palms trunks={scenery.palms} fronds={scenery.fronds} />
       <SmallCacti items={scenery.cacti} />
