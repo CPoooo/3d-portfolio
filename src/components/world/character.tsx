@@ -182,8 +182,10 @@ export function Character({ places, pads, reduced }: { places: Place[]; pads: Pa
     // Arrival: a drop from the sky with a squash and a dust ring on landing.
     // It waits for the arrival screen to clear, so nobody misses it (spec 11).
     if (!s.landed && worldStore.get().stage === "ready") {
-      s.vy -= GRAVITY * dt
-      s.y += s.vy * dt
+      // In real time, like the opening shot around it: a phone that draws five frames a second still lands in one.
+      const fell = Math.min(delta, 1 / 4)
+      s.vy -= GRAVITY * fell
+      s.y += s.vy * fell
       if (s.y <= 0) {
         s.y = 0
         s.vy = 0
