@@ -28,8 +28,15 @@ const GRAVITY = 26
 const JUMP = 7.6
 const GRIP_TURN = 1.85
 const DRIFT_TURN = [1.15, 3.15] as const
+/** How fast the wheels follow your thumb or keys, in full turns a second. */
+const TURN_IN = 7
+const STRAIGHTEN = 12
 /** The most a road can turn a kart by itself. */
 const ROAD_PULL = 0.7
+/** How much of a drift's turn comes from the road, not the thumb. The rest is yours, so a good line still wins. */
+const DRIFT_HELP = 0.4
+/** The same for plain steering, but only near the edge of the road. */
+const EDGE_HELP = 0.45
 /** The slowest a kart can go and still start a drift. */
 const DRIFT_SPEED = 9
 /** The edge never slows a kart below this, so it's always moving again at once. */
@@ -142,10 +149,23 @@ function endDrift(race: Race, fold: Fold) {
   race.events.push({ type: "fold", fold, streak: k.streak })
 }
 
+/** The turn, in radians a second, that would take the kart round the road just ahead and back towards its middle. */
+function roadTurn(race: Race) {
+  const { kart: k, track } = race
+  const ahead = Math.round((3 + k.speed * 0.2) / track.step)
+  const back = clamp(k.side / ROAD, -1.2, 1.2) * 0.35
+  return clamp(wrap(at(track.angle, k.i + ahead) - back - k.dir) * (k.speed / (ahead * track.step)), -DRIFT_TURN[1], DRIFT_TURN[1])
+}
+
+/** 0 in the middle of the road, up to 1 when the kart is at the edge and still heading out. */
+const edgeRisk = (k: Kart) => clamp((Math.abs(k.side) - ROAD * 0.45) / (ROAD * 0.55), 0, 1)
+
 function drive(race: Race, input: Input) {
   const k = race.kart
   const steer = clamp(input.steer, -1, 1)
-  k.steer += clamp(steer - k.steer, -9 * DT, 9 * DT)
+  // Slow to turn in and quick to straighten, so a tap on a key is a small correction.
+  const rate = Math.abs(steer) > Math.abs(k.steer) && steer * k.steer >= 0 ? TURN_IN : STRAIGHTEN
+  k.steer += clamp(steer - k.steer, -rate * DT, rate * DT)
   if (!input.drift) race.driftLocked = false
   const flying = k.z > 0
 
@@ -166,12 +186,13 @@ function drive(race: Race, input: Input) {
   const grip = GRIP_TURN * Math.min(1, k.speed / 9)
   let turn = k.steer * grip
   if (k.drift) {
-    turn = k.drift * lerp(DRIFT_TURN[0], DRIFT_TURN[1], (k.steer * k.drift + 1) / 2)
+    turn = lerp(k.drift * lerp(DRIFT_TURN[0], DRIFT_TURN[1], (k.steer * k.drift + 1) / 2), roadTurn(race), DRIFT_HELP)
     // A drift that runs into the edge follows it, slowly. A first try started too soon can still turn gold.
     if (k.side * k.drift > EDGE - 0.3) turn = clamp(wrap(at(race.track.angle, k.i + 2) - k.dir) * 8, -4, 4)
   } else {
     // With the wheel let go, the road gently leads the kart, so a lifted thumb never sends it off.
     turn += clamp(wrap(at(race.track.angle, k.i + 4) - k.dir) * 1.6, -ROAD_PULL, ROAD_PULL) * (1 - Math.abs(k.steer))
+    turn = lerp(turn, roadTurn(race), EDGE_HELP * edgeRisk(k))
   }
   if (flying) turn *= 0.35
   k.dir = wrap(k.dir + turn * DT)

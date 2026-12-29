@@ -26,7 +26,7 @@ Three feelings, in order: *this is lovely*, *wait, it actually works*, *who is t
 
 ## Every piece, and where it stands
 
-**The rule that keeps this true: whoever joins a piece to main changes its row here in the same pull request.** One line, nothing else to remember. States: **live**, **joining** (finished, waiting its turn), **building**, **next**, **waiting** (on what), **parked**.
+**The rule that keeps this true: whoever joins a piece to main changes its row here in the same pull request.** One line, nothing else to remember. States: **live**, **joining** (finished, going in or waiting its turn), **building**, **next**, **waiting** (on what), **parked**.
 
 Places are ground units from the middle of the plaza: right, then toward the camera.
 
@@ -41,10 +41,11 @@ Places are ground units from the middle of the plaza: right, then toward the cam
 | Windmill made of code | Touch it and it turns into the code that draws it | 14.7, 2.8 | live | [40](40-code-lens.md) |
 | Off the edge | Swim, run, jump, look up at the sky, kick a beach ball | the shore | live | [41](41-open-island.md), stage 1 |
 | Butterfly and soft-serve cart | Stand still and it lands on you. Pour ice cream that coils by itself | 6, 5 | live | 47, to be written with the next toy |
-| Big land | Eleven times the ground: hills, woods, a canyon, a stream, a cove, a tower to climb, a glider, spring pads and 24 sparks | north of the plaza, 160 long | joining, `build/open-island-2`. Then Cameron's phone check | 41, 42 |
+| Big land | Eleven times the ground: hills, woods, a canyon, a stream, a cove, a tower to climb, a glider, spring pads and 24 sparks | north of the plaza, 160 long | joining now on `build/open-island-2`, not on main yet. Then Cameron's phone check | 41, 42 |
 | Pim, Mags and Otto | Three who live there, notice what you do and answer | plaza, tower top, tower stairs | joining, with the big land. Cameron has read all their lines, the stranger ones on `build/41-folk-odd` too | 41, stage 5 |
 | Piano | Play it, and a paper roll writes down what you played and plays it back | -8, -9.2 | joining, `build/piano` | 44 |
-| Down to one gate | A game that runs on 16,134 logic gates. Go in and break one | the arcade's list, then its big screen | joining, `build/down-to-one-gate`. The way in through the screen: building | 45 |
+| Showpiece | The one thing people tell a friend about | not settled | waiting on Cameron's pick of three: draw it and it gets up, shake the island, pull the loose thread (D53) | none yet |
+| Chess opponent | A chess engine of our own to lose to | the arcade | waiting on the big land | none yet |
 | The Needle | A shadow that tells the visitor's own time, hour stones, a lamp at night | 0, -64 | building. Joins after the phone check | 43 |
 | Boat | Sail, unfold a deck, a map that rises out of the sea, paint it, and fly home from anywhere | south-east beach | building, `build/boat` | 46 |
 | Ten small details | Ants, fish stall, kites, lemonade press, postcards, dominoes, skipping stones, parting grass, paper hats, golf | all over | building, easiest first (D47) | 47 |
@@ -58,12 +59,12 @@ Places are ground units from the middle of the plaza: right, then toward the cam
 | --- | --- | --- |
 | Website, cut from paper | live | [31](archive/31-paper-website.md) |
 | Resume that follows its own document | live. The first real edit is still to be watched | [32](32-living-resume.md) |
-| Kinder kart steering | joining, `build/game-racer` | 21 |
-| Checks before live, a player who tries each piece, and locks | joining, `build/three-upgrades` | [roles](../roles/) |
+| Kinder kart steering | live | [21](21-arcade.md) |
+| Checks before live, a player who tries each piece, and locks | live | [roles](../roles/) |
 
 ### What it weighs
 
-Every piece passes the limits in RULES alone. Together, on Dec 28:
+Every piece passes the limits in RULES alone. Together, on Dec 28. Down to one gate is still in that sum and has been dropped since (D53), so the real one is a little lower. Live was the same on Dec 29:
 
 | | Script, KB | Draw calls | Website script, KB |
 | --- | --- | --- | --- |
@@ -82,18 +83,16 @@ Every piece passes the limits in RULES alone. Together, on Dec 28:
 
 One piece at a time, each with every check green on the newest main.
 
-1. Kart steering
-2. Checks before live
-3. **Big land, with Pim, Mags and Otto**
-4. **Cameron's phone check.** Smooth at the landing view, on the hill below the tower, and gliding from its top? By eye, until row 2a brings the frame rate panel. If not, the land shrinks before anything is added
-5. Piano
-6. Down to one gate
-7. A faster start
-8. Boat
-9. The Needle
-10. The small details, two at a time
+1. **Big land, with Pim, Mags and Otto**
+2. **Cameron's phone check.** Smooth at the landing view, on the hill below the tower, and gliding from its top? By eye, until row 2a brings the frame rate panel. If not, the land shrinks before anything is added
+3. Piano
+4. A faster start
+5. Boat
+6. The Needle
+7. The small details, two at a time
+8. The showpiece, once it is picked
 
-5 and 6 may pass 4, because they don't stand on the new land.
+The piano may pass the phone check, because it doesn't stand on the new land.
 
 **What to settle on the way**
 

@@ -8,6 +8,7 @@ Rules for this file: quote Cameron exactly when his words are the source (a "…
 
 | # | Date | Decision | Source |
 | --- | --- | --- | --- |
+| D53 | Dec 29 | Down to one gate is dropped as the showpiece (it was D44): it was clever and it didn't grab him. Three new ideas are with him, each something a visitor does with a finger in the first five seconds: draw it and it gets up, shake the island, pull the loose thread. | he played it, and found it boring |
 | D52 | Dec 23 | Anything on the site that isn't finished carries a small "building" sign with a link to its code, if a stranger can open it. | his choice |
 | D51 | Dec 28 | Nothing reaches visitors before every check has passed, and the resume's own job goes the same way. Changes D3: going live still needs no asking, but it isn't a push to main any more. | his yes to three upgrades |
 | D50 | Dec 28 | You can swim, but only in the pale water near the shore. The open sea is for the boat. | he had swum too far out |
@@ -15,8 +16,8 @@ Rules for this file: quote Cameron exactly when his words are the source (a "…
 | D48 | Dec 23 | The camera is settled: the world goes with the finger, at one fixed speed. No piece changes its direction or its speed unless Cameron asks. | his word, once it felt right |
 | D47 | Dec 24 | Twelve small, needless details go on the island, all of them, the easiest to join first: butterfly, soft serve, ants, fish stall, kites, lemonade press, postcards, dominoes, skipping stones, parting grass, paper hats, golf. | picked from sixteen drawings |
 | D46 | Dec 28 | Pim, Mags and Otto keep their 48 lines as written, and get 19 stranger ones, in which it dawns on them what they are. Their names show above them only when you are near, and never as buttons. | he read them, and met them on his phone |
-| D45 | Dec 28 | The boat comes with this build and not after the other islands (changes D16 and D22). It has a map that rises out of the sea, a deck that folds out, paint and a sail you cut yourself, and one tap flies you home from anywhere, on foot too. Coloured arrows and a glass compass point the way. | picked from one sheet, then asked for the arrows after sailing it |
-| D44 | Dec 28 | The showpiece is Down to one gate. You reach it through the arcade's big screen, where the real game is running, and fly in without a cut. | picked from three pieces, then from three ways in |
+| D45 | Dec 28 | The boat comes with this build and not after the other islands (changes D16 and D22). It has a map that rises out of the sea, a deck that folds out, paint and a sail you cut yourself, and one tap flies you home from anywhere, on foot too. Coloured arrows along the edges of the screen point the way, and one button hides them. | picked from one sheet, then asked for the arrows after sailing it |
+| ~~D44~~ | Dec 28 | ~~The showpiece is Down to one gate. You reach it through the arcade's big screen, where the real game is running, and fly in without a cut.~~ Dropped by D53. | picked from three pieces, then from three ways in |
 | D43 | Dec 28 | The piano is the Paper Roll with the warm sound. It plays back what you played, and can float on its own over the island. | picked from three drawings, then from three sounds by ear |
 | D41 | Dec 28 | The home island opens up: much bigger and freer, with a real sun and a few characters, before the boat and before endless worlds. Of three drawn islands it is Sundial Island (spec 41). | "The hub needs to get way closer to feeling open and free. Large", "Right now I feel restricted on the island" and "Build the island that will allow the most character and user interactive immersion and playability" |
 | D40 | Dec 24 | Something on the island can turn into the very code that draws it, with a button to ask for it and nothing changed until then. The windmill is first. On a phone the windmill stays big while flipping through its parts, with almost no words. | "It's simply turns into the code that renders said item … Don't make it annoying and get the way", then "I would like to see more of the windmill … Not much explanation at all really please" and "Put it on the island" |
@@ -67,8 +68,7 @@ So that nobody draws them again. Each lost to something named above, or was cut 
 - **Other home islands** (D41): the Tide Ring, which used up the boat's fun, and Stack Town, the heaviest on phones and at odds with the camera. Today's island five times bigger was only a longer walk.
 - **Blog island** (Dec 22): left out.
 - **Other pianos** (D43): the Grin and the Boardwalk.
-- **Other ways to the gate** (D44): a cabinet on the sand, which people have to find, and one more game in the list, which is easy to miss.
-- **Arrows on the edge of the screen** (D45): they sit under the thumbs.
+- **Down to one gate** (D53), a game running on 16,134 logic gates, and every way into it. The code stays on `build/down-to-one-gate`.
 - **Four small details** (D47): a big beach ball, a moon tide, sandcastles and swappable textures.
 - **Low Tide,** the first music (D36): clean, and sounded like a daycare.
 - **A Rust or WASM site** (D13), **Preview links for each branch** (Dec 24) and **the Axum Todo API** (D29).

@@ -17,7 +17,7 @@ on:
 
 permissions:
   contents: write # to commit the one file
-  actions: write # to start check.yml, because a push made with this token doesn't
+  actions: write # to start check.yml and wait for it, because a push made with this token doesn't start it
 
 concurrency:
   # A run waits 15 minutes in the middle, so two could overlap.
@@ -26,7 +26,7 @@ concurrency:
 jobs:
   resume:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 90 # 15 to see that nobody is still typing, then about 10 for each round of checks
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
@@ -42,7 +42,7 @@ jobs:
           APPROVED: ${{ inputs.approved }}
           QUIET: ${{ github.event.schedule == '23 * * * *' }}
         run: node --no-warnings scripts/resume.mjs
-      - name: Publish the new PDF
+      - name: Check the new PDF, then publish it
         if: steps.look.outputs.changed == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
@@ -52,9 +52,42 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "Update the resume PDF from Cameron's Doc" -- "$PDF"
-          # Someone else may have pushed during the wait. Try once more on top of their work, and never force.
-          if ! git push origin "HEAD:$BRANCH" && ! { git pull --rebase origin "$BRANCH" && git push origin "HEAD:$BRANCH"; }; then
-            echo "::warning title=Resume::Another push got in the way. The next run tries again."
-            exit 0
-          fi
-          gh workflow run check.yml --ref "$BRANCH"
+
+          run() { gh api "repos/$GITHUB_REPOSITORY/actions/runs/$1" --jq "$2"; }
+          finished() { until [ "$(run "$1" .status)" = completed ]; do sleep 20; done; }
+
+          # Main takes only a commit that has passed every check, so this one passes them on a branch of its own first.
+          # If someone else gets to main meanwhile, it goes on top of their work and is checked again. Never force.
+          for round in 1 2 3; do
+            git pull --quiet --rebase origin "$BRANCH"
+            sha=$(git rev-parse HEAD)
+            try="resume/$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-$round"
+            git push --quiet origin "HEAD:refs/heads/$try"
+            gh workflow run check.yml --ref "$try"
+            id=""
+            until [ -n "$id" ]; do
+              sleep 5
+              id=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/check.yml/runs?head_sha=$sha" --jq '.workflow_runs[0].id // empty')
+            done
+            finished "$id"
+            if [ "$(run "$id" .conclusion)" != success ]; then
+              # The iPhone test browser freezes now and then (docs/roles/build.md), so what failed gets one more go.
+              gh api -X POST "repos/$GITHUB_REPOSITORY/actions/runs/$id/rerun-failed-jobs" --silent
+              sleep 20
+              finished "$id"
+            fi
+            passed=$(run "$id" .conclusion)
+            published=no
+            if [ "$passed" = success ] && git push --quiet origin "HEAD:$BRANCH"; then published=yes; fi
+            git push --quiet origin --delete "$try"
+            if [ "$passed" != success ]; then
+              echo "::error title=Resume::Kept the old resume, because the site's own checks failed with the new one."
+              exit 1
+            fi
+            if [ "$published" = yes ]; then
+              echo "::notice title=Resume::The new resume is published."
+              exit 0
+            fi
+          done
+          echo "::error title=Resume::Kept the old resume, because main kept moving or wouldn't take it. The next run tries again."
+          exit 1

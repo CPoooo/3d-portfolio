@@ -197,7 +197,7 @@ The home island as it grows (specs 41 to 47). Where each piece stands is in MAST
 (islander otto :is snail :climbs one-stair-a-day :wants (nobody mentions stairs))     ; built
 (boat :paper t :deck folds-out :sail cut-by-hand :plane folds-into -> home)           ; built. spec 46
 (chart :rises-from sea :sheet paper :ribbon to-where-you-go)                          ; built
-(way ring :arrows one-for-each-place :fade in-view) (way compass :glass t :aboard)    ; spec
+(way edges :arrows one-for-each-place :button hides-them) (way compass :glass t :aboard) ; spec
 ```
 
 Rule: an islander is "they", and never explains a joke.

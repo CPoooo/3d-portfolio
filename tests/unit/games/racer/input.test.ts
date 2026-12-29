@@ -12,7 +12,11 @@ const at = (...xs: number[]) => {
 describe("one thumb", () => {
   it("steers by how far it slides from wherever it landed", () => {
     expect(thumbInput(at(200))).toEqual({ steer: 0, drift: false })
-    expect(thumbInput(at(200, 200 + FULL_STEER / 2))).toEqual({ steer: 0.5, drift: false })
+    // Half the slide is less than half the steering, which leaves room for small corrections.
+    const half = thumbInput(at(200, 200 + FULL_STEER / 2))
+    expect(half.drift).toBe(false)
+    expect(half.steer).toBeGreaterThan(0.3)
+    expect(half.steer).toBeLessThan(0.5)
     expect(thumbInput(at(30, 30 - FULL_STEER))).toEqual({ steer: -1, drift: false })
   })
 

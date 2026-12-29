@@ -68,7 +68,7 @@ These work today. The test in the right column fails if one stops working. Never
 
 | Check | When | Can a session wave it through? |
 | --- | --- | --- |
-| Lint, types, unit tests, known vulnerabilities, and the browser tests on Safari's engine, Android and desktop (`.github/workflows/check.yml`) | every push | It can't fake the result. A push straight to main reaches visitors before this ends, so pieces join by pull request once it is green (D51) |
+| Lint, types, unit tests, known vulnerabilities, and the browser tests on Safari's engine, Android and desktop (`.github/workflows/check.yml`) | every push | It can't fake the result. Pieces join main by pull request once this is green (D51), and a lock refuses a push straight to main |
 | The live site: pages, projects, link previews, sitemap (`live.yml`, `npm run live`) | after each release | no |
 | Leaked secrets (GitHub's own scanning and push protection, already on) | every push | no |
 | Size, unused code, and before-and-after pictures | `npm run check` and every push. The pictures are `npm run look`, for sessions only: GitHub's machines draw too slowly | no |
