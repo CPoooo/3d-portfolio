@@ -377,14 +377,14 @@ To try it without shipping anything: copy the repo to a folder outside it, apply
 - `npm run lint`, `npm run typecheck`, `npm test` and `npm run build` pass on this branch. `npm run unused` reports the boat's files until they are joined, because nothing uses them yet.
 - On the joined copy, in Chromium with real touch events (390 x 844) and real arrow keys: get in, sail, look round with the second finger while the first steers, open a card from the rail at sea, come back, step ashore.
 - The map stage by real pinches, taps, wheel and keys: open, close, fly to an island, set a course, home.
-- The site's own browser tests on the joined copy, android and desktop: E2E_RESULT The iPhone project was not run here (no WebKit).
+- The site's own browser tests on the joined copy, android and desktop: 305 passed, 33 skipped, none failed. The iPhone project was not run here (no WebKit).
 - Looked at on 390 x 844, 844 x 390 and 1440 x 900.
 
-| `npm run budget`, production build | Limit | Main | Joined |
+| `npm run budget`, production build | Limit | Main at `f1e22e2`, before the open sea | Joined, at `4d12b4a` |
 | --- | --- | --- | --- |
-| Script for `/play`, KB | 560 | 515.2 | 535.2 |
-| Draw calls at the landing spot | 201 | 187 | 189 |
-| Triangles at the landing spot | 331,000 | 296,256 | 300,254 |
+| Script for `/play`, KB | 560 | 515.2 | 538 |
+| Draw calls at the landing spot | 201 | 187 | 191 |
+| Triangles at the landing spot | 331,000 | 296,256 | 303,630 |
 
 At sea with the island in view, counted on Dec 22 with a different script: 50 draw calls, 155,000 triangles.
 
