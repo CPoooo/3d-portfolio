@@ -1,11 +1,14 @@
 "use client"
 
 import { useMemo } from "react"
+import { useFrame } from "@react-three/fiber"
 import * as THREE from "three"
 
 import { Herd } from "../herd"
 import type { Wilds as Planted } from "../land-scatter"
 import { FINISH, PALETTE } from "../palette"
+import { lookAtChest, seeThrough } from "../see-through"
+import { world } from "../store"
 import { sway } from "../wind"
 import { fuse, type Piece, type Vec3 } from "./toy-kit"
 
@@ -73,13 +76,14 @@ export function Wilds({ planted }: { planted: Planted }) {
   )
   const mats = useMemo(
     () => ({
-      plant: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: FINISH.foliage.roughness }),
+      plant: seeThrough(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: FINISH.foliage.roughness })),
       boulder: new THREE.MeshStandardMaterial({ roughness: 0.7, flatShading: true }),
       tuft: sway(new THREE.MeshStandardMaterial({ roughness: 0.8 }), 0.3, 2.1),
       flower: sway(new THREE.MeshStandardMaterial({ roughness: 0.5, emissive: "#ffffff", emissiveIntensity: 0.08 }), 0.6, 2.1),
     }),
     []
   )
+  useFrame(({ camera }) => lookAtChest(camera, world.pos[0], world.feet + world.height + 1.1, world.pos[1]))
   return (
     <>
       <Herd items={planted.trees} geometry={shapes.tree} far={shapes.treeFar} material={mats.plant} reach={170} />

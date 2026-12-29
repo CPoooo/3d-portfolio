@@ -25,6 +25,8 @@ Cameron, Dec 28, 2026: "I want that thing to be fucking crazy." Eleven times the
 
 What grows there (`land-scatter.ts`) is drawn by `herd.tsx`: one call for what is near, with shadows, and one plainer for what is far and in view. The landing view costs what it did before (195 calls, 296,000 triangles). To make the room, the plaza's trees, clouds, printer and cactus were drawn in fewer pieces.
 
+A tree between the lens and the explorer turns into a fine sieve there (`see-through.ts`), so nobody loses themselves in the woods.
+
 **Look changes:** landing (land behind the places where there was sea), every place, map, sky (clouds further out).
 
 ## Needs Cameron
