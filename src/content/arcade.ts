@@ -47,7 +47,7 @@ export const arcade = {
     },
     gate: {
       title: "Down to one gate",
-      line: "A little game, and the 16,134 gates that run it. Find yours.",
+      line: "A little game that runs on 16,134 gates. Break one.",
     },
   },
   frame: {

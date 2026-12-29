@@ -1,6 +1,7 @@
 import type { ArcadeHandle, ArcadeHost } from "@/arcade/contract"
 import { seeded } from "@/lib/random"
 import { Computer, PICTURE, TICKS_A_PICTURE } from "./computer"
+import type { Wire } from "./hdl"
 import { along, between, BOARD, clock, depthOf, findVisor, nest, SCREEN, stopsFor, type Free, type Nest, type View } from "./dive"
 import { COLOURS } from "./colours"
 import { Drawing, MEMORY, type Camera } from "./draw"
@@ -58,7 +59,7 @@ ${around ? "" : outside()}
 <header><p class="line" aria-live="polite"></p><div class="clock"></div></header>
 <div class="rail" role="slider" tabindex="0" aria-orientation="vertical" aria-valuemin="${around ? AT.screen : AT.beach}" aria-valuemax="${AT.gate}" aria-valuenow="${around ? AT.screen : AT.beach}" aria-label="${around ? WORDS.railInside : WORDS.rail}"><i></i>${(around ? [25, 50, 75] : [20, 40, 60, 80]).map((y) => `<u style="top:${y}%"></u>`).join("")}<b></b></div>
 <div class="card" hidden><div><strong></strong><span></span></div><button class="pill break" type="button">${WORDS.break}</button></div>
-<footer><canvas class="small" width="128" height="96" aria-hidden="true"></canvas><button class="jump" type="button">${WORDS.jump}</button><div class="side"><button class="pill up" type="button" hidden>${WORDS.up}</button><button class="pill mend" type="button" hidden>${WORDS.mend}</button></div></footer>${around ? `<button class="back" type="button" aria-label="${WORDS.back}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg></button>` : ""}</div>`
+<footer><div class="side left"><button class="pill find" type="button" hidden>${WORDS.find}</button><canvas class="small" width="128" height="96" aria-hidden="true"></canvas></div><button class="jump" type="button">${WORDS.jump}</button><div class="side"><button class="pill up" type="button" hidden>${WORDS.up}</button><button class="pill mend" type="button" hidden>${WORDS.mend}</button><button class="pill wreck" type="button">${WORDS.break}</button></div></footer>${around ? `<button class="back" type="button" aria-label="${WORDS.back}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg></button>` : ""}</div>`
 
   const off = new AbortController()
   let playing: Playing | undefined
@@ -113,16 +114,25 @@ function play(shadow: ShadowRoot, host: ArcadeHost, computer: Computer, chip: Re
   const upButton = find<HTMLButtonElement>(".up")
   const mender = find<HTMLButtonElement>(".mend")
   const small = find<HTMLCanvasElement>(".small")
+  const wrecker = find<HTMLButtonElement>(".wreck")
+  const finder = find<HTMLButtonElement>(".find")
 
   const { cpu, engine, level, buttonGate } = computer
   const { parts } = cpu.circuit
   const drawing = new Drawing(canvas, chip, parts.length)
   const random = host.seed === undefined ? Math.random : seeded(host.seed)
-  const lines = WORDS.stops(chip.blocks.reduce((n, b) => n + b.gates, 0))
+  const gates = chip.blocks.reduce((n, b) => n + b.gates, 0)
+  const lines = { whole: WORDS.stops(gates), wrecked: WORDS.wrecked(gates) }
   const picture = engine.ram.subarray(PICTURE.at, PICTURE.at + PICTURE.width * PICTURE.height)
   const buttonX = chip.find(cpu.button)!.x
-  const gateAt = chip.find(cpu.buttonGate)!
-  const ear = chip.blocks.find((b) => b.name === "Load")!
+  /** The gate at the end of the way down: the button's, or the one that wrecked the game. */
+  let aim = { id: buttonGate, at: chip.find(cpu.buttonGate)!, block: chip.blocks.find((b) => b.name === "Load")! }
+  function aimAt(gate?: Wire) {
+    const to = gate ?? cpu.buttonGate
+    const at = chip.find(to)!
+    aim = { id: wireId(to), at, block: chip.blocks.find((b) => at.x >= b.x && at.x <= b.x + b.width && at.y >= b.y && at.y <= b.y + b.height)! }
+    plan()
+  }
 
   // ---- Where things are
 
@@ -136,7 +146,7 @@ function play(shadow: ShadowRoot, host: ArcadeHost, computer: Computer, chip: Re
     const wide = size.width > 760 && !short
     const free: Free = { ...size, top: short ? 56 : 84, bottom: short ? 92 : wide ? 140 : 190, left: 14, right: wide ? 90 : 52 }
     home = nest(chip, visor)
-    stops = stopsFor(free, visor, home, chip, [ear.x, ear.y, ear.width, ear.height], gateAt)
+    stops = stopsFor(free, visor, home, chip, [aim.block.x, aim.block.y, aim.block.width, aim.block.height], aim.at)
   }
   function measure() {
     size = { width: Math.max(1, root.clientWidth), height: Math.max(1, root.clientHeight) }
@@ -238,7 +248,7 @@ function play(shadow: ShadowRoot, host: ArcadeHost, computer: Computer, chip: Re
   const STEPS: Record<string, number> = { ArrowDown: 0.25, ArrowRight: 0.25, ArrowUp: -0.25, ArrowLeft: -0.25, PageDown: 1, PageUp: -1, End: AT.gate, Home: -AT.gate }
   const leave = around && find<HTMLButtonElement>(".back")
   if (leave) on(leave, "click", () => host.exit())
-  const isOther = (e: Event) => [breaker, upButton, mender, leave].includes(e.target as HTMLButtonElement)
+  const isOther = (e: Event) => [breaker, upButton, mender, wrecker, finder, leave].includes(e.target as HTMLButtonElement)
   on(root, "keydown", (e) => {
     if (around && e.key === "Escape") host.exit()
     else if (e.key in STEPS) {
@@ -323,8 +333,18 @@ function play(shadow: ShadowRoot, host: ArcadeHost, computer: Computer, chip: Re
     say(chosen === buttonGate ? WORDS.brokeButton : WORDS.brokeOther, 6)
     choose(chosen)
   })
+  on(wrecker, "click", () => {
+    aimAt(computer.wreck())
+    said = undefined
+  })
+  on(finder, "click", () => {
+    dive(AT.gate)
+    jump.focus({ preventScroll: true })
+  })
   function mend() {
     computer.mend()
+    // At the bottom, stay with the gate that was just mended.
+    if (depth < AT.chip) aimAt()
     say(WORDS.mended, 2)
     choose(chosen)
   }
@@ -338,6 +358,7 @@ function play(shadow: ShadowRoot, host: ArcadeHost, computer: Computer, chip: Re
     jump.classList.toggle("down", now)
     if (!now || speed() > SKIP_BELOW || !computer.skipToLook()) return
     frozen = LOOK_AT_IT
+    if (aim.id !== buttonGate) return // they came to see another gate
     say(computer.isBroken(buttonGate) ? WORDS.deaf : WORDS.heard, 4)
   }
 
@@ -384,15 +405,17 @@ function play(shadow: ShadowRoot, host: ArcadeHost, computer: Computer, chip: Re
   }
   function words(dt: number, now: number) {
     if (said && (said.left -= dt) <= 0) said = undefined
+    const wrecked = computer.isBroken(aim.id) && aim.id !== buttonGate
+    const says = wrecked ? lines.wrecked : lines.whole
     const lost = roaming && depth > AT.chip + 0.4
-    set(line, said?.text ?? (lost ? (chosen < 0 ? WORDS.tapAny : WORDS.dare) : lines[Math.round(depth)]))
+    set(line, said?.text ?? (lost ? (chosen < 0 ? WORDS.tapAny : WORDS.dare) : says[Math.round(depth)]))
     set(ticks, WORDS.clock(now))
     ticks.style.opacity = depth > AT.chip - 0.4 ? "1" : "0"
     thumb.style.top = `${((depth - TOP) / (AT.gate - TOP)) * 100}%`
     const deep = depth.toFixed(1)
     if (rail.getAttribute("aria-valuenow") !== deep) {
       rail.setAttribute("aria-valuenow", deep)
-      rail.setAttribute("aria-valuetext", lines[Math.round(depth)])
+      rail.setAttribute("aria-valuetext", says[Math.round(depth)])
     }
 
     const inside = depth > AT.chip - 0.3
@@ -403,10 +426,13 @@ function play(shadow: ShadowRoot, host: ArcadeHost, computer: Computer, chip: Re
       pen.putImageData(copy, 0, 0)
     }
 
-    if (!roaming && depth > AT.gate - 0.3 && chosen !== buttonGate) choose(buttonGate)
+    if (!roaming && depth > AT.gate - 0.3 && chosen !== aim.id) choose(aim.id)
     if (chosen >= 0 && depth < AT.ear - 0.4) choose(-1)
+    const outside = depth < AT.chip - 0.3
     mender.hidden = !computer.broken.length || chosen >= 0
-    upButton.hidden = !computer.broken.length || depth < AT.pixels
+    upButton.hidden = !computer.broken.length || outside
+    wrecker.hidden = !outside
+    finder.hidden = !outside || !wrecked
 
     const unit = camera.scale * home.unit
     labelGate(unit > 60 && now < 60)
@@ -441,6 +467,7 @@ function play(shadow: ShadowRoot, host: ArcadeHost, computer: Computer, chip: Re
   let owed = 0 // ticks that should have happened by now
 
   function run(dt: number) {
+    if (leaving && arrived < 1) return // the island has this picture, so it stays
     const now = speed()
     if (frozen > 0) {
       frozen -= dt
@@ -533,6 +560,7 @@ function play(shadow: ShadowRoot, host: ArcadeHost, computer: Computer, chip: Re
   function settle(dt: number) {
     if (!leaving) return void (arrived = Math.min(1, arrived + dt * 5))
     if (roaming || back || Math.abs(depth - AT.screen) > 0.004) return
+    if (arrived === 1) lookAround() // with the game's picture as it is now
     arrived = Math.max(0, arrived - dt * 7)
     if (arrived === 0) leaving()
   }
@@ -553,6 +581,7 @@ function play(shadow: ShadowRoot, host: ArcadeHost, computer: Computer, chip: Re
 
   if (!around) for (let i = 0; i < 3; i++) computer.picture(random)
   measure()
+  if (computer.broken.length) aimAt(computer.broken[0]) // wrecked on an earlier visit, and still so
   resizing.observe(root)
   if (!around) jump.focus({ preventScroll: true })
   return {

@@ -1,6 +1,8 @@
 import { createHash } from "node:crypto"
 import { describe, expect, it } from "vitest"
 import { Computer, PICTURE, program, TICKS_A_PICTURE } from "@/games/gate/computer"
+import { lay } from "@/games/gate/layout"
+import { WRECKS } from "@/games/gate/wrecks"
 import { findVisor } from "@/games/gate/dive"
 
 const middle = () => 0.5
@@ -84,5 +86,40 @@ describe("the button", () => {
     const c = playing()
     expect(c.skipToLook()).toBe(true)
     expect(c.says(c.cpu.looking)).toBe(1)
+  })
+})
+
+describe("breaking it", () => {
+  const picture = (c: Computer) => c.engine.ram.slice(PICTURE.at, PICTURE.at + PICTURE.width * PICTURE.height)
+  const share = (a: Uint8Array, b: Uint8Array) => a.reduce((n, v, i) => n + (v === b[i] ? 0 : 1), 0) / a.length
+  const chip = lay(new Computer().cpu.circuit)
+
+  it.each(WRECKS.map((gate, i) => ({ gate, i })))("makes a mess you can see, from gate $i on the list", ({ gate, i }) => {
+    const [whole, wrecked] = [playing(), playing()]
+    for (let k = 0; k < i; k++) wrecked.wreck()
+    expect(wrecked.wreck()).toBe(gate)
+    expect(chip.find(gate)).toBeTruthy()
+    let least = 1
+    for (let k = 1; k <= 90; k++) {
+      whole.picture(middle)
+      wrecked.picture(middle)
+      // It goes on drawing: a mess that moves, not a page that hangs.
+      expect(wrecked.pictureIsWhole).toBe(true)
+      if (k > 5) least = Math.min(least, share(picture(whole), picture(wrecked)))
+    }
+    expect(least).toBeGreaterThan(0.02)
+  })
+  it("goes on from where it was once it's mended, whichever gate it was", () => {
+    const [whole, wrecked] = [playing(), playing()]
+    for (let i = 0; i < WRECKS.length; i++) {
+      for (let k = 0; k < 2; k++) wrecked.wreck()
+      for (let k = 0; k < 12; k++) wrecked.picture(middle)
+      wrecked.mend()
+      for (let k = 0; k < 8; k++) {
+        whole.picture(middle)
+        wrecked.picture(middle)
+      }
+      expect(share(picture(whole), picture(wrecked)), `after ${i}`).toBe(0)
+    }
   })
 })

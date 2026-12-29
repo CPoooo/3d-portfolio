@@ -9,6 +9,7 @@ import { bit, Engine, RAM_BYTES, type Break } from "./engine"
 import type { Wire } from "./hdl"
 import { wireId } from "./layout"
 import { PROGRAM } from "./program"
+import { WRECKS } from "./wrecks"
 
 /** Where the picture is in memory: 96 rows of 128 bytes, each the number of a colour. */
 export const PICTURE = { at: 0x4000, width: 128, height: 96 } as const
@@ -41,6 +42,9 @@ export class Computer {
   private atLook = false
   /** Pictures in a row in which the game never looked. */
   private lost = 0
+  private wrecked = 0
+  /** The game as it was before it was wrecked. */
+  private before?: { ram: Uint8Array; state: Uint32Array; atLook: boolean }
 
   constructor() {
     this.level = new Float32Array(32 * this.cpu.circuit.parts.length)
@@ -94,9 +98,25 @@ export class Computer {
     this.engine.wire(this.broken)
   }
 
+  /** Breaks the next of the gates that make a good mess, in place of the last one. Gives that gate. */
+  wreck(): Break {
+    this.mend()
+    this.before = { ram: this.engine.ram.slice(), state: this.engine.state.slice(), atLook: this.atLook }
+    const gate = WRECKS[this.wrecked++ % WRECKS.length]
+    this.broken = [gate]
+    this.engine.wire(this.broken)
+    return gate
+  }
+
   mend() {
     this.broken = []
     this.engine.wire(this.broken)
+    if (this.before) {
+      this.engine.ram.set(this.before.ram)
+      this.engine.state.set(this.before.state)
+      this.atLook = this.before.atLook
+      this.before = undefined
+    }
     // A bad gate can make the game write over itself or lose its way. Then it has to start again.
     const code = this.game.subarray(0, PICTURE.at)
     if (this.lost > 3 || code.some((byte, i) => byte !== this.engine.ram[i])) {

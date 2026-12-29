@@ -44,6 +44,7 @@ export function makeFlight({ computer, paint, get, screen }: { computer: Compute
     cam.updateProjectionMatrix()
     square(cam, view, height)
     cam.updateMatrixWorld()
+    paint()
     // Copied in the same breath as it is drawn: the browser clears the canvas once it has shown it.
     gl.render(scene, cam)
     const copy = document.createElement("canvas")
