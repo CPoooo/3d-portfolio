@@ -134,7 +134,7 @@ function Glass() {
       </div>
       {doing && seen && (
         <>
-          <div className="absolute inset-x-0 top-1/2 flex min-h-11 translate-y-[calc(44vmin+0.75rem)] animate-in items-center justify-center gap-3 text-center text-base font-semibold text-white fade-in-0 duration-300 landscape:translate-y-[calc(35vmin-4.5rem)] landscape:text-shadow-md" aria-live="polite">
+          <div className="absolute inset-x-0 top-1/2 flex min-h-11 translate-y-[calc(44vmin+0.75rem)] animate-in items-center justify-center gap-3 text-center text-base font-semibold text-white fade-in-0 duration-300 landscape:translate-y-[calc(35vmin-6.5rem)] landscape:text-shadow-md" aria-live="polite">
             {spotted ? (
               "You found the paper whale!"
             ) : seen.on ? (

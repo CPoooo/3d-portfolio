@@ -14,7 +14,7 @@ export function Workshop() {
   useSyncExternalStore(liveryStore.subscribe, liveryStore.get, () => 0)
   const [cutting, setCutting] = useState(false)
   const { part } = kit
-  const round = "flex h-11 items-center justify-center gap-2 rounded-full bg-black/5 px-4 text-sm font-semibold transition-transform active:scale-95 disabled:opacity-40"
+  const round = "flex h-11 items-center justify-center gap-2 rounded-full text-sm font-semibold transition-transform active:scale-95 disabled:opacity-40"
 
   if (cutting) return <CuttingTable close={() => setCutting(false)} />
   return (
@@ -59,16 +59,16 @@ export function Workshop() {
         ))}
       </div>
       <div className="mt-3 flex items-center gap-2">
-        <button type="button" onClick={() => setCutting(true)} className={`${round} flex-1 bg-[#ffd35c]`}>
+        <button type="button" onClick={() => setCutting(true)} className={`${round} flex-1 bg-[#ffd35c] px-4`}>
           <Scissors className="size-4" /> Cut a sail
         </button>
-        <button type="button" onClick={surprise} aria-label="Surprise me" className={`${round} w-11 px-0`}>
+        <button type="button" onClick={surprise} aria-label="Surprise me" className={`${round} w-11 bg-black/5`}>
           <Dices className="size-5" />
         </button>
-        <button type="button" onClick={startOver} disabled={asNew()} aria-label="Back to how it came" className={`${round} w-11 px-0`}>
+        <button type="button" onClick={startOver} disabled={asNew()} aria-label="Back to how it came" className={`${round} w-11 bg-black/5`}>
           <RotateCcw className="size-5" />
         </button>
-        <button type="button" onClick={closeShop} className={`${round} flex-1 bg-[oklch(0.62_0.17_250)] text-white`}>
+        <button type="button" onClick={closeShop} className={`${round} flex-1 bg-[oklch(0.55_0.17_250)] px-4 text-white`}>
           <Check className="size-4" /> Done
         </button>
       </div>
