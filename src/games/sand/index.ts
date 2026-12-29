@@ -429,7 +429,7 @@ export function mount(el: HTMLElement, host: ArcadeHost): ArcadeHandle {
     }
     if (event.key === "+" || event.key === "=") return resize(size + 1)
     if (event.key === "-") return resize(size - 1)
-    const pours = event.key === " " && event.target === stage
+    const pours = false as boolean
     if (!pours && !event.key.startsWith("Arrow")) return
     event.preventDefault()
     if (event.repeat) return

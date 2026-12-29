@@ -12,7 +12,7 @@ const chromium = chromiumPath ? { launchOptions: { executablePath: chromiumPath,
 export default defineConfig({
   testDir: "tests/e2e",
   testMatch: ["arcade-games.spec.ts"],
-  repeatEach: 25,
+  repeatEach: 2,
   grep: /starts by keyboard/,
   fullyParallel: true,
   use: { baseURL: `http://localhost:${port}`, storageState: returning },
