@@ -8,7 +8,9 @@ One player per finished piece, not per commit. After a fix, the same player look
 
 ## 1. Play it
 
-Use your own browser tool on the address, once at phone size (390 by 844, or as narrow as your browser goes) and once at desktop size. If a preview asks for a login, ask the session that sent you for an address that opens. Don't look for a way round it.
+Play it twice: once at phone size (390 by 844, or as narrow as your browser goes) and once at desktop size. Click and type like a person.
+
+**First, check that your browser can show the piece.** Most cloud browsers can't draw 3D at all: `/play` then shows a sky with a list of buttons and no island. That is the right page for a phone without 3D, but it isn't the island. If the piece is on the island, use the test browser instead ("Where things run" in [`build.md`](build.md)). It draws about one frame a second, so open `/play?probe=1` and move time on yourself with `window.__world.step(seconds)`. Use it for nothing else: walk, tap and turn things with the mouse, the finger and the keys.
 
 Start at the front page, not at the piece. Nobody told the visitor where it is.
 
@@ -19,7 +21,7 @@ Start at the front page, not at the piece. Nobody told the visitor where it is.
 
 A page that opens is not a feature that works. Say only what you did yourself. If you couldn't reach something, write "not tried" beside it, never "fine".
 
-A cloud browser without a graphics card draws the island about once a second. Write "feel: not judged here" for smoothness, sound and touch, and list what Cameron's own phone should settle.
+Smoothness, sound and touch can't be judged on a machine like this. Write "feel: not judged here", and list what Cameron's own phone should settle.
 
 ## 2. Grade it
 
@@ -64,7 +66,7 @@ These are real picks and refusals, in Cameron's words. Grade as if Cameron were 
 
 At most twenty lines, to the session that sent you:
 
-- **Pass** or **Back**, and the four grades with their evidence
+- **Pass**, **Back** or **Not judged**, and the four grades with their evidence. "Not judged" means you never reached the piece. It has no grades, it says what stopped you, and it isn't a pass
 - what's in the way, worst first: what you did, what happened, what you expected, phone or desktop, and a picture
 - the one moment you'd remember tomorrow, or "none"
 - what you didn't try, and what only a real phone can settle
