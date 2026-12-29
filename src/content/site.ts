@@ -16,11 +16,6 @@ export const site = {
   timezone: "",
   remote: "Open to remote, hybrid or on-site",
 
-  availability: {
-    open: true,
-    label: "Open to full-time roles",
-  },
-
   /** Public contact email. Leave empty to hide the email buttons. */
   email: "cameronpool2019@gmail.com",
   /** Drop your resume at /public/resume.pdf and set this to "/resume.pdf". Empty hides every resume button. */
