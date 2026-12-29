@@ -38,6 +38,7 @@ import { tapAllowed, walkToPoint, world, worldStore } from "../store"
 import { magsPuppet, ottoPuppet, pimPuppet } from "./models"
 import { poseMags, poseOtto, posePim } from "./poses"
 import { screen } from "./screen"
+import { folkSolid } from "./solid"
 import { forget, news, noticed, talkStore, talkTick, talkTo } from "./talk-store"
 
 /** Sizes next to the explorer, and how high over their feet the words start. */
@@ -53,9 +54,6 @@ export type Spots = Record<FolkId, Vec2> & {
   /** Which way Otto climbs, as a heading. */
   ottoFaces?: number
 }
-
-/** Everyone's footprint, kept up to date as they move, so the explorer and the ball can bump into them. */
-export const folkSolid: Obstacle[] = FOLK_IDS.map((id) => ({ position: [0, 0], radius: id === "pim" ? 0.5 : FOLK_RADIUS[id] * 0.8 }))
 
 /**
  * Pim, Mags and Otto (spec 41, stage 5): two draws each, one of them the shadow. What they do is in
