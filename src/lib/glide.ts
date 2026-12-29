@@ -10,7 +10,7 @@ export const GLIDE_FROM = 2
 /** Radians a second it turns toward where it is steered. */
 const TURN = 2.4
 /** How quickly a fall eases into a glide. */
-const CATCHES = 4.5
+const CATCHES = 9
 
 /** One frame of height: a fall slows to the glider's own, and a rise runs out by itself. */
 export function glideFrame({ y, vy }: { y: number; vy: number }, dt: number) {
