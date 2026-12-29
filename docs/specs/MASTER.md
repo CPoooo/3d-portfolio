@@ -42,7 +42,7 @@ Places are ground units from the middle of the plaza: right, then toward the cam
 | Off the edge | Swim, run, jump, look up at the sky, kick a beach ball | the shore | live | [41](41-open-island.md), stage 1 |
 | Butterfly and soft-serve cart | Stand still and it lands on you. Pour ice cream that coils by itself | 6, 5 | live | 47, to be written with the next toy |
 | Big land | Eleven times the ground: hills, woods, a canyon, a stream, a cove, a tower to climb, a glider, spring pads and 24 sparks | north of the plaza, 160 long | joining, `build/open-island-2`. Then Cameron's phone check | 41, 42 |
-| Pim, Mags and Otto | Three who live there, notice what you do and answer | plaza, tower top, tower stairs | joining, with the big land. Stranger lines on `build/41-folk-odd`, once Cameron has read them | 41, stage 5 |
+| Pim, Mags and Otto | Three who live there, notice what you do and answer | plaza, tower top, tower stairs | joining, with the big land. Cameron has read all their lines, the stranger ones on `build/41-folk-odd` too | 41, stage 5 |
 | Piano | Play it, and a paper roll writes down what you played and plays it back | -8, -9.2 | joining, `build/piano` | 44 |
 | Down to one gate | A game that runs on 16,134 logic gates. Go in and break one | the arcade's list, then its big screen | joining, `build/down-to-one-gate`. The way in through the screen: building | 45 |
 | The Needle | A shadow that tells the visitor's own time, hour stones, a lamp at night | 0, -64 | building. Joins after the phone check | 43 |
@@ -63,11 +63,20 @@ Places are ground units from the middle of the plaza: right, then toward the cam
 
 ### What it weighs
 
-Every piece passes the limits in RULES alone. **Together they don't:** measured piece by piece on Dec 28, the live site, everything marked joining and the boat add up to about 577 KB of script (limit 560) and 194 draw calls (limit 201), before the Needle and the ten details. So:
+Every piece passes the limits in RULES alone. Together, on Dec 28:
+
+| | Script, KB | Draw calls | Website script, KB |
+| --- | --- | --- | --- |
+| Limit | 560 | 201 | 232 |
+| Live | 523.1 | 193 | 229.6 |
+| Live and everything marked joining, measured on one trial branch | 550.4 | 192 | 231.2 |
+| The boat on top, as it is now | about 577 | about 194 | |
+
+**So the finished pieces fit and the boat doesn't,** and the Needle and the ten details come after it.
 
 - Nothing raises a limit. The boat loads after landing, or when someone nears the beach.
 - A new detail adds no draw call to the landing view, and loads by distance.
-- [20](20-load-speed.md) (a faster start) makes the room, and has been next since Dec 23. It goes before the boat.
+- [20](20-load-speed.md) (a faster start) makes the room, so it goes before the boat.
 
 ## The order onto main
 
@@ -95,7 +104,7 @@ One piece at a time, each with every check green on the newest main.
 
 ## What is left of Version 1
 
-Each line is true or false, and names what proves it. **[x]** is proven on main. As of Dec 28 no session is on the open ones: the island leads.
+Each line is true or false, and names what proves it. **[x]** is proven on main. The island leads, so of the open ones only the faster start is being built.
 
 | | Statement | Proof |
 | --- | --- | --- |
@@ -125,7 +134,7 @@ Why 50 in F14: phones draw 60 times a second, and one missed frame in six is abo
 
 | Row | Status | Role | Item | Must be true first | True after |
 | --- | --- | --- | --- | --- | --- |
-| 2a | next | [build](../roles/build.md) | [20](20-load-speed.md) The world starts faster | the big land is on main | F7, and room for the boat |
+| 2a | building | [build](../roles/build.md) | [20](20-load-speed.md) The world starts faster | nothing. It joins after the big land | F7, and room for the boat |
 | 10 | next | build | [28](28-true-words.md) True words. The note on the pole still lacks the line Cameron chose (D31) | nothing | F13 |
 | 4b, 6a | waiting | build | [26](26-rewind-lever.md) The rewind lever: its history, then the lever. Two more of the four lines live here | 2a | F9 |
 | 6b | waiting | build | [27](27-playable-projects.md) The Todo API you can play with | 2a | F10 |
