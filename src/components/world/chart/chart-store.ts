@@ -7,6 +7,7 @@ import { moorAt, TOP_SPEED, type Boat } from "../boat/boat"
 import { hullShape } from "../boat/hull"
 import { MOORING_ANGLE, putAboard, putAshore, sea } from "../boat/sail-store"
 import { coastOf } from "../boat/sea"
+import { atAnchor, deck } from "../deck/deck-state"
 import { now, walkToPoint, world, worldStore } from "../store"
 import { fly, flyHome, flying, onGoingHome } from "../travel/travel-store"
 import { ISLES, outline, type IsleId } from "./isles"
@@ -70,6 +71,11 @@ const COMMIT = 0.2
 /** Zoom by a factor (more than 1 is further away). What the pinch and the wheel call. */
 export function zoomBy(factor: number) {
   if (flying()) return
+  // Through the spyglass it brings things closer, and never the map.
+  if (deck.doing === "spyglass") {
+    deck.power = Math.min(1.9, Math.max(0.55, deck.power * factor))
+    return
+  }
   const want = world.zoom * factor
   if (chart.pull === 0 && want <= RISE_AT) {
     world.zoom = clampZoom(want)
@@ -86,6 +92,7 @@ export function zoomBy(factor: number) {
 export function openChart() {
   if (flying()) return
   worldStore.open(null)
+  if (deck.doing === "spyglass") deck.doing = null
   chart.goal = 1
 }
 
@@ -195,7 +202,7 @@ export function goNow(to: Dest) {
 }
 
 /** What folds: the boat you're in, or a sheet of card from nowhere. */
-const craft = () => (sea.aboard ? { before: hullShape, up: sea.float.y } : {})
+const craft = () => (sea.aboard ? { before: atAnchor() && deck.run ? deck.run.shape : hullShape, up: sea.float.y } : {})
 
 export function goHome() {
   dropCourse()

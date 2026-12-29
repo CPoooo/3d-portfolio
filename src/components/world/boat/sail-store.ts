@@ -4,9 +4,10 @@
  */
 import { resolveCollisions, type Vec2 } from "@/lib/walk"
 import { CHART_EDGE } from "../chart/isles"
+import { atAnchor, clearDeck, deck } from "../deck/deck-state"
 import { world, worldStore } from "../store"
 import { floatOn, landingSpot, type Boat, type Float } from "./boat"
-import type { Water } from "./sea"
+import { shoreAt, type Water } from "./sea"
 import { takeOver, type SeaView } from "./sea-camera"
 
 /** Where the boat waits: a stretch of the coast with nothing built on it, in the world's angles (0 is -z, clockwise). */
@@ -74,6 +75,7 @@ export function putAshore() {
 }
 
 function settle(blend: number) {
+  clearDeck()
   sea.blend = blend
   sea.hop = [0, 0]
   sea.boat.speed = sea.boat.turn = 0
@@ -108,17 +110,26 @@ export function stepAshore() {
   return true
 }
 
+/** Room for the deck to fold out, and slow enough to stop. */
+const ANCHOR = { room: 4.6, speed: 3.4 } as const
+
+export function canAnchor() {
+  const { boat, water } = sea
+  if (!sea.aboard || !deck.run || sea.blend < 0.98 || Math.abs(boat.speed) > ANCHOR.speed) return false
+  return water.coasts.every((c) => Math.hypot(boat.x - c.x, boat.z - c.z) - shoreAt(c, Math.atan2(boat.x - c.x, -(boat.z - c.z))) > ANCHOR.room)
+}
+
 /* ------------------------------------------------------------------ prompt */
 
 /** What the visitor can do about the boat right now, for the button on screen. */
-export type Offer = "board" | "ashore" | null
+export type Offer = "board" | "ashore" | "anchor" | "deck" | null
 
 let offer: Offer = null
 const listeners = new Set<() => void>()
 
 /** Called every frame; React only hears about it when the answer changes. */
 export function refreshOffer(ready = true) {
-  const next: Offer = !ready ? null : canBoard() ? "board" : sea.aboard && landingSpot(sea.boat, landable()) ? "ashore" : null
+  const next: Offer = !ready ? null : canBoard() ? "board" : !sea.aboard ? null : atAnchor() ? "deck" : landingSpot(sea.boat, landable()) ? "ashore" : canAnchor() ? "anchor" : null
   if (next === offer) return
   offer = next
   listeners.forEach((l) => l())

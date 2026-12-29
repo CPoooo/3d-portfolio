@@ -43,7 +43,8 @@ export const travelStore = {
   },
 }
 
-const calm = () => typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches
+/** They asked their device for less motion. */
+export const calm = () => typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches
 
 /** Leave for a spot. Does nothing while already on the way. */
 export function fly({ to, up, before = SHEET, after = SHEET, swap, done }: Plan, plain = calm()) {

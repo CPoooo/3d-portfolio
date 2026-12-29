@@ -16,6 +16,12 @@ export class Card {
   private col: number[] = []
   private idx: number[] = []
   private c = new THREE.Color()
+  private marks: { name: string; from: number }[] = []
+
+  /** Everything cut from here on belongs to this piece, so that it can be moved on its own. */
+  piece(name: string) {
+    this.marks.push({ name, from: this.pos.length / 3 })
+  }
 
   /** A grid of points, `rows` by `cols`, in one colour. Its corners are its own, so it never shades into its neighbours. */
   sheet(rows: number, cols: number, color: string, at: (r: number, c: number) => [number, number, number], flip = false) {
@@ -58,9 +64,14 @@ export class Card {
     g.setAttribute("color", new THREE.Float32BufferAttribute(this.col, 3))
     g.setIndex(this.idx)
     g.computeVertexNormals()
+    const end = this.pos.length / 3
+    g.userData.pieces = this.marks.map(({ name, from }, i): Piece => ({ name, from, to: this.marks[i + 1]?.from ?? end }))
     return g
   }
 }
+
+/** A run of vertices cut under one name. */
+export type Piece = { name: string; from: number; to: number }
 
 /* -------------------------------------------------------------------- hull */
 
@@ -125,13 +136,19 @@ function addBoards(card: Card) {
   card.solid(stem, CUT_EDGE)
 }
 
-export function hullGeometry() {
-  const card = new Card()
+/** The hull, with its mast, cut into a stack of card. The deck cuts the same one, to fold it down. */
+export function cutHull(card: Card) {
   STRIPS.forEach((s) => addStrip(card, s))
   addBoards(card)
   const mast = new THREE.CylinderGeometry(0.05, 0.075, MAST.top - DECK, 10)
   mast.translate(0, (MAST.top + DECK) / 2, MAST.z)
+  card.piece("mast")
   card.solid(mast, PALETTE.bark)
+}
+
+export function hullGeometry() {
+  const card = new Card()
+  cutHull(card)
   return card.build()
 }
 

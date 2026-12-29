@@ -3,9 +3,11 @@
  
 
 import { useEffect, useMemo } from "react"
+import { useFrame } from "@react-three/fiber"
 import * as THREE from "three"
 
 import { Card } from "../boat/card"
+import { peering } from "../deck/deck-state"
 import { FINISH, PALETTE } from "../palette"
 import { skyUniforms } from "../sky/live"
 import { SEA_LEVEL } from "../terrain"
@@ -26,17 +28,24 @@ export function Isles() {
     },
     [material, isles]
   )
+  useFrame(() => {
+    nearer.value = peering() ? 0.35 : 1
+  })
   return isles.map(({ isle, geometry }) => <mesh key={isle.id} geometry={geometry} material={material} position={[isle.x, SEA_LEVEL, isle.z]} />)
 }
+
+/** 1 to the naked eye. Smaller through the spyglass, which clears the haze. */
+const nearer = { value: 1 }
 
 /** Matte card that takes on the colour of the horizon with distance, but never disappears into it. */
 function farCard() {
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: FINISH.matte.roughness, fog: false })
   m.onBeforeCompile = (shader) => {
     shader.uniforms.uHorizon = skyUniforms.horizon
+    shader.uniforms.uNear = nearer
     shader.fragmentShader = shader.fragmentShader
-      .replace("void main() {", "uniform vec3 uHorizon;\nvoid main() {")
-      .replace("#include <tonemapping_fragment>", "gl_FragColor.rgb = mix(gl_FragColor.rgb, uHorizon, 0.62 * smoothstep(60.0, 300.0, length(vViewPosition)));\n#include <tonemapping_fragment>")
+      .replace("void main() {", "uniform vec3 uHorizon;\nuniform float uNear;\nvoid main() {")
+      .replace("#include <tonemapping_fragment>", "gl_FragColor.rgb = mix(gl_FragColor.rgb, uHorizon, 0.62 * smoothstep(60.0, 300.0, length(vViewPosition) * uNear));\n#include <tonemapping_fragment>")
   }
   m.customProgramCacheKey = () => "far-card"
   return m
