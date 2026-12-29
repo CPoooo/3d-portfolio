@@ -17,6 +17,11 @@ export type ArcadeHost = {
   seed?: number
   /** For a game with its own way out. Closing is the frame's job, so using it is optional. */
   exit(): void
+  /**
+   * For a game that can shrink to a panel: true asks the frame to drop everything but its two buttons,
+   * so what is behind shows round the panel. The game has the whole screen then, and draws on glass.
+   */
+  float?(on: boolean): void
 }
 
 export type ArcadeHandle = {
@@ -51,4 +56,6 @@ export type Cabinet = {
   fullGame?: boolean
   /** It makes no sound, or none the frame could switch, so the frame shows no sound button. */
   silent?: boolean
+  /** It is an instrument: pressing Play on it is asking to hear it, whatever the visitor chose for the island. */
+  aloud?: boolean
 }

@@ -14,16 +14,18 @@ import {
   lidAngle,
   noteLift,
   openDelay,
+  paperClimb,
   printerSheet,
   rotorSpeed,
   shake,
+  strolling,
   windowGlow,
 } from "@/lib/beats"
 import type { Landmark } from "@/lib/world"
 
 /** Spec 08: every place notices you and plays a short beat before its card opens. */
 
-const LANDMARKS: Landmark[] = ["pole", "printer", "mailbox", "house", "tree", "cactus", "windmill", "lighthouse", "arcade"]
+const LANDMARKS: Landmark[] = ["pole", "printer", "mailbox", "house", "tree", "cactus", "windmill", "lighthouse", "arcade", "piano"]
 const steps = Array.from({ length: 41 }, (_, i) => i / 40)
 
 describe("beat timing", () => {
@@ -172,5 +174,20 @@ describe("cactus, windmill, lighthouse", () => {
     expect(beamPower(1, 0).opacity).toBeGreaterThan(beamPower(0, 0).opacity)
     expect(Math.max(...steps.map((t) => beamPower(1, t).lamp))).toBeGreaterThan(beamPower(1, 0).lamp)
     for (const t of steps) expect(beamPower(1, t).opacity).toBeLessThanOrEqual(0.6)
+  })
+})
+
+describe("the piano", () => {
+  it("lets its paper climb when you come near, and leap in the beat, by less than waits inside the case", () => {
+    expect(paperClimb(0, 0)).toBe(0)
+    expect(paperClimb(1, 0)).toBeGreaterThan(0.3)
+    for (const a of steps) for (const t of steps) expect(paperClimb(a, t)).toBeLessThan(1.1)
+  })
+  it("keeps its keys still until you are near, then presses one after another, each let go before the next", () => {
+    const at = Array.from({ length: 600 }, (_, i) => strolling(i / 60, 1))
+    expect(at.every((k) => k.key >= 0 && k.key < 15 && k.down >= 0 && k.down <= 1)).toBe(true)
+    expect(new Set(at.map((k) => k.key)).size).toBeGreaterThan(4)
+    for (let i = 1; i < at.length; i++) if (at[i].key !== at[i - 1].key) expect(Math.max(at[i].down, at[i - 1].down)).toBeLessThan(0.2)
+    expect(strolling(3.1, 0).down).toBe(0)
   })
 })

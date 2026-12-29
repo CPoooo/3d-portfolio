@@ -8,6 +8,7 @@ import { BigTree } from "@/components/world/parts/big-tree"
 import { Clock } from "@/components/world/parts/clock"
 import { Lighthouse } from "@/components/world/parts/lighthouse"
 import { Mailbox } from "@/components/world/parts/mailbox"
+import { Piano, pianoShapes } from "@/components/world/parts/piano"
 import { Pole } from "@/components/world/parts/pole"
 import { Printer } from "@/components/world/parts/printer"
 import { Windmill } from "@/components/world/parts/windmill"
@@ -163,6 +164,42 @@ it("the arcade's doormat lies on its step, and not over the edge", () => {
   // The step's front edge is as far forward as anything near the ground may reach.
   const front = Math.max(...Array.from({ length: at.count }, (_, i) => (at.getY(i) < 0.4 ? at.getZ(i) : -9)))
   expect(front).toBeCloseTo(1.95, 2)
+})
+
+describe("the piano", () => {
+  const spots = (g: THREE.BufferGeometry) => Array.from({ length: g.attributes.position.count }, (_, i) => [0, 1, 2].map((k) => g.attributes.position.array[i * 3 + k]))
+
+  it("feeds its paper up through the lid and over the back, with no gap however far it climbs", async () => {
+    const { paper } = pianoShapes(accent)
+    const at = spots(paper)
+    const [low, high] = [Math.min(...at.map((p) => p[1])), Math.max(...at.map((p) => p[1]))]
+    // The slot is at 0. What hangs below it stays inside the case, which starts 3 lower.
+    expect(low).toBeLessThan(-1)
+    expect(low).toBeGreaterThan(-2)
+    expect(high).toBeGreaterThan(1.5)
+    expect(high).toBeLessThan(2.3)
+    // Straight where it leaves, and curling away from whoever plays.
+    for (const [, y, z] of at) if (y < 0) expect(Math.abs(z)).toBeLessThan(0.1)
+    expect(Math.min(...at.map((p) => p[2]))).toBeLessThan(-0.8)
+    expect(Math.max(...at.map((p) => p[2]))).toBeLessThan(0.1)
+  })
+  it("has its white keys side by side, under the black ones, and presses them when you come near", async () => {
+    const { scene, step } = await build(createElement(Piano, { id: "x", accent }))
+    let keys!: THREE.InstancedMesh
+    scene.traverse((o) => { if ((o as THREE.InstancedMesh).isInstancedMesh) keys = o as THREE.InstancedMesh })
+    const tops = () => Array.from({ length: keys.count }, (_, i) => keys.instanceMatrix.array[i * 16 + 13])
+    expect(new Set(tops()).size).toBe(1)
+    const across = Array.from({ length: keys.count }, (_, i) => keys.instanceMatrix.array[i * 16 + 12])
+    expect(across[0]).toBeCloseTo(-across[14], 5)
+    worldStore.setNear("x")
+    let pressed = 0
+    for (let i = 0; i < 40; i++) {
+      step(0.05)
+      pressed = Math.max(pressed, Math.max(...tops()) - Math.min(...tops()))
+    }
+    worldStore.setNear(null)
+    expect(pressed).toBeGreaterThan(0.07)
+  })
 })
 
 it("the printer's paper comes out of its dark slot", async () => {

@@ -21,8 +21,8 @@ export type MusicEngine = {
   place(place: Place): void
   /** The day's wheel: 0 noon, 0.25 sunset, 0.5 midnight, 0.75 sunrise. Call it as often as the wheel turns. */
   day(turn: number): void
-  /** True while a card or game covers the world. */
-  duck(covered: boolean): void
+  /** True while a card or game covers the world. Hushed, there is nothing left of it: someone is playing the piano. */
+  duck(covered: boolean, hushed?: boolean): void
   /** Hands the context every note up to this many seconds. It runs by itself; tests and offline rendering call it. */
   fill(until: number): void
   /** Fade out, in under half a second. The context has to stay open that long. */
@@ -233,7 +233,7 @@ export function createMusicEngine(ctx: BaseAudioContext, to: AudioNode, { random
       dark = next
       dress(TURN)
     },
-    duck: (covered) => glide(ducked.gain, covered ? DUCKED : 1, 0.2),
+    duck: (covered, hushed = false) => glide(ducked.gain, hushed ? 0 : covered ? DUCKED : 1, hushed ? 0.5 : 0.2),
     fill,
     close() {
       clearInterval(timer)

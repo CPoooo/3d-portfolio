@@ -14,11 +14,11 @@ import { cn } from "@/lib/utils"
  * One place's content. A bottom sheet on phones, a centered card on larger screens.
  * Everything shown comes from the place, which comes from src/content.
  */
-export function PlaceCard({ place, onClose }: { place: Place | null; onClose: () => void }) {
+export function PlaceCard({ place, onClose, aside = false }: { place: Place | null; onClose: () => void; /** Out of sight, because the piano it opened floats over the island. */ aside?: boolean }) {
   return (
     <DialogPrimitive.Root open={!!place} onOpenChange={(open) => !open && onClose()}>
       <DialogPrimitive.Portal>
-        <DialogPrimitive.Backdrop className="fixed inset-0 z-[80] bg-[oklch(0.3_0.06_250/0.35)] backdrop-blur-[3px] duration-200 data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0" />
+        <DialogPrimitive.Backdrop className={cn("fixed inset-0 z-[80] bg-[oklch(0.3_0.06_250/0.35)] backdrop-blur-[3px] duration-200 data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0", aside && "invisible")} />
         <DialogPrimitive.Popup
           data-testid="place-card"
           className={cn(
@@ -26,6 +26,7 @@ export function PlaceCard({ place, onClose }: { place: Place | null; onClose: ()
             // Phone: bottom sheet that respects the home indicator.
             "inset-x-0 bottom-0 max-h-[88dvh] rounded-t-[1.75rem] pb-[env(safe-area-inset-bottom)]",
             "paper-card",
+            aside && "invisible",
             // Larger screens: a centered card.
             "sm:inset-x-auto sm:bottom-auto sm:top-1/2 sm:left-1/2 sm:w-[min(36rem,calc(100%-3rem))] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-[1.75rem] sm:pb-0"
           )}
@@ -124,11 +125,16 @@ function CardBody({ place }: { place: Place }) {
           </ul>
         )}
 
-        {place.kind === "arcade" && <Cabinets signs={gameSigns} />}
+        {place.kind === "arcade" && <Cabinets signs={gameSigns} island />}
+        {place.kind === "piano" && (
+          <div className="mt-6">
+            <PlayButton game={place.id} island className={cn(BUTTON, MAIN)} />
+          </div>
+        )}
 
         {place.links.length > 0 && (
           <div className="mt-7 flex flex-wrap gap-2">
-            {project && <PlayButton project={project} className={cn(BUTTON, MAIN)} />}
+            {project && <PlayButton project={project} island className={cn(BUTTON, MAIN)} />}
             {place.links.map((l, i) => {
               const cls = cn(BUTTON, i === 0 && !playable ? MAIN : PLAIN)
               if (l.external)
