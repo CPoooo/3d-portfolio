@@ -1,0 +1,26 @@
+# Throwaway: how often does the test browser freeze as the world opens? Never merged.
+name: freeze
+on:
+  push:
+    branches: [tmp/open-island-freeze]
+permissions:
+  contents: read
+jobs:
+  open:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        build: [f1e22e2, e279157]
+        shard: [1, 2, 3, 4, 5, 6]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with: { fetch-depth: 0 }
+      - run: cp tests/e2e/freeze.spec.ts /tmp/ && git checkout -q ${{ matrix.build }} && cp /tmp/freeze.spec.ts tests/e2e/
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npx playwright install --with-deps webkit
+      - run: npm run build
+      - run: npx playwright test freeze --project=iphone --reporter=line 2>&1 | tail -4 | sed 's/^/@@${{ matrix.build }} /' || true
