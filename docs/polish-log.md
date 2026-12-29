@@ -412,3 +412,18 @@ Cameron, on dropping sand in Paper Sandbox: "might be a little too loud". It mea
 
 ### Needs Cameron
 - On a real iPhone: does the jump button sit well under the thumb?
+
+## 2026-12-28 · Session 19 · The big land
+
+**Theme:** the island is eleven times bigger, and there is something to do on all of it (D42, spec 42).
+
+- **A tower to climb, a glider to fly home with,** eight springs, a stream that carries you, a canyon, a cove, and 24 sparks to find.
+- **The plaza hasn't moved a hair,** and a test holds that to the last bit.
+- **It draws no more than before at the landing view.** What the hills cost, the old trees, clouds, printer and cactus gave back. Out on the land it is a third of that.
+- **What surprised me:** the ground, the feet, the surf and the map all read one grid of heights. That was meant to save time, and it also ended every "floating above the grass" at once.
+- **What went wrong first:** long walks ended at the printer. The planner took it for a tree trunk, and the last steps can't end inside a desk.
+- **Checked on GitHub, not here:** this session had no browser either.
+- **Next:** his iPhone. Then the sun that moves, the shadow and the hour stones.
+
+### Needs Cameron
+- On a real iPhone: smooth at the landing view, below the Needle, and gliding from the top?

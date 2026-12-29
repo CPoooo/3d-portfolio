@@ -1,6 +1,6 @@
 # 41 · The open island
 
-**Status:** stage 1 built. Stage 2 is next, and stage 3 waits for Cameron's phone
+**Status:** stages 1 and 2 built, with the climb and the glider of 3 and 4. The rest of stage 3 waits for Cameron's phone
 
 ## Goal
 
@@ -15,16 +15,16 @@ Measured on main before this: 43 units across, 7 seconds on foot, with 0.7 betwe
 ## Stages
 
 1. **Off the edge.** Everything below.
-2. **The big land.** Hills, a canyon, a cove and a stream round today's island, which keeps every place where it is. The first inhabitant and one thing to play. The phone check.
-3. **The needle.** The climb, the moving sun, the shadow, the hour stones, a lamp at night.
-4. **Glide,** spring pads, the slide down the stream.
+2. **The big land.** Hills, a canyon, a cove and a stream round today's island, which keeps every place where it is. One thing to play. The phone check. (Spec 42)
+3. **The needle.** The climb (in stage 2 already), the moving sun, the shadow, the hour stones, a lamp at night.
+4. ~~**Glide,** spring pads, the slide down the stream.~~ In stage 2 already.
 5. **The others** who live there, and talking to them. Cameron reads every line first.
 6. **Home,** and changing how the explorer looks, there or anywhere.
 7. **Finds,** sounds, and the jetty the boat will leave from.
 
 ## Stage 1 · Off the edge
 
-- [x] **The sea is somewhere to go.** The ground runs on under the water: the explorer wades, then floats up to the chest and swims at 72% of a walk. No wall: from 32 units out a current builds up, and at 40 it is as strong as they are (`lib/water.ts`). A tap on the sea swims there. On the round map the arrow waits at the edge.
+- [x] **The sea is somewhere to go.** The ground runs on under the water: the explorer wades, then floats up to the chest and swims at 72% of a walk. No wall: from 9 units off the shore a current builds up, and at 17 it is as strong as they are (`lib/water.ts`). A tap on the sea swims there. On the round map the arrow waits at the edge.
 - [x] **Shift runs,** as fast as the edge of the joystick (`RUN` in `walk.ts`).
 - [x] **A jump button on phones,** under the hand that isn't on the joystick, beside the sun button. It jumps as the finger lands.
 - [x] **A mouse looks around:** hold and drag, with the direction and speed a finger has. A click still walks.
