@@ -86,7 +86,7 @@ export const projects: Project[] = [
       { label: "Audio files", value: "0" },
     ],
   },
-  // Checked Dec 22, 2026: CPoooo/typesafe-todo-api@9dc6d80 (handlers, __tests__)
+  // Checked Dec 30, 2026: CPoooo/typesafe-todo@b9bb09c (handlers, __tests__)
   {
     slug: "typesafe-todo-api",
     title: "Typesafe Todo API",
@@ -99,8 +99,9 @@ export const projects: Project[] = [
     role: "Engineering",
     stack: ["TypeScript", "Express", "Drizzle", "Zod", "Neon Postgres", "Vitest"],
     accent: "#7cc4d8",
-    // Its repo is private for now, so there is no Code link: a stranger would get a dead page.
-    links: {},
+    links: {
+      repo: "https://github.com/CPoooo/typesafe-todo",
+    },
     highlights: [
       "Strict TypeScript with schema-derived types; no hand-written DTOs",
       "Zod validation on every request body",
